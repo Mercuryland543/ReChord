@@ -26,6 +26,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -1440,9 +1441,12 @@ class SourcesTest {
      * Answers that arrive together are still ranked. Racing gives up ordering
      * between a fast source and a slow one; it does not give up ordering
      * between two that answered at the same moment.
+     *
+     * On virtual time, because two real timers set one after the other can
+     * expire apart on a busy machine, and then this is a different race.
      */
     @Test
-    fun `prefers the better of two answers that arrive together`() = runBlocking {
+    fun `prefers the better of two answers that arrive together`() = runTest {
         val worse = FakeSource("Ricky's Addon", answerAfterMs = 5, format = StreamFormat("mp3", kbps = 128))
         val better = FakeSource("JioSaavn", answerAfterMs = 5, format = StreamFormat("mp4", kbps = 320))
         val (source, stream) = SourceResolver.bestAcross(
