@@ -65,6 +65,9 @@ interface PlayerHost {
     /** Looks a Canvas up for [song]; null is the normal answer. */
     suspend fun canvasFor(song: Song): CanvasArtwork?
 
+    /** The Canvas for [song] if a copy is kept on this device, which plays without a connection. */
+    suspend fun savedCanvasFor(song: Song): CanvasArtwork? = null
+
     /**
      * Where [song]'s best part starts, in ms: the stretch listeners replay most,
      * or failing that its chorus. Null when neither is known — a guess is not
@@ -126,6 +129,9 @@ interface PlayerHost {
 
     /** Specific queue track armed as the playback stopping point, or null when unset. */
     val stopAfterTrack: StateFlow<StopAfterTrack?> get() = DefaultNullStopAfterTrack
+
+    /** The queue's action bar. Null, and so never drawn, where the platform has no such actions. */
+    val queueTools: QueueToolsHost? get() = null
 
     /** Cancels any active stop-after-track timer. */
     fun cancelStopAfterTrack() = Unit

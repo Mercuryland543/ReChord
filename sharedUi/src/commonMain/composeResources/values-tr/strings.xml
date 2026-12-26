@@ -302,4 +302,16 @@
     <string name="stopping_after_this_song">Bu şarkıdan sonra duracak</string>
     <string name="stopping_after_track">%1$s sonrası duracak</string>
     <string name="cancel_stop_after">Parçadan sonra durdurmayı iptal et</string>
+    <string name="songs">Şarkılar</string>
+    <string name="genres">Türler</string>
+    <string name="search_local_all">Tümü</string>
+    <string name="search_play_results">Oynatma sonuçları</string>
+    <string name="queue_clean_up">Sıradan temizle</string>
+    <string name="queue_clean_duplicates">Yinelenen parçalar</string>
+    <string name="queue_clean_previous">Önceki</string>
+    <string name="queue_clean_next">Sonraki</string>
+    <string name="queue_clean_all">Tümü</string>
+    <string name="queue_add_tracks">Parça ekle</string>
+    <string name="queue_go_to_current">Geçerli şarkıya git</string>
+    <string name="queue_shuffle">Karışık</string>
 </resources>

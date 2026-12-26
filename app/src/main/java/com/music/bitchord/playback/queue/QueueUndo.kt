@@ -237,6 +237,8 @@ internal suspend fun SessionQueue.removeQueueEntriesWithUndo(args: Bundle): Bool
     val contextWindow = before.window?.let { QueueWindow.restore(it) }
     val indices = resolveQueueEntryIndices(before, identities, contextWindow)
     if (indices.isEmpty()) return false
+    val sweeping = args.getBoolean(com.music.bitchord.playback.EXTRA_QUEUE_DROP_WAITING, false)
+    if (sweeping) contextWindow?.excludeRemainingThisCycle()
     val raw = before.player
     val oldPosition = (if (speakers.active) speakers.positionMs else raw.currentPosition).coerceAtLeast(0L)
     val removedCurrent = before.currentIndex in indices
@@ -263,6 +265,7 @@ internal suspend fun SessionQueue.removeQueueEntriesWithUndo(args: Bundle): Bool
         boundedContextWindow = before.window?.let { QueueWindow.restore(it) }
         return false
     }
+    publishQueueWaiting()
     val noUndo = args.getBoolean(com.music.bitchord.playback.EXTRA_QUEUE_NO_UNDO, false)
     if (noUndo) {
         queueUndoMutationSettled = null
@@ -270,7 +273,8 @@ internal suspend fun SessionQueue.removeQueueEntriesWithUndo(args: Bundle): Bool
         saveQueueSnapshotImmediately(raw)
         return true
     }
-    val removedAutoplay = indices.mapNotNull { idx ->
+    // Emptying the whole queue says nothing about each song in it, unlike picking one out.
+    val removedAutoplay = if (sweeping) emptyList() else indices.mapNotNull { idx ->
         val song = before.items.getOrNull(idx)?.toSong() ?: return@mapNotNull null
         if (song.queueTier == QueueTier.AUTOPLAY && song.localUri == null &&
             !song.videoId.startsWith("content://") && !song.videoId.startsWith("file://")
@@ -433,6 +437,7 @@ internal suspend fun SessionQueue.undoQueueEdit(args: Bundle): Boolean {
         val settled = withTimeoutOrNull(1_000L) { batch.settled.await(); true } ?: false
         if (!settled) return false
         if (!batch.matches(raw) || player !== raw) return false
+        publishQueueWaiting()
         saveQueueSnapshotImmediately(raw)
         partySync?.onLocalIntent()
         return true

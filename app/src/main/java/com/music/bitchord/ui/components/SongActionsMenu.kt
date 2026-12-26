@@ -108,7 +108,7 @@ import java.util.Locale
  * [HeldContextMenu] under the row a hold lifted.
  */
 @Composable
-fun SongActionsMenu(
+internal fun SongActionsMenu(
     song: Song,
     signedIn: Boolean,
     likeStatus: LikeStatus,
@@ -223,6 +223,8 @@ fun SongActionsMenu(
     /** Removes this single row from the active queue (with Undo). */
     onRemoveFromQueue: (() -> Unit)? = null,
     localOnly: Boolean = false,
+    /** Queueing whole albums, repeats, stars and moods. Null leaves those rows out. */
+    queueActions: SongQueueActions? = null,
 ) {
     var showingSongInfo by remember(song.videoId) { mutableStateOf(false) }
     var pickingSleepTimer by remember { mutableStateOf(false) }
@@ -433,6 +435,7 @@ fun SongActionsMenu(
                 onClick = onAddToQueue,
             )
         }
+        queueActions?.let { SongQueueActionRows(song, it) }
         DownloadRow(song, palette, isOffline, onDownload)
         onRemoveFromCache?.let {
             ActionRow(
@@ -519,6 +522,7 @@ fun SongActionsMenu(
                 stringResource(R.string.open_album),
                 accent = palette.accent,
                 description = song.albumName,
+                trailing = queueActions?.let { { QueueAllButton { it.onQueueAlbum(id) } } },
             ) { onOpenAlbum(id) }
         }
         when (val id = resolvedArtistId) {
@@ -530,6 +534,7 @@ fun SongActionsMenu(
                 stringResource(R.string.open_artist),
                 accent = palette.accent,
                 description = song.artist.takeIf { it.isNotBlank() },
+                trailing = queueActions?.let { { QueueAllButton { it.onQueueArtist(id) } } },
             ) { onOpenArtist(id) }
         }
         onOpenFolder?.let { openDir ->
@@ -540,6 +545,7 @@ fun SongActionsMenu(
                 label = stringResource(R.string.local_open_folder),
                 accent = palette.accent,
                 description = folderLabel,
+                trailing = queueActions?.onQueueFolder?.let { { QueueAllButton(it) } },
                 onClick = openDir,
             )
         }
@@ -1065,6 +1071,8 @@ internal fun ActionRow(
     enabled: Boolean = true,
     /** A dimmer second line — only the popup draws it, as iOS menus do. */
     description: String? = null,
+    /** A second action at the row's end, drawn by the popup only. */
+    trailing: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     if (LocalActionRowStyle.current == ActionRowStyle.Menu) {
@@ -1077,6 +1085,7 @@ internal fun ActionRow(
             iconTint = tint,
             valueColor = accent,
             enabled = enabled,
+            trailing = trailing,
         )
         return
     }

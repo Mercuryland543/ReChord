@@ -102,6 +102,8 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
 
     override fun cancelStopAfterTrack() = SleepTimer.cancel()
 
+    override val queueTools: QueueToolsHost get() = AndroidQueueTools
+
     override fun startLyricsAutoSync(
         songId: String,
         lines: List<LyricLine>,
@@ -207,6 +209,8 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
     override fun cachedCanvas(song: Song): CanvasArtwork? = CanvasRepository.cached(song)
 
     override suspend fun canvasFor(song: Song): CanvasArtwork? = CanvasRepository.canvasFor(song)
+
+    override suspend fun savedCanvasFor(song: Song): CanvasArtwork? = CanvasRepository.savedFor(song)
 
     override suspend fun bestPartMs(song: Song): Long? =
         com.music.bitchord.ui.replay.year.BestParts.startFor(app, song)

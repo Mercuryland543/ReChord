@@ -255,6 +255,15 @@ internal fun AppSongMenuBody(
                 controller?.let { c -> scope.launch { c.removeQueueItemWithUndo(index, song) } }
             }
         } else null,
+        queueActions = songQueueActions(
+            song = song,
+            shell = shell,
+            actions = actions,
+            isPlayingRow = if (fromQueue) shell.menuQueueIndex == player.queueIndex
+            else fromPlayer && player.song?.videoId == song.videoId,
+            controlsLocked = controlsLocked,
+            fromQueue = fromQueue,
+        ),
         signedIn = signedIn,
         localOnly = localOnly,
         likeStatus = actions.likeStatusOf(song),
@@ -610,6 +619,7 @@ internal fun AppPageSongMenus(
             }
         }
     }
+    AppQueueToolsHost(shell, actions)
 }
 
 @Composable

@@ -458,6 +458,8 @@ suspend fun MediaController.removeQueueItemWithUndo(index: Int, song: Song): Boo
 suspend fun MediaController.removeQueueEntriesWithUndo(
     entries: List<QueueEntryIdentity>,
     recordUndo: Boolean = true,
+    /** Also gives up the rest of the playing album or playlist, which would otherwise refill the queue. */
+    dropWaiting: Boolean = false,
 ): Boolean {
     if (entries.isEmpty()) return false
     val args = Bundle().apply {
@@ -466,6 +468,7 @@ suspend fun MediaController.removeQueueEntriesWithUndo(
         putBooleanArray(EXTRA_QUEUE_BULK_ENTRY_ID_PRESENT, entries.map { it.queueEntryId != null }.toBooleanArray())
         putIntArray(EXTRA_QUEUE_BULK_OCCURRENCES, entries.map { it.occurrence }.toIntArray())
         if (!recordUndo) putBoolean(EXTRA_QUEUE_NO_UNDO, true)
+        if (dropWaiting) putBoolean(EXTRA_QUEUE_DROP_WAITING, true)
     }
     return acknowledgedQueueEdit(ACTION_QUEUE_REMOVE_ENTRIES_WITH_UNDO, args)
 }

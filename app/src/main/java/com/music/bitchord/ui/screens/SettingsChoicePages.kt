@@ -289,7 +289,8 @@ private fun HomeSectionSwitches(title: String, sections: Map<String, String>, ov
 internal fun SettingsCategoryList(localOnly: Boolean = false, onOpen: (SettingsCategory) -> Unit) {
     val visibleCategories = SettingsCategory.entries.filterNot { category ->
         category == SettingsCategory.USB_DAC_AUDIO ||
-            (localOnly && (category == SettingsCategory.DOWNLOADS || category == SettingsCategory.CONTENT_PREFERENCES))
+            (localOnly && (category == SettingsCategory.DOWNLOADS || category == SettingsCategory.CONTENT_PREFERENCES ||
+                category == SettingsCategory.ANIMATED_COVERS))
     }
     SettingsGroup {
         visibleCategories.forEachIndexed { index, category ->

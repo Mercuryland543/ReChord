@@ -302,4 +302,16 @@
     <string name="stopping_after_this_song">Berhenti setelah lagu ini</string>
     <string name="stopping_after_track">Berhenti setelah %1$s</string>
     <string name="cancel_stop_after">Batalkan berhenti setelah lagu</string>
+    <string name="songs">Lagu</string>
+    <string name="genres">Genre</string>
+    <string name="search_local_all">Semua</string>
+    <string name="search_play_results">Hasil putar</string>
+    <string name="queue_clean_up">Hapus dari antrean</string>
+    <string name="queue_clean_duplicates">Lagu duplikat</string>
+    <string name="queue_clean_previous">Sebelumnya</string>
+    <string name="queue_clean_next">Berikutnya</string>
+    <string name="queue_clean_all">Semua</string>
+    <string name="queue_add_tracks">Tambah lagu</string>
+    <string name="queue_go_to_current">Buka lagu yang sedang diputar</string>
+    <string name="queue_shuffle">Acak</string>
 </resources>

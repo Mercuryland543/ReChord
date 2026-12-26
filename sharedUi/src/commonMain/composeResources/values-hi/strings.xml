@@ -302,4 +302,16 @@
     <string name="stopping_after_this_song">इस गाने के बाद रुकेगा</string>
     <string name="stopping_after_track">%1$s के बाद रुकेगा</string>
     <string name="cancel_stop_after">ट्रैक के बाद रोकना रद्द करें</string>
+    <string name="songs">गाने</string>
+    <string name="genres">शैली</string>
+    <string name="search_local_all">सभी</string>
+    <string name="search_play_results">प्लेबैक परिणाम</string>
+    <string name="queue_clean_up">कतार से हटाएं</string>
+    <string name="queue_clean_duplicates">डुप्लिकेट गाने</string>
+    <string name="queue_clean_previous">पिछले</string>
+    <string name="queue_clean_next">अगले</string>
+    <string name="queue_clean_all">सभी</string>
+    <string name="queue_add_tracks">गाने जोड़ें</string>
+    <string name="queue_go_to_current">मौजूदा गाने पर जाएं</string>
+    <string name="queue_shuffle">शफ़ल</string>
 </resources>

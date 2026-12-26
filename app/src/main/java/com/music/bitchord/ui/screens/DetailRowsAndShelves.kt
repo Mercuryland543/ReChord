@@ -515,6 +515,8 @@ internal fun CompactSongRow(
     downloadedTint: Color? = null,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
+    /** "65M plays", where the page says so. */
+    plays: String? = null,
 ) {
     Row(
         modifier = Modifier
@@ -554,7 +556,7 @@ internal fun CompactSongRow(
                 color = if (isCurrent) palette.accent else palette.onBackground,
             )
             Text(
-                text = song.artist,
+                text = listOfNotNull(song.artist.takeIf(String::isNotBlank), plays).joinToString(" • "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.onBackgroundVariant,
                 maxLines = 1,

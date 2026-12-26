@@ -1159,8 +1159,11 @@ private fun ArtistHeader(
     heroUrl: String? = null,
     canvas: CanvasArtwork? = null,
 ) {
+    // A YouTube artist is billed in plain words at the start of the line, over
+    // how many listen; a local one keeps their logo or signature in the middle.
+    val online = page.type == BrowseType.ARTIST
     val logoUrl = appleArt?.logoUrl
-    val imageUrl = artistHeaderArtUrl(appleArt, signature, appleChecked)
+    val imageUrl = if (online) null else artistHeaderArtUrl(appleArt, signature, appleChecked)
     val isSignature = logoUrl == null && signature != null
     val tint = when {
         isSignature && !fullBleed -> ColorFilter.tint(palette.onBackground)
@@ -1171,6 +1174,10 @@ private fun ArtistHeader(
 
     val titlePlate: @Composable (Modifier) -> Unit = { plateModifier ->
         Box(plateModifier, contentAlignment = Alignment.BottomCenter) {
+            if (online) {
+                OnlineArtistTitle(page, palette, fullBleed)
+                return@Box
+            }
             if (imageUrl != null) {
                 val context = LocalPlatformContext.current
                 var attempt by remember(imageUrl) { mutableIntStateOf(0) }
@@ -1304,6 +1311,34 @@ private fun ArtistHeader(
     Box(Modifier.fillMaxWidth()) {
         Spacer(Modifier.fillMaxWidth().height(artHeight + HEADER_DROP - ARTIST_HEADER_LIFT))
         titlePlate(Modifier.fillMaxWidth().align(Alignment.BottomCenter))
+    }
+}
+
+/** The name of a YouTube artist, and "3.4M monthly audience" under it in YouTube's own words. */
+@Composable
+private fun OnlineArtistTitle(page: DetailPage, palette: ArtworkPalette, fullBleed: Boolean) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = HEADER_GUTTER, end = HEADER_GUTTER, top = 14.dp, bottom = 14.dp),
+    ) {
+        Text(
+            text = page.title,
+            style = if (fullBleed) MaterialTheme.typography.displayLarge else MaterialTheme.typography.headlineMedium,
+            color = palette.onBackground,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        page.monthlyListenerCount?.let { audience ->
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = audience,
+                style = MaterialTheme.typography.bodyLarge,
+                color = palette.onBackgroundVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -1549,8 +1584,6 @@ internal fun ActionRow(
     /** The artist header's subscribe state, or null where it isn't offered. */
     subscription: SubscriptionState? = null,
     onToggleSubscription: (() -> Unit)? = null,
-    /** Apple's fill for the Play circle; null leaves it white. */
-    playColor: Color? = null,
 ) {
     Row(
         modifier = Modifier
@@ -1571,7 +1604,7 @@ internal fun ActionRow(
             onClick = onPlay,
             size = ARTIST_PLAY_BUTTON,
             iconScale = ARTIST_PLAY_ICON_SCALE,
-            containerColor = playColor ?: Color.White,
+            containerColor = Color.White,
         )
 
         if (subscription != null) {
@@ -1660,7 +1693,7 @@ private fun ActionPill(
  * so the page shows through, as Apple's does.
  */
 @Composable
-private fun PlayCircle(
+internal fun PlayCircle(
     onClick: () -> Unit,
     size: Dp,
     iconScale: Float,
@@ -1713,7 +1746,7 @@ private fun PlayCircle(
  * edge, Apple's look for these, rather than the dark glass.
  */
 @Composable
-private fun CircleIconButton(
+internal fun CircleIconButton(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
@@ -1768,21 +1801,21 @@ internal fun ArtistStatsRow(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = Alignment.Start,
     ) {
-        // YouTube's own count text already reads "1.2M subscribers" in full,
-        // so only the number is kept and the label re-said in the app's own
-        // words — the one way to fit both stats on one line on a narrow
-        // screen without either wrapping into two.
+        // YouTube's subscriber count comes with its noun or without it. Where
+        // the number can be told apart it is said again in the app's own words;
+        // otherwise, and for the audience, YouTube's wording stands: cutting it
+        // at a space loses the "M" of "4.99 M" in most languages.
         subscriberCountText?.let {
             StatChip(
                 icon = Icons.Rounded.Person,
-                text = stringResource(R.string.subscribers, it.substringBefore(' ')),
+                text = countFigure(it)?.let { figure -> stringResource(R.string.subscribers, figure) } ?: it,
                 palette = palette,
             )
         }
         monthlyListenerCount?.let {
             StatChip(
                 icon = Icons.Rounded.GraphicEq,
-                text = stringResource(R.string.monthly_listeners, it.substringBefore(' ')),
+                text = it,
                 palette = palette,
             )
         }

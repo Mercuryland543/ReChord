@@ -302,4 +302,17 @@
     <string name="stopping_after_this_song">Se detendrá tras esta canción</string>
     <string name="stopping_after_track">Se detendrá tras %1$s</string>
     <string name="cancel_stop_after">Cancelar detención tras pista</string>
+    <string name="songs">Canciones</string>
+    <string name="genres">Géneros</string>
+    <string name="search_local_all">Todo</string>
+    <string name="search_play_results">Reproducir resultados</string>
+    <string name="queue_clean_up">Limpiar la cola</string>
+    <string name="previously_played">Reproducidas antes</string>
+    <string name="queue_clean_duplicates">Pistas duplicadas</string>
+    <string name="queue_clean_previous">Anterior</string>
+    <string name="queue_clean_next">Siguiente</string>
+    <string name="queue_clean_all">Todo</string>
+    <string name="queue_add_tracks">Añadir pistas</string>
+    <string name="queue_go_to_current">Ir a la canción actual</string>
+    <string name="queue_shuffle">Mezclar</string>
 </resources>

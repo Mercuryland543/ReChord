@@ -1331,6 +1331,7 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
     USB_DAC_AUDIO(R.string.usb_dac_audio),
     CONTENT_PREFERENCES(R.string.content_preferences),
     APPEARANCE(R.string.appearance),
+    ANIMATED_COVERS(R.string.animated_covers),
     PERFORMANCE(R.string.performance),
     LOCAL_MUSIC(R.string.local_music),
     STORAGE(R.string.storage),
@@ -1348,6 +1349,7 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
             USB_DAC_AUDIO -> SfIcons.Usb
             CONTENT_PREFERENCES -> SfIcons.Video
             APPEARANCE -> SfIcons.Appearance
+            ANIMATED_COVERS -> SfIcons.AutoAwesome
             PERFORMANCE -> SfIcons.Performance
             LOCAL_MUSIC -> SfIcons.LibraryMusic
             STORAGE -> SfIcons.Storage

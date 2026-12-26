@@ -302,4 +302,16 @@
     <string name="stopping_after_this_song">จะหยุดหลังเพลงนี้</string>
     <string name="stopping_after_track">จะหยุดหลัง %1$s</string>
     <string name="cancel_stop_after">ยกเลิกการหยุดหลังเพลง</string>
+    <string name="songs">เพลง</string>
+    <string name="genres">แนวเพลง</string>
+    <string name="search_local_all">ทั้งหมด</string>
+    <string name="search_play_results">ผลการเล่น</string>
+    <string name="queue_clean_up">ล้างจากคิว</string>
+    <string name="queue_clean_duplicates">เพลงซ้ำ</string>
+    <string name="queue_clean_previous">ก่อนหน้า</string>
+    <string name="queue_clean_next">ถัดไป</string>
+    <string name="queue_clean_all">ทั้งหมด</string>
+    <string name="queue_add_tracks">เพิ่มเพลง</string>
+    <string name="queue_go_to_current">ไปที่เพลงปัจจุบัน</string>
+    <string name="queue_shuffle">สุ่มเล่น</string>
 </resources>

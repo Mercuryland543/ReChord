@@ -382,4 +382,16 @@
     <string name="stopping_after_this_song">이 곡 후 재생 중지</string>
     <string name="stopping_after_track">%1$s 후 재생 중지</string>
     <string name="cancel_stop_after">트랙 후 중지 취소</string>
+    <string name="songs">곡</string>
+    <string name="genres">장르</string>
+    <string name="search_local_all">전체</string>
+    <string name="search_play_results">재생 결과</string>
+    <string name="queue_clean_up">대기열에서 지우기</string>
+    <string name="queue_clean_duplicates">중복 곡</string>
+    <string name="queue_clean_previous">이전 곡</string>
+    <string name="queue_clean_next">다음 곡</string>
+    <string name="queue_clean_all">전체</string>
+    <string name="queue_add_tracks">곡 추가</string>
+    <string name="queue_go_to_current">현재 곡으로 이동</string>
+    <string name="queue_shuffle">셔플</string>
 </resources>

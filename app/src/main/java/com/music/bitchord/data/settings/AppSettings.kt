@@ -15,9 +15,15 @@ import com.music.bitchord.auth.AuthStore
 import com.music.bitchord.data.FavoriteLocalArtist
 import com.music.bitchord.data.SecureDns
 import com.music.bitchord.data.SecureDnsMode
+import com.music.bitchord.data.SongMark
+import com.music.bitchord.data.SongMood
+import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.parseFavoriteLocalArtists
+import com.music.bitchord.data.parseSongMarks
 import com.music.bitchord.data.serializeFavoriteLocalArtists
+import com.music.bitchord.data.serializeSongMarks
 import com.music.bitchord.data.toggleFavoriteLocalArtistList
+import com.music.bitchord.data.withSongMark
 import com.music.bitchord.data.scrobbling.ScrobbleRetry
 import com.music.bitchord.data.canvas.SpotifyToken
 import com.music.bitchord.data.innertube.StreamResolver
@@ -29,6 +35,7 @@ import com.music.bitchord.playback.EqLayout
 import com.music.bitchord.playback.EqualizerPreset
 import com.music.bitchord.ui.player.AutoMixArtworkPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -811,7 +818,8 @@ object AppSettings {
     /** Draws the BitChord mark at the top of a shared lyrics card. */
     val lyricsCardLogo = MutableStateFlow(true)
 
-    val showQueueHistory = MutableStateFlow(false)
+    /** Songs already played stay above the playing one in the queue. */
+    val showQueueHistory = MutableStateFlow(true)
 
     /** Swiping a song row plays it next instead of adding it to the end of the queue. */
     val swipeToPlayNext = MutableStateFlow(false)
@@ -1175,6 +1183,11 @@ object AppSettings {
 
     /** Local Music artists & album artists favorited by the user, newest first. */
     val favoriteLocalArtists = MutableStateFlow<List<FavoriteLocalArtist>>(emptyList())
+
+    private val _songMarks = MutableStateFlow<Map<String, SongMark>>(emptyMap())
+
+    /** The listener's own stars and moods, by [com.music.bitchord.data.model.Song.videoId]. */
+    val songMarks: StateFlow<Map<String, SongMark>> = _songMarks.asStateFlow()
 
     // ── Scrobbling ──────────────────────────────────────────────────────
 
@@ -1661,7 +1674,7 @@ object AppSettings {
         hideSongStatus.value = prefs.getBoolean(KEY_HIDE_SONG_STATUS, false)
         hideLyricsPreview.value = prefs.getBoolean(KEY_HIDE_LYRICS_PREVIEW, false)
         lyricsCardLogo.value = prefs.getBoolean(KEY_LYRICS_CARD_LOGO, true)
-        showQueueHistory.value = prefs.getBoolean(KEY_SHOW_QUEUE_HISTORY, false)
+        showQueueHistory.value = prefs.getBoolean(KEY_SHOW_QUEUE_HISTORY, true)
         swipeToPlayNext.value = prefs.getBoolean(KEY_SWIPE_TO_PLAY_NEXT, false)
         dontRepeatSuggestions.value = prefs.getBoolean(KEY_DONT_REPEAT_SUGGESTIONS, false)
         preferMusicOnly.value = prefs.getBoolean(KEY_PREFER_MUSIC_ONLY, false)
@@ -1876,6 +1889,7 @@ object AppSettings {
         )
         pinnedPlaylists.value = readPinnedPlaylists()
         favoriteLocalArtists.value = readFavoriteLocalArtists()
+        _songMarks.value = parseSongMarks(prefs.getString(KEY_SONG_MARKS, null))
         val initialOAuthAccess = authStore.discordOAuthAccessToken.orEmpty()
         val initialOAuthRefresh = authStore.discordOAuthRefreshToken.orEmpty()
         val initialOAuthExpires = authStore.discordOAuthExpiresAtMs
@@ -4062,6 +4076,16 @@ object AppSettings {
     fun isFavoriteLocalArtist(browseId: String): Boolean =
         favoriteLocalArtists.value.any { it.browseId == browseId }
 
+    /** Sets [song]'s stars (0 clears them) and moods. */
+    fun setSongMark(song: Song, rating: Int, moods: Set<SongMood>) {
+        val updated = withSongMark(_songMarks.value, song, rating, moods)
+        if (updated == _songMarks.value) return
+        _songMarks.value = updated
+        if (this::prefs.isInitialized) {
+            prefs.edit().putString(KEY_SONG_MARKS, serializeSongMarks(updated)).apply()
+        }
+    }
+
     private fun readFavoriteLocalArtists(): List<FavoriteLocalArtist> =
         parseFavoriteLocalArtists(prefs.getString(KEY_FAVORITE_LOCAL_ARTISTS, null))
 
@@ -4411,6 +4435,7 @@ object AppSettings {
     private const val KEY_JELLYFIN_USER_ID = "jellyfin_user_id"
     private const val KEY_JELLYFIN_DEVICE_ID = "jellyfin_device_id"
     private const val KEY_PINNED_PLAYLISTS = "pinned_playlists"
+    private const val KEY_SONG_MARKS = "song_marks_json"
     private const val KEY_FAVORITE_LOCAL_ARTISTS = "favorite_local_artists_json"
 
     private const val KEY_LISTENBRAINZ_ENABLED = "listenbrainz_enabled"

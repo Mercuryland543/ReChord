@@ -90,9 +90,15 @@ object CanvasRepository {
         val album = song.albumName
         val spotifyFirst = AppSettings.effectivePrioritizeSpotifyCanvas.value
         val spotifyDisabled = AppSettings.disableSpotifyCanvas.value
-        val key = cacheKey("song|${song.videoId}", spotifyFirst, spotifyDisabled)
+        val base = "song|${song.videoId}"
+        val key = cacheKey(base, spotifyFirst, spotifyDisabled)
+        // With no id of its own, everything like it would be saved as one song.
+        val libraryKey = base.takeIf { song.videoId.isNotBlank() }
 
-        return resolve(key, album != null) {
+        return resolve(
+            key, libraryKey, album != null, spotifyFirst,
+            savedLike = { CanvasLibrary.savedLike(title, artist, album, needsPortrait = it) },
+        ) {
             if (spotifyFirst) {
                 firstHit(
                     { if (AppSettings.disableSpotifyCanvas.value) null else SpotifyCanvas.search(title, artist, album) },
@@ -165,6 +171,25 @@ object CanvasRepository {
         )
         return synchronized(cache) { cache[key]?.artwork }
             ?.takeUnless { AppSettings.disableSpotifyCanvas.value && it.source == CanvasSource.SPOTIFY }
+            ?.let(CanvasLibrary::local)
+    }
+
+    /**
+     * The canvas for [song] only if this phone holds a copy, for when clips may
+     * not use the connection in hand. Everything in it is a file.
+     */
+    suspend fun savedFor(song: Song): CanvasArtwork? {
+        if (AppSettings.appMode.value == com.music.bitchord.data.settings.AppMode.LOCAL_ONLY) return null
+        val title = song.title.cleanedTitle()
+        val artist = song.artist.cleanedArtist()
+        if (title.isBlank() || artist.isBlank()) return null
+        val base = "song|${song.videoId}"
+        return withContext(Dispatchers.Default) {
+            val saved = CanvasLibrary.saved(base, AppSettings.effectivePrioritizeSpotifyCanvas.value)
+                ?: CanvasLibrary.saved(base)
+                ?: CanvasLibrary.savedLike(title, artist, song.albumName, needsPortrait = false)
+            saved?.let(CanvasLibrary::localOnly)
+        }
     }
 
     /**
@@ -179,11 +204,14 @@ object CanvasRepository {
         if (AppSettings.appMode.value == com.music.bitchord.data.settings.AppMode.LOCAL_ONLY) return null
         val name = album.cleaned()
         val credit = artist.cleanedArtist()
-        if (name.isBlank() || credit.isBlank()) return null
+        val base = albumKey(album, artist) ?: return null
 
         val spotifyFirst = AppSettings.effectivePrioritizeSpotifyCanvas.value
         val spotifyDisabled = AppSettings.disableSpotifyCanvas.value
-        return resolve(cacheKey("album|$name|$credit", spotifyFirst, spotifyDisabled), withAlbum = true) {
+        return resolve(
+            cacheKey(base, spotifyFirst, spotifyDisabled), base, withAlbum = true, spotifyFirst,
+            savedLike = { CanvasLibrary.savedLike(title = "", credit, name, needsPortrait = false) },
+        ) {
             if (spotifyFirst) {
                 firstHit(
                     { if (AppSettings.disableSpotifyCanvas.value) null else SpotifyCanvas.searchAlbum(name, credit) },
@@ -202,11 +230,46 @@ object CanvasRepository {
         }
     }
 
+    /** What a release's clip is saved under in [CanvasLibrary]; null when it can't be searched for. */
+    internal fun albumKey(album: String, artist: String): String? {
+        val name = album.cleaned()
+        val credit = artist.cleanedArtist()
+        return if (name.isBlank() || credit.isBlank()) null else "album|$name|$credit"
+    }
+
     /** Provider settings are part of the question, not just the search order. */
     private fun cacheKey(base: String, spotifyFirst: Boolean, spotifyDisabled: Boolean): String =
         "$base|spotifyFirst=$spotifyFirst|spotifyDisabled=$spotifyDisabled"
 
+    /**
+     * What this phone has saved goes first, so a clip once found no longer
+     * needs its source to be there; see [CanvasLibrary]. The exception is a
+     * saved clip from the wrong side of the listener's Spotify preference,
+     * which waits to see whether the preferred side has one, and is what is
+     * shown when it doesn't answer.
+     */
     private suspend fun resolve(
+        key: String,
+        libraryKey: String?,
+        withAlbum: Boolean,
+        spotifyFirst: Boolean,
+        savedLike: (needsPortrait: Boolean) -> CanvasArtwork?,
+        lookUp: suspend () -> CanvasArtwork?,
+    ): CanvasArtwork? {
+        val saved = withContext(Dispatchers.Default) {
+            libraryKey?.let { CanvasLibrary.saved(it, spotify = spotifyFirst) }
+                ?: savedLike(true)?.takeIf { (it.source == CanvasSource.SPOTIFY) == spotifyFirst }
+        }
+        if (saved != null) synchronized(cache) { cache[key] = Entry(saved, withAlbum) }
+        val found = saved
+            ?: lookUpOnce(key, withAlbum, lookUp)
+            ?: withContext(Dispatchers.Default) { libraryKey?.let { CanvasLibrary.saved(it) } ?: savedLike(false) }
+            ?: return null
+        if (libraryKey != null) CanvasLibrary.save(libraryKey, found)
+        return CanvasLibrary.local(found)
+    }
+
+    private suspend fun lookUpOnce(
         key: String,
         withAlbum: Boolean,
         lookUp: suspend () -> CanvasArtwork?,
@@ -218,9 +281,13 @@ object CanvasRepository {
                 ) return@withLock it.artwork
             }
         }
+        val failures = CanvasHealth.failures
         val found = withContext(Dispatchers.IO) { lookUp() }
         if (AppSettings.disableSpotifyCanvas.value && found?.source == CanvasSource.SPOTIFY) return@withLock null
-        synchronized(cache) { cache[key] = Entry(found, withAlbum) }
+        // Nothing found while a source was out of reach is not an answer about the track.
+        if (found != null || (AppSettings.meteredConnection.value != null && CanvasHealth.failures == failures)) {
+            synchronized(cache) { cache[key] = Entry(found, withAlbum) }
+        }
         found
     }
 

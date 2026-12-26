@@ -29,6 +29,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import com.music.bitchord.ui.player.AndroidPlayerHost
 import com.music.bitchord.ui.player.PlayerPlatform
 import com.music.bitchord.data.canvas.CanvasCache
+import com.music.bitchord.data.canvas.CanvasLibrary
 import com.music.bitchord.data.jellyfin.JellyfinCoilAuth
 import com.music.bitchord.data.smb.SmbCoverFetcher
 import com.music.bitchord.data.webdav.WebDavCoilAuth
@@ -153,6 +154,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             // all — it is the fix for canvas clips re-fetching the same few
             // seconds of video from the network on every loop.
             CanvasCache.init(this)
+            CanvasLibrary.init(this)
             com.music.bitchord.data.smb.SmbTagCache.init(this)
             com.music.bitchord.data.webdav.WebDavTagCache.init(this)
             com.music.bitchord.data.LocalArtwork.warmAbsentCovers(this)
@@ -215,6 +217,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         com.music.bitchord.data.backup.DriveBackup.init(this)
         cacheInit.join()
         backgroundInit.join()
+        com.music.bitchord.data.canvas.LibraryCovers.init(this)
         // Non-critical stats, search history, version-bump image cache clear,
         // and orphan cleanup run completely off the startup critical path.
         CoroutineScope(Dispatchers.IO).launch {

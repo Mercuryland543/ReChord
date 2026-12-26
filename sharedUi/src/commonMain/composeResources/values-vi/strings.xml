@@ -302,4 +302,16 @@
     <string name="stopping_after_this_song">Sẽ dừng sau bài này</string>
     <string name="stopping_after_track">Sẽ dừng sau %1$s</string>
     <string name="cancel_stop_after">Hủy dừng sau bài hát</string>
+    <string name="songs">Bài hát</string>
+    <string name="genres">Thể loại</string>
+    <string name="search_local_all">Tất cả</string>
+    <string name="search_play_results">Kết quả phát</string>
+    <string name="queue_clean_up">Xóa khỏi hàng đợi</string>
+    <string name="queue_clean_duplicates">Bài trùng lặp</string>
+    <string name="queue_clean_previous">Trước</string>
+    <string name="queue_clean_next">Sau</string>
+    <string name="queue_clean_all">Tất cả</string>
+    <string name="queue_add_tracks">Thêm bài hát</string>
+    <string name="queue_go_to_current">Đến bài đang phát</string>
+    <string name="queue_shuffle">Trộn bài</string>
 </resources>

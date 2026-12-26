@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.LruCache
 import com.music.bitchord.R
 import com.music.bitchord.data.LocalMediaRepository
+import com.music.bitchord.data.LocalSearchIndex
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.matchesSearch
@@ -14,6 +15,7 @@ import com.music.bitchord.data.model.SearchHistoryEntity
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UiState
+import com.music.bitchord.data.settings.AppMode
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.SearchHistory
 import com.music.bitchord.data.sources.AddonSource
@@ -22,18 +24,22 @@ import com.music.bitchord.data.sources.SourceKind
 import com.music.bitchord.data.sources.SourceRegistry
 import com.music.bitchord.data.sources.SourceResolver
 import com.music.bitchord.data.sources.TrackMatcher
+import com.music.bitchord.data.stats.ArtistFacts
 import com.music.bitchord.playback.DirectSourceGate
 import com.music.bitchord.playback.StreamChoice
 import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.SearchSource
+import com.music.bitchord.ui.screens.LocalSearchGroups
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -42,8 +48,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -86,7 +95,7 @@ internal class SearchViewModelDelegate(
     private val _typeaheadResults = MutableStateFlow<List<SearchResult>>(emptyList())
     val typeaheadResults: StateFlow<List<SearchResult>> = _typeaheadResults.asStateFlow()
 
-    private val _searchSource = MutableStateFlow(SearchSource.YOUTUBE)
+    private val _searchSource = MutableStateFlow(SearchSource.LIBRARY)
     val searchSource: StateFlow<SearchSource> = _searchSource.asStateFlow()
 
     private val _addonResults = MutableStateFlow<UiState<List<Song>>?>(null)
@@ -114,6 +123,29 @@ internal class SearchViewModelDelegate(
         }
     }.flowOn(Dispatchers.Default)
         .stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val localIndex = _librarySongs
+        .map { state -> (state as? UiState.Success)?.data?.let(::LocalSearchIndex) }
+
+    /** The library's albums, artists and genres for the words typed, redrawn as artist photos land. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val libraryGroups: StateFlow<LocalSearchGroups> = combine(
+        localIndex,
+        _query,
+        ArtistFacts.revision,
+    ) { index, query, _ -> index?.matching(query.trim(), ArtistFacts::imageFor) ?: LocalSearchGroups() }
+        .distinctUntilChanged()
+        .transformLatest { groups ->
+            emit(groups)
+            // Only once typing has settled, and only for the artists in sight:
+            // each name asked about is a request.
+            delay(ARTIST_PHOTO_DELAY_MS)
+            if (AppSettings.appMode.value != AppMode.LOCAL_ONLY && _searchSource.value == SearchSource.LIBRARY) {
+                groups.artists.take(ARTIST_PHOTO_LOOKUPS).forEach { ArtistFacts.noticed(it.title) }
+            }
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), LocalSearchGroups())
 
     val searchHistory: StateFlow<List<SearchHistoryEntity>> = SearchHistory.recent
 
@@ -255,6 +287,8 @@ internal class SearchViewModelDelegate(
             _searchSource.value = SearchSource.LIBRARY
             return
         }
+        // A suggestion, a past search or a shared link: all of them YouTube's.
+        _searchSource.value = SearchSource.YOUTUBE
         runSearch()
     }
 
@@ -335,6 +369,11 @@ internal class SearchViewModelDelegate(
             SearchSource.YOUTUBE -> submitSearch()
             SearchSource.ADDONS -> if (_query.value.isNotBlank()) submitSearch()
         }
+    }
+
+    /** The Search tab opens on the library, so opening it is what reads it. */
+    fun ensureLibrarySongs() {
+        if (_librarySongs.value !is UiState.Success) loadLibrarySongs()
     }
 
     fun loadLibrarySongs() {
@@ -575,5 +614,7 @@ internal class SearchViewModelDelegate(
     private companion object {
         const val ADDON_SEARCH_TIMEOUT_MS = 12_000L
         const val ADDON_SEARCH_LIMIT = 20
+        const val ARTIST_PHOTO_DELAY_MS = 700L
+        const val ARTIST_PHOTO_LOOKUPS = 8
     }
 }

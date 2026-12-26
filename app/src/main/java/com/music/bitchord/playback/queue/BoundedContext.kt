@@ -277,6 +277,7 @@ internal fun SessionQueue.clearBoundedContext() {
     boundedContextToken = null
     boundedContextSource = null
     boundedContextRequest = null
+    publishQueueWaiting()
     QueueShuffle.clearCanonicalContext()
 }
 
@@ -345,6 +346,7 @@ internal fun SessionQueue.scheduleBoundedContextTopUp() {
         }
         applyBoundedContextTopUp()
         boundedEditState = boundedEditState.copy(topUpPending = false)
+        publishQueueWaiting()
     }
 }
 

@@ -17,6 +17,7 @@ internal fun canvasGet(url: String, headers: Map<String, String> = emptyMap()): 
     }.build()
     return runCatching {
         Http.client.newCall(request).execute().use { response ->
+            if (response.code == 429) CanvasHealth.failed()
             if (response.isSuccessful) response.body?.string() else null
         }
     }.getOrNull()

@@ -68,28 +68,6 @@ internal val QueueTracks.rows: List<QueueTrack>
 private val QueueTrack.selectionKey: String
     get() = uniqueEntryId?.let { "entry:$it" } ?: key
 
-private fun selectedQueueEntryIdentities(
-    selected: List<QueueTrack>,
-    timeline: List<Song>,
-): List<QueueEntryIdentity> {
-    val occurrenceByIndex = IntArray(timeline.size)
-    val occurrences = HashMap<Pair<String, String?>, Int>()
-    timeline.forEachIndexed { index, song ->
-        val key = song.videoId to song.queueEntryId
-        val occurrence = occurrences[key] ?: 0
-        occurrenceByIndex[index] = occurrence
-        occurrences[key] = occurrence + 1
-    }
-    return selected.map { track ->
-        val song = track.song
-        QueueEntryIdentity(
-            mediaId = song.videoId,
-            queueEntryId = song.queueEntryId,
-            occurrence = occurrenceByIndex[track.timelineIndex],
-        )
-    }
-}
-
 /** Owned by the player, not lazy rows, so scrolling never disposes the selection. */
 internal class QueueSelectionState {
     var active by mutableStateOf(false)
@@ -208,7 +186,7 @@ internal fun QueueSelectionBar(
                     run { onAction(songs, QueueBulkAction.PLAYLIST) }
                 }
                 BulkActionButton(Icons.Rounded.Delete, stringResource(Res.string.queue_selection_remove), enabled) {
-                    val identities = selectedQueueEntryIdentities(selected, timeline)
+                    val identities = queueEntryIdentities(timeline, selected.map { it.timelineIndex })
                     run { onRemoveSelected(identities) }
                 }
                 BulkActionButton(BitChordIcons.Download, stringResource(Res.string.queue_download), enabled) {

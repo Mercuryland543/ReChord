@@ -66,6 +66,7 @@ import com.music.bitchord.playback.toMediaItem
 import com.music.bitchord.playback.toSong
 import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.SearchSource
+import com.music.bitchord.ui.components.AddTracksRequest
 import com.music.bitchord.ui.components.BrowseTarget
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.player.MusicVideoEngine
@@ -414,6 +415,36 @@ internal class AppPlaybackActions(
         }
     }
 
+    /** The Mix behind an artist page's radio button: them, and artists around them. */
+    fun startArtistRadio(page: DetailPage) {
+        val target = page.radio ?: return
+        if (controller == null || refusedByHost()) return
+        val request = ++shell.playRequestGeneration
+        scope.launch {
+            val songs = YtMusicRepository.watchQueue(target).getOrNull().orEmpty()
+            if (request != shell.playRequestGeneration) return@launch
+            val activeController = controller ?: return@launch
+            if (songs.isEmpty()) {
+                Toast.makeText(context, R.string.couldnt_load_tracks, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val station = songs.map {
+                it.copy(
+                    radioName = page.title,
+                    playbackSource = page.title,
+                    playbackSourceType = PlaybackSourceType.BROWSE,
+                    playbackSourceId = page.browseId,
+                )
+            }
+            QueueShuffle.disableForNextQueue(resetsShuffle = true)
+            shell.activeRadioSeed = null
+            activeController.beginRadioQueue()
+            activeController.playSongs(station, 0)
+            activeController.commitRadioQueue()
+            Toast.makeText(context, context.getString(R.string.radio_started, page.title), Toast.LENGTH_SHORT).show()
+        }
+    }
+
     fun openTopPick(pick: TopPick, label: String) {
         val browseId = pick.browseId
         if (pick.kind == TopPickKind.LATEST_RELEASE && browseId != null) {
@@ -619,6 +650,24 @@ internal class AppPlaybackActions(
 
     fun addSongsToQueue(songs: List<Song>) = queueSongs(songs, false)
     fun playSongsNext(songs: List<Song>) = queueSongs(songs, true)
+
+    fun launchAddTracks(request: AddTracksRequest, count: Int, next: Boolean, localOnly: Boolean) {
+        scope.launch {
+            val found = try {
+                songsFor(request, player.song, player.queue, count, localOnly)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                TrackLog.w("Player", "add tracks failed: ${error.message}")
+                emptyList()
+            }
+            if (found.isEmpty()) {
+                shell.showQueueNotice(context.getString(R.string.add_tracks_none_found))
+            } else {
+                queueSongs(found, next)
+            }
+        }
+    }
 
     fun onBrowseLongPress(item: ShelfItem) {
         val id = item.browseId
