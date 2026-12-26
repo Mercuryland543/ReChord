@@ -129,7 +129,9 @@ android {
         create("dev") {
             dimension = "env"
             applicationId = "com.rechord.preview"
-            resValue("string", "app_name", "ReChord Preview")
+            // The name comes from renameAppStrings below, the icon from src/dev/res.
+            // A personal build is updated by hand: no prefix, no update offers.
+            buildConfigField("String", "UPDATE_APK_PREFIX", "\"\"")
         }
         create("prod") {
             dimension = "env"
@@ -666,6 +668,54 @@ abstract class BundleWearApk : DefaultTask() {
         }
         out.resolve("BitChordWear.sha256").writeText(digest.digest().joinToString("") { "%02x".format(it) })
     }
+}
+
+/**
+ * This fork's build is called Andy's Music. Rather than editing every catalog,
+ * which would conflict on each ReChord sync, the dev build overlays a copy of
+ * the strings that say "ReChord" with the name swapped. Folder paths such as
+ * Music/ReChord are real locations and stay, as does ReChord's own server.
+ */
+abstract class RenameAppStrings : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val catalogs: ConfigurableFileCollection
+
+    @get:Input
+    abstract val appName: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun rename() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        val entry = Regex("""<string name="([^"]+)"[^>]*>.*?</string>""", RegexOption.DOT_MATCHES_ALL)
+        val name = Regex("""(?<!/)ReChord""")
+        val escaped = Regex.escapeReplacement(appName.get().replace("'", "\\'"))
+        catalogs.files.forEach { file ->
+            val renamed = entry.findAll(file.readText())
+                .filter { name.containsMatchIn(it.value) }
+                .filterNot { it.groupValues[1].startsWith("listen_together_official_server") }
+                .map { "    " + it.value.replace(name, escaped) }
+                .toList()
+            if (renamed.isEmpty()) return@forEach
+            val target = out.resolve("${file.parentFile.name}/strings.xml")
+            target.parentFile.mkdirs()
+            target.writeText(renamed.joinToString("\n", "<resources>\n", "\n</resources>\n"))
+        }
+    }
+}
+
+androidComponents.onVariants(androidComponents.selector().withFlavor("env" to "dev")) { variant ->
+    val rename = tasks.register<RenameAppStrings>(
+        "renameAppStrings${variant.name.replaceFirstChar { it.uppercase() }}",
+    ) {
+        catalogs.from(fileTree("src/main/res") { include("values*/strings.xml") })
+        appName.set("Andy's Music")
+    }
+    variant.sources.res?.addGeneratedSourceDirectory(rename, RenameAppStrings::outputDir)
 }
 
 if (bundleWear) {

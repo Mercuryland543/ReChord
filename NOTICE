@@ -6,6 +6,17 @@ third-party components included or adapted in ReChord's source tree, in
 accordance with GNU GPL-3.0 sections 4, 5, and 13 and each component's license.
 
 ================================================================================
+ReChord — GNU GPL-3.0 (Direct Upstream of Andy's Music)
+================================================================================
+Source:    https://github.com/dabestakoh/ReChord
+Copyright: Copyright (C) @dabestakoh and ReChord contributors
+License:   GNU General Public License v3.0 (GPL-3.0)
+
+This repository builds "Andy's Music", a personal modified version of ReChord
+1.32.5, modified in December 2026 by @Mercuryland543 under the same license.
+It is not an official ReChord release. Its name and icon are its own.
+
+================================================================================
 BitChord — GNU GPL-3.0 (Code Foundation)
 ================================================================================
 Source:    https://github.com/kushagrasinghx/BitChord

@@ -313,6 +313,7 @@ private const val NOTICE_URL = "$REPO_URL/blob/main/NOTICE"
 internal fun SettingsColophon(version: String, onOpenCredits: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     val creditsLabel = stringResource(R.string.credits)
+    val appName = stringResource(R.string.app_name)
     val linkStyles = TextLinkStyles(
         style = SpanStyle(
             color = MaterialTheme.colorScheme.primary,
@@ -327,7 +328,7 @@ internal fun SettingsColophon(version: String, onOpenCredits: () -> Unit) {
     Text(
         text = buildAnnotatedString {
             val build = com.music.bitchord.BuildConfig.BUILD_NUMBER
-            append("ReChord $version${if (build.isEmpty()) "" else " (b$build)"}  ·  ")
+            append("$appName $version${if (build.isEmpty()) "" else " (b$build)"}  ·  ")
             withLink(LinkAnnotation.Url(REPO_URL, linkStyles, safeOpen)) { append("GitHub") }
             append("  ·  ")
             withLink(LinkAnnotation.Url(LICENSE_URL, linkStyles, safeOpen)) { append("GPL-3.0") }

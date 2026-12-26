@@ -153,11 +153,12 @@ private fun layoutCard(
         val brand = type.heading(46f, 0xE6FFFFFF.toInt()).apply {
             textAlign = Paint.Align.RIGHT
         }
-        canvas.drawText(BRAND, CARD_W - CARD_MARGIN, HEADER_BASELINE, brand)
+        val appName = context.getString(R.string.app_name)
+        canvas.drawText(appName, CARD_W - CARD_MARGIN, HEADER_BASELINE, brand)
         drawLogo(
             canvas,
             context,
-            CARD_W - CARD_MARGIN - brand.measureText(BRAND) - LOGO_GAP,
+            CARD_W - CARD_MARGIN - brand.measureText(appName) - LOGO_GAP,
             HEADER_BASELINE,
         )
     }
@@ -264,7 +265,7 @@ private fun layoutStory(
             mark.draw(canvas)
             brandX += markW + 8f
         }
-        canvas.drawText(BRAND, brandX, baseline, brand)
+        canvas.drawText(context.getString(R.string.app_name), brandX, baseline, brand)
     }
     return CardLayout(bitmap.width, bitmap.height, bitmap, place(plan, x, top + STORY_PAD))
 }
@@ -680,7 +681,6 @@ private const val CARD_MARGIN = 72f
 private const val CARD_CONTENT_W = CARD_W - CARD_MARGIN * 2
 
 private const val LOGO_GAP = 20f
-private const val BRAND = "ReChord"
 
 /** Baseline of the mark at the top right, and just under it where the gap starts. */
 private const val HEADER_BASELINE = 132f
