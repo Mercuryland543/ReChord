@@ -2277,4 +2277,9 @@
     <string name="home_mix_random">มิกซ์สุ่ม</string>
     <string name="home_queue_untitled">คิว</string>
     <string name="home_resume_queue">เล่นคิวต่อ</string>
+    <string name="home_customize">ปรับแต่งหน้าแรก</string>
+    <string name="home_customize_sections">ส่วนของหน้าแรก</string>
+    <string name="home_customize_tabs">แถบล่าง</string>
+    <string name="home_customize_sections_note">ปิดส่วนที่ไม่ต้องการดู แล้วลากเพื่อเปลี่ยนลำดับ</string>
+    <string name="home_customize_tabs_note">หน้าแรกและค้นหาจะแสดงเสมอ และค้นหาจะอยู่ท้ายสุด</string>
 </resources>

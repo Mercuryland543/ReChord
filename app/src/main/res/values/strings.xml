@@ -2185,4 +2185,9 @@
     <string name="home_mix_random">Random mix</string>
     <string name="home_queue_untitled">Queue</string>
     <string name="home_resume_queue">Resume queue</string>
+    <string name="home_customize">Customize Home</string>
+    <string name="home_customize_sections">Home sections</string>
+    <string name="home_customize_tabs">Bottom bar</string>
+    <string name="home_customize_sections_note">Turn off what you don\'t want to see, and drag to change the order.</string>
+    <string name="home_customize_tabs_note">Home and Search are always shown, and Search stays at the end.</string>
 </resources>

@@ -53,6 +53,9 @@ sealed interface AppRoute {
         val index: Int = 0,
     ) : AppRoute
 
+    /** What Home and the bottom bar show, and in what order. */
+    data object CustomizeHome : AppRoute
+
     /** Find Your Mood's Show all: every mood and activity, as a grid. */
     data object Moods : AppRoute
 

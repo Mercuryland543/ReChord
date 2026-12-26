@@ -113,13 +113,11 @@ internal fun rememberAppShellLabels(
     val openedFile = stringResource(R.string.opened_file)
     val hostOnlyMessage = stringResource(R.string.listen_together_host_only_notice)
     val removedFromCacheMessage = stringResource(R.string.removed_from_cache)
-    val visibleTabIds = remember(localOnly) {
-        if (localOnly) listOf(TAB_HOME, TAB_LOCAL, TAB_LIBRARY, TAB_SEARCH)
-        else listOf(TAB_HOME, TAB_LIBRARY, TAB_LOCAL, TAB_SEARCH)
-    }
+    val arrangement by AppSettings.tabArrangement.collectAsStateWithLifecycle()
+    val visibleTabIds = remember(localOnly, arrangement, selectedTab) { bottomTabIds(arrangement, localOnly, selectedTab) }
     val selectedBarIndex = visibleTabIds.indexOf(selectedTab).coerceAtLeast(0)
-    val tabs = remember(localOnly, home, library, localMusic, search) {
-        buildBottomTabs(localOnly, home, library, localMusic, search)
+    val tabs = remember(visibleTabIds, home, library, localMusic, search) {
+        buildBottomTabs(visibleTabIds, home, library, localMusic, search)
     }
     return AppShellLabels(
         home = home,

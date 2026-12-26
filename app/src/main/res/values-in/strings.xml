@@ -2271,4 +2271,9 @@
     <string name="home_mix_random">Mix acak</string>
     <string name="home_queue_untitled">Antrean</string>
     <string name="home_resume_queue">Lanjutkan antrean</string>
+    <string name="home_customize">Sesuaikan Beranda</string>
+    <string name="home_customize_sections">Bagian beranda</string>
+    <string name="home_customize_tabs">Bilah bawah</string>
+    <string name="home_customize_sections_note">Nonaktifkan yang tidak ingin Anda lihat, lalu seret untuk mengubah urutan.</string>
+    <string name="home_customize_tabs_note">Beranda dan Cari selalu ditampilkan, dan Cari tetap di akhir.</string>
 </resources>

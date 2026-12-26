@@ -2307,4 +2307,9 @@
     <string name="home_mix_random">रैंडम मिक्स</string>
     <string name="home_queue_untitled">कतार</string>
     <string name="home_resume_queue">कतार फिर शुरू करें</string>
+    <string name="home_customize">होम कस्टमाइज़ करें</string>
+    <string name="home_customize_sections">होम सेक्शन</string>
+    <string name="home_customize_tabs">निचला बार</string>
+    <string name="home_customize_sections_note">जो नहीं देखना चाहते उसे बंद करें, और क्रम बदलने के लिए खींचें।</string>
+    <string name="home_customize_tabs_note">होम और खोजें हमेशा दिखाए जाते हैं, और खोजें अंत में रहती है।</string>
 </resources>

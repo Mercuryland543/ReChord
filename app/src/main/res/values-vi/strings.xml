@@ -2211,4 +2211,9 @@
     <string name="home_mix_random">Mix ngẫu nhiên</string>
     <string name="home_queue_untitled">Hàng đợi</string>
     <string name="home_resume_queue">Tiếp tục hàng đợi</string>
+    <string name="home_customize">Tùy chỉnh Trang chủ</string>
+    <string name="home_customize_sections">Mục trên Trang chủ</string>
+    <string name="home_customize_tabs">Thanh dưới cùng</string>
+    <string name="home_customize_sections_note">Tắt những mục bạn không muốn thấy và kéo để thay đổi thứ tự.</string>
+    <string name="home_customize_tabs_note">Trang chủ và Tìm kiếm luôn hiển thị, Tìm kiếm luôn ở cuối.</string>
 </resources>

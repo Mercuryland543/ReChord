@@ -2282,4 +2282,9 @@
     <string name="home_mix_random">Mezcla al azar</string>
     <string name="home_queue_untitled">Cola</string>
     <string name="home_resume_queue">Continuar la cola</string>
+    <string name="home_customize">Personalizar inicio</string>
+    <string name="home_customize_sections">Secciones del inicio</string>
+    <string name="home_customize_tabs">Barra inferior</string>
+    <string name="home_customize_sections_note">Apaga lo que no quieras ver y arrastra para cambiar el orden.</string>
+    <string name="home_customize_tabs_note">El inicio y la búsqueda siempre están visibles, y la búsqueda se queda al final.</string>
 </resources>

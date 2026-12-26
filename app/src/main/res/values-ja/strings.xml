@@ -2272,4 +2272,9 @@
     <string name="home_mix_random">ランダムミックス</string>
     <string name="home_queue_untitled">キュー</string>
     <string name="home_resume_queue">キューを再開</string>
+    <string name="home_customize">ホームをカスタマイズ</string>
+    <string name="home_customize_sections">ホームのセクション</string>
+    <string name="home_customize_tabs">下部バー</string>
+    <string name="home_customize_sections_note">見たくないものはオフにし、ドラッグして順番を変更できます。</string>
+    <string name="home_customize_tabs_note">ホームと検索は常に表示され、検索は最後に表示されます。</string>
 </resources>

@@ -2312,4 +2312,9 @@
     <string name="home_mix_random">Mix aleatório</string>
     <string name="home_queue_untitled">Fila</string>
     <string name="home_resume_queue">Retomar a fila</string>
+    <string name="home_customize">Personalizar início</string>
+    <string name="home_customize_sections">Seções do início</string>
+    <string name="home_customize_tabs">Barra inferior</string>
+    <string name="home_customize_sections_note">Desative o que não quer ver e arraste para mudar a ordem.</string>
+    <string name="home_customize_tabs_note">Início e Pesquisar estão sempre visíveis, e Pesquisar fica no final.</string>
 </resources>

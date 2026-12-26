@@ -270,6 +270,7 @@ private fun resolveTopBarTitle(
     is AppRoute.LibraryShowAll -> route.shelf.title
     is AppRoute.ArtistShelf -> route.shelf.title
     is AppRoute.HomeSongs -> route.title.ifBlank { stringResource(R.string.home_queue_untitled) }
+    AppRoute.CustomizeHome -> stringResource(R.string.home_customize)
     AppRoute.Moods -> stringResource(R.string.find_your_mood)
     AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
     AppRoute.Sources -> stringResource(R.string.sources)
@@ -845,26 +846,20 @@ internal fun BoxScope.AppBottomChromeBars(
     }
 }
 
+/** The bar's tabs for [ids], which [bottomTabIds] put in order. */
 internal fun buildBottomTabs(
-    localOnly: Boolean,
+    ids: List<Int>,
     homeLabel: String,
     libraryLabel: String,
     localMusicLabel: String,
     searchLabel: String,
-): List<BottomTab> = if (localOnly) {
-    listOf(
-        BottomTab(homeLabel, BitChordIcons.Home),
-        BottomTab(localMusicLabel, Icons.Rounded.LibraryMusic),
-        BottomTab(libraryLabel, BitChordIcons.TabLibrary),
-        BottomTab(searchLabel, BitChordIcons.TabSearch),
-    )
-} else {
-    listOf(
-        BottomTab(homeLabel, BitChordIcons.Home),
-        BottomTab(libraryLabel, BitChordIcons.TabLibrary),
-        BottomTab(localMusicLabel, Icons.Rounded.LibraryMusic),
-        BottomTab(searchLabel, BitChordIcons.TabSearch),
-    )
+): List<BottomTab> = ids.map { id ->
+    when (id) {
+        TAB_HOME -> BottomTab(homeLabel, BitChordIcons.Home)
+        TAB_LIBRARY -> BottomTab(libraryLabel, BitChordIcons.TabLibrary)
+        TAB_LOCAL -> BottomTab(localMusicLabel, Icons.Rounded.LibraryMusic)
+        else -> BottomTab(searchLabel, BitChordIcons.TabSearch)
+    }
 }
 
 internal suspend fun LazyListState.scrollToTopEased() {

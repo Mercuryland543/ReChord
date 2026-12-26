@@ -3,13 +3,17 @@ package com.music.bitchord.ui.app
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -32,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
 import com.music.bitchord.data.LocalGroup
 import com.music.bitchord.data.LocalLibraryIndex
+import com.music.bitchord.data.OfflinePlaylists
 import com.music.bitchord.data.home.HomeMix
 import com.music.bitchord.data.home.HomeMixKind
 import com.music.bitchord.data.home.LibraryHome
@@ -39,11 +44,17 @@ import com.music.bitchord.data.home.LibraryHomeData
 import com.music.bitchord.data.home.LibraryHomeStore
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.model.BrowseType
+import com.music.bitchord.data.model.HomeSections
+import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.PlaybackSourceType
+import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UiState
+import com.music.bitchord.data.model.withoutVideos
 import com.music.bitchord.data.queue.RecentQueues
+import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.stats.ArtistFacts
+import com.music.bitchord.data.toGroup
 import com.music.bitchord.playback.PlayerReads
 import com.music.bitchord.playback.QueueSource
 import com.music.bitchord.ui.MainViewModel
@@ -51,6 +62,7 @@ import com.music.bitchord.ui.components.BrowseTarget
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.PillSegmentedControl
+import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.screens.HistoryScreen
 import com.music.bitchord.ui.screens.LibraryHomeActions
@@ -65,18 +77,38 @@ import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
-/** Home's own switch, at the head of both of its pages: the device's music, or YouTube Music's feed. */
+/** The head of both of Home's pages: which of the two is showing, and the way to rearrange them. */
 @Composable
-internal fun HomeSourceSwitch(shell: AppShellState, modifier: Modifier = Modifier) {
-    PillSegmentedControl(
-        options = listOf(stringResource(R.string.home_my_music), stringResource(R.string.artwork_source_ytm)),
-        selectedIndex = if (shell.homeShowsLibrary) 0 else 1,
-        onSelect = { shell.homeShowsLibrary = it == 0 },
-        modifier = modifier
-            .padding(horizontal = PAGE_GUTTER)
-            .padding(top = 4.dp, bottom = 10.dp)
-            .widthIn(max = 480.dp),
-    )
+internal fun HomeHeader(
+    showsLibrary: Boolean,
+    onShowLibrary: (Boolean) -> Unit,
+    onCustomize: () -> Unit,
+    showSwitch: Boolean = true,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(start = PAGE_GUTTER, end = 8.dp),
+    ) {
+        if (showSwitch) {
+            PillSegmentedControl(
+                options = listOf(stringResource(R.string.home_my_music), stringResource(R.string.artwork_source_ytm)),
+                selectedIndex = if (showsLibrary) 0 else 1,
+                onSelect = { onShowLibrary(it == 0) },
+                modifier = Modifier.weight(1f, fill = false).widthIn(max = 480.dp),
+            )
+        } else {
+            // On its own the button still sits where it does beside the switch.
+            Spacer(Modifier.weight(1f))
+        }
+        IconButton(onClick = onCustomize) {
+            Icon(
+                imageVector = SfIcons.Sliders,
+                contentDescription = stringResource(R.string.home_customize),
+                tint = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+    }
 }
 
 /** Home as the device's own library — see [LibraryHomeStore] for where its shelves come from. */
@@ -89,22 +121,56 @@ internal fun LibraryHomeTab(
     localOnly: Boolean,
     listPadding: PaddingValues,
     replayYearBadge: ReplayYearBadge?,
+    localPlaylistItems: List<ShelfItem>,
 ) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { LibraryHomeStore.observe(context.applicationContext) }
     val data by LibraryHomeStore.data.collectAsStateWithLifecycle()
-    val titles = homeSectionTitles()
-    val rows = libraryHomeRows(data, titles)
+    val arrangement by AppSettings.homeArrangement.collectAsStateWithLifecycle()
+    val sections = remember(arrangement, localOnly) {
+        homeSections(arrangement, localOnly).filter { it.visible }.map { it.item }
+    }
+    val showsYouTube = LibraryHomeSection.YOUTUBE in sections
+    val devicePlaylists by OfflinePlaylists.playlists.collectAsStateWithLifecycle()
+    val playlists = remember(devicePlaylists) { devicePlaylists.filter { it.songs.isNotEmpty() }.map { it.toGroup() } }
+    val shelf = if (showsYouTube) youTubeShelf(viewModel) else null
     val year = replayYearBadge?.year ?: remember(data) { LocalDate.now().year }
+    val yearTitle = stringResource(R.string.replay_year_summary_title, year.toString())
+    val titles = homeSectionTitles(yearTitle)
+    val rows = libraryHomeRows(data, titles)?.let { built ->
+        val playlistRow = LibraryHomeRow(
+            LibraryHomeSection.PLAYLISTS,
+            titles.getValue(LibraryHomeSection.PLAYLISTS),
+            playlistCards(playlists) + remember(localPlaylistItems) { shelfCards(localPlaylistItems) },
+        )
+        val youTubeRow = LibraryHomeRow(
+            LibraryHomeSection.YOUTUBE,
+            titles.getValue(LibraryHomeSection.YOUTUBE),
+            remember(shelf) { shelfCards(shelf?.items.orEmpty()) },
+            showAll = true,
+        )
+        val bySection = (built + playlistRow + youTubeRow).associateBy { it.section }
+        sections.mapNotNull(bySection::get)
+    }
     val labels = LibraryHomeLabels(
-        yearTitle = stringResource(R.string.replay_year_summary_title, year.toString()),
+        yearTitle = yearTitle,
         yearSubtitle = stringResource(R.string.home_year_subtitle),
         playNext = stringResource(R.string.play_next),
         play = stringResource(R.string.play),
         showAll = stringResource(R.string.show_all),
     )
     val mixTitles = data?.mixes.orEmpty().map { it.title() }
-    val current by rememberUpdatedState(HomeActionInputs(data ?: LibraryHomeData(), titles, mixTitles, replayYearBadge))
+    val current by rememberUpdatedState(
+        HomeActionInputs(
+            data = data ?: LibraryHomeData(),
+            titles = titles,
+            mixTitles = mixTitles,
+            yearBadge = replayYearBadge,
+            devicePlaylists = playlists,
+            importedPlaylists = localPlaylistItems,
+            shelf = shelf,
+        ),
+    )
     val homeActions = remember(shell, viewModel, actions) { HomeActions(shell, viewModel, actions) { current } }
 
     LibraryHomeScreen(
@@ -115,9 +181,29 @@ internal fun LibraryHomeTab(
         contentPadding = listPadding,
         currentSong = player.song,
         isPlaying = player.isPlaying,
-        header = if (localOnly) null else ({ HomeSourceSwitch(shell) }),
-        empty = { LibraryHomeEmpty { shell.selectedTab = TAB_LOCAL } },
+        header = {
+            HomeHeader(
+                showsLibrary = true,
+                onShowLibrary = { shell.homeShowsLibrary = it },
+                onCustomize = { viewModel.navigator.push(AppRoute.CustomizeHome) },
+                showSwitch = showsYouTube,
+            )
+        },
+        empty = if (data?.isEmpty == true) ({ LibraryHomeEmpty { shell.selectedTab = TAB_LOCAL } }) else null,
     )
+}
+
+/** The YouTube Music feed's first shelf, under the same choices the feed itself follows. */
+@Composable
+private fun youTubeShelf(viewModel: MainViewModel): HomeShelf? {
+    val feed by viewModel.home.collectAsStateWithLifecycle()
+    val hideVideos by AppSettings.hideHomeVideos.collectAsStateWithLifecycle()
+    val overrides by AppSettings.homeSectionOverrides.collectAsStateWithLifecycle()
+    return remember(feed, hideVideos, overrides) {
+        val shelves = (feed as? UiState.Success)?.data.orEmpty()
+        HomeSections.arrange(if (hideVideos) shelves.withoutVideos() else shelves, overrides)
+            .firstOrNull { it.items.isNotEmpty() }
+    }
 }
 
 private class HomeActionInputs(
@@ -125,6 +211,9 @@ private class HomeActionInputs(
     val titles: Map<LibraryHomeSection, String>,
     val mixTitles: List<String>,
     val yearBadge: ReplayYearBadge?,
+    val devicePlaylists: List<LocalGroup>,
+    val importedPlaylists: List<ShelfItem>,
+    val shelf: HomeShelf?,
 )
 
 /** What the shelves' taps, holds and buttons do. */
@@ -143,13 +232,22 @@ private class HomeActions(
     private fun group(section: LibraryHomeSection, index: Int): LocalGroup? = when (section) {
         LibraryHomeSection.RECENT_ALBUMS -> inputs().data.recentAlbums.getOrNull(index)
         LibraryHomeSection.RECENT_ARTISTS -> inputs().data.recentArtists.getOrNull(index)
+        LibraryHomeSection.PLAYLISTS -> inputs().devicePlaylists.getOrNull(index)
         else -> inputs().data.addedAlbums.getOrNull(index)?.item
+    }
+
+    /** What a card stands for when it came as a shelf's item: YouTube Music's, and playlists brought in from elsewhere. */
+    private fun shelfItem(section: LibraryHomeSection, index: Int): ShelfItem? = when (section) {
+        LibraryHomeSection.YOUTUBE -> inputs().shelf?.items?.getOrNull(index)
+        LibraryHomeSection.PLAYLISTS -> inputs().importedPlaylists.getOrNull(index - inputs().devicePlaylists.size)
+        else -> null
     }
 
     private fun source(title: String) = QueueSource(title, PlaybackSourceType.HOME)
 
     override fun onOpen(section: LibraryHomeSection, index: Int) {
         val now = inputs()
+        shelfItem(section, index)?.let { openShelfItem(it); return }
         when (section) {
             LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS -> {
                 val songs = songs(section)
@@ -167,6 +265,7 @@ private class HomeActions(
 
     override fun onHold(section: LibraryHomeSection, index: Int) {
         val now = inputs()
+        shelfItem(section, index)?.let { actions.onShelfLongPress(it); return }
         when (section) {
             LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS ->
                 songs(section).getOrNull(index)?.let(shell::openSongMenu)
@@ -178,6 +277,7 @@ private class HomeActions(
 
     override fun onQuick(section: LibraryHomeSection, index: Int) {
         val now = inputs()
+        shelfItem(section, index)?.let { queueShelfItem(it); return }
         when (section) {
             LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS ->
                 songs(section).getOrNull(index)?.let(actions::playNext)
@@ -196,8 +296,36 @@ private class HomeActions(
         when (section) {
             LibraryHomeSection.RECENT_SONGS -> viewModel.openLocalCategory(LocalFolderTab.RECENTLY_PLAYED, title)
             LibraryHomeSection.ADDED_SONGS -> viewModel.openLocalCategory(LocalFolderTab.RECENTLY_ADDED, title)
+            LibraryHomeSection.YOUTUBE -> shell.homeShowsLibrary = false
             else -> Unit
         }
+    }
+
+    private fun openShelfItem(item: ShelfItem) {
+        val song = actions.shelfSong(item)
+        val browseId = item.browseId
+        when {
+            song != null -> actions.playRadio(song, source(inputs().shelf?.title.orEmpty()))
+            browseId != null -> viewModel.openDetail(
+                browseId = browseId,
+                title = item.title,
+                subtitle = item.subtitle,
+                thumbnailUrl = item.thumbnailUrl,
+            )
+        }
+    }
+
+    private fun queueShelfItem(item: ShelfItem) {
+        actions.shelfSong(item)?.let { actions.playNext(it); return }
+        val browseId = item.browseId ?: return
+        val target = BrowseTarget(
+            browseId = browseId,
+            title = item.title,
+            subtitle = item.subtitle,
+            thumbnailUrl = item.thumbnailUrl,
+            type = MainViewModel.browseTypeOf(browseId),
+        )
+        actions.withBrowseSongs(target, actions::playSongsNext)
     }
 
     /** The year's story while it is out, the running Replay for the rest of the year. */
@@ -230,7 +358,8 @@ private class HomeActions(
 }
 
 @Composable
-private fun homeSectionTitles(): Map<LibraryHomeSection, String> = mapOf(
+internal fun homeSectionTitles(yearTitle: String): Map<LibraryHomeSection, String> = mapOf(
+    LibraryHomeSection.YEAR to yearTitle,
     LibraryHomeSection.MIXES to stringResource(R.string.home_mixes),
     LibraryHomeSection.RECENT_SONGS to stringResource(R.string.home_recently_listened),
     LibraryHomeSection.QUEUES to stringResource(R.string.home_recent_queues),
@@ -238,6 +367,8 @@ private fun homeSectionTitles(): Map<LibraryHomeSection, String> = mapOf(
     LibraryHomeSection.RECENT_ALBUMS to stringResource(R.string.home_recent_albums),
     LibraryHomeSection.RECENT_ARTISTS to stringResource(R.string.home_recent_artists),
     LibraryHomeSection.ADDED_ALBUMS to stringResource(R.string.home_added_albums),
+    LibraryHomeSection.PLAYLISTS to stringResource(R.string.playlists),
+    LibraryHomeSection.YOUTUBE to stringResource(R.string.artwork_source_ytm),
 )
 
 @Composable
@@ -288,6 +419,7 @@ private fun libraryHomeRows(
         fun row(section: LibraryHomeSection, cards: List<LibraryHomeCard>, showAll: Boolean = false) =
             LibraryHomeRow(section, titles.getValue(section), cards, showAll)
         listOf(
+            row(LibraryHomeSection.YEAR, emptyList()),
             row(LibraryHomeSection.MIXES, mixCards(data.mixes, mixTitles)),
             row(LibraryHomeSection.RECENT_SONGS, data.recentSongs.map { songCard(it.item, it.at) }, showAll = true),
             row(
@@ -315,6 +447,32 @@ private fun libraryHomeRows(
             row(LibraryHomeSection.ADDED_ALBUMS, data.addedAlbums.map { albumCard(it.item, it.at) }),
         )
     }
+}
+
+/** The device's own playlists, each under its cover or a collage of its songs'. */
+@Composable
+private fun playlistCards(playlists: List<LocalGroup>): List<LibraryHomeCard> {
+    val resources = LocalContext.current.resources
+    return remember(playlists, resources) {
+        playlists.map { playlist ->
+            LibraryHomeCard(
+                id = playlist.browseId,
+                title = playlist.title,
+                subtitle = resources.getQuantityString(R.plurals.song_count_plural, playlist.songs.size, playlist.songs.size),
+                artwork = playlist.thumbnailUrl?.let(::listOf) ?: queueCovers(playlist.songs, 0),
+            )
+        }
+    }
+}
+
+private fun shelfCards(items: List<ShelfItem>): List<LibraryHomeCard> = items.map { item ->
+    LibraryHomeCard(
+        id = item.videoId ?: item.browseId ?: item.title,
+        title = item.title,
+        subtitle = item.subtitle,
+        artwork = listOf(item.thumbnailUrl),
+        songId = item.videoId,
+    )
 }
 
 /** Each mix under a cover of its own, as far as they go round. */

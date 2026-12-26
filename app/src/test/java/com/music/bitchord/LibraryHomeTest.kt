@@ -88,7 +88,7 @@ class LibraryHomeTest {
 
     @Test
     fun `recent albums and artists follow the songs, each once`() {
-        val duet = song(99, artist = "Lead & Guest", album = "Duets")
+        val duet = song(99, artist = "Lead feat. Guest", album = "Duets")
         val songs = library + duet + song(100, artist = "Guest", album = "Solo")
         val albums = LibraryHome.albumIndex(LocalGroups.albumsOf("local:all", songs, emptyList()))
         val artists = LibraryHome.artistIndex(songs, LocalGroups.artistsOf("local:all", songs))

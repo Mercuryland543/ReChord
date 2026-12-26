@@ -429,6 +429,10 @@ private fun AppRoutePage(
                 contentPadding = listPadding,
             )
         }
+        pageRoute == AppRoute.CustomizeHome -> CustomizeHomePage(
+            listPadding = listPadding,
+            onYouTubeHidden = { shell.homeShowsLibrary = true },
+        )
         pageRoute == AppRoute.Moods -> MoodGridPage(
             gridState = shell.moodsGridState,
             onClick = actions::playMood,
@@ -868,6 +872,7 @@ private fun AppTabPage(
             localOnly = localOnly,
             listPadding = listPadding,
             replayYearBadge = replayYearBadge,
+            localPlaylistItems = localPlaylistItems,
         ) else HomeTabContent(
             shell = shell,
             viewModel = viewModel,
@@ -1007,7 +1012,13 @@ private fun HomeTabContent(
         },
         artworkMotion = artworkMotion,
         replayYear = replayYearBadge,
-        header = { HomeSourceSwitch(shell) },
+        header = {
+            HomeHeader(
+                showsLibrary = false,
+                onShowLibrary = { shell.homeShowsLibrary = it },
+                onCustomize = { navigator.push(AppRoute.CustomizeHome) },
+            )
+        },
         onTopPickLongPress = { pick ->
             handleTopPickLongPress(pick, player.song, shell::openSongMenu, shell::openBrowseMenu)
         },

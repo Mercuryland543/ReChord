@@ -36,7 +36,12 @@ data class LibraryHomeData(
     val recentAlbums: List<LocalGroup> = emptyList(),
     val recentArtists: List<LocalGroup> = emptyList(),
     val addedAlbums: List<Dated<LocalGroup>> = emptyList(),
-)
+) {
+    /** No music on the device to make a Home from, rather than none played yet. */
+    val isEmpty: Boolean
+        get() = mixes.isEmpty() && recentSongs.isEmpty() && queues.isEmpty() && addedSongs.isEmpty() &&
+            recentAlbums.isEmpty() && recentArtists.isEmpty() && addedAlbums.isEmpty()
+}
 
 /** Builds Home's sections out of the device's own library. Pure, so each rule can be tested without a device. */
 internal object LibraryHome {

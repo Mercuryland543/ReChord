@@ -2315,4 +2315,9 @@
     <string name="home_mix_random">מיקס אקראי</string>
     <string name="home_queue_untitled">תור</string>
     <string name="home_resume_queue">המשך התור</string>
+    <string name="home_customize">התאמה אישית של הבית</string>
+    <string name="home_customize_sections">קטעי הבית</string>
+    <string name="home_customize_tabs">סרגל תחתון</string>
+    <string name="home_customize_sections_note">כבה את מה שלא רוצים לראות, וגרור כדי לשנות את הסדר.</string>
+    <string name="home_customize_tabs_note">הבית והחיפוש תמיד מוצגים, והחיפוש נשאר בסוף.</string>
 </resources>

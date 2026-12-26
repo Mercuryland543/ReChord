@@ -2271,4 +2271,9 @@
     <string name="home_mix_random">随机混音</string>
     <string name="home_queue_untitled">队列</string>
     <string name="home_resume_queue">继续队列</string>
+    <string name="home_customize">自定义首页</string>
+    <string name="home_customize_sections">首页板块</string>
+    <string name="home_customize_tabs">底部栏</string>
+    <string name="home_customize_sections_note">关闭不想看到的内容，并拖动以更改顺序。</string>
+    <string name="home_customize_tabs_note">首页和搜索始终显示，搜索保持在最后。</string>
 </resources>

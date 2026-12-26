@@ -30,10 +30,11 @@ import androidx.compose.material.icons.rounded.AutoAwesomeMosaic
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.FiberNew
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RecentActors
+import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -80,12 +81,16 @@ data class LibraryHomeCard(
     val songId: String? = null,
 )
 
-enum class LibraryHomeSection { MIXES, RECENT_SONGS, QUEUES, ADDED_SONGS, RECENT_ALBUMS, RECENT_ARTISTS, ADDED_ALBUMS }
+/** In the order they are shown until the listener chooses another. Saved by name, so a name is for good. */
+enum class LibraryHomeSection {
+    YEAR, MIXES, RECENT_SONGS, QUEUES, ADDED_SONGS, RECENT_ALBUMS, RECENT_ARTISTS, ADDED_ALBUMS, PLAYLISTS, YOUTUBE
+}
 
 @Immutable
 data class LibraryHomeRow(
     val section: LibraryHomeSection,
     val title: String,
+    /** Empty leaves the row out, except for [LibraryHomeSection.YEAR], which is a card of its own. */
     val cards: List<LibraryHomeCard>,
     val showAll: Boolean = false,
 )
@@ -116,7 +121,7 @@ interface LibraryHomeActions {
  */
 @Composable
 fun LibraryHomeScreen(
-    /** Null while the library is still being read. */
+    /** What to show, in order. Null while the library is still being read. */
     rows: List<LibraryHomeRow>?,
     labels: LibraryHomeLabels,
     actions: LibraryHomeActions,
@@ -125,21 +130,21 @@ fun LibraryHomeScreen(
     modifier: Modifier = Modifier,
     currentSong: Song? = null,
     isPlaying: Boolean = false,
-    /** The switch to the YouTube Music feed, where there is one. */
+    /** The switch to the YouTube Music feed, and the way to rearrange the page. */
     header: (@Composable () -> Unit)? = null,
-    /** Shown in place of the shelves when the device has no music to fill them. */
+    /** Shown above the shelves while the device has no music to fill them. */
     empty: (@Composable () -> Unit)? = null,
 ) {
     LazyColumn(state = listState, modifier = modifier.fillMaxSize(), contentPadding = contentPadding) {
         // Always there, so the top bar's fade has a first item to measure.
         item(key = "library-home-header") { Column { header?.invoke(); Spacer(Modifier.height(4.dp)) } }
-        if (rows != null && rows.all { it.cards.isEmpty() }) {
-            item(key = "library-home-empty") { empty?.invoke() }
-            return@LazyColumn
-        }
-        item(key = "library-home-year") { YearCard(labels, actions::onYear) }
-        rows.orEmpty().filter { it.cards.isNotEmpty() }.forEach { row ->
-            libraryHomeRow(row, labels, actions, currentSong, isPlaying)
+        if (empty != null) item(key = "library-home-empty") { empty() }
+        rows.orEmpty().forEach { row ->
+            if (row.section == LibraryHomeSection.YEAR) {
+                item(key = "library-home-year") { YearCard(labels, actions::onYear) }
+            } else if (row.cards.isNotEmpty()) {
+                libraryHomeRow(row, labels, actions, currentSong, isPlaying)
+            }
         }
     }
 }
@@ -189,15 +194,18 @@ private fun LazyListScope.libraryHomeRow(
     }
 }
 
-private val LibraryHomeSection.icon: ImageVector
+val LibraryHomeSection.icon: ImageVector
     get() = when (this) {
+        LibraryHomeSection.YEAR -> Icons.Rounded.AutoAwesome
         LibraryHomeSection.MIXES -> Icons.Rounded.AutoAwesomeMosaic
         LibraryHomeSection.RECENT_SONGS -> Icons.Rounded.History
         LibraryHomeSection.QUEUES -> Icons.AutoMirrored.Rounded.QueueMusic
         LibraryHomeSection.ADDED_SONGS -> Icons.Rounded.LibraryAdd
         LibraryHomeSection.RECENT_ALBUMS -> Icons.Rounded.Album
         LibraryHomeSection.RECENT_ARTISTS -> Icons.Rounded.RecentActors
-        LibraryHomeSection.ADDED_ALBUMS -> Icons.Rounded.NewReleases
+        LibraryHomeSection.ADDED_ALBUMS -> Icons.Rounded.FiberNew
+        LibraryHomeSection.PLAYLISTS -> Icons.AutoMirrored.Rounded.PlaylistPlay
+        LibraryHomeSection.YOUTUBE -> Icons.Rounded.SmartDisplay
     }
 
 /** The year in review's way in, at the top of the page all year round. */

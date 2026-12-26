@@ -2365,4 +2365,9 @@
     <string name="home_mix_random">Случайный микс</string>
     <string name="home_queue_untitled">Очередь</string>
     <string name="home_resume_queue">Продолжить очередь</string>
+    <string name="home_customize">Настроить главную</string>
+    <string name="home_customize_sections">Разделы главной</string>
+    <string name="home_customize_tabs">Нижняя панель</string>
+    <string name="home_customize_sections_note">Отключите то, что не хотите видеть, и перетащите, чтобы изменить порядок.</string>
+    <string name="home_customize_tabs_note">Главная и Поиск всегда на виду, а Поиск остаётся в конце.</string>
 </resources>

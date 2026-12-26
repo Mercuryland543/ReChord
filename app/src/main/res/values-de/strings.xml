@@ -2307,4 +2307,9 @@
     <string name="home_mix_random">Zufallsmix</string>
     <string name="home_queue_untitled">Warteschlange</string>
     <string name="home_resume_queue">Warteschlange fortsetzen</string>
+    <string name="home_customize">Startseite anpassen</string>
+    <string name="home_customize_sections">Startseiten-Bereiche</string>
+    <string name="home_customize_tabs">Untere Leiste</string>
+    <string name="home_customize_sections_note">Schalte aus, was du nicht sehen möchtest, und zieh, um die Reihenfolge zu ändern.</string>
+    <string name="home_customize_tabs_note">Start und Suche werden immer angezeigt, die Suche bleibt am Ende.</string>
 </resources>

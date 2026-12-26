@@ -2246,4 +2246,9 @@
     <string name="home_mix_random">Mix casuale</string>
     <string name="home_queue_untitled">Coda</string>
     <string name="home_resume_queue">Riprendi la coda</string>
+    <string name="home_customize">Personalizza Home</string>
+    <string name="home_customize_sections">Sezioni della Home</string>
+    <string name="home_customize_tabs">Barra inferiore</string>
+    <string name="home_customize_sections_note">Disattiva ciò che non vuoi vedere e trascina per cambiare l\'ordine.</string>
+    <string name="home_customize_tabs_note">Home e Cerca sono sempre visibili, e Cerca resta alla fine.</string>
 </resources>

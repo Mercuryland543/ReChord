@@ -2371,4 +2371,9 @@
     <string name="home_mix_random">Miks losowy</string>
     <string name="home_queue_untitled">Kolejka</string>
     <string name="home_resume_queue">Wznów kolejkę</string>
+    <string name="home_customize">Dostosuj stronę główną</string>
+    <string name="home_customize_sections">Sekcje strony głównej</string>
+    <string name="home_customize_tabs">Dolny pasek</string>
+    <string name="home_customize_sections_note">Wyłącz to, czego nie chcesz widzieć, i przeciągnij, aby zmienić kolejność.</string>
+    <string name="home_customize_tabs_note">Strona główna i Szukaj są zawsze widoczne, a Szukaj pozostaje na końcu.</string>
 </resources>

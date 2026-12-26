@@ -2264,4 +2264,9 @@
     <string name="home_mix_random">Rastgele karışım</string>
     <string name="home_queue_untitled">Kuyruk</string>
     <string name="home_resume_queue">Kuyruğa devam et</string>
+    <string name="home_customize">Ana sayfayı özelleştir</string>
+    <string name="home_customize_sections">Ana sayfa bölümleri</string>
+    <string name="home_customize_tabs">Alt çubuk</string>
+    <string name="home_customize_sections_note">Görmek istemediklerinizi kapatın ve sırasını değiştirmek için sürükleyin.</string>
+    <string name="home_customize_tabs_note">Ana sayfa ve Ara her zaman gösterilir, Ara en sonda kalır.</string>
 </resources>

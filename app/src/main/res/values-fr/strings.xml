@@ -2308,4 +2308,9 @@
     <string name="home_mix_random">Mix aléatoire</string>
     <string name="home_queue_untitled">File d\'attente</string>
     <string name="home_resume_queue">Reprendre la file d\'attente</string>
+    <string name="home_customize">Personnaliser l\'accueil</string>
+    <string name="home_customize_sections">Sections de l\'accueil</string>
+    <string name="home_customize_tabs">Barre inférieure</string>
+    <string name="home_customize_sections_note">Désactivez ce que vous ne voulez pas voir et faites glisser pour changer l\'ordre.</string>
+    <string name="home_customize_tabs_note">Accueil et Rechercher sont toujours affichés, et Rechercher reste à la fin.</string>
 </resources>

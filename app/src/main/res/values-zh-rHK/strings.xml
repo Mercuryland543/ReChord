@@ -2266,4 +2266,9 @@
     <string name="home_mix_random">隨機混音</string>
     <string name="home_queue_untitled">佇列</string>
     <string name="home_resume_queue">繼續佇列</string>
+    <string name="home_customize">自訂首頁</string>
+    <string name="home_customize_sections">首頁版面</string>
+    <string name="home_customize_tabs">底部欄</string>
+    <string name="home_customize_sections_note">關閉不想看到的項目，並拖曳以更改順序。</string>
+    <string name="home_customize_tabs_note">首頁和搜尋會一直顯示，搜尋會保持在最後。</string>
 </resources>
