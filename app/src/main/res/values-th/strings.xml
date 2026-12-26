@@ -2232,4 +2232,32 @@
     <plurals name="repeat_more_times">
         <item quantity="other">เล่นซ้ำอีก %1$d ครั้ง</item>
     </plurals>
+    <string name="saved_animated_covers">ปกเคลื่อนไหวที่บันทึกไว้</string>
+    <string name="saved_animated_covers_subtitle">บันทึกแล้ว %1$d รายการ · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">ลบปกเคลื่อนไหวทั้งหมดที่บันทึกไว้ในอุปกรณ์นี้ไหม ระบบจะบันทึกอีกครั้งเมื่อคุณฟัง ตราบใดที่แหล่งที่มายังมีอยู่</string>
+    <string name="animated_covers">ปกเคลื่อนไหว</string>
+    <string name="covers_library_search">ค้นหาปกให้คลังเพลงของฉัน</string>
+    <string name="covers_library_search_subtitle">ชั่วโมงละไม่กี่อัลบั้ม สูงสุด %1$d ต่อวัน</string>
+    <string name="covers_search_now">ค้นหาเลย</string>
+    <string name="covers_space_limit">ขีดจำกัดพื้นที่</string>
+    <string name="covers_your_library">คลังเพลงของคุณ</string>
+    <string name="covers_songs">เพลงที่มีปกเคลื่อนไหว</string>
+    <string name="covers_albums">อัลบั้มที่มีปกเคลื่อนไหว</string>
+    <string name="covers_count_of">%1$d จาก %2$d</string>
+    <string name="covers_in_queue">อยู่ในคิว</string>
+    <string name="covers_new">ใหม่</string>
+    <string name="covers_saved">บันทึกแล้ว</string>
+    <string name="covers_not_found">ไม่พบ</string>
+    <string name="covers_nothing_here">ยังไม่มีอะไรที่นี่</string>
+    <string name="covers_show_more">แสดงเพิ่มเติม</string>
+    <string name="covers_tap_hint">แตะอัลบั้มเพื่อค้นหาเป็นลำดับถัดไป</string>
+    <string name="covers_source_community">ชุมชน</string>
+    <string name="covers_phase_off">เปิดปกเคลื่อนไหวในหน้าลักษณะที่ปรากฏเพื่อเริ่ม</string>
+    <string name="covers_phase_searching">กำลังค้นหา</string>
+    <string name="covers_phase_scheduled">ทำงานต่อเองในเบื้องหลัง</string>
+    <string name="covers_phase_no_network">ทำต่อเมื่อใช้ Wi-Fi</string>
+    <string name="covers_phase_resting">แหล่งที่มาไม่ตอบสนอง จะลองใหม่ภายหลัง</string>
+    <string name="covers_phase_done_today">เสร็จแล้วสำหรับวันนี้ ทำต่อพรุ่งนี้</string>
+    <string name="covers_phase_full">ถึงขีดจำกัดพื้นที่แล้ว</string>
+    <string name="covers_phase_complete">ตรวจคลังเพลงครบทั้งหมดแล้ว</string>
 </resources>

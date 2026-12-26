@@ -2201,4 +2201,32 @@
         <item quantity="one">Ripeti ancora %1$d volta</item>
         <item quantity="other">Ripeti ancora %1$d volte</item>
     </plurals>
+    <string name="saved_animated_covers">Copertine animate salvate</string>
+    <string name="saved_animated_covers_subtitle">%1$d salvate · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">Eliminare tutte le copertine animate salvate su questo dispositivo? Verranno salvate di nuovo durante l\'ascolto, finché la fonte le offre.</string>
+    <string name="animated_covers">Copertine animate</string>
+    <string name="covers_library_search">Cerca copertine per la mia libreria</string>
+    <string name="covers_library_search_subtitle">Pochi album ogni ora, fino a %1$d al giorno</string>
+    <string name="covers_search_now">Cerca ora</string>
+    <string name="covers_space_limit">Limite di spazio</string>
+    <string name="covers_your_library">La tua libreria</string>
+    <string name="covers_songs">Brani con copertina animata</string>
+    <string name="covers_albums">Album con copertina animata</string>
+    <string name="covers_count_of">%1$d di %2$d</string>
+    <string name="covers_in_queue">In coda</string>
+    <string name="covers_new">Nuovi</string>
+    <string name="covers_saved">Salvate</string>
+    <string name="covers_not_found">Non trovate</string>
+    <string name="covers_nothing_here">Ancora niente qui</string>
+    <string name="covers_show_more">Mostra altro</string>
+    <string name="covers_tap_hint">Tocca un album per cercarlo per primo.</string>
+    <string name="covers_source_community">Community</string>
+    <string name="covers_phase_off">Attiva la copertina animata in Aspetto per iniziare</string>
+    <string name="covers_phase_searching">Ricerca in corso</string>
+    <string name="covers_phase_scheduled">Continua da sola in background</string>
+    <string name="covers_phase_no_network">Continua con il Wi-Fi</string>
+    <string name="covers_phase_resting">La fonte non risponde. Si riproverà più tardi</string>
+    <string name="covers_phase_done_today">Finito per oggi. Continua domani</string>
+    <string name="covers_phase_full">Limite di spazio raggiunto</string>
+    <string name="covers_phase_complete">Tutta la libreria è stata controllata</string>
 </resources>

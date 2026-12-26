@@ -2226,4 +2226,32 @@
     <plurals name="repeat_more_times">
         <item quantity="other">Ulangi %1$d kali lagi</item>
     </plurals>
+    <string name="saved_animated_covers">Sampul animasi tersimpan</string>
+    <string name="saved_animated_covers_subtitle">%1$d tersimpan · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">Hapus semua sampul animasi yang tersimpan di perangkat ini? Sampul akan disimpan lagi saat Anda mendengarkan, selama sumbernya masih menyediakannya.</string>
+    <string name="animated_covers">Sampul animasi</string>
+    <string name="covers_library_search">Cari sampul untuk pustaka saya</string>
+    <string name="covers_library_search_subtitle">Beberapa album per jam, hingga %1$d per hari</string>
+    <string name="covers_search_now">Cari sekarang</string>
+    <string name="covers_space_limit">Batas ruang</string>
+    <string name="covers_your_library">Pustaka Anda</string>
+    <string name="covers_songs">Lagu dengan sampul animasi</string>
+    <string name="covers_albums">Album dengan sampul animasi</string>
+    <string name="covers_count_of">%1$d dari %2$d</string>
+    <string name="covers_in_queue">Dalam antrean</string>
+    <string name="covers_new">Baru</string>
+    <string name="covers_saved">Tersimpan</string>
+    <string name="covers_not_found">Tidak ditemukan</string>
+    <string name="covers_nothing_here">Belum ada apa-apa di sini</string>
+    <string name="covers_show_more">Tampilkan lainnya</string>
+    <string name="covers_tap_hint">Ketuk album untuk mencarinya berikutnya.</string>
+    <string name="covers_source_community">Komunitas</string>
+    <string name="covers_phase_off">Aktifkan sampul animasi di Tampilan untuk memulai</string>
+    <string name="covers_phase_searching">Sedang mencari</string>
+    <string name="covers_phase_scheduled">Berlanjut sendiri di latar belakang</string>
+    <string name="covers_phase_no_network">Berlanjut dengan Wi-Fi</string>
+    <string name="covers_phase_resting">Sumber tidak merespons. Akan dicoba lagi nanti</string>
+    <string name="covers_phase_done_today">Selesai untuk hari ini. Berlanjut besok</string>
+    <string name="covers_phase_full">Batas ruang telah tercapai</string>
+    <string name="covers_phase_complete">Seluruh pustaka sudah diperiksa</string>
 </resources>

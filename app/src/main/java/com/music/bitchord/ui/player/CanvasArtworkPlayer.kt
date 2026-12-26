@@ -58,6 +58,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
@@ -1216,7 +1217,13 @@ internal fun newCanvasDecoder(context: Context): ExoPlayer {
     val player = ExoPlayer.Builder(context)
         .setLoadControl(loadControl)
         .setMediaSourceFactory(
-            DefaultMediaSourceFactory(CanvasCache.dataSourceFactory(OkHttpDataSource.Factory(Http.client))),
+            // A saved clip is read straight off its file, never through the cache.
+            DefaultMediaSourceFactory(
+                DefaultDataSource.Factory(
+                    context,
+                    CanvasCache.dataSourceFactory(OkHttpDataSource.Factory(Http.client)),
+                ),
+            ),
         )
         .build()
     try {

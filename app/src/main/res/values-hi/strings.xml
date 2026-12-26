@@ -2262,4 +2262,32 @@
         <item quantity="one">%1$d बार और दोहराएं</item>
         <item quantity="other">%1$d बार और दोहराएं</item>
     </plurals>
+    <string name="saved_animated_covers">सेव किए गए ऐनिमेटेड कवर</string>
+    <string name="saved_animated_covers_subtitle">%1$d सेव किए गए · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">क्या इस डिवाइस पर सेव किए गए सभी ऐनिमेटेड कवर मिटाने हैं? जब तक उनका स्रोत उन्हें देता है, सुनते समय वे फिर से सेव हो जाएँगे।</string>
+    <string name="animated_covers">ऐनिमेटेड कवर</string>
+    <string name="covers_library_search">मेरी लाइब्रेरी के लिए कवर खोजें</string>
+    <string name="covers_library_search_subtitle">हर घंटे कुछ एल्बम, रोज़ %1$d तक</string>
+    <string name="covers_search_now">अभी खोजें</string>
+    <string name="covers_space_limit">जगह की सीमा</string>
+    <string name="covers_your_library">आपकी लाइब्रेरी</string>
+    <string name="covers_songs">ऐनिमेटेड कवर वाले गाने</string>
+    <string name="covers_albums">ऐनिमेटेड कवर वाले एल्बम</string>
+    <string name="covers_count_of">%2$d में से %1$d</string>
+    <string name="covers_in_queue">कतार में</string>
+    <string name="covers_new">नए</string>
+    <string name="covers_saved">सेव किए गए</string>
+    <string name="covers_not_found">नहीं मिले</string>
+    <string name="covers_nothing_here">यहाँ अभी कुछ नहीं है</string>
+    <string name="covers_show_more">और दिखाएँ</string>
+    <string name="covers_tap_hint">किसी एल्बम को अगला खोजने के लिए उस पर टैप करें।</string>
+    <string name="covers_source_community">कम्यूनिटी</string>
+    <string name="covers_phase_off">शुरू करने के लिए दिखावट में ऐनिमेटेड कवर चालू करें</string>
+    <string name="covers_phase_searching">अभी खोज जारी है</string>
+    <string name="covers_phase_scheduled">बैकग्राउंड में अपने आप जारी रहता है</string>
+    <string name="covers_phase_no_network">वाई-फ़ाई पर जारी रहेगा</string>
+    <string name="covers_phase_resting">स्रोत जवाब नहीं दे रहा। बाद में फिर कोशिश होगी</string>
+    <string name="covers_phase_done_today">आज का काम पूरा। कल जारी रहेगा</string>
+    <string name="covers_phase_full">जगह की सीमा पूरी हो गई है</string>
+    <string name="covers_phase_complete">आपकी पूरी लाइब्रेरी जाँच ली गई है</string>
 </resources>

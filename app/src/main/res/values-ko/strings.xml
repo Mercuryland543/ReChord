@@ -2109,4 +2109,32 @@
         <item quantity="one">%1$d번 더 반복</item>
         <item quantity="other">%1$d번 더 반복</item>
     </plurals>
+    <string name="saved_animated_covers">저장된 움직이는 커버</string>
+    <string name="saved_animated_covers_subtitle">%1$d개 저장됨 · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">이 기기에 저장된 움직이는 커버를 모두 삭제할까요? 제공처에 남아 있는 한 음악을 들을 때 다시 저장됩니다.</string>
+    <string name="animated_covers">움직이는 커버</string>
+    <string name="covers_library_search">내 보관함의 커버 찾기</string>
+    <string name="covers_library_search_subtitle">한 시간에 몇 장씩, 하루 최대 %1$d장</string>
+    <string name="covers_search_now">지금 찾기</string>
+    <string name="covers_space_limit">용량 제한</string>
+    <string name="covers_your_library">내 보관함</string>
+    <string name="covers_songs">움직이는 커버가 있는 노래</string>
+    <string name="covers_albums">움직이는 커버가 있는 앨범</string>
+    <string name="covers_count_of">%2$d개 중 %1$d개</string>
+    <string name="covers_in_queue">대기 중</string>
+    <string name="covers_new">새 항목</string>
+    <string name="covers_saved">저장됨</string>
+    <string name="covers_not_found">찾지 못함</string>
+    <string name="covers_nothing_here">아직 아무것도 없습니다</string>
+    <string name="covers_show_more">더 보기</string>
+    <string name="covers_tap_hint">앨범을 탭하면 다음 순서로 찾습니다.</string>
+    <string name="covers_source_community">커뮤니티</string>
+    <string name="covers_phase_off">시작하려면 모양에서 움직이는 커버를 켜세요</string>
+    <string name="covers_phase_searching">찾는 중</string>
+    <string name="covers_phase_scheduled">백그라운드에서 자동으로 계속됩니다</string>
+    <string name="covers_phase_no_network">Wi-Fi에서 계속됩니다</string>
+    <string name="covers_phase_resting">제공처가 응답하지 않습니다. 나중에 다시 시도합니다</string>
+    <string name="covers_phase_done_today">오늘 분량을 마쳤습니다. 내일 계속됩니다</string>
+    <string name="covers_phase_full">용량 제한에 도달했습니다</string>
+    <string name="covers_phase_complete">보관함 전체를 확인했습니다</string>
 </resources>

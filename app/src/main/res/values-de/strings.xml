@@ -2262,4 +2262,32 @@
         <item quantity="one">Noch %1$d Mal wiederholen</item>
         <item quantity="other">Noch %1$d Mal wiederholen</item>
     </plurals>
+    <string name="saved_animated_covers">Gespeicherte animierte Cover</string>
+    <string name="saved_animated_covers_subtitle">%1$d gespeichert · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">Alle auf diesem Gerät gespeicherten animierten Cover löschen? Sie werden beim Hören erneut gespeichert, solange ihre Quelle sie noch anbietet.</string>
+    <string name="animated_covers">Animierte Cover</string>
+    <string name="covers_library_search">Cover für meine Mediathek suchen</string>
+    <string name="covers_library_search_subtitle">Einige Alben pro Stunde, bis zu %1$d am Tag</string>
+    <string name="covers_search_now">Jetzt suchen</string>
+    <string name="covers_space_limit">Speicherlimit</string>
+    <string name="covers_your_library">Deine Mediathek</string>
+    <string name="covers_songs">Titel mit animiertem Cover</string>
+    <string name="covers_albums">Alben mit animiertem Cover</string>
+    <string name="covers_count_of">%1$d von %2$d</string>
+    <string name="covers_in_queue">Wartend</string>
+    <string name="covers_new">Neu</string>
+    <string name="covers_saved">Gespeichert</string>
+    <string name="covers_not_found">Nicht gefunden</string>
+    <string name="covers_nothing_here">Noch nichts vorhanden</string>
+    <string name="covers_show_more">Mehr anzeigen</string>
+    <string name="covers_tap_hint">Tippe auf ein Album, um es als Nächstes zu suchen.</string>
+    <string name="covers_source_community">Community</string>
+    <string name="covers_phase_off">Aktiviere animierte Cover unter Darstellung, um zu beginnen</string>
+    <string name="covers_phase_searching">Suche läuft</string>
+    <string name="covers_phase_scheduled">Läuft im Hintergrund weiter</string>
+    <string name="covers_phase_no_network">Wird im WLAN fortgesetzt</string>
+    <string name="covers_phase_resting">Die Quelle antwortet nicht. Später wird es erneut versucht</string>
+    <string name="covers_phase_done_today">Für heute fertig. Morgen geht es weiter</string>
+    <string name="covers_phase_full">Das Speicherlimit ist erreicht</string>
+    <string name="covers_phase_complete">Deine ganze Mediathek wurde geprüft</string>
 </resources>

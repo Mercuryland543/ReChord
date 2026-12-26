@@ -2166,4 +2166,32 @@
     <plurals name="repeat_more_times">
         <item quantity="other">Lặp lại thêm %1$d lần</item>
     </plurals>
+    <string name="saved_animated_covers">Bìa động đã lưu</string>
+    <string name="saved_animated_covers_subtitle">Đã lưu %1$d · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">Xóa mọi bìa động đã lưu trên thiết bị này? Chúng sẽ được lưu lại khi bạn nghe, miễn là nguồn vẫn còn cung cấp.</string>
+    <string name="animated_covers">Bìa động</string>
+    <string name="covers_library_search">Tìm bìa cho thư viện của tôi</string>
+    <string name="covers_library_search_subtitle">Vài album mỗi giờ, tối đa %1$d mỗi ngày</string>
+    <string name="covers_search_now">Tìm ngay</string>
+    <string name="covers_space_limit">Giới hạn dung lượng</string>
+    <string name="covers_your_library">Thư viện của bạn</string>
+    <string name="covers_songs">Bài hát có bìa động</string>
+    <string name="covers_albums">Album có bìa động</string>
+    <string name="covers_count_of">%1$d trên %2$d</string>
+    <string name="covers_in_queue">Đang chờ</string>
+    <string name="covers_new">Mới</string>
+    <string name="covers_saved">Đã lưu</string>
+    <string name="covers_not_found">Không tìm thấy</string>
+    <string name="covers_nothing_here">Chưa có gì ở đây</string>
+    <string name="covers_show_more">Hiện thêm</string>
+    <string name="covers_tap_hint">Chạm vào một album để tìm album đó tiếp theo.</string>
+    <string name="covers_source_community">Cộng đồng</string>
+    <string name="covers_phase_off">Bật bìa động trong phần Giao diện để bắt đầu</string>
+    <string name="covers_phase_searching">Đang tìm</string>
+    <string name="covers_phase_scheduled">Tự tiếp tục trong nền</string>
+    <string name="covers_phase_no_network">Tiếp tục khi có Wi-Fi</string>
+    <string name="covers_phase_resting">Nguồn không phản hồi. Sẽ thử lại sau</string>
+    <string name="covers_phase_done_today">Xong cho hôm nay. Mai tiếp tục</string>
+    <string name="covers_phase_full">Đã đạt giới hạn dung lượng</string>
+    <string name="covers_phase_complete">Đã kiểm tra toàn bộ thư viện</string>
 </resources>

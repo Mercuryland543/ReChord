@@ -2326,4 +2326,32 @@
         <item quantity="many">Powtórz jeszcze %1$d razy</item>
         <item quantity="other">Powtórz jeszcze %1$d razy</item>
     </plurals>
+    <string name="saved_animated_covers">Zapisane animowane okładki</string>
+    <string name="saved_animated_covers_subtitle">Zapisane: %1$d · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">Usunąć wszystkie animowane okładki zapisane na tym urządzeniu? Zapiszą się ponownie podczas słuchania, o ile ich źródło nadal je udostępnia.</string>
+    <string name="animated_covers">Animowane okładki</string>
+    <string name="covers_library_search">Szukaj okładek dla mojej biblioteki</string>
+    <string name="covers_library_search_subtitle">Kilka albumów na godzinę, do %1$d dziennie</string>
+    <string name="covers_search_now">Szukaj teraz</string>
+    <string name="covers_space_limit">Limit miejsca</string>
+    <string name="covers_your_library">Twoja biblioteka</string>
+    <string name="covers_songs">Utwory z animowaną okładką</string>
+    <string name="covers_albums">Albumy z animowaną okładką</string>
+    <string name="covers_count_of">%1$d z %2$d</string>
+    <string name="covers_in_queue">W kolejce</string>
+    <string name="covers_new">Nowe</string>
+    <string name="covers_saved">Zapisane</string>
+    <string name="covers_not_found">Nie znaleziono</string>
+    <string name="covers_nothing_here">Nic tu jeszcze nie ma</string>
+    <string name="covers_show_more">Pokaż więcej</string>
+    <string name="covers_tap_hint">Dotknij albumu, aby wyszukać go jako następny.</string>
+    <string name="covers_source_community">Społeczność</string>
+    <string name="covers_phase_off">Włącz animowane okładki w sekcji Wygląd, aby zacząć</string>
+    <string name="covers_phase_searching">Trwa wyszukiwanie</string>
+    <string name="covers_phase_scheduled">Działa dalej w tle</string>
+    <string name="covers_phase_no_network">Będzie kontynuowane przez Wi-Fi</string>
+    <string name="covers_phase_resting">Źródło nie odpowiada. Kolejna próba później</string>
+    <string name="covers_phase_done_today">Na dziś gotowe. Ciąg dalszy jutro</string>
+    <string name="covers_phase_full">Osiągnięto limit miejsca</string>
+    <string name="covers_phase_complete">Sprawdzono całą bibliotekę</string>
 </resources>

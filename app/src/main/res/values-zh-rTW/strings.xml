@@ -2226,4 +2226,32 @@
     <plurals name="repeat_more_times">
         <item quantity="other">再重複 %1$d 次</item>
     </plurals>
+    <string name="saved_animated_covers">已儲存的動態封面</string>
+    <string name="saved_animated_covers_subtitle">已儲存 %1$d 個 · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">要刪除此裝置上儲存的所有動態封面嗎？只要來源仍然提供，播放時會重新儲存。</string>
+    <string name="animated_covers">動態封面</string>
+    <string name="covers_library_search">為我的音樂庫尋找封面</string>
+    <string name="covers_library_search_subtitle">每小時尋找幾張專輯，每天最多 %1$d 張</string>
+    <string name="covers_search_now">立即尋找</string>
+    <string name="covers_space_limit">空間上限</string>
+    <string name="covers_your_library">你的音樂庫</string>
+    <string name="covers_songs">有動態封面的歌曲</string>
+    <string name="covers_albums">有動態封面的專輯</string>
+    <string name="covers_count_of">%1$d / %2$d</string>
+    <string name="covers_in_queue">排隊中</string>
+    <string name="covers_new">新增</string>
+    <string name="covers_saved">已儲存</string>
+    <string name="covers_not_found">找不到</string>
+    <string name="covers_nothing_here">這裡還沒有內容</string>
+    <string name="covers_show_more">顯示更多</string>
+    <string name="covers_tap_hint">點按專輯即可優先尋找。</string>
+    <string name="covers_source_community">社群</string>
+    <string name="covers_phase_off">在外觀中開啟動態封面即可開始</string>
+    <string name="covers_phase_searching">正在尋找</string>
+    <string name="covers_phase_scheduled">會在背景自動繼續</string>
+    <string name="covers_phase_no_network">連上 Wi-Fi 後繼續</string>
+    <string name="covers_phase_resting">來源沒有回應，稍後會再試</string>
+    <string name="covers_phase_done_today">今天已完成，明天繼續</string>
+    <string name="covers_phase_full">已達到空間上限</string>
+    <string name="covers_phase_complete">已檢查整個音樂庫</string>
 </resources>

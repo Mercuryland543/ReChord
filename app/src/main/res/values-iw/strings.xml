@@ -2270,4 +2270,32 @@
         <item quantity="two">לחזור עוד %1$d פעמיים</item>
         <item quantity="other">לחזור עוד %1$d פעמים</item>
     </plurals>
+    <string name="saved_animated_covers">עטיפות מונפשות שמורות</string>
+    <string name="saved_animated_covers_subtitle">%1$d שמורות · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">למחוק את כל העטיפות המונפשות השמורות במכשיר הזה? הן יישמרו שוב תוך כדי האזנה, כל עוד המקור עדיין מציע אותן.</string>
+    <string name="animated_covers">עטיפות מונפשות</string>
+    <string name="covers_library_search">חיפוש עטיפות לספרייה שלי</string>
+    <string name="covers_library_search_subtitle">כמה אלבומים בשעה, עד %1$d ביום</string>
+    <string name="covers_search_now">חיפוש עכשיו</string>
+    <string name="covers_space_limit">מגבלת שטח</string>
+    <string name="covers_your_library">הספרייה שלך</string>
+    <string name="covers_songs">שירים עם עטיפה מונפשת</string>
+    <string name="covers_albums">אלבומים עם עטיפה מונפשת</string>
+    <string name="covers_count_of">%1$d מתוך %2$d</string>
+    <string name="covers_in_queue">בתור</string>
+    <string name="covers_new">חדשים</string>
+    <string name="covers_saved">נשמרו</string>
+    <string name="covers_not_found">לא נמצאו</string>
+    <string name="covers_nothing_here">אין כאן כלום עדיין</string>
+    <string name="covers_show_more">הצגת עוד</string>
+    <string name="covers_tap_hint">יש להקיש על אלבום כדי לחפש אותו הבא בתור.</string>
+    <string name="covers_source_community">קהילה</string>
+    <string name="covers_phase_off">כדי להתחיל, יש להפעיל עטיפה מונפשת במראה</string>
+    <string name="covers_phase_searching">החיפוש פועל כעת</string>
+    <string name="covers_phase_scheduled">ממשיך לבד ברקע</string>
+    <string name="covers_phase_no_network">ימשיך ב-Wi-Fi</string>
+    <string name="covers_phase_resting">המקור לא מגיב. ננסה שוב מאוחר יותר</string>
+    <string name="covers_phase_done_today">סיימנו להיום. ממשיכים מחר</string>
+    <string name="covers_phase_full">הגעת למגבלת השטח</string>
+    <string name="covers_phase_complete">כל הספרייה נבדקה</string>
 </resources>

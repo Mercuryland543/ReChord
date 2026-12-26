@@ -373,6 +373,7 @@ fun SettingsScreen(
     val hiddenLocalOnlyCategories = setOf(
         SettingsCategory.DOWNLOADS,
         SettingsCategory.CONTENT_PREFERENCES,
+        SettingsCategory.ANIMATED_COVERS,
     )
     fun shows(category: SettingsCategory) =
         (!localOnly || category !in hiddenLocalOnlyCategories) && (section == category || searching)
@@ -665,6 +666,8 @@ fun SettingsScreen(
                 onTranslationLanguage = onTranslationLanguage,
             )
         }
+
+        if (shows(SettingsCategory.ANIMATED_COVERS)) SettingsAnimatedCoversSection(search)
 
         if (shows(SettingsCategory.PERFORMANCE)) {
             SettingsPerformanceSection(

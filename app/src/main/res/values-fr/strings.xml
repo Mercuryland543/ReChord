@@ -2263,4 +2263,32 @@
         <item quantity="one">Répéter %1$d fois de plus</item>
         <item quantity="other">Répéter %1$d fois de plus</item>
     </plurals>
+    <string name="saved_animated_covers">Pochettes animées enregistrées</string>
+    <string name="saved_animated_covers_subtitle">%1$d enregistrées · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">Supprimer toutes les pochettes animées enregistrées sur cet appareil ? Elles seront de nouveau enregistrées au fil de l\'écoute, tant que leur source les propose.</string>
+    <string name="animated_covers">Pochettes animées</string>
+    <string name="covers_library_search">Chercher des pochettes pour ma bibliothèque</string>
+    <string name="covers_library_search_subtitle">Quelques albums par heure, jusqu\'à %1$d par jour</string>
+    <string name="covers_search_now">Chercher maintenant</string>
+    <string name="covers_space_limit">Limite d\'espace</string>
+    <string name="covers_your_library">Votre bibliothèque</string>
+    <string name="covers_songs">Titres avec pochette animée</string>
+    <string name="covers_albums">Albums avec pochette animée</string>
+    <string name="covers_count_of">%1$d sur %2$d</string>
+    <string name="covers_in_queue">En attente</string>
+    <string name="covers_new">Nouveautés</string>
+    <string name="covers_saved">Enregistrées</string>
+    <string name="covers_not_found">Introuvables</string>
+    <string name="covers_nothing_here">Rien ici pour le moment</string>
+    <string name="covers_show_more">Afficher plus</string>
+    <string name="covers_tap_hint">Touchez un album pour le chercher en premier.</string>
+    <string name="covers_source_community">Communauté</string>
+    <string name="covers_phase_off">Activez les pochettes animées dans Apparence pour commencer</string>
+    <string name="covers_phase_searching">Recherche en cours</string>
+    <string name="covers_phase_scheduled">Continue en arrière-plan</string>
+    <string name="covers_phase_no_network">Continue en Wi-Fi</string>
+    <string name="covers_phase_resting">La source ne répond pas. Nouvel essai plus tard</string>
+    <string name="covers_phase_done_today">Terminé pour aujourd\'hui. Suite demain</string>
+    <string name="covers_phase_full">La limite d\'espace est atteinte</string>
+    <string name="covers_phase_complete">Toute votre bibliothèque a été vérifiée</string>
 </resources>

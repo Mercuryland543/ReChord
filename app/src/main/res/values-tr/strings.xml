@@ -2219,4 +2219,32 @@
         <item quantity="one">%1$d kez daha tekrarla</item>
         <item quantity="other">%1$d kez daha tekrarla</item>
     </plurals>
+    <string name="saved_animated_covers">Kaydedilen hareketli kapaklar</string>
+    <string name="saved_animated_covers_subtitle">%1$d kayıtlı · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">Bu cihaza kaydedilen tüm hareketli kapaklar silinsin mi? Kaynakları sunmaya devam ettiği sürece dinledikçe yeniden kaydedilirler.</string>
+    <string name="animated_covers">Hareketli kapaklar</string>
+    <string name="covers_library_search">Kitaplığım için kapak bul</string>
+    <string name="covers_library_search_subtitle">Saatte birkaç albüm, günde en fazla %1$d</string>
+    <string name="covers_search_now">Şimdi ara</string>
+    <string name="covers_space_limit">Alan sınırı</string>
+    <string name="covers_your_library">Kitaplığın</string>
+    <string name="covers_songs">Hareketli kapağı olan şarkılar</string>
+    <string name="covers_albums">Hareketli kapağı olan albümler</string>
+    <string name="covers_count_of">%1$d / %2$d</string>
+    <string name="covers_in_queue">Sırada</string>
+    <string name="covers_new">Yeni</string>
+    <string name="covers_saved">Kayıtlı</string>
+    <string name="covers_not_found">Bulunamadı</string>
+    <string name="covers_nothing_here">Henüz bir şey yok</string>
+    <string name="covers_show_more">Daha fazla göster</string>
+    <string name="covers_tap_hint">Sıradaki aramada olması için bir albüme dokun.</string>
+    <string name="covers_source_community">Topluluk</string>
+    <string name="covers_phase_off">Başlamak için Görünüm bölümünde hareketli kapağı aç</string>
+    <string name="covers_phase_searching">Şu anda aranıyor</string>
+    <string name="covers_phase_scheduled">Arka planda kendiliğinden sürer</string>
+    <string name="covers_phase_no_network">Wi-Fi ile devam eder</string>
+    <string name="covers_phase_resting">Kaynak yanıt vermiyor. Daha sonra yeniden denenecek</string>
+    <string name="covers_phase_done_today">Bugünlük tamam. Yarın devam eder</string>
+    <string name="covers_phase_full">Alan sınırına ulaşıldı</string>
+    <string name="covers_phase_complete">Tüm kitaplığın kontrol edildi</string>
 </resources>

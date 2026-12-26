@@ -21,6 +21,7 @@ import com.music.bitchord.data.OnlineLikeCoordinator
 import com.music.bitchord.data.PlaylistMembershipIndex
 import com.music.bitchord.data.PlaylistMutationCoordinator
 import com.music.bitchord.data.PlaylistSnapshotCache
+import com.music.bitchord.data.canvas.LibraryCovers
 import com.music.bitchord.data.model.hasYouTubeIdentity
 import com.music.bitchord.data.model.isYouTubeVideoId
 import com.music.bitchord.data.playlist.PlaylistInsertPosition
@@ -1616,6 +1617,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
+        viewModelScope.launch {
+            library.collect { state ->
+                val page = (state as? UiState.Success)?.data ?: return@collect
+                LibraryCovers.follow("youtube", page.likedSongs + page.librarySongs)
+            }
+        }
         viewModelScope.launch {
             OnlineLikeCoordinator.events.collect { event ->
                 applyConfirmedLikeEvent(event)

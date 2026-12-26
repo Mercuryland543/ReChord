@@ -2237,4 +2237,32 @@
         <item quantity="many">Repetir %1$d veces más</item>
         <item quantity="other">Repetir %1$d veces más</item>
     </plurals>
+    <string name="saved_animated_covers">Portadas animadas guardadas</string>
+    <string name="saved_animated_covers_subtitle">%1$d guardadas · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">¿Eliminar todas las portadas animadas guardadas en este dispositivo? Se volverán a guardar a medida que escuches, siempre que su fuente aún las tenga.</string>
+    <string name="animated_covers">Portadas animadas</string>
+    <string name="covers_library_search">Buscar portadas para mi biblioteca</string>
+    <string name="covers_library_search_subtitle">Unos pocos álbumes cada hora, hasta %1$d al día</string>
+    <string name="covers_search_now">Buscar ahora</string>
+    <string name="covers_space_limit">Límite de espacio</string>
+    <string name="covers_your_library">Tu biblioteca</string>
+    <string name="covers_songs">Canciones con portada animada</string>
+    <string name="covers_albums">Álbumes con portada animada</string>
+    <string name="covers_count_of">%1$d de %2$d</string>
+    <string name="covers_in_queue">En cola</string>
+    <string name="covers_new">Nuevas</string>
+    <string name="covers_saved">Guardadas</string>
+    <string name="covers_not_found">Sin portada</string>
+    <string name="covers_nothing_here">Aún no hay nada aquí</string>
+    <string name="covers_show_more">Mostrar más</string>
+    <string name="covers_tap_hint">Toca un álbum para buscarlo primero.</string>
+    <string name="covers_source_community">Comunidad</string>
+    <string name="covers_phase_off">Activa la portada animada en Apariencia para empezar</string>
+    <string name="covers_phase_searching">Buscando ahora</string>
+    <string name="covers_phase_scheduled">Continúa solo en segundo plano</string>
+    <string name="covers_phase_no_network">Continúa con wifi</string>
+    <string name="covers_phase_resting">La fuente no responde. Se volverá a intentar más tarde</string>
+    <string name="covers_phase_done_today">Listo por hoy. Continúa mañana</string>
+    <string name="covers_phase_full">Se alcanzó el límite de espacio</string>
+    <string name="covers_phase_complete">Ya se revisó toda tu biblioteca</string>
 </resources>

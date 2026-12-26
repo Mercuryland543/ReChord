@@ -44,7 +44,7 @@ object AppleMusicCanvas {
     }
 
     fun search(title: String, artist: String, album: String?): CanvasArtwork? {
-        val bearer = token() ?: return null
+        val bearer = token() ?: return unanswered()
 
         // The catalog search is term-based, so fold everything we know into
         // the term — an artist name alone pulls in their whole discography and
@@ -115,7 +115,7 @@ object AppleMusicCanvas {
      * search result, so there is no second lookup to resolve an id first.
      */
     fun searchAlbum(album: String, artist: String): CanvasArtwork? {
-        val bearer = token() ?: return null
+        val bearer = token() ?: return unanswered()
         val term = if (album.contains(artist, ignoreCase = true)) album else "$artist $album"
 
         val url = "$AMP/$storefront/search".toHttpUrl().newBuilder()
@@ -158,6 +158,7 @@ object AppleMusicCanvas {
                 artist = attributes["artistName"]?.jsonPrimitive?.contentOrNull,
                 album = name,
                 source = CanvasSource.APPLE,
+                portraitUrl = tallUrl(video),
             )
         }
         return null
@@ -426,7 +427,13 @@ object AppleMusicCanvas {
                     else -> null
                 }
             }
-        }.getOrNull()
+        }.getOrNull() ?: unanswered()
+    }
+
+    /** Null, said out loud: Apple didn't answer, which is not the same as having no clip. */
+    private fun unanswered(): Nothing? {
+        CanvasHealth.failed()
+        return null
     }
 
     /** The web player's token names itself in the header `kid` and payload `iss`. */

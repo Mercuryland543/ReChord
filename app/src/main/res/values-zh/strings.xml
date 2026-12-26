@@ -2226,4 +2226,32 @@
     <plurals name="repeat_more_times">
         <item quantity="other">再重复 %1$d 次</item>
     </plurals>
+    <string name="saved_animated_covers">已保存的动态封面</string>
+    <string name="saved_animated_covers_subtitle">已保存 %1$d 个 · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">要删除此设备上保存的所有动态封面吗？只要来源仍然提供，播放时会重新保存。</string>
+    <string name="animated_covers">动态封面</string>
+    <string name="covers_library_search">为我的音乐库查找封面</string>
+    <string name="covers_library_search_subtitle">每小时查找几张专辑，每天最多 %1$d 张</string>
+    <string name="covers_search_now">立即查找</string>
+    <string name="covers_space_limit">空间上限</string>
+    <string name="covers_your_library">你的音乐库</string>
+    <string name="covers_songs">有动态封面的歌曲</string>
+    <string name="covers_albums">有动态封面的专辑</string>
+    <string name="covers_count_of">%1$d / %2$d</string>
+    <string name="covers_in_queue">排队中</string>
+    <string name="covers_new">新增</string>
+    <string name="covers_saved">已保存</string>
+    <string name="covers_not_found">未找到</string>
+    <string name="covers_nothing_here">这里还没有内容</string>
+    <string name="covers_show_more">显示更多</string>
+    <string name="covers_tap_hint">点按专辑即可优先查找。</string>
+    <string name="covers_source_community">社区</string>
+    <string name="covers_phase_off">在外观中开启动态封面即可开始</string>
+    <string name="covers_phase_searching">正在查找</string>
+    <string name="covers_phase_scheduled">会在后台自动继续</string>
+    <string name="covers_phase_no_network">连接 Wi-Fi 后继续</string>
+    <string name="covers_phase_resting">来源没有响应，稍后会再试</string>
+    <string name="covers_phase_done_today">今天已完成，明天继续</string>
+    <string name="covers_phase_full">已达到空间上限</string>
+    <string name="covers_phase_complete">已检查整个音乐库</string>
 </resources>

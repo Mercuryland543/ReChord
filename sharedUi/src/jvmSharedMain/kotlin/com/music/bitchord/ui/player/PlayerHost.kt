@@ -65,6 +65,9 @@ interface PlayerHost {
     /** Looks a Canvas up for [song]; null is the normal answer. */
     suspend fun canvasFor(song: Song): CanvasArtwork?
 
+    /** The Canvas for [song] if a copy is kept on this device, which plays without a connection. */
+    suspend fun savedCanvasFor(song: Song): CanvasArtwork? = null
+
     /**
      * Where [song]'s best part starts, in ms: the stretch listeners replay most,
      * or failing that its chorus. Null when neither is known — a guess is not

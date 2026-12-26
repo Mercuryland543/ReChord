@@ -2267,4 +2267,32 @@
         <item quantity="one">Repetir mais %1$d vez</item>
         <item quantity="other">Repetir mais %1$d vezes</item>
     </plurals>
+    <string name="saved_animated_covers">Capas animadas salvas</string>
+    <string name="saved_animated_covers_subtitle">%1$d salvas · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">Excluir todas as capas animadas salvas neste dispositivo? Elas serão salvas de novo conforme você ouvir, enquanto a fonte ainda as tiver.</string>
+    <string name="animated_covers">Capas animadas</string>
+    <string name="covers_library_search">Buscar capas para minha biblioteca</string>
+    <string name="covers_library_search_subtitle">Alguns álbuns por hora, até %1$d por dia</string>
+    <string name="covers_search_now">Buscar agora</string>
+    <string name="covers_space_limit">Limite de espaço</string>
+    <string name="covers_your_library">Sua biblioteca</string>
+    <string name="covers_songs">Músicas com capa animada</string>
+    <string name="covers_albums">Álbuns com capa animada</string>
+    <string name="covers_count_of">%1$d de %2$d</string>
+    <string name="covers_in_queue">Na fila</string>
+    <string name="covers_new">Novas</string>
+    <string name="covers_saved">Salvas</string>
+    <string name="covers_not_found">Sem capa</string>
+    <string name="covers_nothing_here">Nada aqui ainda</string>
+    <string name="covers_show_more">Mostrar mais</string>
+    <string name="covers_tap_hint">Toque em um álbum para buscá-lo primeiro.</string>
+    <string name="covers_source_community">Comunidade</string>
+    <string name="covers_phase_off">Ative a capa animada em Aparência para começar</string>
+    <string name="covers_phase_searching">Buscando agora</string>
+    <string name="covers_phase_scheduled">Continua sozinho em segundo plano</string>
+    <string name="covers_phase_no_network">Continua no Wi-Fi</string>
+    <string name="covers_phase_resting">A fonte não responde. Nova tentativa mais tarde</string>
+    <string name="covers_phase_done_today">Pronto por hoje. Continua amanhã</string>
+    <string name="covers_phase_full">O limite de espaço foi atingido</string>
+    <string name="covers_phase_complete">Toda a sua biblioteca foi verificada</string>
 </resources>

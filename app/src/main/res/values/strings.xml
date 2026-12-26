@@ -2140,4 +2140,32 @@
         <item quantity="one">Repeat %1$d more time</item>
         <item quantity="other">Repeat %1$d more times</item>
     </plurals>
+    <string name="saved_animated_covers">Saved animated covers</string>
+    <string name="saved_animated_covers_subtitle">%1$d saved · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">Delete every animated cover saved on this device? They will be saved again as you listen, as long as their source still has them.</string>
+    <string name="animated_covers">Animated covers</string>
+    <string name="covers_library_search">Find covers for my library</string>
+    <string name="covers_library_search_subtitle">A few albums every hour, up to %1$d a day</string>
+    <string name="covers_search_now">Search now</string>
+    <string name="covers_space_limit">Space limit</string>
+    <string name="covers_your_library">Your library</string>
+    <string name="covers_songs">Songs with an animated cover</string>
+    <string name="covers_albums">Albums with an animated cover</string>
+    <string name="covers_count_of">%1$d of %2$d</string>
+    <string name="covers_in_queue">In queue</string>
+    <string name="covers_new">New</string>
+    <string name="covers_saved">Saved</string>
+    <string name="covers_not_found">Not found</string>
+    <string name="covers_nothing_here">Nothing here yet</string>
+    <string name="covers_show_more">Show more</string>
+    <string name="covers_tap_hint">Tap an album to look for it next.</string>
+    <string name="covers_source_community">Community</string>
+    <string name="covers_phase_off">Turn on animated cover art in Appearance to start</string>
+    <string name="covers_phase_searching">Searching now</string>
+    <string name="covers_phase_scheduled">Continues by itself in the background</string>
+    <string name="covers_phase_no_network">Continues on Wi-Fi</string>
+    <string name="covers_phase_resting">The source is not answering. It will be tried again later</string>
+    <string name="covers_phase_done_today">Done for today. Continues tomorrow</string>
+    <string name="covers_phase_full">The space limit has been reached</string>
+    <string name="covers_phase_complete">Your whole library has been checked</string>
 </resources>

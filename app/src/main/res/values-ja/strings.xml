@@ -2227,4 +2227,32 @@
     <plurals name="repeat_more_times">
         <item quantity="other">あと%1$d回繰り返す</item>
     </plurals>
+    <string name="saved_animated_covers">保存済みのアニメーションカバー</string>
+    <string name="saved_animated_covers_subtitle">%1$d件保存済み · %2$s</string>
+    <string name="saved_animated_covers_delete_warning">この端末に保存されたアニメーションカバーをすべて削除しますか？提供元に残っている限り、再生時に再び保存されます。</string>
+    <string name="animated_covers">アニメーションカバー</string>
+    <string name="covers_library_search">ライブラリのカバーを探す</string>
+    <string name="covers_library_search_subtitle">1時間に数枚ずつ、1日最大%1$d枚のアルバム</string>
+    <string name="covers_search_now">今すぐ検索</string>
+    <string name="covers_space_limit">容量の上限</string>
+    <string name="covers_your_library">ライブラリ</string>
+    <string name="covers_songs">アニメーションカバーのある曲</string>
+    <string name="covers_albums">アニメーションカバーのあるアルバム</string>
+    <string name="covers_count_of">%2$d件中%1$d件</string>
+    <string name="covers_in_queue">待機中</string>
+    <string name="covers_new">新着</string>
+    <string name="covers_saved">保存済み</string>
+    <string name="covers_not_found">見つからない</string>
+    <string name="covers_nothing_here">まだ何もありません</string>
+    <string name="covers_show_more">もっと見る</string>
+    <string name="covers_tap_hint">アルバムをタップすると次に検索します。</string>
+    <string name="covers_source_community">コミュニティ</string>
+    <string name="covers_phase_off">外観でアニメーションカバーをオンにすると始まります</string>
+    <string name="covers_phase_searching">検索中</string>
+    <string name="covers_phase_scheduled">バックグラウンドで自動的に続きます</string>
+    <string name="covers_phase_no_network">Wi-Fi接続時に続きます</string>
+    <string name="covers_phase_resting">提供元が応答していません。後でもう一度試します</string>
+    <string name="covers_phase_done_today">今日の分は完了しました。明日続きます</string>
+    <string name="covers_phase_full">容量の上限に達しました</string>
+    <string name="covers_phase_complete">ライブラリ全体を確認しました</string>
 </resources>

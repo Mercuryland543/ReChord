@@ -77,9 +77,12 @@ internal fun rememberCanvasArtwork(song: Song): CanvasArtwork? {
     // clean; the same-titled-impostor case is guarded where the clip is
     // adopted, by [CanvasArtwork.matches].
     var canvas by remember(song.title, song.artist) { mutableStateOf<CanvasArtwork?>(null) }
-    LaunchedEffect(song.videoId, song.albumName, canvasAllowedNow, prioritizeSpotifyCanvas, disableSpotifyCanvas) {
+    LaunchedEffect(
+        song.videoId, song.albumName, canvasEnabled, canvasAllowedNow, prioritizeSpotifyCanvas, disableSpotifyCanvas,
+    ) {
         if (!canvasAllowedNow) {
-            canvas = null
+            // A clip kept on the device costs the connection nothing.
+            canvas = if (canvasEnabled) PlayerPlatform.host.savedCanvasFor(song) else null
             return@LaunchedEffect
         }
         // Anything already settled for this track paints immediately: a
@@ -108,7 +111,10 @@ internal fun rememberCanvasArtwork(song: Song): CanvasArtwork? {
         canvas = PlayerPlatform.host.canvasFor(song) ?: canvas
     }
 
-    return canvas?.takeIf { canvasAllowedNow && (!disableSpotifyCanvas || it.source != CanvasSource.SPOTIFY) }
+    return canvas?.takeIf {
+        canvasEnabled && (canvasAllowedNow || it.url.startsWith("file:")) &&
+            (!disableSpotifyCanvas || it.source != CanvasSource.SPOTIFY)
+    }
 }
 
 /**
