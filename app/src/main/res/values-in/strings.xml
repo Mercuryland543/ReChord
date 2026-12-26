@@ -2343,4 +2343,7 @@
         <item quantity="other">%1$s hari dengan musik</item>
     </plurals>
     <string name="find_on_youtube_music">Cari di YouTube Music</string>
+    <string name="sort_release_date">Tanggal rilis</string>
+    <string name="sort_release_date_newest">Tanggal rilis (terbaru)</string>
+    <string name="sort_release_date_oldest">Tanggal rilis (terlama)</string>
 </resources>

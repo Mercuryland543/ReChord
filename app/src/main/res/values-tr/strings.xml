@@ -2338,4 +2338,7 @@
         <item quantity="other">%1$s müzikli gün</item>
     </plurals>
     <string name="find_on_youtube_music">YouTube Music\'te ara</string>
+    <string name="sort_release_date">Çıkış tarihi</string>
+    <string name="sort_release_date_newest">Çıkış tarihi (en yeni)</string>
+    <string name="sort_release_date_oldest">Çıkış tarihi (en eski)</string>
 </resources>

@@ -54,6 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.listedGenres
+import com.music.bitchord.data.normalizedReleaseDateKey
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.playlist.isNewestFirstPlaylist
@@ -109,7 +110,7 @@ internal fun applicableLibrarySortSpecs(shelf: HomeShelf?): List<CompactLibraryS
     }
     if (!isArtistShelf && items.any { shelfItemReleaseYear(it.subtitle) != null }) {
         specs += CompactLibrarySortSpec(
-            labelRes = R.string.sort_year,
+            labelRes = R.string.sort_release_date,
             asc = LibrarySort.YEAR_ASC,
             desc = LibrarySort.YEAR_DESC,
             defaultOption = LibrarySort.YEAR_DESC,
@@ -586,7 +587,7 @@ private val SONG_SORT_NAME = CompactSongSortSpec(R.string.name, SongSort.TITLE_A
 private val SONG_SORT_ARTIST = CompactSongSortSpec(R.string.sort_artist, SongSort.ARTIST_ASC, SongSort.ARTIST_DESC, SongSort.ARTIST_ASC)
 private val SONG_SORT_ALBUM = CompactSongSortSpec(R.string.sort_album, SongSort.ALBUM_ASC, SongSort.ALBUM_DESC, SongSort.ALBUM_ASC)
 private val SONG_SORT_GENRE = CompactSongSortSpec(R.string.sort_genre, SongSort.GENRE_ASC, SongSort.GENRE_DESC, SongSort.GENRE_ASC)
-private val SONG_SORT_YEAR = CompactSongSortSpec(R.string.sort_year, SongSort.YEAR_ASC, SongSort.YEAR_DESC, SongSort.YEAR_DESC)
+private val SONG_SORT_YEAR = CompactSongSortSpec(R.string.sort_release_date, SongSort.YEAR_ASC, SongSort.YEAR_DESC, SongSort.YEAR_DESC)
 private val SONG_SORT_DATE_ADDED = CompactSongSortSpec(R.string.sort_date_added_toggle, SongSort.DATE_ADDED_ASC, SongSort.DATE_ADDED_DESC, SongSort.DATE_ADDED_DESC)
 private val SONG_SORT_DATE_MODIFIED = CompactSongSortSpec(R.string.sort_date_modified_toggle, SongSort.DATE_MODIFIED_ASC, SongSort.DATE_MODIFIED_DESC, SongSort.DATE_MODIFIED_DESC)
 private val SONG_SORT_DURATION = CompactSongSortSpec(R.string.sort_duration, SongSort.DURATION_ASC, SongSort.DURATION_DESC, SongSort.DURATION_DESC)
@@ -599,7 +600,7 @@ private val SONG_SORT_TRACK_COUNT = CompactSongSortSpec(R.string.sort_track_coun
 private val ALL_LIBRARY_SORT_SPECS = listOf(
     CompactLibrarySortSpec(R.string.sort_title, LibrarySort.TITLE_ASC, LibrarySort.TITLE_DESC, LibrarySort.TITLE_ASC),
     CompactLibrarySortSpec(R.string.sort_artist, LibrarySort.ARTIST_ASC, LibrarySort.ARTIST_DESC, LibrarySort.ARTIST_ASC),
-    CompactLibrarySortSpec(R.string.sort_year, LibrarySort.YEAR_ASC, LibrarySort.YEAR_DESC, LibrarySort.YEAR_DESC),
+    CompactLibrarySortSpec(R.string.sort_release_date, LibrarySort.YEAR_ASC, LibrarySort.YEAR_DESC, LibrarySort.YEAR_DESC),
     CompactLibrarySortSpec(R.string.sort_track_count, LibrarySort.TRACK_COUNT_ASC, LibrarySort.TRACK_COUNT_DESC, LibrarySort.TRACK_COUNT_DESC),
 )
 
@@ -650,7 +651,7 @@ internal fun applicableSongSortSpecs(
     }
     val hasAlbum = !isAlbum && songs.any { !it.albumName.isNullOrBlank() }
     val hasGenre = !isLocalGenre && songs.any { it.listedGenres().isNotEmpty() }
-    val hasYear = !isLocalYear && songs.any { (it.localYear ?: 0) > 0 }
+    val hasYear = !isLocalYear && songs.any { it.normalizedReleaseDateKey() != null }
     val hasDateAdded = songs.any { (it.localDateAddedSeconds ?: 0L) > 0L || it.playlistAddedOrdinal != null } ||
         (browseId != null && isNewestFirstPlaylist(browseId))
     val hasDateModified = songs.any { (it.localDateModifiedSeconds ?: 0L) > 0L }
@@ -691,7 +692,7 @@ internal fun applicableArtistShelfSortSpecs(
     if (isLocalArtist) {
         return buildList {
             add(SONG_SORT_TITLE)
-            if (localSongs.any { (it.localYear ?: 0) > 0 } || shelf.items.any { it.releaseYear() != null }) {
+            if (localSongs.any { it.normalizedReleaseDateKey() != null } || shelf.items.any { it.releaseYear() != null }) {
                 add(SONG_SORT_YEAR)
             }
             if (localSongs.any { (it.localDateAddedSeconds ?: 0L) > 0L }) {
@@ -728,6 +729,8 @@ internal fun cacheFolderSortOptions(tab: LocalFolderTab): List<LocalMusicSort> =
         LocalMusicSort.ARTIST_DESC,
         LocalMusicSort.ALBUM_ASC,
         LocalMusicSort.ALBUM_DESC,
+        LocalMusicSort.YEAR_DESC,
+        LocalMusicSort.YEAR_ASC,
         LocalMusicSort.DATE_ADDED,
         LocalMusicSort.DATE_ADDED_OLDEST,
         LocalMusicSort.DURATION_DESC,
@@ -742,6 +745,8 @@ internal fun cacheFolderSortOptions(tab: LocalFolderTab): List<LocalMusicSort> =
         LocalMusicSort.TITLE_DESC,
         LocalMusicSort.ARTIST_ASC,
         LocalMusicSort.ARTIST_DESC,
+        LocalMusicSort.YEAR_DESC,
+        LocalMusicSort.YEAR_ASC,
         LocalMusicSort.DATE_ADDED,
         LocalMusicSort.DATE_ADDED_OLDEST,
         LocalMusicSort.DURATION_DESC,
@@ -756,6 +761,8 @@ internal fun cacheFolderSortOptions(tab: LocalFolderTab): List<LocalMusicSort> =
     else -> listOf(
         LocalMusicSort.TITLE_ASC,
         LocalMusicSort.TITLE_DESC,
+        LocalMusicSort.YEAR_DESC,
+        LocalMusicSort.YEAR_ASC,
         LocalMusicSort.DATE_ADDED,
         LocalMusicSort.DATE_ADDED_OLDEST,
         LocalMusicSort.DURATION_DESC,
@@ -776,7 +783,7 @@ internal fun filterApplicableLocalSorts(
 ): List<LocalMusicSort> {
     if (sorts.isEmpty() || songs.isEmpty()) return sorts
     val hasGenre = songs.any { it.listedGenres().isNotEmpty() }
-    val hasYear = songs.any { (it.localYear ?: 0) > 0 }
+    val hasYear = songs.any { it.normalizedReleaseDateKey() != null }
     val hasDateAdded = songs.any { (it.localDateAddedSeconds ?: 0L) > 0L }
     val hasDateModified = songs.any { (it.localDateModifiedSeconds ?: 0L) > 0L }
     val hasDuration = songs.any { !it.durationText.isNullOrBlank() }
@@ -817,7 +824,7 @@ private val LOCAL_SORT_SPECS = listOf(
     CompactLocalSortSpec(R.string.sort_artist, LocalMusicSort.ARTIST_ASC, LocalMusicSort.ARTIST_DESC, LocalMusicSort.ARTIST_ASC),
     CompactLocalSortSpec(R.string.sort_album, LocalMusicSort.ALBUM_ASC, LocalMusicSort.ALBUM_DESC, LocalMusicSort.ALBUM_ASC),
     CompactLocalSortSpec(R.string.sort_genre, LocalMusicSort.GENRE_ASC, LocalMusicSort.GENRE_DESC, LocalMusicSort.GENRE_ASC),
-    CompactLocalSortSpec(R.string.sort_year, LocalMusicSort.YEAR_ASC, LocalMusicSort.YEAR_DESC, LocalMusicSort.YEAR_DESC),
+    CompactLocalSortSpec(R.string.sort_release_date, LocalMusicSort.YEAR_ASC, LocalMusicSort.YEAR_DESC, LocalMusicSort.YEAR_DESC),
     CompactLocalSortSpec(R.string.sort_date_added_toggle, LocalMusicSort.DATE_ADDED_OLDEST, LocalMusicSort.DATE_ADDED, LocalMusicSort.DATE_ADDED),
     CompactLocalSortSpec(R.string.sort_date_modified_toggle, LocalMusicSort.DATE_MODIFIED_OLDEST, LocalMusicSort.DATE_MODIFIED, LocalMusicSort.DATE_MODIFIED),
     CompactLocalSortSpec(R.string.sort_duration, LocalMusicSort.DURATION_ASC, LocalMusicSort.DURATION_DESC, LocalMusicSort.DURATION_DESC),

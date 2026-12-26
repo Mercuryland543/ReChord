@@ -28,7 +28,7 @@ object FastAudioTagReader {
      * gains new formats, tags, or audio-spec extraction so cached libraries
      * automatically refresh without wiping user data.
      */
-    const val SCHEMA_VERSION: Int = 8
+    const val SCHEMA_VERSION: Int = 9
 
     data class FastTags(
         val title: String? = null,
@@ -47,6 +47,8 @@ object FastAudioTagReader {
         val channels: Int? = null,
         val genre: String? = null,
         val year: Int? = null,
+        /** Canonical ISO release date (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`) when present in tags. */
+        val releaseDate: String? = null,
         val replayGainTrackDb: Float? = null,
         val replayGainAlbumDb: Float? = null,
         val replayGainTrackPeak: Float? = null,
@@ -313,6 +315,7 @@ object FastAudioTagReader {
         var channels: Int? = null
         var genre: String? = null
         var year: Int? = null
+        var releaseDate: String? = null
         var rgTrackDb: Float? = null
         var rgAlbumDb: Float? = null
         var rgTrackPeak: Float? = null
@@ -369,7 +372,13 @@ object FastAudioTagReader {
                 trackNumber = parseNumber(comments["TRACKNUMBER"] ?: comments["TRACK"]) ?: trackNumber
                 discNumber = parseNumber(comments["DISCNUMBER"] ?: comments["DISC"]) ?: discNumber
                 genre = comments["GENRE"] ?: genre
-                year = parseVorbisYear(comments) ?: year
+                val parsedDate = parseVorbisReleaseDate(comments)
+                if (parsedDate != null) {
+                    releaseDate = parsedDate
+                    year = parseYear(parsedDate) ?: year
+                } else {
+                    year = parseVorbisYear(comments) ?: year
+                }
                 rgTrackDb = parseReplayGainDb(comments["REPLAYGAIN_TRACK_GAIN"]) ?: rgTrackDb
                 rgAlbumDb = parseReplayGainDb(comments["REPLAYGAIN_ALBUM_GAIN"]) ?: rgAlbumDb
                 rgTrackPeak = parseReplayGainPeak(comments["REPLAYGAIN_TRACK_PEAK"]) ?: rgTrackPeak
@@ -406,6 +415,7 @@ object FastAudioTagReader {
             channels = channels,
             genre = genre,
             year = year,
+            releaseDate = releaseDate,
             replayGainTrackDb = rgTrackDb,
             replayGainAlbumDb = rgAlbumDb,
             replayGainTrackPeak = rgTrackPeak,
@@ -444,6 +454,7 @@ object FastAudioTagReader {
         var channels: Int? = null
         var genre: String? = null
         var year: Int? = null
+        var releaseDate: String? = null
         var rgTrackDb: Float? = null
         var rgAlbumDb: Float? = null
         var rgTrackPeak: Float? = null
@@ -501,7 +512,13 @@ object FastAudioTagReader {
                 trackNumber = parseNumber(comments["TRACKNUMBER"] ?: comments["TRACK"]) ?: trackNumber
                 discNumber = parseNumber(comments["DISCNUMBER"] ?: comments["DISC"]) ?: discNumber
                 genre = comments["GENRE"] ?: genre
-                year = parseVorbisYear(comments) ?: year
+                val parsedDate = parseVorbisReleaseDate(comments)
+                if (parsedDate != null) {
+                    releaseDate = parsedDate
+                    year = parseYear(parsedDate) ?: year
+                } else {
+                    year = parseVorbisYear(comments) ?: year
+                }
                 rgTrackDb = parseReplayGainDb(comments["REPLAYGAIN_TRACK_GAIN"]) ?: rgTrackDb
                 rgAlbumDb = parseReplayGainDb(comments["REPLAYGAIN_ALBUM_GAIN"]) ?: rgAlbumDb
                 rgTrackPeak = parseReplayGainPeak(comments["REPLAYGAIN_TRACK_PEAK"]) ?: rgTrackPeak
@@ -541,6 +558,7 @@ object FastAudioTagReader {
             channels = channels,
             genre = genre,
             year = year,
+            releaseDate = releaseDate,
             replayGainTrackDb = rgTrackDb,
             replayGainAlbumDb = rgAlbumDb,
             replayGainTrackPeak = rgTrackPeak,
@@ -661,7 +679,7 @@ object FastAudioTagReader {
 
     private val MP3_WANTED_FRAMES = setOf(
         "TIT2", "TPE1", "TALB", "TPE2", "TSOT", "TSOP", "TSOA", "TSO2",
-        "TRCK", "TPOS", "TCON", "TDRC", "TYER", "TDRL", "TDOR", "TORY", "TXXX", "RVA2",
+        "TRCK", "TPOS", "TCON", "TDRC", "TYER", "TDAT", "TDRL", "TDOR", "TORY", "TXXX", "RVA2",
     )
 
     private val MP3_WANTED_V22_FRAMES = setOf(
@@ -690,6 +708,9 @@ object FastAudioTagReader {
         var genre: String? = null
         var primaryYear: Int? = null
         var fallbackYear: Int? = null
+        var primaryReleaseDate: String? = null
+        var fallbackReleaseDate: String? = null
+        var tdatRaw: String? = null
         var rgTrackDb: Float? = null
         var rgAlbumDb: Float? = null
         var rgTrackPeak: Float? = null
@@ -743,8 +764,23 @@ object FastAudioTagReader {
                                     "TRCK" -> parseNumber(decodeId3Text(payload, 0, frameSize))?.let { trackNumber = it }
                                     "TPOS" -> parseNumber(decodeId3Text(payload, 0, frameSize))?.let { discNumber = it }
                                     "TCON" -> cleanId3Genre(decodeId3Text(payload, 0, frameSize, joinMultiValue = true))?.let { genre = it }
-                                    "TDRC", "TYER" -> parseYear(decodeId3Text(payload, 0, frameSize))?.let { primaryYear = it }
-                                    "TDRL", "TDOR", "TORY" -> parseYear(decodeId3Text(payload, 0, frameSize))?.let { fallbackYear = it }
+                                    "TDRC", "TYER" -> decodeId3Text(payload, 0, frameSize)?.let { raw ->
+                                        parseYear(raw)?.let { primaryYear = it }
+                                        parseReleaseDate(raw)?.let { parsed ->
+                                            if (primaryReleaseDate == null || parsed.length > primaryReleaseDate!!.length) {
+                                                primaryReleaseDate = parsed
+                                            }
+                                        }
+                                    }
+                                    "TDAT" -> decodeId3Text(payload, 0, frameSize)?.let { tdatRaw = it }
+                                    "TDRL", "TDOR", "TORY" -> decodeId3Text(payload, 0, frameSize)?.let { raw ->
+                                        parseYear(raw)?.let { fallbackYear = it }
+                                        parseReleaseDate(raw)?.let { parsed ->
+                                            if (fallbackReleaseDate == null || parsed.length > fallbackReleaseDate!!.length) {
+                                                fallbackReleaseDate = parsed
+                                            }
+                                        }
+                                    }
                                     "TXXX" -> decodeId3Txxx(payload, 0, frameSize)?.let { (desc, value) ->
                                         when (desc.uppercase(Locale.ROOT)) {
                                             "REPLAYGAIN_TRACK_GAIN" -> parseReplayGainDb(value)?.let { rgTrackDb = it }
@@ -755,8 +791,14 @@ object FastAudioTagReader {
                                             "ARTISTSORT" -> if (artistSort == null) artistSort = value
                                             "ALBUMSORT" -> if (albumSort == null) albumSort = value
                                             "ALBUMARTISTSORT", "ALBUM ARTIST SORT" -> if (albumArtistSort == null) albumArtistSort = value
-                                            "YEAR", "DATE", "ORIGINALYEAR", "ORIGINALDATE", "RELEASEDATE", "RELEASE_DATE" ->
+                                            "YEAR", "DATE", "ORIGINALYEAR", "ORIGINALDATE", "RELEASEDATE", "RELEASE_DATE" -> {
                                                 parseYear(value)?.let { if (fallbackYear == null) fallbackYear = it }
+                                                parseReleaseDate(value)?.let { parsed ->
+                                                    if (fallbackReleaseDate == null || parsed.length > fallbackReleaseDate!!.length) {
+                                                        fallbackReleaseDate = parsed
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                     // RVA2 fallback (TXXX REPLAYGAIN_* always takes precedence regardless of frame order).
@@ -803,8 +845,14 @@ object FastAudioTagReader {
                                     "TRK" -> parseNumber(decodeId3Text(payload, 0, frameSize))?.let { trackNumber = it }
                                     "TPA" -> parseNumber(decodeId3Text(payload, 0, frameSize))?.let { discNumber = it }
                                     "TCO" -> cleanId3Genre(decodeId3Text(payload, 0, frameSize))?.let { genre = it }
-                                    "TYE" -> parseYear(decodeId3Text(payload, 0, frameSize))?.let { primaryYear = it }
-                                    "TOR" -> parseYear(decodeId3Text(payload, 0, frameSize))?.let { fallbackYear = it }
+                                    "TYE" -> decodeId3Text(payload, 0, frameSize)?.let { raw ->
+                                        parseYear(raw)?.let { primaryYear = it }
+                                        parseReleaseDate(raw)?.let { if (primaryReleaseDate == null) primaryReleaseDate = it }
+                                    }
+                                    "TOR" -> decodeId3Text(payload, 0, frameSize)?.let { raw ->
+                                        parseYear(raw)?.let { fallbackYear = it }
+                                        parseReleaseDate(raw)?.let { if (fallbackReleaseDate == null) fallbackReleaseDate = it }
+                                    }
                                 }
                             }
                             pos = nextPos
@@ -830,6 +878,7 @@ object FastAudioTagReader {
         }
 
         val year = primaryYear ?: fallbackYear
+        val releaseDate = resolveId3ReleaseDate(year, primaryReleaseDate, fallbackReleaseDate, tdatRaw)
         val hasId3 = audioOffset > 0L
         val hasParsedId3Tag = title != null || artist != null || album != null || albumArtist != null ||
             titleSort != null || artistSort != null || albumSort != null || albumArtistSort != null ||
@@ -851,6 +900,7 @@ object FastAudioTagReader {
             channels = channels,
             genre = genre,
             year = year,
+            releaseDate = releaseDate,
             replayGainTrackDb = rgTrackDb,
             replayGainAlbumDb = rgAlbumDb,
             replayGainTrackPeak = rgTrackPeak,
@@ -922,6 +972,9 @@ object FastAudioTagReader {
         var genre: String? = null
         var primaryYear: Int? = null
         var fallbackYear: Int? = null
+        var primaryReleaseDate: String? = null
+        var fallbackReleaseDate: String? = null
+        var tdatRaw: String? = null
         var rgTrackDb: Float? = null
         var rgAlbumDb: Float? = null
         var rgTrackPeak: Float? = null
@@ -936,8 +989,14 @@ object FastAudioTagReader {
                 "TRK" -> parseNumber(decodeId3Text(body, offset, frameSize))?.let { trackNumber = it }
                 "TPA" -> parseNumber(decodeId3Text(body, offset, frameSize))?.let { discNumber = it }
                 "TCO" -> cleanId3Genre(decodeId3Text(body, offset, frameSize))?.let { genre = it }
-                "TYE" -> parseYear(decodeId3Text(body, offset, frameSize))?.let { primaryYear = it }
-                "TOR" -> parseYear(decodeId3Text(body, offset, frameSize))?.let { fallbackYear = it }
+                "TYE" -> decodeId3Text(body, offset, frameSize)?.let { raw ->
+                    parseYear(raw)?.let { primaryYear = it }
+                    parseReleaseDate(raw)?.let { if (primaryReleaseDate == null) primaryReleaseDate = it }
+                }
+                "TOR" -> decodeId3Text(body, offset, frameSize)?.let { raw ->
+                    parseYear(raw)?.let { fallbackYear = it }
+                    parseReleaseDate(raw)?.let { if (fallbackReleaseDate == null) fallbackReleaseDate = it }
+                }
             }
         }
 
@@ -954,8 +1013,23 @@ object FastAudioTagReader {
                 "TRCK" -> parseNumber(decodeId3Text(body, offset, frameSize))?.let { trackNumber = it }
                 "TPOS" -> parseNumber(decodeId3Text(body, offset, frameSize))?.let { discNumber = it }
                 "TCON" -> cleanId3Genre(decodeId3Text(body, offset, frameSize, joinMultiValue = true))?.let { genre = it }
-                "TDRC", "TYER" -> parseYear(decodeId3Text(body, offset, frameSize))?.let { primaryYear = it }
-                "TDRL", "TDOR", "TORY" -> parseYear(decodeId3Text(body, offset, frameSize))?.let { fallbackYear = it }
+                "TDRC", "TYER" -> decodeId3Text(body, offset, frameSize)?.let { raw ->
+                    parseYear(raw)?.let { primaryYear = it }
+                    parseReleaseDate(raw)?.let { parsed ->
+                        if (primaryReleaseDate == null || parsed.length > primaryReleaseDate!!.length) {
+                            primaryReleaseDate = parsed
+                        }
+                    }
+                }
+                "TDAT" -> decodeId3Text(body, offset, frameSize)?.let { tdatRaw = it }
+                "TDRL", "TDOR", "TORY" -> decodeId3Text(body, offset, frameSize)?.let { raw ->
+                    parseYear(raw)?.let { fallbackYear = it }
+                    parseReleaseDate(raw)?.let { parsed ->
+                        if (fallbackReleaseDate == null || parsed.length > fallbackReleaseDate!!.length) {
+                            fallbackReleaseDate = parsed
+                        }
+                    }
+                }
                 "TXXX" -> decodeId3Txxx(body, offset, frameSize)?.let { (desc, value) ->
                     when (desc.uppercase(Locale.ROOT)) {
                         "REPLAYGAIN_TRACK_GAIN" -> parseReplayGainDb(value)?.let { rgTrackDb = it }
@@ -966,8 +1040,14 @@ object FastAudioTagReader {
                         "ARTISTSORT" -> if (artistSort == null) artistSort = value
                         "ALBUMSORT" -> if (albumSort == null) albumSort = value
                         "ALBUMARTISTSORT", "ALBUM ARTIST SORT" -> if (albumArtistSort == null) albumArtistSort = value
-                        "YEAR", "DATE", "ORIGINALYEAR", "ORIGINALDATE", "RELEASEDATE", "RELEASE_DATE" ->
+                        "YEAR", "DATE", "ORIGINALYEAR", "ORIGINALDATE", "RELEASEDATE", "RELEASE_DATE" -> {
                             parseYear(value)?.let { if (fallbackYear == null) fallbackYear = it }
+                            parseReleaseDate(value)?.let { parsed ->
+                                if (fallbackReleaseDate == null || parsed.length > fallbackReleaseDate!!.length) {
+                                    fallbackReleaseDate = parsed
+                                }
+                            }
+                        }
                     }
                 }
                 // RVA2 fallback (TXXX REPLAYGAIN_* always takes precedence regardless of frame order).
@@ -988,6 +1068,7 @@ object FastAudioTagReader {
 
         fun toFastTagsOrNull(): FastTags? {
             val year = primaryYear ?: fallbackYear
+            val releaseDate = resolveId3ReleaseDate(year, primaryReleaseDate, fallbackReleaseDate, tdatRaw)
             if (title == null && artist == null && album == null && albumArtist == null &&
                 titleSort == null && artistSort == null && albumSort == null && albumArtistSort == null &&
                 trackNumber == null && discNumber == null && genre == null && year == null &&
@@ -1006,6 +1087,7 @@ object FastAudioTagReader {
                 discNumber = discNumber,
                 genre = genre,
                 year = year,
+                releaseDate = releaseDate,
                 replayGainTrackDb = rgTrackDb,
                 replayGainAlbumDb = rgAlbumDb,
                 replayGainTrackPeak = rgTrackPeak,
@@ -1273,6 +1355,7 @@ object FastAudioTagReader {
         var trackNumber: Int? = null
         var genre: String? = null
         var year: Int? = null
+        var releaseDate: String? = null
 
         var scanned = 12
         while (scanned < MAX_HEADER_BYTES) {
@@ -1322,7 +1405,10 @@ object FastAudioTagReader {
                                 "IPRD" -> album = value ?: album
                                 "ITRK" -> trackNumber = parseNumber(value) ?: trackNumber
                                 "IGNR" -> genre = value ?: genre
-                                "ICRD" -> year = parseYear(value) ?: year
+                                "ICRD" -> {
+                                    releaseDate = parseReleaseDate(value) ?: releaseDate
+                                    year = parseYear(value) ?: year
+                                }
                             }
                             pos += sz + (sz and 1)
                         }
@@ -1351,6 +1437,7 @@ object FastAudioTagReader {
             channels = channels,
             genre = genre,
             year = year,
+            releaseDate = releaseDate,
         )
     }
 
@@ -1494,6 +1581,7 @@ object FastAudioTagReader {
             channels = channels,
             genre = comments["GENRE"],
             year = parseVorbisYear(comments),
+            releaseDate = parseVorbisReleaseDate(comments),
             replayGainTrackDb = parseReplayGainDb(comments["REPLAYGAIN_TRACK_GAIN"]) ?: r128Track,
             replayGainAlbumDb = parseReplayGainDb(comments["REPLAYGAIN_ALBUM_GAIN"]) ?: r128Album,
             replayGainTrackPeak = parseReplayGainPeak(comments["REPLAYGAIN_TRACK_PEAK"]),
@@ -1612,6 +1700,8 @@ object FastAudioTagReader {
             var genre: String? = null
             var year: Int? = null
             var fallbackYear: Int? = null
+            var primaryReleaseDate: String? = null
+            var fallbackReleaseDate: String? = null
             var trackNumber: Int? = null
             var discNumber: Int? = null
             var rgTrackDb: Float? = null
@@ -1642,7 +1732,10 @@ object FastAudioTagReader {
                         "soaa" -> readMp4DataText(buf, 0, buf.size)?.let { albumArtistSort = it }
                         "\u00A9gen" -> cleanId3Genre(readMp4DataText(buf, 0, buf.size), allowBareNumeric = false)?.let { genre = it }
                         "gnre" -> if (genre == null) readMp4StandardGenre(buf, 0, buf.size)?.let { genre = it }
-                        "\u00A9day" -> parseYear(readMp4DataText(buf, 0, buf.size))?.let { year = it }
+                        "\u00A9day" -> readMp4DataText(buf, 0, buf.size)?.let { raw ->
+                            parseYear(raw)?.let { year = it }
+                            parseReleaseDate(raw)?.let { primaryReleaseDate = it }
+                        }
                         "trkn" -> readMp4PairFirst(buf, 0, buf.size)?.let { trackNumber = it }
                         "disk" -> readMp4PairFirst(buf, 0, buf.size)?.let { discNumber = it }
                         "----" -> readMp4Freeform(buf, 0, buf.size)?.let { (name, value) ->
@@ -1655,8 +1748,14 @@ object FastAudioTagReader {
                                 "ARTISTSORT" -> if (artistSort == null) artistSort = value
                                 "ALBUMSORT" -> if (albumSort == null) albumSort = value
                                 "ALBUMARTISTSORT", "ALBUM ARTIST SORT" -> if (albumArtistSort == null) albumArtistSort = value
-                                "YEAR", "DATE", "ORIGINALYEAR", "ORIGINALDATE", "RELEASETIME", "RELEASEDATE" ->
+                                "YEAR", "DATE", "ORIGINALYEAR", "ORIGINALDATE", "RELEASETIME", "RELEASEDATE" -> {
                                     parseYear(value)?.let { if (fallbackYear == null) fallbackYear = it }
+                                    parseReleaseDate(value)?.let { parsed ->
+                                        if (fallbackReleaseDate == null || parsed.length > fallbackReleaseDate!!.length) {
+                                            fallbackReleaseDate = parsed
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -1683,6 +1782,7 @@ object FastAudioTagReader {
                 discNumber = discNumber,
                 genre = genre,
                 year = resolvedYear,
+                releaseDate = primaryReleaseDate ?: fallbackReleaseDate ?: resolvedYear?.toString(),
                 replayGainTrackDb = rgTrackDb,
                 replayGainAlbumDb = rgAlbumDb,
                 replayGainTrackPeak = rgTrackPeak,
@@ -2000,6 +2100,8 @@ object FastAudioTagReader {
         var genre: String? = null
         var year: Int? = null
         var fallbackYear: Int? = null
+        var primaryReleaseDate: String? = null
+        var fallbackReleaseDate: String? = null
         var trackNumber: Int? = null
         var discNumber: Int? = null
         var rgTrackDb: Float? = null
@@ -2024,7 +2126,10 @@ object FastAudioTagReader {
                 "soaa" -> readMp4DataText(buf, pos + 8, atomEnd)?.let { albumArtistSort = it }
                 "\u00A9gen" -> cleanId3Genre(readMp4DataText(buf, pos + 8, atomEnd), allowBareNumeric = false)?.let { genre = it }
                 "gnre" -> if (genre == null) readMp4StandardGenre(buf, pos + 8, atomEnd)?.let { genre = it }
-                "\u00A9day" -> parseYear(readMp4DataText(buf, pos + 8, atomEnd))?.let { year = it }
+                "\u00A9day" -> readMp4DataText(buf, pos + 8, atomEnd)?.let { raw ->
+                    parseYear(raw)?.let { year = it }
+                    parseReleaseDate(raw)?.let { primaryReleaseDate = it }
+                }
                 "trkn" -> readMp4PairFirst(buf, pos + 8, atomEnd)?.let { trackNumber = it }
                 "disk" -> readMp4PairFirst(buf, pos + 8, atomEnd)?.let { discNumber = it }
                 "----" -> readMp4Freeform(buf, pos + 8, atomEnd)?.let { (name, value) ->
@@ -2037,8 +2142,14 @@ object FastAudioTagReader {
                         "ARTISTSORT" -> if (artistSort == null) artistSort = value
                         "ALBUMSORT" -> if (albumSort == null) albumSort = value
                         "ALBUMARTISTSORT", "ALBUM ARTIST SORT" -> if (albumArtistSort == null) albumArtistSort = value
-                        "YEAR", "DATE", "ORIGINALYEAR", "ORIGINALDATE", "RELEASETIME", "RELEASEDATE" ->
+                        "YEAR", "DATE", "ORIGINALYEAR", "ORIGINALDATE", "RELEASETIME", "RELEASEDATE" -> {
                             parseYear(value)?.let { if (fallbackYear == null) fallbackYear = it }
+                            parseReleaseDate(value)?.let { parsed ->
+                                if (fallbackReleaseDate == null || parsed.length > fallbackReleaseDate!!.length) {
+                                    fallbackReleaseDate = parsed
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -2062,6 +2173,7 @@ object FastAudioTagReader {
             discNumber = discNumber,
             genre = genre,
             year = resolvedYear,
+            releaseDate = primaryReleaseDate ?: fallbackReleaseDate ?: resolvedYear?.toString(),
             replayGainTrackDb = rgTrackDb,
             replayGainAlbumDb = rgAlbumDb,
             replayGainTrackPeak = rgTrackPeak,
@@ -2184,10 +2296,79 @@ object FastAudioTagReader {
                 ?: comments["CREATION_TIME"],
         )
 
+    internal fun parseVorbisReleaseDate(comments: Map<String, String>): String? =
+        parseReleaseDate(
+            comments["DATE"]
+                ?: comments["RELEASEDATE"]
+                ?: comments["RELEASE_DATE"]
+                ?: comments["ORIGINALDATE"]
+                ?: comments["YEAR"]
+                ?: comments["ORIGINALYEAR"]
+                ?: comments["CREATION_TIME"],
+        )
+
     internal fun parseYear(raw: String?): Int? {
         val text = raw?.trim() ?: return null
         val match = YEAR_REGEX.find(text) ?: return null
         return match.value.toIntOrNull()?.takeIf { it in 1000..2999 }
+    }
+
+    /**
+     * Parses a tag or API release date string into canonical ISO precision:
+     * `"YYYY-MM-DD"`, `"YYYY-MM"`, or `"YYYY"`. Invalid months/days fall back
+     * safely to `"YYYY"` when a valid 4-digit year is present.
+     */
+    internal fun parseReleaseDate(raw: String?): String? {
+        val text = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        FULL_DATE_REGEX.find(text)?.let { m ->
+            val y = m.groupValues[1].toIntOrNull()
+            val mo = m.groupValues[2].toIntOrNull()
+            val d = m.groupValues[3].toIntOrNull()
+            if (y != null && y in 1000..2999 && mo != null && mo in 1..12 && d != null && d in 1..31) {
+                return "%04d-%02d-%02d".format(Locale.ROOT, y, mo, d)
+            }
+        }
+        COMPACT_DATE_REGEX.find(text)?.let { m ->
+            val y = m.groupValues[1].toIntOrNull()
+            val mo = m.groupValues[2].toIntOrNull()
+            val d = m.groupValues[3].toIntOrNull()
+            if (y != null && y in 1000..2999 && mo != null && mo in 1..12 && d != null && d in 1..31) {
+                return "%04d-%02d-%02d".format(Locale.ROOT, y, mo, d)
+            }
+        }
+        YEAR_MONTH_REGEX.find(text)?.let { m ->
+            val y = m.groupValues[1].toIntOrNull()
+            val mo = m.groupValues[2].toIntOrNull()
+            if (y != null && y in 1000..2999 && mo != null && mo in 1..12) {
+                return "%04d-%02d".format(Locale.ROOT, y, mo)
+            }
+        }
+        return parseYear(text)?.let { "%04d".format(Locale.ROOT, it) }
+    }
+
+    internal fun resolveId3ReleaseDate(
+        year: Int?,
+        primaryDate: String?,
+        fallbackDate: String?,
+        tdatRaw: String?,
+    ): String? {
+        if (primaryDate != null && primaryDate.length >= 10) return primaryDate
+        if (year != null && year in 1000..2999 && !tdatRaw.isNullOrBlank()) {
+            val digits = tdatRaw.trim().filter(Char::isDigit)
+            if (digits.length == 4) {
+                // ID3v2.3 TDAT format is DDMM (day first, then month).
+                val dd = digits.substring(0, 2).toIntOrNull()
+                val mm = digits.substring(2, 4).toIntOrNull()
+                if (mm != null && mm in 1..12 && dd != null && dd in 1..31) {
+                    return "%04d-%02d-%02d".format(Locale.ROOT, year, mm, dd)
+                }
+            }
+        }
+        if (primaryDate != null && primaryDate.length >= 7) return primaryDate
+        if (fallbackDate != null && (primaryDate == null || fallbackDate.length > primaryDate.length)) {
+            return fallbackDate
+        }
+        return primaryDate ?: fallbackDate ?: year?.let { "%04d".format(Locale.ROOT, it) }
     }
 
     internal fun cleanId3Genre(raw: String?, allowBareNumeric: Boolean = true): String? {
@@ -2318,6 +2499,9 @@ object FastAudioTagReader {
     }
 
     private val YEAR_REGEX = Regex("\\b(1\\d{3}|2\\d{3})\\b")
+    private val FULL_DATE_REGEX = Regex("(?<!\\d)(1\\d{3}|2\\d{3})[-/.](\\d{1,2})[-/.](\\d{1,2})(?!\\d)")
+    private val COMPACT_DATE_REGEX = Regex("(?<!\\d)(1\\d{3}|2\\d{3})(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])(?!\\d)")
+    private val YEAR_MONTH_REGEX = Regex("(?<!\\d)(1\\d{3}|2\\d{3})[-/.](\\d{1,2})(?!\\d)")
     private val ID3_GENRE_PAREN_PREFIX = Regex("^\\((\\d+|RX|CR)\\)(?:\\((?:\\d+|RX|CR)\\))*\\s*", RegexOption.IGNORE_CASE)
 
     private val MPEG1_SAMPLE_RATES = intArrayOf(44_100, 48_000, 32_000)

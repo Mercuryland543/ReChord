@@ -2283,4 +2283,7 @@
         <item quantity="other">%1$s ngày có nhạc</item>
     </plurals>
     <string name="find_on_youtube_music">Tìm trên YouTube Music</string>
+    <string name="sort_release_date">Ngày phát hành</string>
+    <string name="sort_release_date_newest">Ngày phát hành (mới nhất)</string>
+    <string name="sort_release_date_oldest">Ngày phát hành (cũ nhất)</string>
 </resources>

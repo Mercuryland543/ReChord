@@ -2391,4 +2391,7 @@
         <item quantity="other">%1$s ימים עם מוזיקה</item>
     </plurals>
     <string name="find_on_youtube_music">חיפוש ב-YouTube Music</string>
+    <string name="sort_release_date">תאריך יציאה</string>
+    <string name="sort_release_date_newest">תאריך יציאה (החדש ביותר)</string>
+    <string name="sort_release_date_oldest">תאריך יציאה (הישן ביותר)</string>
 </resources>

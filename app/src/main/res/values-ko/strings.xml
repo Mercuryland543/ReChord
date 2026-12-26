@@ -2228,4 +2228,7 @@
         <item quantity="other">음악을 들은 %1$s일</item>
     </plurals>
     <string name="find_on_youtube_music">YouTube Music에서 검색</string>
+    <string name="sort_release_date">발매일</string>
+    <string name="sort_release_date_newest">발매일(최신순)</string>
+    <string name="sort_release_date_oldest">발매일(오래된순)</string>
 </resources>

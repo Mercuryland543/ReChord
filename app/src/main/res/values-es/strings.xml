@@ -2358,4 +2358,7 @@
         <item quantity="other">%1$s días con música</item>
     </plurals>
     <string name="find_on_youtube_music">Buscar en YouTube Music</string>
+    <string name="sort_release_date">Fecha de lanzamiento</string>
+    <string name="sort_release_date_newest">Fecha de lanzamiento (más reciente)</string>
+    <string name="sort_release_date_oldest">Fecha de lanzamiento (más antigua)</string>
 </resources>

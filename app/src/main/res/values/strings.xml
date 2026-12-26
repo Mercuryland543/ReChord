@@ -2259,4 +2259,7 @@
         <item quantity="other">%1$s days with music</item>
     </plurals>
     <string name="find_on_youtube_music">Find on YouTube Music</string>
+    <string name="sort_release_date">Release date</string>
+    <string name="sort_release_date_newest">Release date (newest)</string>
+    <string name="sort_release_date_oldest">Release date (oldest)</string>
 </resources>

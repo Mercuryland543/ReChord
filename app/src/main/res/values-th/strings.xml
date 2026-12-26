@@ -2349,4 +2349,7 @@
         <item quantity="other">%1$s วันที่มีเพลง</item>
     </plurals>
     <string name="find_on_youtube_music">ค้นหาใน YouTube Music</string>
+    <string name="sort_release_date">วันที่วางจำหน่าย</string>
+    <string name="sort_release_date_newest">วันที่วางจำหน่าย (ใหม่สุด)</string>
+    <string name="sort_release_date_oldest">วันที่วางจำหน่าย (เก่าสุด)</string>
 </resources>

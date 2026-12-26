@@ -199,6 +199,8 @@ data class Song(
      */
     val localListedGenre: String? = null,
     val localYear: Int? = null,
+    /** Canonical ISO release date (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`) when known from tags or source metadata. */
+    val releaseDate: String? = null,
     /** Audio stream specs captured at index time for local files (info sheet & Hi-Res badge). */
     val localSampleRateHz: Int? = null,
     val localBitsPerSample: Int? = null,

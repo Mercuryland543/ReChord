@@ -2381,4 +2381,7 @@
         <item quantity="other">%1$s दिन संगीत के साथ</item>
     </plurals>
     <string name="find_on_youtube_music">YouTube Music पर खोजें</string>
+    <string name="sort_release_date">रिलीज़ की तारीख</string>
+    <string name="sort_release_date_newest">रिलीज़ की तारीख (नवीनतम)</string>
+    <string name="sort_release_date_oldest">रिलीज़ की तारीख (सबसे पुरानी)</string>
 </resources>

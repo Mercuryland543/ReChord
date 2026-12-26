@@ -2344,4 +2344,7 @@
         <item quantity="other">音楽を聴いた%1$s日</item>
     </plurals>
     <string name="find_on_youtube_music">YouTube Musicで検索</string>
+    <string name="sort_release_date">リリース日</string>
+    <string name="sort_release_date_newest">リリース日（新しい順）</string>
+    <string name="sort_release_date_oldest">リリース日（古い順）</string>
 </resources>
