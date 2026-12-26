@@ -63,7 +63,7 @@ internal object WavTagCodec : AudioTagCodec {
                             val remain = size - 4L
                             if (String(listType, Charsets.ISO_8859_1) == "INFO") {
                                 val infoBody = TagIo.readExact(input, remain.toInt()) ?: return false
-                                parseUnknownInfoSubchunks(infoBody, preservedInfoSubchunks)
+                                parseKeptInfoSubchunks(infoBody, tags, preservedInfoSubchunks)
                                 if (pad == 1L && pos + size < fileLen) TagIo.skipExact(input, 1L)
                             } else {
                                 output.write(ch)
@@ -93,7 +93,7 @@ internal object WavTagCodec : AudioTagCodec {
                 buildListInfoChunk(tags, preservedInfoSubchunks)?.let { output.write(it) }
 
                 // Append full Unicode + artwork-preserving ID3v2 chunk.
-                val id3Bytes = Id3TagCodec.rewriteTagBlock(existingId3, tags) ?: return false
+                val id3Bytes = Id3TagCodec.rewriteTagBlock(existingId3, tags.forNewBlockIf(existingId3 == null)) ?: return false
                 output.write("id3 ".toByteArray(Charsets.ISO_8859_1))
                 TagIo.writeLe32(output, id3Bytes.size)
                 output.write(id3Bytes)
@@ -113,19 +113,28 @@ internal object WavTagCodec : AudioTagCodec {
         return true
     }
 
-    private val REPLACED_INFO_IDS = setOf("INAM", "IART", "IPRD", "ITRK", "IGNR", "ICRD")
+    private val INFO_ID_BY_FIELD = mapOf(
+        TagField.TITLE to "INAM",
+        TagField.ARTIST to "IART",
+        TagField.ALBUM to "IPRD",
+        TagField.TRACK_NUMBER to "ITRK",
+        TagField.GENRE to "IGNR",
+        TagField.YEAR to "ICRD",
+    )
 
-    private fun parseUnknownInfoSubchunks(
+    private fun parseKeptInfoSubchunks(
         infoBody: ByteArray,
+        tags: EditableTags,
         out: MutableList<Pair<String, ByteArray>>,
     ) {
+        val replaced = INFO_ID_BY_FIELD.filterKeys(tags::writes).values
         var pos = 0
         while (pos + 8 <= infoBody.size) {
             val id = String(infoBody, pos, 4, Charsets.ISO_8859_1)
             val sz = TagIo.le32(infoBody, pos + 4)
             pos += 8
             if (sz < 0 || pos + sz > infoBody.size) break
-            if (id !in REPLACED_INFO_IDS) {
+            if (id !in replaced) {
                 out.add(id to infoBody.copyOfRange(pos, pos + sz))
             }
             pos += sz + (sz and 1)
@@ -151,12 +160,7 @@ internal object WavTagCodec : AudioTagCodec {
             body.write(raw)
             if ((raw.size and 1) != 0) body.write(0)
         }
-        addSub("INAM", tags.title)
-        addSub("IART", tags.artist)
-        addSub("IPRD", tags.album)
-        addSub("ITRK", tags.trackNumber?.toString())
-        addSub("IGNR", tags.genre)
-        addSub("ICRD", tags.year)
+        for ((field, id) in INFO_ID_BY_FIELD) addSub(id, tags.textToWrite(field))
         val items = body.toByteArray()
         if (items.isEmpty()) return null
 
@@ -210,7 +214,14 @@ internal object AiffTagCodec : AudioTagCodec {
                             existingId3 = TagIo.readExact(input, size.toInt()) ?: return false
                             if (pad == 1L && pos + size < fileLen) TagIo.skipExact(input, 1L)
                         }
-                        "NAME", "AUTH" -> {
+                        "NAME", "AUTH" -> if (!tags.writes(if (id == "NAME") TagField.TITLE else TagField.ARTIST)) {
+                            output.write(ch)
+                            if (!TagIo.copyExact(input, output, size)) return false
+                            if (pad == 1L) {
+                                if (pos + size < fileLen) TagIo.skipExact(input, 1L)
+                                output.write(0)
+                            }
+                        } else {
                             if (!TagIo.skipExact(input, size)) return false
                             if (pad == 1L && pos + size < fileLen) TagIo.skipExact(input, 1L)
                         }
@@ -236,10 +247,10 @@ internal object AiffTagCodec : AudioTagCodec {
                     output.write(raw)
                     if ((raw.size and 1) != 0) output.write(0)
                 }
-                writeTextChunk("NAME", tags.title)
-                writeTextChunk("AUTH", tags.artist)
+                writeTextChunk("NAME", tags.textToWrite(TagField.TITLE))
+                writeTextChunk("AUTH", tags.textToWrite(TagField.ARTIST))
 
-                val id3Bytes = Id3TagCodec.rewriteTagBlock(existingId3, tags) ?: return false
+                val id3Bytes = Id3TagCodec.rewriteTagBlock(existingId3, tags.forNewBlockIf(existingId3 == null)) ?: return false
                 output.write("ID3 ".toByteArray(Charsets.ISO_8859_1))
                 TagIo.writeBe32(output, id3Bytes.size)
                 output.write(id3Bytes)
@@ -259,3 +270,9 @@ internal object AiffTagCodec : AudioTagCodec {
         return true
     }
 }
+
+/**
+ * A file getting its first ID3 block needs every field in it: players that find one stop
+ * reading the older chunks, so a field left out would look erased.
+ */
+private fun EditableTags.forNewBlockIf(isNew: Boolean): EditableTags = if (isNew) copy(untouched = emptySet()) else this

@@ -16,6 +16,13 @@ This repository builds "Andy's Music", a personal modified version of ReChord
 1.32.5, modified in December 2026 by @Mercuryland543 under the same license.
 It is not an official ReChord release. Its name and icon are its own.
 
+Adapted later from ReChord 1.32.6 (commit 007dad1e6, by @iamarielae, #152),
+without the rest of that release:
+  - app/src/main/java/com/music/bitchord/ui/components/LocalBatchTagEditorDialog.kt
+    and LocalTagWriter.saveBatchTags (bulk album tag editor)
+  - Cover embedding for Ogg, Opus, M4B and ALAC files in LocalTagWriter.kt and
+    OggTagCodec.kt
+
 ================================================================================
 BitChord — GNU GPL-3.0 (Code Foundation)
 ================================================================================

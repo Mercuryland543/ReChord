@@ -39,6 +39,8 @@ import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.components.ArtworkEditRequest
 import com.music.bitchord.ui.components.ArtworkPickerDialog
 import com.music.bitchord.ui.components.LocalDeleteFromDeviceDialog
+import com.music.bitchord.ui.components.BatchTagEditRequest
+import com.music.bitchord.ui.components.LocalBatchTagEditorDialog
 import com.music.bitchord.ui.components.LocalTagEditorDialog
 import com.music.bitchord.ui.theme.AccentRed
 import kotlinx.coroutines.Dispatchers
@@ -55,12 +57,22 @@ import kotlinx.coroutines.withContext
  */
 internal object LocalMusicDialogRequests {
     val editTagsTarget = MutableStateFlow<Song?>(null)
+    val batchEditTagsTarget = MutableStateFlow<BatchTagEditRequest?>(null)
     val saveLyricsTarget = MutableStateFlow<Song?>(null)
     val songTagsUpdated = MutableSharedFlow<Song>(extraBufferCapacity = 4)
     val artworkTarget = MutableStateFlow<ArtworkEditRequest?>(null)
     val playlistCoverTarget = MutableStateFlow<String?>(null)
     val deleteDeviceTargets = MutableStateFlow<List<Song>>(emptyList())
     val customizeHubCategories = MutableStateFlow(false)
+
+    fun openTagEditor(song: Song) {
+        editTagsTarget.value = LocalLibraryIndex.libraryRowOf(song)
+    }
+
+    fun openAlbumTagEditor(title: String, songs: List<Song>) {
+        if (songs.isEmpty()) return
+        batchEditTagsTarget.value = BatchTagEditRequest(title, songs.map(LocalLibraryIndex::libraryRowOf))
+    }
 
     fun openSongArtwork(song: Song) {
         val query = listOfNotNull(
@@ -129,6 +141,7 @@ internal fun LocalMusicEffectsAndDialogs(
     onRequestStorageForScan: (LocalMusicScanMode, List<LocalScanFolder>, List<LocalScanFolder>) -> Unit,
     onSongsDeleted: (List<Song>) -> Unit = {},
     onSongTagsUpdated: (Song) -> Unit = {},
+    onBatchTagsUpdated: (List<Song>) -> Unit = {},
     onArtworkUpdated: (List<Song>) -> Unit = {},
     onNotice: (String) -> Unit = {},
 ) {
@@ -144,6 +157,7 @@ internal fun LocalMusicEffectsAndDialogs(
     val filterNonMusicAudio by AppSettings.filterNonMusicAudio.collectAsStateWithLifecycle()
     val localMusicRespectNomedia by AppSettings.localMusicRespectNomedia.collectAsStateWithLifecycle()
     val editTagsTarget by LocalMusicDialogRequests.editTagsTarget.collectAsStateWithLifecycle()
+    val batchEditTagsTarget by LocalMusicDialogRequests.batchEditTagsTarget.collectAsStateWithLifecycle()
     val saveLyricsTarget by LocalMusicDialogRequests.saveLyricsTarget.collectAsStateWithLifecycle()
     val artworkTarget by LocalMusicDialogRequests.artworkTarget.collectAsStateWithLifecycle()
     val playlistCoverTarget by LocalMusicDialogRequests.playlistCoverTarget.collectAsStateWithLifecycle()
@@ -303,6 +317,16 @@ internal fun LocalMusicEffectsAndDialogs(
             onSaved = onSongTagsUpdated,
             onChangeArtwork = { LocalMusicDialogRequests.openSongArtwork(target) },
             onDismiss = { LocalMusicDialogRequests.editTagsTarget.value = null },
+        )
+    }
+    batchEditTagsTarget?.let { request ->
+        LocalBatchTagEditorDialog(
+            request = request,
+            onSaved = { updated, notice ->
+                onBatchTagsUpdated(updated)
+                onNotice(notice)
+            },
+            onDismiss = { LocalMusicDialogRequests.batchEditTagsTarget.value = null },
         )
     }
     saveLyricsTarget?.let { target ->

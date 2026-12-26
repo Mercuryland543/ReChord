@@ -436,7 +436,7 @@ object LocalGroups {
                     "Unknown Genre"
                 } else {
                     songs.firstNotNullOfOrNull { song ->
-                        LocalGenreSplitter.split(song.localGenre)
+                        song.listedGenres()
                             .firstOrNull { it.lowercase(Locale.ROOT) == group.name }
                     } ?: group.name
                 }
@@ -607,7 +607,7 @@ object LocalGroups {
         val grouped = LinkedHashMap<String, MutableList<Song>>()
         val displayByKey = HashMap<String, String>()
         for (song in songs) {
-            val splitGenres = LocalGenreSplitter.split(song.localGenre)
+            val splitGenres = song.listedGenres()
             if (splitGenres.isEmpty()) {
                 grouped.getOrPut(UNKNOWN_GENRE_KEY) { ArrayList() }.add(song)
                 displayByKey.putIfAbsent(UNKNOWN_GENRE_KEY, unknownLabel)
@@ -664,7 +664,7 @@ object LocalGroups {
     private const val UNKNOWN_YEAR_KEY = "__unknown_year__"
 
     private fun Song.matchesGenreKey(targetKey: String): Boolean {
-        val splitGenres = LocalGenreSplitter.split(localGenre)
+        val splitGenres = listedGenres()
         if (splitGenres.isEmpty()) return targetKey == UNKNOWN_GENRE_KEY
         return splitGenres.any { it.lowercase(Locale.ROOT) == targetKey }
     }
@@ -1149,7 +1149,8 @@ fun Song.matchesSearch(term: SearchTerm): Boolean =
         term.matches(localAlbumArtist) ||
         // An untagged file is still found by the name it has on disk.
         term.matches(localPath?.substringAfterLast('/')) ||
-        LocalGenreSplitter.split(localGenre).any { term.matches(it) }
+        term.matches(localGenre) ||
+        listedGenres().any { term.matches(it) }
 
 /**
  * What was typed into a search box, with its accent-free form, so "beyonce"

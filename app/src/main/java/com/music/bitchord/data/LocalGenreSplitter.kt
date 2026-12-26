@@ -1,5 +1,6 @@
 package com.music.bitchord.data
 
+import com.music.bitchord.data.model.Song
 import java.util.Locale
 
 /**
@@ -48,3 +49,5 @@ internal object LocalGenreSplitter {
     }
 }
 
+/** The genres the app lists this song under; [Song.localGenre] is what its file says. */
+internal fun Song.listedGenres(): List<String> = LocalGenreSplitter.split(localListedGenre ?: localGenre)

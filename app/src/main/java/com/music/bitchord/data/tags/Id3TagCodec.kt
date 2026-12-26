@@ -25,11 +25,39 @@ import java.io.OutputStream
 internal object Id3TagCodec : AudioTagCodec {
     override val name: String = "ID3v2"
 
-    private val REPLACED_FRAMES = setOf(
-        "TIT2", "TPE1", "TALB", "TPE2", "TRCK", "TPOS", "TCON", "TYER", "TDRC",
+    private val FRAMES_BY_FIELD = mapOf(
+        TagField.TITLE to setOf("TIT2"),
+        TagField.ARTIST to setOf("TPE1"),
+        TagField.ALBUM to setOf("TALB"),
+        TagField.ALBUM_ARTIST to setOf("TPE2"),
+        TagField.TRACK_NUMBER to setOf("TRCK"),
+        TagField.DISC_NUMBER to setOf("TPOS"),
+        TagField.GENRE to setOf("TCON"),
+        TagField.YEAR to setOf("TYER", "TDRC"),
     )
     private val FALLBACK_YEAR_FRAMES = setOf("TDOR", "TORY")
     private val V22_UPGRADE_MAP = mapOf(
+        "TT2" to "TIT2",
+        "TP1" to "TPE1",
+        "TAL" to "TALB",
+        "TP2" to "TPE2",
+        "TRK" to "TRCK",
+        "TPA" to "TPOS",
+        "TCO" to "TCON",
+        "TYE" to "TYER",
+        "TT1" to "TIT1",
+        "TT3" to "TIT3",
+        "TP3" to "TPE3",
+        "TP4" to "TPE4",
+        "TBP" to "TBPM",
+        "TKE" to "TKEY",
+        "TLA" to "TLAN",
+        "TXT" to "TEXT",
+        "TRC" to "TSRC",
+        "TLE" to "TLEN",
+        "TDA" to "TDAT",
+        "TOR" to "TORY",
+        "TCP" to "TCMP",
         "ULT" to "USLT",
         "COM" to "COMM",
         "TXX" to "TXXX",
@@ -169,7 +197,7 @@ internal object Id3TagCodec : AudioTagCodec {
         var targetMajor = 3
 
         if (firstRead == 10 && prefix[0] == 'I'.code.toByte() && prefix[1] == 'D'.code.toByte() && prefix[2] == '3'.code.toByte()) {
-            val parsed = parseExistingTagBody(prefix, input, tags.year.isBlank(), preserved) ?: return false
+            val parsed = parseExistingTagBody(prefix, input, replacedFrames(tags), preserved) ?: return false
             targetMajor = parsed
         } else if (firstRead > 0) {
             pendingPrefix = prefix.copyOf(firstRead)
@@ -196,15 +224,20 @@ internal object Id3TagCodec : AudioTagCodec {
         ) {
             val stream = ByteArrayInputStream(existingTag)
             val prefix = TagIo.readExact(stream, 10) ?: return null
-            targetMajor = parseExistingTagBody(prefix, stream, tags.year.isBlank(), preserved) ?: return null
+            targetMajor = parseExistingTagBody(prefix, stream, replacedFrames(tags), preserved) ?: return null
         }
         return buildId3TagBytes(targetMajor, tags, preserved)
+    }
+
+    private fun replacedFrames(tags: EditableTags): Set<String> = buildSet {
+        FRAMES_BY_FIELD.forEach { (field, frames) -> if (tags.writes(field)) addAll(frames) }
+        if (tags.writes(TagField.YEAR) && tags.year.isBlank()) addAll(FALLBACK_YEAR_FRAMES)
     }
 
     private fun parseExistingTagBody(
         prefix: ByteArray,
         input: InputStream,
-        clearYear: Boolean,
+        replaced: Set<String>,
         outPreserved: MutableList<PreservedFrame>,
     ): Int? {
         val major = prefix[3].toInt() and 0xFF
@@ -217,7 +250,8 @@ internal object Id3TagCodec : AudioTagCodec {
         val tagBody = TagIo.readExact(input, tagSize) ?: return null
 
         if (major == 2) {
-            parseV22Frames(tagBody, outPreserved)
+            if ((flags and 0x40) != 0) return null // Compressed v2.2 tag: its frames can't be read.
+            if (!parseV22Frames(tagBody, replaced, outPreserved)) return null
             return 3
         }
 
@@ -234,16 +268,13 @@ internal object Id3TagCodec : AudioTagCodec {
         while (pos + 10 <= tagBody.size) {
             if (tagBody[pos] == 0.toByte()) break
             val id = String(tagBody, pos, 4, Charsets.ISO_8859_1)
-            val frameSize = if (major == 4) {
-                syncsafeToInt(tagBody, pos + 4)
-            } else {
-                TagIo.be32(tagBody, pos + 4)
-            }
+            // Stopping at a damaged frame would silently drop every frame after it: refuse instead.
+            if (!isFrameId(tagBody, pos)) return null
+            val frameSize = frameSizeAt(tagBody, pos, major) ?: return null
             val frameFlags = byteArrayOf(tagBody[pos + 8], tagBody[pos + 9])
             pos += 10
-            if (frameSize < 0 || pos + frameSize > tagBody.size) break
             if (frameSize == 0) continue
-            if (id !in REPLACED_FRAMES && !(clearYear && id in FALLBACK_YEAR_FRAMES)) {
+            if (id !in replaced) {
                 outPreserved.add(PreservedFrame(id, frameFlags, tagBody.copyOfRange(pos, pos + frameSize)))
             }
             pos += frameSize
@@ -257,16 +288,51 @@ internal object Id3TagCodec : AudioTagCodec {
         return major
     }
 
-    private fun parseV22Frames(tagBody: ByteArray, outPreserved: MutableList<PreservedFrame>) {
+    /** Four capitals or digits; some encoders pad an old three-letter name with a space or a zero. */
+    private fun isFrameId(b: ByteArray, o: Int, length: Int = 4): Boolean = (0 until length).all { i ->
+        val c = (b[o + i].toInt() and 0xFF).toChar()
+        c in 'A'..'Z' || c in '0'..'9' || (i == 3 && (c == ' ' || c == '\u0000'))
+    }
+
+    /**
+     * The frame's payload size, or null when it can't be right. Old iTunes versions wrote plain
+     * sizes in v2.4 tags where the format asks for syncsafe ones, which only shows on frames of
+     * 128 bytes and up (covers, lyrics), so the reading that lands on the next frame wins.
+     */
+    private fun frameSizeAt(b: ByteArray, o: Int, major: Int): Int? {
+        fun landsOnFrame(size: Int): Boolean {
+            if (size < 0 || size > b.size - o - 10) return false
+            val next = o + 10 + size
+            return next + 10 > b.size || b[next] == 0.toByte() || isFrameId(b, next)
+        }
+        val plain = TagIo.be32(b, o + 4)
+        if (major != 4) return plain.takeIf { it in 0..(b.size - o - 10) }
+        val syncsafe = syncsafeToInt(b, o + 4)
+        val isSyncsafe = (4..7).all { b[o + it] >= 0 }
+        return when {
+            isSyncsafe && landsOnFrame(syncsafe) -> syncsafe
+            landsOnFrame(plain) -> plain
+            else -> null
+        }
+    }
+
+    /** False when a frame is damaged, so the caller refuses rather than dropping the rest. */
+    private fun parseV22Frames(
+        tagBody: ByteArray,
+        replaced: Set<String>,
+        outPreserved: MutableList<PreservedFrame>,
+    ): Boolean {
         var pos = 0
         while (pos + 6 <= tagBody.size) {
             if (tagBody[pos] == 0.toByte()) break
+            if (!isFrameId(tagBody, pos, length = 3)) return false
             val id = String(tagBody, pos, 3, Charsets.ISO_8859_1)
             val frameSize = ((tagBody[pos + 3].toInt() and 0xFF) shl 16) or
                 ((tagBody[pos + 4].toInt() and 0xFF) shl 8) or
                 (tagBody[pos + 5].toInt() and 0xFF)
             pos += 6
-            if (frameSize <= 0 || pos + frameSize > tagBody.size) break
+            if (pos + frameSize > tagBody.size) return false
+            if (frameSize == 0) continue
             val payload = tagBody.copyOfRange(pos, pos + frameSize)
             pos += frameSize
 
@@ -275,11 +341,12 @@ internal object Id3TagCodec : AudioTagCodec {
                     outPreserved.add(PreservedFrame("APIC", byteArrayOf(0, 0), apic))
                 }
             } else {
-                V22_UPGRADE_MAP[id]?.let { upgraded ->
+                V22_UPGRADE_MAP[id]?.takeIf { it !in replaced }?.let { upgraded ->
                     outPreserved.add(PreservedFrame(upgraded, byteArrayOf(0, 0), payload))
                 }
             }
         }
+        return true
     }
 
     private fun upgradeV22PicToApic(pic: ByteArray): ByteArray? {
@@ -338,14 +405,10 @@ internal object Id3TagCodec : AudioTagCodec {
             writeFrame(id, byteArrayOf(0, 0), payload)
         }
 
-        writeTextFrame("TIT2", tags.title)
-        writeTextFrame("TPE1", tags.artist)
-        writeTextFrame("TALB", tags.album)
-        writeTextFrame("TPE2", tags.albumArtist)
-        writeTextFrame("TRCK", tags.trackNumber?.toString())
-        writeTextFrame("TPOS", tags.discNumber?.toString())
-        writeTextFrame("TCON", tags.genre)
-        writeTextFrame(if (targetMajor == 4) "TDRC" else "TYER", tags.year)
+        for ((field, frames) in FRAMES_BY_FIELD) {
+            val id = if (field == TagField.YEAR && targetMajor == 4) "TDRC" else frames.first()
+            writeTextFrame(id, tags.textToWrite(field))
+        }
 
         for (frame in preserved) {
             writeFrame(frame.id, frame.flags, frame.payload)

@@ -73,7 +73,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.music.bitchord.ui.graphics.rememberCompactArtworkRequest
 import com.music.bitchord.R
-import com.music.bitchord.data.LocalGenreSplitter
+import com.music.bitchord.data.listedGenres
 import com.music.bitchord.data.LocalGroup
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.matchesSearch
@@ -142,7 +142,7 @@ internal fun computeLocalHubSearch(
         .take(6)
     val matchedGenres = LocalGroups.genresOf(
         "local:all",
-        allSongs.filter { LocalGenreSplitter.split(it.localGenre).isNotEmpty() },
+        allSongs.filter { it.listedGenres().isNotEmpty() },
     )
         .filter { term.matches(it.title) }
         .take(6)
@@ -169,7 +169,7 @@ internal fun computeStaticHubCounts(
     for (s in songs) {
         if (s.sourceHiRes) hiRes++
         if (s.artist.isNotBlank()) artists += s.artist
-        val splitGenres = LocalGenreSplitter.split(s.localGenre)
+        val splitGenres = s.listedGenres()
         if (splitGenres.isEmpty()) {
             hasUnknownGenre = true
         } else {

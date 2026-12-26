@@ -14,7 +14,7 @@ internal class LocalSearchIndex(songs: List<Song>) {
     private val artists = LocalGroups.artistsOf(ROOT, songs)
     private val genres = LocalGroups.genresOf(
         ROOT,
-        songs.filter { LocalGenreSplitter.split(it.localGenre).isNotEmpty() },
+        songs.filter { it.listedGenres().isNotEmpty() },
     )
 
     /** An album is also found by whoever made it, the way its songs are. */

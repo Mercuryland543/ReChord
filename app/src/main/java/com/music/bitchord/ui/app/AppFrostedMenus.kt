@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
 import com.music.bitchord.data.LocalGroups
+import com.music.bitchord.data.listedGenres
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.playlist.isNewestFirstPlaylist
@@ -648,7 +649,7 @@ internal fun applicableSongSortSpecs(
         else -> songs.any { it.artist.isNotBlank() }
     }
     val hasAlbum = !isAlbum && songs.any { !it.albumName.isNullOrBlank() }
-    val hasGenre = !isLocalGenre && songs.any { !it.localGenre.isNullOrBlank() }
+    val hasGenre = !isLocalGenre && songs.any { it.listedGenres().isNotEmpty() }
     val hasYear = !isLocalYear && songs.any { (it.localYear ?: 0) > 0 }
     val hasDateAdded = songs.any { (it.localDateAddedSeconds ?: 0L) > 0L || it.playlistAddedOrdinal != null } ||
         (browseId != null && isNewestFirstPlaylist(browseId))
@@ -774,7 +775,7 @@ internal fun filterApplicableLocalSorts(
     songs: List<Song>,
 ): List<LocalMusicSort> {
     if (sorts.isEmpty() || songs.isEmpty()) return sorts
-    val hasGenre = songs.any { !it.localGenre.isNullOrBlank() }
+    val hasGenre = songs.any { it.listedGenres().isNotEmpty() }
     val hasYear = songs.any { (it.localYear ?: 0) > 0 }
     val hasDateAdded = songs.any { (it.localDateAddedSeconds ?: 0L) > 0L }
     val hasDateModified = songs.any { (it.localDateModifiedSeconds ?: 0L) > 0L }

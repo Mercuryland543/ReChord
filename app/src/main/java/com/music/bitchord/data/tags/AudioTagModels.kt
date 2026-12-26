@@ -4,7 +4,16 @@ import android.content.IntentSender
 import com.music.bitchord.data.model.Song
 import java.io.File
 
-/** Editable metadata fields supported uniformly across all taggable audio formats. */
+/** The fields the tag editors can change. */
+enum class TagField { TITLE, ARTIST, ALBUM, ALBUM_ARTIST, TRACK_NUMBER, DISC_NUMBER, GENRE, YEAR }
+
+/**
+ * Editable metadata fields supported uniformly across all taggable audio formats.
+ *
+ * A codec must leave every field in [untouched] exactly as the file has it: the editor shows a
+ * simplified value (a year for a full date, a track number without its total, several artists
+ * joined into one), so writing back a value nobody changed would lose what it left out.
+ */
 data class EditableTags(
     val title: String,
     val artist: String,
@@ -14,7 +23,24 @@ data class EditableTags(
     val discNumber: Int?,
     val genre: String,
     val year: String,
-)
+    val untouched: Set<TagField> = emptySet(),
+) {
+    fun writes(field: TagField): Boolean = field !in untouched
+
+    /** The text to write for [field], or null when the file's own value stays or the field is cleared. */
+    fun textToWrite(field: TagField): String? = if (!writes(field)) null else textOf(field).takeIf { it.isNotEmpty() }
+
+    internal fun textOf(field: TagField): String = when (field) {
+        TagField.TITLE -> title
+        TagField.ARTIST -> artist
+        TagField.ALBUM -> album
+        TagField.ALBUM_ARTIST -> albumArtist
+        TagField.TRACK_NUMBER -> trackNumber?.toString().orEmpty()
+        TagField.DISC_NUMBER -> discNumber?.toString().orEmpty()
+        TagField.GENRE -> genre
+        TagField.YEAR -> year
+    }.trim()
+}
 
 /** Encoded cover image bytes for streaming container tag rewrites. */
 data class CoverArtSpec(

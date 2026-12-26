@@ -2,6 +2,7 @@ package com.music.bitchord.data
 
 import android.content.Context
 import android.net.Uri
+import com.music.bitchord.data.genres.LibraryGenresModel
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.LocalMusicScanMode
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -191,7 +193,24 @@ internal object LocalLibraryIndex {
             val uri = song.localUri
             (uri == null || uri !in ignored) && song.videoId !in ignored
         }
-        return applyTagOverrides(visible)
+        return listGenres(applyTagOverrides(visible))
+    }
+
+    /** Sets where each of [songs] is listed; their files' own genres stay in [Song.localGenre]. */
+    private fun listGenres(songs: List<Song>): List<Song> {
+        val fixes = AppSettings.localGenreFixes.value
+        val grouped = AppSettings.groupLocalGenres.value
+        return songs.map { song ->
+            val listed = LibraryGenresModel.listedGenre(song, fixes, grouped)
+            if (listed == song.localListedGenre) song else song.copy(localListedGenre = listed)
+        }
+    }
+
+    /** After a change to how genres are listed. */
+    fun relistGenres() {
+        val before = mutableSongs.value
+        mutableSongs.update(::listGenres)
+        if (mutableSongs.value != before) LocalGroups.clearCaches()
     }
 
     /** Updates a single edited song immediately in memory and disk index without rescanning. */
@@ -207,6 +226,17 @@ internal object LocalLibraryIndex {
         updateSongsInPlace(context, listOf(updated), modMap, sizeMap)
     }
 
+    /**
+     * The library's own row for [song]. A song taken from the player or its queue carries only what
+     * playback needs, so an edit built on it would blank the disc, format and other details.
+     */
+    fun libraryRowOf(song: Song): Song {
+        val rows = songs.value
+        rows.firstOrNull { it.videoId == song.videoId }?.let { return it }
+        if (song.clipStartMs != null || song.localUri == null) return song
+        return rows.firstOrNull { it.clipStartMs == null && it.localUri == song.localUri } ?: song
+    }
+
     /** Updates one or more edited songs in a single memory update and disk index write. */
     suspend fun updateSongsInPlace(
         context: Context,
@@ -216,6 +246,7 @@ internal object LocalLibraryIndex {
     ) = withContext(Dispatchers.IO) {
         if (updatedSongs.isEmpty()) return@withContext
         val appContext = context.applicationContext
+        val updatedSongs = listGenres(updatedSongs)
         val byVideoId = HashMap<String, Song>(updatedSongs.size)
         val byStableKey = HashMap<String, Song>(updatedSongs.size)
         for (song in updatedSongs) {
