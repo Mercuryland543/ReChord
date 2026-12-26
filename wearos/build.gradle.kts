@@ -54,7 +54,7 @@ android {
         create("dev") {
             dimension = "env"
             applicationId = "com.rechord.preview"
-            resValue("string", "app_name", "ReChord Preview")
+            resValue("string", "app_name", "Andy\\'s Music")
         }
         create("prod") {
             dimension = "env"

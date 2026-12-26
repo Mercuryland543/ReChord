@@ -78,7 +78,9 @@ object AppUpdateChecker {
     @Volatile
     private var downloadCancelled = false
 
+    /** Does nothing in a build with no release assets of its own (an empty prefix). */
     suspend fun check() = withContext(Dispatchers.IO) {
+        if (BuildConfig.UPDATE_APK_PREFIX.isEmpty()) return@withContext
         runCatching {
             val request = Request.Builder().url(LATEST_RELEASE_URL).build()
             val body = Http.client.newCall(request).execute().use { response ->

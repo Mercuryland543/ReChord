@@ -217,7 +217,7 @@ internal fun BoxScope.AppTopChromeBar(
                 {
                     Icon(
                         painter = painterResource(R.drawable.ic_logo),
-                        contentDescription = "ReChord",
+                        contentDescription = stringResource(R.string.app_name),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(36.dp),
                     )
