@@ -34,7 +34,7 @@ class HlsClipTest {
     fun aHeavierRenditionTwoPixelsWiderDoesNotWin() {
         fun hevc(width: Int, rate: Long) = HlsClip.Variant("u$rate", width, width * 4 / 3, rate, "hvc1", true)
         val clips = listOf(hevc(830, 3_000_000), hevc(1078, 3_200_000), hevc(1078, 4_600_000), hevc(1080, 8_300_000))
-        assertEquals(4_600_000, HlsClip.choose(clips, true)?.bandwidth)
+        assertEquals(4_600_000L, HlsClip.choose(clips, true)?.bandwidth)
     }
 
     @Test
