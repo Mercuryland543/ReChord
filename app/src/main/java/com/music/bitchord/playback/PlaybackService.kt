@@ -1620,15 +1620,16 @@ class PlaybackService : MediaLibraryService() {
         CastController.ensureStarted(this)
         queue.startInitialRestore(
             exoPlayer = exoPlayer,
-            onCommit = { items, index, positionMs ->
+            awaitPlayerReady = { playerRebuilder.awaitIdle() },
+            onCommit = { activePlayer, items, index, positionMs ->
                 isApplyingInitialRestore = true
-                try { exoPlayer.setMediaItems(items, index, positionMs) } finally { isApplyingInitialRestore = false }
-                dsp.setupLoudness(exoPlayer.currentMediaItem?.mediaId)
-                readAhead.prepareDirectCurrent(exoPlayer)
-                readAhead.convertVideosAround(exoPlayer)
+                try { activePlayer.setMediaItems(items, index, positionMs) } finally { isApplyingInitialRestore = false }
+                dsp.setupLoudness(activePlayer.currentMediaItem?.mediaId)
+                readAhead.prepareDirectCurrent(activePlayer)
+                readAhead.convertVideosAround(activePlayer)
                 publishWidgetState()
                 buttons.refreshCustomLayouts()
-                WearBridge.republish(this, exoPlayer)
+                WearBridge.republish(this, activePlayer)
                 queue.loadAutoplayForCurrentTrack()
             },
             onEmpty = {
@@ -2358,6 +2359,7 @@ class PlaybackService : MediaLibraryService() {
      * a foreground-service-backed media session.
      */
     override fun onTaskRemoved(rootIntent: Intent?) {
+        if (!playerRebuilder.isBusy) player?.let { queue.saveQueueSnapshotImmediately(it) }
         super.onTaskRemoved(rootIntent)
         if (AppSettings.stopOnTaskRemoved.value) {
             crossfade?.cancelAutoMixVisual()
