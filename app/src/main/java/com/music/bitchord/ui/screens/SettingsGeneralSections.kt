@@ -1730,6 +1730,7 @@ internal fun SettingsDialogsHost(
                         }
                         if (includeLocal) {
                             com.music.bitchord.data.LocalPlayHistory.clear()
+                            com.music.bitchord.data.queue.RecentQueues.clear()
                         }
                         onResetStatsDone(resetDoneMessage)
                     }

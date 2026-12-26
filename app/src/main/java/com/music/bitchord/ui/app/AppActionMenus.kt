@@ -620,6 +620,7 @@ internal fun AppPageSongMenus(
         }
     }
     AppQueueToolsHost(shell, actions)
+    RecentQueueSync(actions.player)
 }
 
 @Composable

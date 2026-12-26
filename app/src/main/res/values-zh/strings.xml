@@ -2254,4 +2254,21 @@
     <string name="covers_phase_done_today">今天已完成，明天继续</string>
     <string name="covers_phase_full">已达到空间上限</string>
     <string name="covers_phase_complete">已检查整个音乐库</string>
+    <string name="home_my_music">我的音乐</string>
+    <string name="home_mixes">混音</string>
+    <string name="home_recent_queues">最近队列</string>
+    <string name="home_recently_listened">最近收听</string>
+    <string name="home_recently_added">最近添加</string>
+    <string name="home_recent_albums">最近专辑</string>
+    <string name="home_recent_artists">最近艺人</string>
+    <string name="home_added_albums">最近添加的专辑</string>
+    <string name="home_year_subtitle">看看你的收听情况</string>
+    <string name="home_mix_recommended">推荐</string>
+    <string name="home_mix_similar">与%1$s相似</string>
+    <string name="home_mix_favorites">收藏</string>
+    <string name="home_mix_rediscover">重新发现</string>
+    <string name="home_mix_unplayed">等待聆听</string>
+    <string name="home_mix_random">随机混音</string>
+    <string name="home_queue_untitled">队列</string>
+    <string name="home_resume_queue">继续队列</string>
 </resources>

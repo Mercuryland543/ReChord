@@ -206,7 +206,9 @@ internal class AppShellState(
     val playerSheetMotion: PlayerSheetMotion,
     val pageBackdrop: SnapshotBackdrop,
     val chromeModals: AppChromeModals,
-    val homeListState: LazyListState,
+    private val youTubeHomeListState: LazyListState,
+    val libraryHomeListState: LazyListState,
+    private val homeShowsLibraryState: MutableState<Boolean>,
     val exploreListState: LazyListState,
     val moodGenreListState: LazyListState,
     val libraryListState: LazyListState,
@@ -327,6 +329,14 @@ internal class AppShellState(
     var optimisticVersionSong by mutableStateOf<Song?>(null)
 
     val localFolderStates: MutableMap<String, LocalFolderState> = mutableMapOf()
+    /** Home's switch: the device's own library, or YouTube Music's feed. Local-only mode has just the first. */
+    var homeShowsLibrary: Boolean
+        get() = homeShowsLibraryState.value || AppSettings.appMode.value == AppMode.LOCAL_ONLY
+        set(value) { homeShowsLibraryState.value = value }
+
+    /** The list on screen in the Home tab, which the top bar fades against. */
+    val homeListState: LazyListState get() = if (homeShowsLibrary) libraryHomeListState else youTubeHomeListState
+
     val detailListStates: MutableMap<String, LazyListState> = mutableMapOf()
     val pageKeysSeen: MutableSet<String> = mutableSetOf()
     val floatingBarsHeight: MutableIntState = mutableIntStateOf(0)
@@ -382,7 +392,7 @@ internal fun rememberAppShellState(): AppShellState {
         }
     }
     val selectedTabState = rememberSaveable {
-        mutableIntStateOf(if (AppSettings.appMode.value == AppMode.LOCAL_ONLY) TAB_LOCAL else TAB_HOME)
+        mutableIntStateOf(TAB_HOME)
     }
     val showNowPlayingState = remember { mutableStateOf(false) }
     val playerDock = remember { PlayerDock() }
@@ -410,7 +420,9 @@ internal fun rememberAppShellState(): AppShellState {
     val chromeModals = remember { AppChromeModals() }
     val pageBackdrop = rememberSnapshotBackdrop()
 
-    val homeListState = rememberLazyListState()
+    val youTubeHomeListState = rememberLazyListState()
+    val libraryHomeListState = rememberLazyListState()
+    val homeShowsLibraryState = rememberSaveable { mutableStateOf(true) }
     val exploreListState = rememberLazyListState()
     val moodGenreListState = rememberLazyListState()
     val libraryListState = rememberLazyListState()
@@ -430,7 +442,9 @@ internal fun rememberAppShellState(): AppShellState {
             playerSheetMotion = playerSheetMotion,
             pageBackdrop = pageBackdrop,
             chromeModals = chromeModals,
-            homeListState = homeListState,
+            youTubeHomeListState = youTubeHomeListState,
+            libraryHomeListState = libraryHomeListState,
+            homeShowsLibraryState = homeShowsLibraryState,
             exploreListState = exploreListState,
             moodGenreListState = moodGenreListState,
             libraryListState = libraryListState,

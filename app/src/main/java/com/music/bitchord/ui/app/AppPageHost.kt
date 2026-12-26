@@ -368,6 +368,14 @@ private fun AppRoutePage(
                 floatingBarsHeightPx = { railBarsPx(windowWidth, windowHeight, shell.floatingBarsHeight.intValue) },
             )
         }
+        pageRoute is AppRoute.HomeSongs -> HomeSongsPage(
+            route = pageRoute,
+            shell = shell,
+            actions = actions,
+            player = player,
+            listPadding = listPadding,
+            floatingBarsHeightPx = { railBarsPx(windowWidth, windowHeight, shell.floatingBarsHeight.intValue) },
+        )
         pageRoute is AppRoute.LibraryShowAll -> {
             val context = LocalContext.current
             val libraryState by viewModel.library.collectAsStateWithLifecycle()
@@ -852,7 +860,15 @@ private fun AppTabPage(
     searchLabel: String,
 ) {
     when (tabIndex) {
-        TAB_HOME -> HomeTabContent(
+        TAB_HOME -> if (shell.homeShowsLibrary || localOnly) LibraryHomeTab(
+            shell = shell,
+            viewModel = viewModel,
+            actions = actions,
+            player = player,
+            localOnly = localOnly,
+            listPadding = listPadding,
+            replayYearBadge = replayYearBadge,
+        ) else HomeTabContent(
             shell = shell,
             viewModel = viewModel,
             actions = actions,
@@ -991,6 +1007,7 @@ private fun HomeTabContent(
         },
         artworkMotion = artworkMotion,
         replayYear = replayYearBadge,
+        header = { HomeSourceSwitch(shell) },
         onTopPickLongPress = { pick ->
             handleTopPickLongPress(pick, player.song, shell::openSongMenu, shell::openBrowseMenu)
         },

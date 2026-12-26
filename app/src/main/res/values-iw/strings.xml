@@ -2298,4 +2298,21 @@
     <string name="covers_phase_done_today">סיימנו להיום. ממשיכים מחר</string>
     <string name="covers_phase_full">הגעת למגבלת השטח</string>
     <string name="covers_phase_complete">כל הספרייה נבדקה</string>
+    <string name="home_my_music">המוזיקה שלי</string>
+    <string name="home_mixes">מיקסים</string>
+    <string name="home_recent_queues">תורי השמעה אחרונים</string>
+    <string name="home_recently_listened">הושמעו לאחרונה</string>
+    <string name="home_recently_added">נוספו לאחרונה</string>
+    <string name="home_recent_albums">אלבומים אחרונים</string>
+    <string name="home_recent_artists">אמנים אחרונים</string>
+    <string name="home_added_albums">אלבומים שנוספו לאחרונה</string>
+    <string name="home_year_subtitle">מבט על מה שאתה מאזין לו</string>
+    <string name="home_mix_recommended">מומלצים</string>
+    <string name="home_mix_similar">דומים ל-%1$s</string>
+    <string name="home_mix_favorites">מועדפים</string>
+    <string name="home_mix_rediscover">לגלות מחדש</string>
+    <string name="home_mix_unplayed">מחכים לשמיעה</string>
+    <string name="home_mix_random">מיקס אקראי</string>
+    <string name="home_queue_untitled">תור</string>
+    <string name="home_resume_queue">המשך התור</string>
 </resources>

@@ -114,7 +114,7 @@ internal fun rememberAppShellLabels(
     val hostOnlyMessage = stringResource(R.string.listen_together_host_only_notice)
     val removedFromCacheMessage = stringResource(R.string.removed_from_cache)
     val visibleTabIds = remember(localOnly) {
-        if (localOnly) listOf(TAB_LOCAL, TAB_LIBRARY, TAB_SEARCH)
+        if (localOnly) listOf(TAB_HOME, TAB_LOCAL, TAB_LIBRARY, TAB_SEARCH)
         else listOf(TAB_HOME, TAB_LIBRARY, TAB_LOCAL, TAB_SEARCH)
     }
     val selectedBarIndex = visibleTabIds.indexOf(selectedTab).coerceAtLeast(0)
@@ -210,7 +210,7 @@ internal fun rememberAppChromeScrollBundle(
         route == AppRoute.Explore && detail == null && selectedMoodGenre == null -> MainViewModel.Feed.EXPLORE
         route == AppRoute.Radio && detail == null -> MainViewModel.Feed.MIXES
         route != null || detail != null -> null
-        shell.selectedTab == TAB_HOME -> MainViewModel.Feed.HOME
+        shell.selectedTab == TAB_HOME -> MainViewModel.Feed.HOME.takeUnless { shell.homeShowsLibrary }
         shell.selectedTab == TAB_LIBRARY -> MainViewModel.Feed.LIBRARY
         else -> null
     }
@@ -450,7 +450,8 @@ internal fun AppShellLifecycleEffects(
     SideEffect { VolumeHud.suppressed = shell.showNowPlaying }
 
     LaunchedEffect(shell.selectedTab) {
-        if (shell.selectedTab == TAB_LOCAL) viewModel.refreshLocalLibraryIfConfigured()
+        // Home lists what was just added too, so it looks for it as Local Music does.
+        if (shell.selectedTab == TAB_LOCAL || (shell.selectedTab == TAB_HOME && shell.homeShowsLibrary)) viewModel.refreshLocalLibraryIfConfigured()
     }
     LaunchedEffect(appForeground) {
         if (appForeground) viewModel.refreshTopPicksIfStale()
@@ -497,7 +498,6 @@ internal fun AppShellLifecycleEffects(
     }
     LaunchedEffect(localOnly) {
         if (localOnly) {
-            if (shell.selectedTab == TAB_HOME) shell.selectedTab = TAB_LOCAL
             val currentSource = viewModel.searchSource.value
             if (currentSource != SearchSource.LIBRARY) {
                 shell.preLocalOnlySearchSource = currentSource

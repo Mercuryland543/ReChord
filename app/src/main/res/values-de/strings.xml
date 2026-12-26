@@ -2290,4 +2290,21 @@
     <string name="covers_phase_done_today">Für heute fertig. Morgen geht es weiter</string>
     <string name="covers_phase_full">Das Speicherlimit ist erreicht</string>
     <string name="covers_phase_complete">Deine ganze Mediathek wurde geprüft</string>
+    <string name="home_my_music">Meine Musik</string>
+    <string name="home_mixes">Mixe</string>
+    <string name="home_recent_queues">Letzte Warteschlangen</string>
+    <string name="home_recently_listened">Kürzlich gehört</string>
+    <string name="home_recently_added">Kürzlich hinzugefügt</string>
+    <string name="home_recent_albums">Neueste Alben</string>
+    <string name="home_recent_artists">Neueste Künstler</string>
+    <string name="home_added_albums">Kürzlich hinzugefügte Alben</string>
+    <string name="home_year_subtitle">Ein Blick auf dein Hörverhalten</string>
+    <string name="home_mix_recommended">Empfohlen</string>
+    <string name="home_mix_similar">Ähnlich wie %1$s</string>
+    <string name="home_mix_favorites">Favoriten</string>
+    <string name="home_mix_rediscover">Wiederentdecken</string>
+    <string name="home_mix_unplayed">Noch ungehört</string>
+    <string name="home_mix_random">Zufallsmix</string>
+    <string name="home_queue_untitled">Warteschlange</string>
+    <string name="home_resume_queue">Warteschlange fortsetzen</string>
 </resources>

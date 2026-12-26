@@ -2291,4 +2291,21 @@
     <string name="covers_phase_done_today">Terminé pour aujourd\'hui. Suite demain</string>
     <string name="covers_phase_full">La limite d\'espace est atteinte</string>
     <string name="covers_phase_complete">Toute votre bibliothèque a été vérifiée</string>
+    <string name="home_my_music">Ma musique</string>
+    <string name="home_mixes">Mixes</string>
+    <string name="home_recent_queues">Files d\'attente récentes</string>
+    <string name="home_recently_listened">Écoutés récemment</string>
+    <string name="home_recently_added">Ajoutés récemment</string>
+    <string name="home_recent_albums">Albums récents</string>
+    <string name="home_recent_artists">Artistes récents</string>
+    <string name="home_added_albums">Albums ajoutés récemment</string>
+    <string name="home_year_subtitle">Un aperçu de votre écoute</string>
+    <string name="home_mix_recommended">Recommandé</string>
+    <string name="home_mix_similar">Similaire à %1$s</string>
+    <string name="home_mix_favorites">Favoris</string>
+    <string name="home_mix_rediscover">À redécouvrir</string>
+    <string name="home_mix_unplayed">En attente d\'écoute</string>
+    <string name="home_mix_random">Mix aléatoire</string>
+    <string name="home_queue_untitled">File d\'attente</string>
+    <string name="home_resume_queue">Reprendre la file d\'attente</string>
 </resources>

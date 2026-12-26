@@ -2247,4 +2247,21 @@
     <string name="covers_phase_done_today">Bugünlük tamam. Yarın devam eder</string>
     <string name="covers_phase_full">Alan sınırına ulaşıldı</string>
     <string name="covers_phase_complete">Tüm kitaplığın kontrol edildi</string>
+    <string name="home_my_music">Müziğim</string>
+    <string name="home_mixes">Karışımlar</string>
+    <string name="home_recent_queues">Son kuyruklar</string>
+    <string name="home_recently_listened">Son çalınanlar</string>
+    <string name="home_recently_added">Son eklenenler</string>
+    <string name="home_recent_albums">Son albümler</string>
+    <string name="home_recent_artists">Son sanatçılar</string>
+    <string name="home_added_albums">Son eklenen albümler</string>
+    <string name="home_year_subtitle">Dinleme alışkanlıklarına bir bakış</string>
+    <string name="home_mix_recommended">Önerilen</string>
+    <string name="home_mix_similar">%1$s benzeri</string>
+    <string name="home_mix_favorites">Favoriler</string>
+    <string name="home_mix_rediscover">Yeniden keşfet</string>
+    <string name="home_mix_unplayed">Dinlenmeyi bekliyor</string>
+    <string name="home_mix_random">Rastgele karışım</string>
+    <string name="home_queue_untitled">Kuyruk</string>
+    <string name="home_resume_queue">Kuyruğa devam et</string>
 </resources>

@@ -2254,4 +2254,21 @@
     <string name="covers_phase_done_today">Selesai untuk hari ini. Berlanjut besok</string>
     <string name="covers_phase_full">Batas ruang telah tercapai</string>
     <string name="covers_phase_complete">Seluruh pustaka sudah diperiksa</string>
+    <string name="home_my_music">Musik saya</string>
+    <string name="home_mixes">Mix</string>
+    <string name="home_recent_queues">Antrean terbaru</string>
+    <string name="home_recently_listened">Baru diputar</string>
+    <string name="home_recently_added">Baru ditambahkan</string>
+    <string name="home_recent_albums">Album terbaru</string>
+    <string name="home_recent_artists">Artis terbaru</string>
+    <string name="home_added_albums">Album yang baru ditambahkan</string>
+    <string name="home_year_subtitle">Sekilas tentang yang Anda dengarkan</string>
+    <string name="home_mix_recommended">Direkomendasikan</string>
+    <string name="home_mix_similar">Mirip dengan %1$s</string>
+    <string name="home_mix_favorites">Favorit</string>
+    <string name="home_mix_rediscover">Temukan kembali</string>
+    <string name="home_mix_unplayed">Siap didengarkan</string>
+    <string name="home_mix_random">Mix acak</string>
+    <string name="home_queue_untitled">Antrean</string>
+    <string name="home_resume_queue">Lanjutkan antrean</string>
 </resources>

@@ -269,6 +269,7 @@ private fun resolveTopBarTitle(
     AppRoute.History -> stringResource(R.string.history)
     is AppRoute.LibraryShowAll -> route.shelf.title
     is AppRoute.ArtistShelf -> route.shelf.title
+    is AppRoute.HomeSongs -> route.title.ifBlank { stringResource(R.string.home_queue_untitled) }
     AppRoute.Moods -> stringResource(R.string.find_your_mood)
     AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
     AppRoute.Sources -> stringResource(R.string.sources)
@@ -852,6 +853,7 @@ internal fun buildBottomTabs(
     searchLabel: String,
 ): List<BottomTab> = if (localOnly) {
     listOf(
+        BottomTab(homeLabel, BitChordIcons.Home),
         BottomTab(localMusicLabel, Icons.Rounded.LibraryMusic),
         BottomTab(libraryLabel, BitChordIcons.TabLibrary),
         BottomTab(searchLabel, BitChordIcons.TabSearch),

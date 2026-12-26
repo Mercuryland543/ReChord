@@ -2194,4 +2194,21 @@
     <string name="covers_phase_done_today">Xong cho hôm nay. Mai tiếp tục</string>
     <string name="covers_phase_full">Đã đạt giới hạn dung lượng</string>
     <string name="covers_phase_complete">Đã kiểm tra toàn bộ thư viện</string>
+    <string name="home_my_music">Nhạc của tôi</string>
+    <string name="home_mixes">Mix</string>
+    <string name="home_recent_queues">Hàng đợi gần đây</string>
+    <string name="home_recently_listened">Đã nghe gần đây</string>
+    <string name="home_recently_added">Mới thêm gần đây</string>
+    <string name="home_recent_albums">Album gần đây</string>
+    <string name="home_recent_artists">Nghệ sĩ gần đây</string>
+    <string name="home_added_albums">Album mới thêm gần đây</string>
+    <string name="home_year_subtitle">Xem lại thói quen nghe của bạn</string>
+    <string name="home_mix_recommended">Được đề xuất</string>
+    <string name="home_mix_similar">Tương tự %1$s</string>
+    <string name="home_mix_favorites">Yêu thích</string>
+    <string name="home_mix_rediscover">Khám phá lại</string>
+    <string name="home_mix_unplayed">Chờ bạn nghe</string>
+    <string name="home_mix_random">Mix ngẫu nhiên</string>
+    <string name="home_queue_untitled">Hàng đợi</string>
+    <string name="home_resume_queue">Tiếp tục hàng đợi</string>
 </resources>
