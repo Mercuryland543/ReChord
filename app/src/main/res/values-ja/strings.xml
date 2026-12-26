@@ -2255,4 +2255,26 @@
     <string name="covers_phase_done_today">今日の分は完了しました。明日続きます</string>
     <string name="covers_phase_full">容量の上限に達しました</string>
     <string name="covers_phase_complete">ライブラリ全体を確認しました</string>
+    <string name="home_my_music">マイミュージック</string>
+    <string name="home_mixes">ミックス</string>
+    <string name="home_recent_queues">最近のキュー</string>
+    <string name="home_recently_listened">最近聴いた曲</string>
+    <string name="home_recently_added">最近追加</string>
+    <string name="home_recent_albums">最近のアルバム</string>
+    <string name="home_recent_artists">最近のアーティスト</string>
+    <string name="home_added_albums">最近追加されたアルバム</string>
+    <string name="home_year_subtitle">あなたの再生傾向をチェック</string>
+    <string name="home_mix_recommended">おすすめ</string>
+    <string name="home_mix_similar">%1$sに似た曲</string>
+    <string name="home_mix_favorites">お気に入り</string>
+    <string name="home_mix_rediscover">再発見</string>
+    <string name="home_mix_unplayed">聴いてみよう</string>
+    <string name="home_mix_random">ランダムミックス</string>
+    <string name="home_queue_untitled">キュー</string>
+    <string name="home_resume_queue">キューを再開</string>
+    <string name="home_customize">ホームをカスタマイズ</string>
+    <string name="home_customize_sections">ホームのセクション</string>
+    <string name="home_customize_tabs">下部バー</string>
+    <string name="home_customize_sections_note">見たくないものはオフにし、ドラッグして順番を変更できます。</string>
+    <string name="home_customize_tabs_note">ホームと検索は常に表示され、検索は最後に表示されます。</string>
 </resources>

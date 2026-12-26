@@ -2354,4 +2354,26 @@
     <string name="covers_phase_done_today">Na dziś gotowe. Ciąg dalszy jutro</string>
     <string name="covers_phase_full">Osiągnięto limit miejsca</string>
     <string name="covers_phase_complete">Sprawdzono całą bibliotekę</string>
+    <string name="home_my_music">Moja muzyka</string>
+    <string name="home_mixes">Miksy</string>
+    <string name="home_recent_queues">Ostatnie kolejki</string>
+    <string name="home_recently_listened">Ostatnio odtwarzane</string>
+    <string name="home_recently_added">Ostatnio dodane</string>
+    <string name="home_recent_albums">Ostatnie albumy</string>
+    <string name="home_recent_artists">Ostatni wykonawcy</string>
+    <string name="home_added_albums">Ostatnio dodane albumy</string>
+    <string name="home_year_subtitle">Spojrzenie na Twoje słuchanie</string>
+    <string name="home_mix_recommended">Polecane</string>
+    <string name="home_mix_similar">Podobne do %1$s</string>
+    <string name="home_mix_favorites">Ulubione</string>
+    <string name="home_mix_rediscover">Odkryj ponownie</string>
+    <string name="home_mix_unplayed">Czeka na odsłuchanie</string>
+    <string name="home_mix_random">Miks losowy</string>
+    <string name="home_queue_untitled">Kolejka</string>
+    <string name="home_resume_queue">Wznów kolejkę</string>
+    <string name="home_customize">Dostosuj stronę główną</string>
+    <string name="home_customize_sections">Sekcje strony głównej</string>
+    <string name="home_customize_tabs">Dolny pasek</string>
+    <string name="home_customize_sections_note">Wyłącz to, czego nie chcesz widzieć, i przeciągnij, aby zmienić kolejność.</string>
+    <string name="home_customize_tabs_note">Strona główna i Szukaj są zawsze widoczne, a Szukaj pozostaje na końcu.</string>
 </resources>

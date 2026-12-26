@@ -2254,4 +2254,26 @@
     <string name="covers_phase_done_today">今天已完成，明天繼續</string>
     <string name="covers_phase_full">已達到空間上限</string>
     <string name="covers_phase_complete">已檢查整個音樂庫</string>
+    <string name="home_my_music">我的音樂</string>
+    <string name="home_mixes">混音</string>
+    <string name="home_recent_queues">最近佇列</string>
+    <string name="home_recently_listened">最近聆聽</string>
+    <string name="home_recently_added">最近新增</string>
+    <string name="home_recent_albums">最近專輯</string>
+    <string name="home_recent_artists">最近藝人</string>
+    <string name="home_added_albums">最近新增的專輯</string>
+    <string name="home_year_subtitle">看看你的聆聽狀況</string>
+    <string name="home_mix_recommended">推薦</string>
+    <string name="home_mix_similar">與%1$s相似</string>
+    <string name="home_mix_favorites">收藏</string>
+    <string name="home_mix_rediscover">重新發現</string>
+    <string name="home_mix_unplayed">等待聆聽</string>
+    <string name="home_mix_random">隨機混音</string>
+    <string name="home_queue_untitled">佇列</string>
+    <string name="home_resume_queue">繼續佇列</string>
+    <string name="home_customize">自訂首頁</string>
+    <string name="home_customize_sections">首頁版面</string>
+    <string name="home_customize_tabs">底部導覽列</string>
+    <string name="home_customize_sections_note">關閉不想顯示的項目，並拖曳以變更順序。</string>
+    <string name="home_customize_tabs_note">首頁和搜尋一律顯示，搜尋會固定在最後。</string>
 </resources>

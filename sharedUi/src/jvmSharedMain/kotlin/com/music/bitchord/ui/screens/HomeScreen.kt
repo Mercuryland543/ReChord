@@ -185,6 +185,8 @@ fun HomeScreen(
     featuredHeightLimit: Dp = 460.dp,
     /** The Replay year story's button beside the wordmark, or null for none. See [ReplayYearButton]. */
     replayYear: ReplayYearBadge? = null,
+    /** Leads the page, above everything the feed holds. */
+    header: (@Composable () -> Unit)? = null,
 ) {
     // Top Picks' pictures and motion wait for the feed — see LocalArtworkImages.
     val imageContext = LocalPlatformContext.current
@@ -320,7 +322,13 @@ fun HomeScreen(
             if (title != null) {
                 // Reserve the feed's original breathing room while the wordmark
                 // lives in the top bar beside the account avatar.
-                item(key = "home-header-space") { Spacer(Modifier.height(72.dp)) }
+                item(key = "home-header-space") {
+                    // With a header, only the lift taken off the padding above is given back.
+                    if (header == null) Spacer(Modifier.height(72.dp)) else Column {
+                        Spacer(Modifier.height(HOME_TITLE_LIFT))
+                        header()
+                    }
+                }
                 if (replayYear != null) {
                     item(key = "home-replay-year") {
                         Row(

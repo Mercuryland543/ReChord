@@ -2229,4 +2229,26 @@
     <string name="covers_phase_done_today">Finito per oggi. Continua domani</string>
     <string name="covers_phase_full">Limite di spazio raggiunto</string>
     <string name="covers_phase_complete">Tutta la libreria è stata controllata</string>
+    <string name="home_my_music">La mia musica</string>
+    <string name="home_mixes">Mix</string>
+    <string name="home_recent_queues">Code recenti</string>
+    <string name="home_recently_listened">Ascoltati di recente</string>
+    <string name="home_recently_added">Aggiunti di recente</string>
+    <string name="home_recent_albums">Album recenti</string>
+    <string name="home_recent_artists">Artisti recenti</string>
+    <string name="home_added_albums">Album aggiunti di recente</string>
+    <string name="home_year_subtitle">Uno sguardo a ciò che ascolti</string>
+    <string name="home_mix_recommended">Consigliato</string>
+    <string name="home_mix_similar">Simili a %1$s</string>
+    <string name="home_mix_favorites">Preferiti</string>
+    <string name="home_mix_rediscover">Da riscoprire</string>
+    <string name="home_mix_unplayed">In attesa di ascolto</string>
+    <string name="home_mix_random">Mix casuale</string>
+    <string name="home_queue_untitled">Coda</string>
+    <string name="home_resume_queue">Riprendi la coda</string>
+    <string name="home_customize">Personalizza Home</string>
+    <string name="home_customize_sections">Sezioni della Home</string>
+    <string name="home_customize_tabs">Barra inferiore</string>
+    <string name="home_customize_sections_note">Disattiva ciò che non vuoi vedere e trascina per cambiare l\'ordine.</string>
+    <string name="home_customize_tabs_note">Home e Cerca sono sempre visibili, e Cerca resta alla fine.</string>
 </resources>

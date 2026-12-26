@@ -368,6 +368,14 @@ private fun AppRoutePage(
                 floatingBarsHeightPx = { railBarsPx(windowWidth, windowHeight, shell.floatingBarsHeight.intValue) },
             )
         }
+        pageRoute is AppRoute.HomeSongs -> HomeSongsPage(
+            route = pageRoute,
+            shell = shell,
+            actions = actions,
+            player = player,
+            listPadding = listPadding,
+            floatingBarsHeightPx = { railBarsPx(windowWidth, windowHeight, shell.floatingBarsHeight.intValue) },
+        )
         pageRoute is AppRoute.LibraryShowAll -> {
             val context = LocalContext.current
             val libraryState by viewModel.library.collectAsStateWithLifecycle()
@@ -421,6 +429,10 @@ private fun AppRoutePage(
                 contentPadding = listPadding,
             )
         }
+        pageRoute == AppRoute.CustomizeHome -> CustomizeHomePage(
+            listPadding = listPadding,
+            onYouTubeHidden = { shell.homeShowsLibrary = true },
+        )
         pageRoute == AppRoute.Moods -> MoodGridPage(
             gridState = shell.moodsGridState,
             onClick = actions::playMood,
@@ -852,7 +864,16 @@ private fun AppTabPage(
     searchLabel: String,
 ) {
     when (tabIndex) {
-        TAB_HOME -> HomeTabContent(
+        TAB_HOME -> if (shell.homeShowsLibrary || localOnly) LibraryHomeTab(
+            shell = shell,
+            viewModel = viewModel,
+            actions = actions,
+            player = player,
+            localOnly = localOnly,
+            listPadding = listPadding,
+            replayYearBadge = replayYearBadge,
+            localPlaylistItems = localPlaylistItems,
+        ) else HomeTabContent(
             shell = shell,
             viewModel = viewModel,
             actions = actions,
@@ -991,6 +1012,13 @@ private fun HomeTabContent(
         },
         artworkMotion = artworkMotion,
         replayYear = replayYearBadge,
+        header = {
+            HomeHeader(
+                showsLibrary = false,
+                onShowLibrary = { shell.homeShowsLibrary = it },
+                onCustomize = { navigator.push(AppRoute.CustomizeHome) },
+            )
+        },
         onTopPickLongPress = { pick ->
             handleTopPickLongPress(pick, player.song, shell::openSongMenu, shell::openBrowseMenu)
         },

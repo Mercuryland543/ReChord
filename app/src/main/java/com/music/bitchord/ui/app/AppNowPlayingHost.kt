@@ -742,7 +742,7 @@ private fun openPlaybackSourceFromPlayer(
         }
         PlaybackSourceType.HOME -> {
             viewModel.closeMoodGenre()
-            shell.selectedTab = if (localOnly) TAB_LOCAL else TAB_HOME
+            shell.selectedTab = TAB_HOME
         }
         PlaybackSourceType.SEARCH -> {
             viewModel.closeMoodGenre()

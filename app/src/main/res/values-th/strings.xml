@@ -2260,4 +2260,26 @@
     <string name="covers_phase_done_today">เสร็จแล้วสำหรับวันนี้ ทำต่อพรุ่งนี้</string>
     <string name="covers_phase_full">ถึงขีดจำกัดพื้นที่แล้ว</string>
     <string name="covers_phase_complete">ตรวจคลังเพลงครบทั้งหมดแล้ว</string>
+    <string name="home_my_music">เพลงของฉัน</string>
+    <string name="home_mixes">มิกซ์</string>
+    <string name="home_recent_queues">คิวล่าสุด</string>
+    <string name="home_recently_listened">เล่นล่าสุด</string>
+    <string name="home_recently_added">เพิ่มล่าสุด</string>
+    <string name="home_recent_albums">อัลบั้มล่าสุด</string>
+    <string name="home_recent_artists">ศิลปินล่าสุด</string>
+    <string name="home_added_albums">อัลบั้มที่เพิ่มล่าสุด</string>
+    <string name="home_year_subtitle">ดูภาพรวมการฟังของคุณ</string>
+    <string name="home_mix_recommended">แนะนำ</string>
+    <string name="home_mix_similar">คล้ายกับ %1$s</string>
+    <string name="home_mix_favorites">รายการโปรด</string>
+    <string name="home_mix_rediscover">ค้นพบอีกครั้ง</string>
+    <string name="home_mix_unplayed">รอให้คุณฟัง</string>
+    <string name="home_mix_random">มิกซ์สุ่ม</string>
+    <string name="home_queue_untitled">คิว</string>
+    <string name="home_resume_queue">เล่นคิวต่อ</string>
+    <string name="home_customize">ปรับแต่งหน้าแรก</string>
+    <string name="home_customize_sections">ส่วนของหน้าแรก</string>
+    <string name="home_customize_tabs">แถบล่าง</string>
+    <string name="home_customize_sections_note">ปิดส่วนที่ไม่ต้องการดู แล้วลากเพื่อเปลี่ยนลำดับ</string>
+    <string name="home_customize_tabs_note">หน้าแรกและค้นหาจะแสดงเสมอ และค้นหาจะอยู่ท้ายสุด</string>
 </resources>

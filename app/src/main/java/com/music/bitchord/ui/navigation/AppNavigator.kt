@@ -46,6 +46,16 @@ sealed interface AppRoute {
      */
     data class ArtistShelf(val browseId: String, val shelf: HomeShelf) : AppRoute
 
+    /** A mix or a past queue opened from Home; [index] is the song the queue had reached. */
+    data class HomeSongs(
+        val title: String,
+        val songs: List<com.music.bitchord.data.model.Song>,
+        val index: Int = 0,
+    ) : AppRoute
+
+    /** What Home and the bottom bar show, and in what order. */
+    data object CustomizeHome : AppRoute
+
     /** Find Your Mood's Show all: every mood and activity, as a grid. */
     data object Moods : AppRoute
 

@@ -839,6 +839,9 @@ object AppSettings {
     /** Home's Top Picks for You shelf. */
     val hideTopPicks = MutableStateFlow(false)
     val homeSectionOverrides = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    /** Home's own sections and the bottom bar's tabs, as arranged — see [com.music.bitchord.data.home.Arrangement]. Empty is as shipped. */
+    val homeArrangement = MutableStateFlow("")
+    val tabArrangement = MutableStateFlow("")
     val homeShelfCatalog = MutableStateFlow<Map<String, String>>(emptyMap())
 
     /** Home's Find Your Mood shelf. Explore's moods are a page the listener opened, so they stay. */
@@ -1682,6 +1685,8 @@ object AppSettings {
         hideHomeVideos.value = prefs.getBoolean(KEY_HIDE_HOME_VIDEOS, false)
         hideTopPicks.value = prefs.getBoolean(KEY_HIDE_TOP_PICKS, false)
         hideHomeMoods.value = prefs.getBoolean(KEY_HIDE_HOME_MOODS, false)
+        homeArrangement.value = prefs.getString(KEY_HOME_ARRANGEMENT, "").orEmpty()
+        tabArrangement.value = prefs.getString(KEY_TAB_ARRANGEMENT, "").orEmpty()
         homeSectionOverrides.value = mapOf(
             "carousel" to !hideTopPicks.value,
             "recents" to !hideRecents.value,
@@ -2656,6 +2661,16 @@ object AppSettings {
     fun setHideHomeVideos(value: Boolean) {
         hideHomeVideos.value = value
         prefs.edit().putBoolean(KEY_HIDE_HOME_VIDEOS, value).apply()
+    }
+
+    fun setHomeArrangement(value: String) {
+        homeArrangement.value = value
+        prefs.edit().putString(KEY_HOME_ARRANGEMENT, value).apply()
+    }
+
+    fun setTabArrangement(value: String) {
+        tabArrangement.value = value
+        prefs.edit().putString(KEY_TAB_ARRANGEMENT, value).apply()
     }
 
     fun setHomeSectionVisible(key: String, visible: Boolean) {
@@ -4368,6 +4383,8 @@ object AppSettings {
     private const val KEY_HIDE_RECENTS = "hide_recents"
     private const val KEY_HIDE_HOME_VIDEOS = "hide_home_videos"
     private const val KEY_HIDE_TOP_PICKS = "hide_top_picks"
+    private const val KEY_HOME_ARRANGEMENT = "home_arrangement"
+    private const val KEY_TAB_ARRANGEMENT = "tab_arrangement"
     private const val KEY_HIDE_HOME_MOODS = "hide_home_moods"
     private const val KEY_SQUARE_VIDEO_THUMBNAILS = "square_video_thumbnails"
     private const val KEY_VIDEO_SQUARE_ASPECT = "video_square_aspect"

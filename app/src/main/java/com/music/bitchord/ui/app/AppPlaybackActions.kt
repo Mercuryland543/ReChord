@@ -60,6 +60,7 @@ import com.music.bitchord.playback.fromAutoplay
 import com.music.bitchord.playback.loadAutoplayTracks
 import com.music.bitchord.playback.playBoundedContext
 import com.music.bitchord.playback.playSongs
+import com.music.bitchord.data.queue.RecentQueues
 import com.music.bitchord.playback.smart.VersionAudioAligner
 import com.music.bitchord.playback.swapToVersion
 import com.music.bitchord.playback.toMediaItem
@@ -306,6 +307,7 @@ internal class AppPlaybackActions(
             } else {
                 val bounded = boundedContext || songs.size > BoundedQueuePlanner.MAX_PHYSICAL_CONTEXT
                 if (bounded && !CastController.state.value.casting) {
+                    RecentQueues.begin(songs, index, source, windowed = true)
                     c.playBoundedContext(songs, index, source, continuationToken)
                 } else {
                     val result = QueueCoordinator.buildContextQueue(
@@ -315,6 +317,7 @@ internal class AppPlaybackActions(
                         selectedIndex = index,
                         contextSource = source,
                     )
+                    RecentQueues.begin(songs, index, source)
                     c.playSongs(result.timeline, result.startIndex)
                 }
             }
@@ -346,6 +349,7 @@ internal class AppPlaybackActions(
                 tappedSong = song,
                 source = source,
             )
+            RecentQueues.begin(listOf(song), 0, source)
             c.playSongs(oneOffQueue, 0)
         }
     }
@@ -403,6 +407,7 @@ internal class AppPlaybackActions(
                     shell.activeRadioSeed = song.videoId to song.title
                 } else {
                     shell.activeRadioSeed = null
+                    RecentQueues.begin(listOf(seed) + related, 0, QueueSource(song.title, PlaybackSourceType.SHARED_LINK, song.videoId))
                     activeController.playSongs(listOf(seed) + related, 0)
                 }
                 activeController.commitRadioQueue()
@@ -439,6 +444,7 @@ internal class AppPlaybackActions(
             QueueShuffle.disableForNextQueue(resetsShuffle = true)
             shell.activeRadioSeed = null
             activeController.beginRadioQueue()
+            RecentQueues.begin(station, 0, QueueSource(page.title, PlaybackSourceType.BROWSE, page.browseId))
             activeController.playSongs(station, 0)
             activeController.commitRadioQueue()
             Toast.makeText(context, context.getString(R.string.radio_started, page.title), Toast.LENGTH_SHORT).show()
@@ -475,6 +481,7 @@ internal class AppPlaybackActions(
                 }
                 shell.activeRadioSeed = null
                 activeController.beginRadioQueue()
+                RecentQueues.begin(station, 0, QueueSource(label, PlaybackSourceType.HOME, sourceId))
                 activeController.playSongs(
                     station, 0, pick.radioContinuation, pick.artistName, pick.artistBrowseId,
                 )
@@ -841,13 +848,12 @@ internal class AppPlaybackActions(
     }
 
     fun goBack() {
-        val defaultTab = if (localOnlyState.value) TAB_LOCAL else TAB_HOME
         val popped = if (route == AppRoute.Explore && detail == null && selectedMoodGenre != null) {
             viewModel.closeMoodGenre()
         } else {
             viewModel.navigator.pop() || viewModel.closeMoodGenre()
         }
-        if (!popped) shell.selectedTab = defaultTab
+        if (!popped) shell.selectedTab = TAB_HOME
     }
 }
 

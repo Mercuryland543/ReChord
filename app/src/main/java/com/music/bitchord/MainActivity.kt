@@ -409,7 +409,7 @@ private fun BitChordApp(
     )
 
     val canGoBack = navigator.entries.isNotEmpty() || detailStack.isNotEmpty() ||
-        selectedMoodGenre != null || shell.selectedTab != (if (localOnly) TAB_LOCAL else TAB_HOME)
+        selectedMoodGenre != null || shell.selectedTab != TAB_HOME
     val playerRaised = shell.showNowPlaying && playerSong != null
     val songMenuBody: @Composable (Song) -> Unit = { heldSong ->
         AppSongMenuBody(

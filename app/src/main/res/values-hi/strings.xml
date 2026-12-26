@@ -2290,4 +2290,26 @@
     <string name="covers_phase_done_today">आज का काम पूरा। कल जारी रहेगा</string>
     <string name="covers_phase_full">जगह की सीमा पूरी हो गई है</string>
     <string name="covers_phase_complete">आपकी पूरी लाइब्रेरी जाँच ली गई है</string>
+    <string name="home_my_music">मेरा संगीत</string>
+    <string name="home_mixes">मिक्स</string>
+    <string name="home_recent_queues">हाल की कतारें</string>
+    <string name="home_recently_listened">हाल में सुने गए</string>
+    <string name="home_recently_added">हाल में जोड़े गए</string>
+    <string name="home_recent_albums">हाल के एल्बम</string>
+    <string name="home_recent_artists">हाल के कलाकार</string>
+    <string name="home_added_albums">हाल में जोड़े गए एल्बम</string>
+    <string name="home_year_subtitle">आपके सुनने पर एक नज़र</string>
+    <string name="home_mix_recommended">सुझाए गए</string>
+    <string name="home_mix_similar">%1$s जैसे</string>
+    <string name="home_mix_favorites">पसंदीदा</string>
+    <string name="home_mix_rediscover">फिर से खोजें</string>
+    <string name="home_mix_unplayed">सुनने के लिए तैयार</string>
+    <string name="home_mix_random">रैंडम मिक्स</string>
+    <string name="home_queue_untitled">कतार</string>
+    <string name="home_resume_queue">कतार फिर शुरू करें</string>
+    <string name="home_customize">होम कस्टमाइज़ करें</string>
+    <string name="home_customize_sections">होम सेक्शन</string>
+    <string name="home_customize_tabs">निचला बार</string>
+    <string name="home_customize_sections_note">जो नहीं देखना चाहते उसे बंद करें, और क्रम बदलने के लिए खींचें।</string>
+    <string name="home_customize_tabs_note">होम और खोजें हमेशा दिखाए जाते हैं, और खोजें अंत में रहती है।</string>
 </resources>

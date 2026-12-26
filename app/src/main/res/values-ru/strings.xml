@@ -2348,4 +2348,26 @@
     <string name="covers_phase_done_today">На сегодня всё. Продолжение завтра</string>
     <string name="covers_phase_full">Достигнут лимит места</string>
     <string name="covers_phase_complete">Вся медиатека проверена</string>
+    <string name="home_my_music">Моя музыка</string>
+    <string name="home_mixes">Миксы</string>
+    <string name="home_recent_queues">Недавние очереди</string>
+    <string name="home_recently_listened">Недавно прослушанные</string>
+    <string name="home_recently_added">Недавно добавленные</string>
+    <string name="home_recent_albums">Недавние альбомы</string>
+    <string name="home_recent_artists">Недавние исполнители</string>
+    <string name="home_added_albums">Недавно добавленные альбомы</string>
+    <string name="home_year_subtitle">Обзор того, что вы слушаете</string>
+    <string name="home_mix_recommended">Рекомендовано</string>
+    <string name="home_mix_similar">Похожие на %1$s</string>
+    <string name="home_mix_favorites">Избранное</string>
+    <string name="home_mix_rediscover">Открыть заново</string>
+    <string name="home_mix_unplayed">Ждут прослушивания</string>
+    <string name="home_mix_random">Случайный микс</string>
+    <string name="home_queue_untitled">Очередь</string>
+    <string name="home_resume_queue">Продолжить очередь</string>
+    <string name="home_customize">Настроить главную</string>
+    <string name="home_customize_sections">Разделы главной</string>
+    <string name="home_customize_tabs">Нижняя панель</string>
+    <string name="home_customize_sections_note">Отключите то, что не хотите видеть, и перетащите, чтобы изменить порядок.</string>
+    <string name="home_customize_tabs_note">Главная и Поиск всегда на виду, а Поиск остаётся в конце.</string>
 </resources>

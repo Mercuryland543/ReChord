@@ -68,6 +68,8 @@ fun HistoryScreen(
     isPlaying: Boolean = false,
     floatingBarsHeightPx: () -> Int = { 0 },
     modifier: Modifier = Modifier,
+    /** Scrolls away above the first row; null for a bare list. */
+    header: (@Composable () -> Unit)? = null,
 ) {
     val rows = (state as? UiState.Success)?.data.orEmpty()
     val keys = remember(rows) { uniqueKeys(rows) { it.videoId } }
@@ -111,6 +113,7 @@ fun HistoryScreen(
 
                     is UiState.Success -> {
                         val songs = state.data
+                        header?.let { content -> item(key = "history:header") { content() } }
                         val isCurrentRow = playingRowMatcher(songs, currentSong)
                         itemsIndexed(songs, keys) { index, song ->
                             SongRow(
@@ -138,7 +141,7 @@ fun HistoryScreen(
                     itemCount = rows.size,
                     columns = 1,
                     list = listState,
-                    firstRowIndex = 0,
+                    firstRowIndex = if (header != null) 1 else 0,
                     topInset = topInset,
                     bottomInset = contentPadding.calculateBottomPadding(),
                     scrollOffsetPx = scrollOffsetPx,
