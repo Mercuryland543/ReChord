@@ -340,6 +340,8 @@ internal class AppShellState(
     val homeListState: LazyListState get() = if (homeShowsLibrary) libraryHomeListState else youTubeHomeListState
 
     val detailListStates: MutableMap<String, LazyListState> = mutableMapOf()
+    val artistShelfGridStates: MutableMap<String, LazyGridState> = mutableMapOf()
+    val artistShelfListStates: MutableMap<String, LazyListState> = mutableMapOf()
     val pageKeysSeen: MutableSet<String> = mutableSetOf()
     val floatingBarsHeight: MutableIntState = mutableIntStateOf(0)
 
