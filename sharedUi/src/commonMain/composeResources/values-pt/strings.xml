@@ -302,4 +302,16 @@
     <string name="stopping_after_this_song">Parando após esta música</string>
     <string name="stopping_after_track">Parando após %1$s</string>
     <string name="cancel_stop_after">Cancelar parada após a faixa</string>
+    <string name="songs">Músicas</string>
+    <string name="genres">Gêneros</string>
+    <string name="search_local_all">Todas</string>
+    <string name="search_play_results">Resultados de reprodução</string>
+    <string name="queue_clean_up">Limpar da fila</string>
+    <string name="queue_clean_duplicates">Faixas duplicadas</string>
+    <string name="queue_clean_previous">Anteriores</string>
+    <string name="queue_clean_next">Próximas</string>
+    <string name="queue_clean_all">Todas</string>
+    <string name="queue_add_tracks">Adicionar faixas</string>
+    <string name="queue_go_to_current">Ir para a música atual</string>
+    <string name="queue_shuffle">Aleatório</string>
 </resources>

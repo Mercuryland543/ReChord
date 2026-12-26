@@ -2214,4 +2214,60 @@
     <string name="concert_tuning_528">C5 528 Hz</string>
     <string name="concert_tuning_440_subtitle">Standard concert pitch (A4 = 440 Hz)</string>
     <string name="concert_tuning_528_subtitle">Shift C5 to 528 Hz (+15.6 cents, A4 ≈ 444 Hz)</string>
+    <string name="search_source_local">מקומי</string>
+    <string name="subscribed">רשום כמנוי</string>
+    <string name="play_all">נגן הכול</string>
+    <string name="queue_nothing_to_clean">אין מה לנקות כאן</string>
+    <string name="queue_all_of_it">הוסף הכול לתור</string>
+    <string name="repeat_fewer">פעם אחת פחות</string>
+    <string name="repeat_more">פעם אחת יותר</string>
+    <string name="song_mark_title">דירוג ומצב רוח</string>
+    <string name="song_mood_energetic">אנרגטי</string>
+    <string name="song_mood_happy">שמח</string>
+    <string name="song_mood_calm">רגוע</string>
+    <string name="song_mood_sad">עצוב</string>
+    <string name="song_mood_romantic">רומנטי</string>
+    <string name="song_mood_party">מסיבה</string>
+    <string name="song_mood_focus">ריכוז</string>
+    <string name="song_mood_workout">אימון</string>
+    <string name="song_mood_sleep">שינה</string>
+    <string name="song_mood_nostalgic">נוסטלגי</string>
+    <string name="add_tracks_title">הוספת שירים</string>
+    <string name="add_tracks_confirm">הוסף</string>
+    <string name="add_tracks_at_end">בסוף</string>
+    <string name="add_tracks_none_found">לא נמצאו שירים חדשים להוספה</string>
+    <string name="add_tracks_random">אקראי</string>
+    <string name="add_tracks_random_subtitle">כל שיר מהספרייה שלך</string>
+    <string name="add_tracks_time_range">טווח זמן</string>
+    <string name="add_tracks_time_range_subtitle">מה שהאזנת לו בין שני תאריכים</string>
+    <string name="add_tracks_mood">מצב רוח</string>
+    <string name="add_tracks_mood_subtitle">שירים שסימנת עם מצב רוח</string>
+    <string name="add_tracks_rating">דירוגים</string>
+    <string name="add_tracks_rating_subtitle">שירים שנתת להם כוכבים</string>
+    <string name="add_tracks_similar">שירים דומים</string>
+    <string name="add_tracks_similar_subtitle">שירים כמו “%1$s”</string>
+    <string name="add_tracks_recommended">מומלצים</string>
+    <string name="add_tracks_recommended_subtitle">שירים שאתה מנגן לעיתים קרובות עם “%1$s”</string>
+    <string name="add_tracks_today">היום</string>
+    <string name="add_tracks_last_7_days">7 הימים האחרונים</string>
+    <string name="add_tracks_last_30_days">30 הימים האחרונים</string>
+    <string name="add_tracks_this_year">השנה</string>
+    <string name="add_tracks_choose_dates">בחר תאריכים</string>
+    <string name="add_tracks_stars_or_more">%1$s ומעלה</string>
+    <string name="add_tracks_marking_hint">סמן שירים קודם: החזק שיר ובחר “דירוג ומצב רוח”.</string>
+    <plurals name="add_tracks_marked_count">
+        <item quantity="one">%1$d שיר</item>
+        <item quantity="two">%1$d שירים</item>
+        <item quantity="other">%1$d שירים</item>
+    </plurals>
+    <plurals name="song_mark_stars">
+        <item quantity="one">%1$d כוכב</item>
+        <item quantity="two">%1$d כוכבים</item>
+        <item quantity="other">%1$d כוכבים</item>
+    </plurals>
+    <plurals name="repeat_more_times">
+        <item quantity="one">לחזור עוד %1$d פעם</item>
+        <item quantity="two">לחזור עוד %1$d פעמיים</item>
+        <item quantity="other">לחזור עוד %1$d פעמים</item>
+    </plurals>
 </resources>

@@ -11,11 +11,6 @@ import com.music.bitchord.ui.components.contextClick
 import androidx.compose.ui.unit.Dp
 import com.music.bitchord.sharedui.resources.*
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,7 +52,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -166,16 +165,30 @@ fun SearchScreen(
     libraryResults: UiState<List<Song>>? = null,
     /** Files on the device are a running order to play through, not a station seed. */
     onLibrarySongClick: (List<Song>, Int) -> Unit = onSongClick,
+    /** The Library source's albums, artists and genres for [query]. */
+    libraryGroups: LocalSearchGroups = LocalSearchGroups(),
+    onLibraryGroupClick: (BrowseItem) -> Unit = onBrowseClick,
     /**
-     * The YouTube / Library switcher, full width at the head of the page. Up
-     * only while the field is empty: once something is typed the page is
-     * about the results, and the switcher would just push them down.
+     * The Local / YouTube switcher, full width at the head of the page. It
+     * stays up over results, so the same words can be tried in the other one.
      */
     sourceSwitcher: (@Composable () -> Unit)? = null,
 ) {
     val sourceResults = if (searchingAddons) addonResults else libraryResults
     val sourceKeys = remember(sourceResults) {
         uniqueKeys((sourceResults as? UiState.Success)?.data.orEmpty()) { it.videoId }
+    }
+    val localTabs = remember(searchingLibrary, libraryGroups, libraryResults) {
+        val songs = (libraryResults as? UiState.Success)?.data
+        if (searchingLibrary && songs != null) localSearchTabs(libraryGroups, songs.size) else emptyList()
+    }
+    var wantedLocalTab by rememberSaveable { mutableStateOf(LocalSearchTab.ALL) }
+    val localTab = shownLocalSearchTab(wantedLocalTab, localTabs)
+    // Asked for on the tap, not on the tab changing, so coming back from an
+    // album finds the results where they were left.
+    val showLocalTab: (LocalSearchTab) -> Unit = {
+        wantedLocalTab = it
+        listState.requestScrollToItem(0)
     }
     val resultRows = (results as? UiState.Success)?.data.orEmpty()
     val tracks = remember(resultRows) {
@@ -256,14 +269,8 @@ fun SearchScreen(
                 )
             }
             if (sourceSwitcher != null) {
-                AnimatedVisibility(
-                    visible = query.isEmpty(),
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
-                ) {
-                    Box(Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 4.dp)) {
-                        sourceSwitcher()
-                    }
+                Box(Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 6.dp)) {
+                    sourceSwitcher()
                 }
             }
             // The filters only mean something once there is a result set to narrow;
@@ -279,6 +286,9 @@ fun SearchScreen(
                     onSelect = { onFilterChange(SearchFilter.entries[it]) },
                     modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 6.dp),
                 )
+            }
+            if (localTabs.isNotEmpty()) {
+                LocalSearchTabs(localTabs, localTab, onSelect = showLocalTab)
             }
         }
 
@@ -304,6 +314,10 @@ fun SearchScreen(
                     onSongSwipe = onSongSwipe,
                     isBlocked = if (searchingAddons) isBlocked else { _ -> false },
                     onBlockedSongClick = onBlockedSongClick,
+                    groups = if (searchingLibrary) libraryGroups else LocalSearchGroups(),
+                    tab = localTab,
+                    onGroupClick = onLibraryGroupClick,
+                    onShowAll = showLocalTab,
                 )
                 suggesting -> {
                     searchSuggestions(
@@ -444,9 +458,8 @@ private fun searchSections(rows: List<SearchResult>, filter: SearchFilter): List
 }
 
 /**
- * The Library source's page: the Local Music folder's tracks that match, as
- * plain song rows. An artist or album hit needs no row of its own — every
- * track under that name matches too, so they are already here.
+ * The Library source's page: the albums, artists and genres on the device that
+ * match, then the matching tracks. The Addons source shares it, tracks only.
  */
 private fun LazyListScope.librarySearchResults(
     query: String,
@@ -464,6 +477,10 @@ private fun LazyListScope.librarySearchResults(
     onSongSwipe: (Song) -> Unit,
     isBlocked: (Song) -> Boolean,
     onBlockedSongClick: (Song) -> Unit,
+    groups: LocalSearchGroups,
+    tab: LocalSearchTab,
+    onGroupClick: (BrowseItem) -> Unit,
+    onShowAll: (LocalSearchTab) -> Unit,
 ) {
     when (results) {
         null -> if (addons && query.isEmpty() && addonHistory.isNotEmpty()) {
@@ -475,7 +492,7 @@ private fun LazyListScope.librarySearchResults(
         }
         UiState.Loading -> songListSkeleton(keyPrefix = "skeleton:search:library")
         is UiState.Error -> item(key = "library:error") { MessageState(results.message) }
-        is UiState.Success -> if (results.data.isEmpty()) {
+        is UiState.Success -> if (results.data.isEmpty() && groups.isEmpty) {
             item(key = "library:no-match") {
                 MessageState(
                     if (addons) {
@@ -486,7 +503,14 @@ private fun LazyListScope.librarySearchResults(
                 )
             }
         } else {
+            localSearchGroupItems(groups, tab, onGroupClick, onShowAll)
+            if (tab != LocalSearchTab.ALL && tab != LocalSearchTab.SONGS) return
             val tracks = results.data
+            if (!addons && tracks.isNotEmpty()) {
+                item(key = "library:songs-heading", contentType = "songs-heading") {
+                    LocalSongsHeading(tracks.size, onPlayAll = { onSongClick(tracks, 0) })
+                }
+            }
             val isCurrentRow = playingRowMatcher(tracks, currentSong)
             itemsIndexed(tracks, key = { index, _ -> "${if (addons) "addon" else "library"}:${keys[index]}" },
                 contentType = { _, _ -> "track" }) { index, song ->
@@ -1035,7 +1059,7 @@ private fun RecentSearchEntityRow(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BrowseRow(item: BrowseItem, onClick: () -> Unit, onLongPress: (() -> Unit)? = null) {
+internal fun BrowseRow(item: BrowseItem, onClick: () -> Unit, onLongPress: (() -> Unit)? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

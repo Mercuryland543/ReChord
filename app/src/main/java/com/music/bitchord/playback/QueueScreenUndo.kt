@@ -23,6 +23,7 @@ const val EXTRA_QUEUE_BULK_MEDIA_IDS = "bitchord.queueBulk.mediaIds"
 const val EXTRA_QUEUE_BULK_ENTRY_IDS = "bitchord.queueBulk.entryIds"
 const val EXTRA_QUEUE_BULK_ENTRY_ID_PRESENT = "bitchord.queueBulk.entryIdPresent"
 const val EXTRA_QUEUE_BULK_OCCURRENCES = "bitchord.queueBulk.occurrences"
+const val EXTRA_QUEUE_DROP_WAITING = "bitchord.queueBulk.dropWaiting"
 const val EXTRA_QUEUE_NO_UNDO = "bitchord.queueBulk.noUndo"
 
 /** Process-local, latest-only UI feedback; never persisted or sent to a party. */

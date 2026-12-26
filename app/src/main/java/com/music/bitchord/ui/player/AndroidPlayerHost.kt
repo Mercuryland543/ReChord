@@ -102,6 +102,8 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
 
     override fun cancelStopAfterTrack() = SleepTimer.cancel()
 
+    override val queueTools: QueueToolsHost get() = AndroidQueueTools
+
     override fun startLyricsAutoSync(
         songId: String,
         lines: List<LyricLine>,

@@ -2209,4 +2209,57 @@
     <string name="concert_tuning_528">C5 528 Hz</string>
     <string name="concert_tuning_440_subtitle">Standard concert pitch (A4 = 440 Hz)</string>
     <string name="concert_tuning_528_subtitle">Shift C5 to 528 Hz (+15.6 cents, A4 ≈ 444 Hz)</string>
+    <string name="search_source_local">लोकल</string>
+    <string name="subscribed">सदस्यता ली गई</string>
+    <string name="play_all">सभी चलाएं</string>
+    <string name="queue_nothing_to_clean">यहां हटाने के लिए कुछ नहीं है</string>
+    <string name="queue_all_of_it">सभी को कतार में जोड़ें</string>
+    <string name="repeat_fewer">एक बार कम</string>
+    <string name="repeat_more">एक बार ज़्यादा</string>
+    <string name="song_mark_title">रेटिंग और मूड</string>
+    <string name="song_mood_energetic">जोशीला</string>
+    <string name="song_mood_happy">खुश</string>
+    <string name="song_mood_calm">शांत</string>
+    <string name="song_mood_sad">उदास</string>
+    <string name="song_mood_romantic">रोमांटिक</string>
+    <string name="song_mood_party">पार्टी</string>
+    <string name="song_mood_focus">फ़ोकस</string>
+    <string name="song_mood_workout">वर्कआउट</string>
+    <string name="song_mood_sleep">नींद</string>
+    <string name="song_mood_nostalgic">यादगार</string>
+    <string name="add_tracks_title">गाने जोड़ें</string>
+    <string name="add_tracks_confirm">जोड़ें</string>
+    <string name="add_tracks_at_end">आखिर में</string>
+    <string name="add_tracks_none_found">जोड़ने के लिए कोई नया गाना नहीं मिला</string>
+    <string name="add_tracks_random">रैंडम</string>
+    <string name="add_tracks_random_subtitle">आपकी लाइब्रेरी के कोई भी गाने</string>
+    <string name="add_tracks_time_range">समय सीमा</string>
+    <string name="add_tracks_time_range_subtitle">दो तारीखों के बीच आपने जो सुना</string>
+    <string name="add_tracks_mood">मूड</string>
+    <string name="add_tracks_mood_subtitle">जिन गानों पर मूड चुना</string>
+    <string name="add_tracks_rating">रेटिंग</string>
+    <string name="add_tracks_rating_subtitle">जिन गानों को स्टार दिए</string>
+    <string name="add_tracks_similar">मिलते-जुलते गाने</string>
+    <string name="add_tracks_similar_subtitle">“%1$s” जैसे गाने</string>
+    <string name="add_tracks_recommended">सुझाए गए</string>
+    <string name="add_tracks_recommended_subtitle">जो गाने आप अक्सर “%1$s” के साथ चलाते हैं</string>
+    <string name="add_tracks_today">आज</string>
+    <string name="add_tracks_last_7_days">पिछले 7 दिन</string>
+    <string name="add_tracks_last_30_days">पिछले 30 दिन</string>
+    <string name="add_tracks_this_year">इस साल</string>
+    <string name="add_tracks_choose_dates">तारीखें चुनें</string>
+    <string name="add_tracks_stars_or_more">%1$s या उससे ज़्यादा</string>
+    <string name="add_tracks_marking_hint">पहले गानों पर निशान लगाएं: गाने को दबाकर रखें और “रेटिंग और मूड” चुनें।</string>
+    <plurals name="add_tracks_marked_count">
+        <item quantity="one">%1$d गाना</item>
+        <item quantity="other">%1$d गाने</item>
+    </plurals>
+    <plurals name="song_mark_stars">
+        <item quantity="one">%1$d स्टार</item>
+        <item quantity="other">%1$d स्टार</item>
+    </plurals>
+    <plurals name="repeat_more_times">
+        <item quantity="one">%1$d बार और दोहराएं</item>
+        <item quantity="other">%1$d बार और दोहराएं</item>
+    </plurals>
 </resources>

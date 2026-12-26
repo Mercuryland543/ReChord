@@ -210,4 +210,18 @@ class QueueWindowTest {
         restored.startAt(0, shuffle = false)
         assertEquals(listOf(1, 2, 3, 4, 5), restored.upcoming().map { it.canonicalIndex })
     }
+
+    @Test
+    fun excludingTheRestLeavesNothingToRefillTheQueue() {
+        for (shuffle in listOf(false, true)) {
+            val window = QueueWindow(50, shuffleSeed = 3L).startAt(4, shuffle = shuffle)
+            assertEquals(if (shuffle) 49 else 45, window.remainingThisCycle().size)
+
+            window.excludeRemainingThisCycle()
+
+            assertEquals(4, window.currentCanonicalIndex)
+            assertTrue(window.remainingThisCycle().isEmpty())
+            assertTrue(window.upcoming().isEmpty())
+        }
+    }
 }

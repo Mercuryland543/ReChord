@@ -145,7 +145,7 @@ import com.music.bitchord.ui.viewmodel.PlaylistManagementViewModelDelegate
 import com.music.bitchord.ui.viewmodel.SearchViewModelDelegate
 
 /** What the Search tab searches: YouTube Music, or the Local Music folder on this device. */
-enum class SearchSource { YOUTUBE, LIBRARY, ADDONS }
+enum class SearchSource { LIBRARY, YOUTUBE, ADDONS }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -310,6 +310,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val addonResults: StateFlow<UiState<List<Song>>?> = searchDelegate.addonResults
     val addonSearchHistory: StateFlow<List<String>> = searchDelegate.addonSearchHistory
     val libraryResults: StateFlow<UiState<List<Song>>?> = searchDelegate.libraryResults
+    val libraryGroups: StateFlow<com.music.bitchord.ui.screens.LocalSearchGroups> = searchDelegate.libraryGroups
     val searchHistory: StateFlow<List<SearchHistoryEntity>> = searchDelegate.searchHistory
 
     fun removeAddonSearch(query: String) = searchDelegate.removeAddonSearch(query)
@@ -2034,6 +2035,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setSearchSource(source: SearchSource) = searchDelegate.setSearchSource(source)
 
     fun loadLibrarySongs() = searchDelegate.loadLibrarySongs()
+    fun ensureLibrarySongs() = searchDelegate.ensureLibrarySongs()
 
     fun onFilterChange(value: SearchFilter) = searchDelegate.onFilterChange(value)
 
@@ -2185,6 +2187,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             /** Artist header stats — see [DetailPage.subscriberCountText]. */
             var subscriberCountText: String? = null
             var monthlyListenerCount: String? = null
+            var artistPage: com.music.bitchord.data.model.ArtistPage? = null
             /** Whether this artist is subscribed to — see [DetailPage.subscription]. */
             var subscription: SubscriptionState? = null
             val localPlaylist = com.music.bitchord.data.spotify.LocalPlaylistStore.getPlaylist(browseId)
@@ -2264,6 +2267,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 resolved == BrowseType.ARTIST -> {
                     YtMusicRepository.artistPage(browseId).fold(
                         onSuccess = { page ->
+                            artistPage = page
                             sections = page.sections
                             artwork = page.thumbnailUrl
                             name = page.name
@@ -2356,6 +2360,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         subscriberCountText = subscriberCountText,
                         monthlyListenerCount = monthlyListenerCount,
                         subscription = subscription,
+                        radio = artistPage?.radio,
+                        songPlays = artistPage?.songPlays.orEmpty(),
                     )
                 } else {
                     it

@@ -127,6 +127,9 @@ interface PlayerHost {
     /** Specific queue track armed as the playback stopping point, or null when unset. */
     val stopAfterTrack: StateFlow<StopAfterTrack?> get() = DefaultNullStopAfterTrack
 
+    /** The queue's action bar. Null, and so never drawn, where the platform has no such actions. */
+    val queueTools: QueueToolsHost? get() = null
+
     /** Cancels any active stop-after-track timer. */
     fun cancelStopAfterTrack() = Unit
 

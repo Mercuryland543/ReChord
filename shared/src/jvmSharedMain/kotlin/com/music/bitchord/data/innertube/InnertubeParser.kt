@@ -365,6 +365,7 @@ object InnertubeParser {
         val songs = mutableListOf<Song>()
         var moreSongs: String? = null
         val shelves = mutableListOf<HomeShelf>()
+        val songPlays = mutableMapOf<String, String>()
         val header = response["header"]
         // "Top songs" rows are billed by the page they sit on: the subtitle
         // beside them counts plays where a search row names the artist.
@@ -373,8 +374,11 @@ object InnertubeParser {
         sections.forEach { section ->
             section.o("musicShelfRenderer")?.let { shelf ->
                 shelf.a("contents").orEmpty().forEach { row ->
-                    parseResponsiveListItem(row.o("musicResponsiveListItemRenderer"), credit)
-                        ?.let(songs::add)
+                    val renderer = row.o("musicResponsiveListItemRenderer")
+                    parseResponsiveListItem(renderer, credit)?.let { song ->
+                        songs += song
+                        playCount(renderer)?.let { songPlays[song.videoId] = it }
+                    }
                 }
                 if (moreSongs == null) {
                     moreSongs = shelf.o("title").a("runs")?.firstOrNull()
@@ -403,7 +407,7 @@ object InnertubeParser {
                     ?: header.o("navigationEndpoint").o("browseEndpoint")
                 val moreBrowseId = moreEndpoint.s("browseId")
                 val moreParams = moreEndpoint.s("params")
-                if (title.isNotBlank() && items.isNotEmpty()) {
+                if (title.isNotBlank() && items.isNotEmpty() && !isLiveOrShopShelf(title)) {
                     shelves += HomeShelf(
                         title = title,
                         items = items,
@@ -424,8 +428,23 @@ object InnertubeParser {
             subscription = subscription(header),
             radio = headerWatchTarget(header, "startRadioButton"),
             shuffle = headerWatchTarget(header, "playButton"),
+            songPlays = songPlays,
         )
     }
+
+    /**
+     * "65M plays" off an artist page's song row: the one column after the title
+     * that states a number and links nowhere. The credit and the album beside it
+     * both open a page.
+     */
+    private fun playCount(renderer: JsonObject?): String? =
+        renderer.a("flexColumns").orEmpty().drop(1).firstNotNullOfOrNull { column ->
+            val text = column.o("musicResponsiveListItemFlexColumnRenderer").o("text")
+            text.runs().trim().takeIf { words ->
+                words.any(Char::isDigit) && !words.matches(DURATION) &&
+                    text.a("runs").orEmpty().none { it.o("navigationEndpoint") != null }
+            }
+        }
 
     /**
      * Carousel shelves attached to a browse page (for example an album's

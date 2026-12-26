@@ -2177,4 +2177,54 @@
     <string name="concert_tuning_528">C5 528 Hz</string>
     <string name="concert_tuning_440_subtitle">標準ピッチ (A4 = 440 Hz)</string>
     <string name="concert_tuning_528_subtitle">C5を528 Hzにシフト (+15.6セント、A4 ≈ 444 Hz)</string>
+    <string name="search_source_local">ローカル</string>
+    <string name="subscribed">登録済み</string>
+    <string name="play_all">すべて再生</string>
+    <string name="queue_nothing_to_clean">ここに削除できるものはありません</string>
+    <string name="queue_all_of_it">すべて再生キューに追加</string>
+    <string name="repeat_fewer">1回少なく</string>
+    <string name="repeat_more">1回多く</string>
+    <string name="song_mark_title">評価とムード</string>
+    <string name="song_mood_energetic">エネルギッシュ</string>
+    <string name="song_mood_happy">ハッピー</string>
+    <string name="song_mood_calm">落ち着いた</string>
+    <string name="song_mood_sad">悲しい</string>
+    <string name="song_mood_romantic">ロマンチック</string>
+    <string name="song_mood_party">パーティー</string>
+    <string name="song_mood_focus">集中</string>
+    <string name="song_mood_workout">ワークアウト</string>
+    <string name="song_mood_sleep">おやすみ</string>
+    <string name="song_mood_nostalgic">なつかしい</string>
+    <string name="add_tracks_title">曲を追加</string>
+    <string name="add_tracks_confirm">追加</string>
+    <string name="add_tracks_at_end">最後に</string>
+    <string name="add_tracks_none_found">追加できる新しい曲が見つかりません</string>
+    <string name="add_tracks_random">ランダム</string>
+    <string name="add_tracks_random_subtitle">ライブラリのすべての曲から</string>
+    <string name="add_tracks_time_range">期間</string>
+    <string name="add_tracks_time_range_subtitle">2つの日付の間に聴いた曲</string>
+    <string name="add_tracks_mood">ムード</string>
+    <string name="add_tracks_mood_subtitle">ムードを付けた曲</string>
+    <string name="add_tracks_rating">評価</string>
+    <string name="add_tracks_rating_subtitle">星を付けた曲</string>
+    <string name="add_tracks_similar">似た曲</string>
+    <string name="add_tracks_similar_subtitle">「%1$s」に似た曲</string>
+    <string name="add_tracks_recommended">おすすめ</string>
+    <string name="add_tracks_recommended_subtitle">「%1$s」とよく一緒に再生する曲</string>
+    <string name="add_tracks_today">今日</string>
+    <string name="add_tracks_last_7_days">過去7日間</string>
+    <string name="add_tracks_last_30_days">過去30日間</string>
+    <string name="add_tracks_this_year">今年</string>
+    <string name="add_tracks_choose_dates">日付を選択</string>
+    <string name="add_tracks_stars_or_more">%1$s 以上</string>
+    <string name="add_tracks_marking_hint">先に曲に印を付けてください。曲を長押しして「評価とムード」を選んでください。</string>
+    <plurals name="add_tracks_marked_count">
+        <item quantity="other">%1$d曲</item>
+    </plurals>
+    <plurals name="song_mark_stars">
+        <item quantity="other">%1$d 個の星</item>
+    </plurals>
+    <plurals name="repeat_more_times">
+        <item quantity="other">あと%1$d回繰り返す</item>
+    </plurals>
 </resources>

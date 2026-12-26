@@ -2214,4 +2214,57 @@
     <string name="concert_tuning_528">C5 528 Hz</string>
     <string name="concert_tuning_440_subtitle">Standard concert pitch (A4 = 440 Hz)</string>
     <string name="concert_tuning_528_subtitle">Shift C5 to 528 Hz (+15.6 cents, A4 ≈ 444 Hz)</string>
+    <string name="search_source_local">Local</string>
+    <string name="subscribed">Inscrito</string>
+    <string name="play_all">Reproduzir tudo</string>
+    <string name="queue_nothing_to_clean">Nada para limpar aqui</string>
+    <string name="queue_all_of_it">Adicionar tudo à fila</string>
+    <string name="repeat_fewer">Uma vez a menos</string>
+    <string name="repeat_more">Uma vez a mais</string>
+    <string name="song_mark_title">Avaliação e humor</string>
+    <string name="song_mood_energetic">Energético</string>
+    <string name="song_mood_happy">Feliz</string>
+    <string name="song_mood_calm">Calmo</string>
+    <string name="song_mood_sad">Triste</string>
+    <string name="song_mood_romantic">Romântico</string>
+    <string name="song_mood_party">Festa</string>
+    <string name="song_mood_focus">Foco</string>
+    <string name="song_mood_workout">Treino</string>
+    <string name="song_mood_sleep">Sono</string>
+    <string name="song_mood_nostalgic">Nostálgico</string>
+    <string name="add_tracks_title">Adicionar faixas</string>
+    <string name="add_tracks_confirm">Adicionar</string>
+    <string name="add_tracks_at_end">No final</string>
+    <string name="add_tracks_none_found">Nenhuma faixa nova para adicionar</string>
+    <string name="add_tracks_random">Aleatório</string>
+    <string name="add_tracks_random_subtitle">Qualquer música da sua biblioteca</string>
+    <string name="add_tracks_time_range">Período</string>
+    <string name="add_tracks_time_range_subtitle">O que você ouviu entre duas datas</string>
+    <string name="add_tracks_mood">Humor</string>
+    <string name="add_tracks_mood_subtitle">Músicas marcadas com um humor</string>
+    <string name="add_tracks_rating">Avaliações</string>
+    <string name="add_tracks_rating_subtitle">Músicas às quais você deu estrelas</string>
+    <string name="add_tracks_similar">Faixas semelhantes</string>
+    <string name="add_tracks_similar_subtitle">Músicas parecidas com “%1$s”</string>
+    <string name="add_tracks_recommended">Recomendadas</string>
+    <string name="add_tracks_recommended_subtitle">Músicas que você costuma ouvir com “%1$s”</string>
+    <string name="add_tracks_today">Hoje</string>
+    <string name="add_tracks_last_7_days">Últimos 7 dias</string>
+    <string name="add_tracks_last_30_days">Últimos 30 dias</string>
+    <string name="add_tracks_this_year">Este ano</string>
+    <string name="add_tracks_choose_dates">Escolher datas</string>
+    <string name="add_tracks_stars_or_more">%1$s ou mais</string>
+    <string name="add_tracks_marking_hint">Marque as músicas primeiro: segure uma música e escolha “Avaliação e humor”.</string>
+    <plurals name="add_tracks_marked_count">
+        <item quantity="one">%1$d música</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <plurals name="song_mark_stars">
+        <item quantity="one">%1$d estrela</item>
+        <item quantity="other">%1$d estrelas</item>
+    </plurals>
+    <plurals name="repeat_more_times">
+        <item quantity="one">Repetir mais %1$d vez</item>
+        <item quantity="other">Repetir mais %1$d vezes</item>
+    </plurals>
 </resources>

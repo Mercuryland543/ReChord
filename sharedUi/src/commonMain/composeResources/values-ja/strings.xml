@@ -302,4 +302,16 @@
     <string name="stopping_after_this_song">この曲の後に停止します</string>
     <string name="stopping_after_track">%1$s の後に停止します</string>
     <string name="cancel_stop_after">曲後の停止をキャンセル</string>
+    <string name="songs">曲</string>
+    <string name="genres">ジャンル</string>
+    <string name="search_local_all">すべて</string>
+    <string name="search_play_results">再生結果</string>
+    <string name="queue_clean_up">キューから削除</string>
+    <string name="queue_clean_duplicates">重複した曲</string>
+    <string name="queue_clean_previous">前の曲</string>
+    <string name="queue_clean_next">次の曲</string>
+    <string name="queue_clean_all">すべて</string>
+    <string name="queue_add_tracks">曲を追加</string>
+    <string name="queue_go_to_current">再生中の曲に移動</string>
+    <string name="queue_shuffle">シャッフル</string>
 </resources>

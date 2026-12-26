@@ -302,4 +302,16 @@
     <string name="stopping_after_this_song">Arrêt après ce titre</string>
     <string name="stopping_after_track">Arrêt après %1$s</string>
     <string name="cancel_stop_after">Annuler l\'arrêt après ce titre</string>
+    <string name="songs">Chansons</string>
+    <string name="genres">Genres</string>
+    <string name="search_local_all">Tout</string>
+    <string name="search_play_results">Résultats de lecture</string>
+    <string name="queue_clean_up">Retirer de la file</string>
+    <string name="queue_clean_duplicates">Titres en double</string>
+    <string name="queue_clean_previous">Précédents</string>
+    <string name="queue_clean_next">Suivants</string>
+    <string name="queue_clean_all">Tous</string>
+    <string name="queue_add_tracks">Ajouter des titres</string>
+    <string name="queue_go_to_current">Aller au titre en cours</string>
+    <string name="queue_shuffle">Aléatoire</string>
 </resources>

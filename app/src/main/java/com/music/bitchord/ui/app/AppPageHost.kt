@@ -670,6 +670,7 @@ private fun AppReleaseDetailPage(
                 playDetailSongs(songs, songs.indices.random())
             }
         },
+        onArtistRadio = if (page.radio != null) { { actions.startArtistRadio(page) } } else null,
         onSectionItemClick = { item ->
             val video = actions.shelfSong(item)?.takeIf { item.browseId == null }
             if (video != null) {
@@ -1013,6 +1014,8 @@ private fun SearchTabContent(
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val searchSource by viewModel.searchSource.collectAsStateWithLifecycle()
     val libraryResults by viewModel.libraryResults.collectAsStateWithLifecycle()
+    val libraryGroups by viewModel.libraryGroups.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.ensureLibrarySongs() }
     val addonResults by viewModel.addonResults.collectAsStateWithLifecycle()
     val searchHistory by viewModel.searchHistory.collectAsStateWithLifecycle()
     val searchSuggestions by viewModel.suggestions.collectAsStateWithLifecycle()
@@ -1168,17 +1171,31 @@ private fun SearchTabContent(
             {
                 SegmentedControl(
                     options = listOf(
+                        stringResource(R.string.search_source_local),
                         stringResource(R.string.search_source_youtube),
-                        stringResource(R.string.library),
                         stringResource(R.string.search_source_addons),
                     ),
                     selectedIndex = searchSource.ordinal,
                     onSelect = { index -> actions.onSearchSourceChange(SearchSource.entries[index]) },
+                    // Local is already picked when the tab opens, so tapping it is
+                    // how a first-time listener is asked for access to their files.
+                    onReselect = { index -> actions.onSearchSourceChange(SearchSource.entries[index]) },
                 )
             }
         },
         searchingLibrary = localOnly || searchSource == SearchSource.LIBRARY,
         libraryResults = libraryResults,
+        libraryGroups = libraryGroups,
+        onLibraryGroupClick = { hit ->
+            viewModel.openDetail(
+                browseId = hit.browseId,
+                title = hit.title,
+                subtitle = hit.subtitle,
+                thumbnailUrl = hit.thumbnailUrl,
+                // An artist on the device is a local group, not a YouTube artist page.
+                type = if (hit.type == BrowseType.ARTIST) BrowseType.OTHER else hit.type,
+            )
+        },
         searchingAddons = !localOnly && searchSource == SearchSource.ADDONS,
         addonResults = addonResults,
         isBlocked = { song ->

@@ -302,4 +302,16 @@
     <string name="stopping_after_this_song">Остановка после этого трека</string>
     <string name="stopping_after_track">Остановка после %1$s</string>
     <string name="cancel_stop_after">Отменить остановку после трека</string>
+    <string name="songs">Песни</string>
+    <string name="genres">Жанры</string>
+    <string name="search_local_all">Все</string>
+    <string name="search_play_results">Результаты воспроизведения</string>
+    <string name="queue_clean_up">Очистить очередь</string>
+    <string name="queue_clean_duplicates">Повторяющиеся треки</string>
+    <string name="queue_clean_previous">Предыдущие</string>
+    <string name="queue_clean_next">Следующие</string>
+    <string name="queue_clean_all">Все</string>
+    <string name="queue_add_tracks">Добавить треки</string>
+    <string name="queue_go_to_current">Перейти к текущей песне</string>
+    <string name="queue_shuffle">Перемешать</string>
 </resources>

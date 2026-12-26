@@ -756,6 +756,10 @@ data class DetailPage(
      * fetched with a session; see [SubscriptionState].
      */
     val subscription: SubscriptionState? = null,
+    /** An artist page's radio button — see [ArtistPage.radio]. */
+    val radio: WatchTarget? = null,
+    /** An artist page's play counts — see [ArtistPage.songPlays]. */
+    val songPlays: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -808,6 +812,11 @@ data class ArtistPage(
     val radio: WatchTarget? = null,
     /** The header's Shuffle button: the artist's own catalogue, shuffled. */
     val shuffle: WatchTarget? = null,
+    /**
+     * "65M plays" by video id, in YouTube's own words. Only the handful of songs
+     * on the landing page say how often they were played; the full list does not.
+     */
+    val songPlays: Map<String, String> = emptyMap(),
 )
 
 /**

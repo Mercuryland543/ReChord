@@ -302,4 +302,16 @@
     <string name="stopping_after_this_song">נעצר אחרי השיר הזה</string>
     <string name="stopping_after_track">נעצר אחרי %1$s</string>
     <string name="cancel_stop_after">בטל עצירה אחרי הרצועה</string>
+    <string name="songs">שירים</string>
+    <string name="genres">ז׳אנרים</string>
+    <string name="search_local_all">הכול</string>
+    <string name="search_play_results">תוצאות השמעה</string>
+    <string name="queue_clean_up">הסר מהתור</string>
+    <string name="queue_clean_duplicates">שירים כפולים</string>
+    <string name="queue_clean_previous">הקודמים</string>
+    <string name="queue_clean_next">הבאים</string>
+    <string name="queue_clean_all">הכול</string>
+    <string name="queue_add_tracks">הוסף שירים</string>
+    <string name="queue_go_to_current">עבור לשיר הנוכחי</string>
+    <string name="queue_shuffle">ערבוב</string>
 </resources>

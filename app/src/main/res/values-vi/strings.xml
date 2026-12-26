@@ -2116,4 +2116,54 @@
     <string name="concert_tuning_528">C5 528 Hz</string>
     <string name="concert_tuning_440_subtitle">Standard concert pitch (A4 = 440 Hz)</string>
     <string name="concert_tuning_528_subtitle">Shift C5 to 528 Hz (+15.6 cents, A4 ≈ 444 Hz)</string>
+    <string name="search_source_local">Trên máy</string>
+    <string name="subscribed">Đã đăng ký</string>
+    <string name="play_all">Phát tất cả</string>
+    <string name="queue_nothing_to_clean">Không có gì để xóa ở đây</string>
+    <string name="queue_all_of_it">Thêm tất cả vào hàng đợi</string>
+    <string name="repeat_fewer">Ít hơn một lần</string>
+    <string name="repeat_more">Thêm một lần</string>
+    <string name="song_mark_title">Đánh giá và tâm trạng</string>
+    <string name="song_mood_energetic">Sôi động</string>
+    <string name="song_mood_happy">Vui vẻ</string>
+    <string name="song_mood_calm">Thư giãn</string>
+    <string name="song_mood_sad">Buồn</string>
+    <string name="song_mood_romantic">Lãng mạn</string>
+    <string name="song_mood_party">Tiệc tùng</string>
+    <string name="song_mood_focus">Tập trung</string>
+    <string name="song_mood_workout">Tập luyện</string>
+    <string name="song_mood_sleep">Giấc ngủ</string>
+    <string name="song_mood_nostalgic">Hoài niệm</string>
+    <string name="add_tracks_title">Thêm bài hát</string>
+    <string name="add_tracks_confirm">Thêm</string>
+    <string name="add_tracks_at_end">Ở cuối</string>
+    <string name="add_tracks_none_found">Không tìm thấy bài hát mới để thêm</string>
+    <string name="add_tracks_random">Ngẫu nhiên</string>
+    <string name="add_tracks_random_subtitle">Bất kỳ bài hát nào trong thư viện</string>
+    <string name="add_tracks_time_range">Khoảng thời gian</string>
+    <string name="add_tracks_time_range_subtitle">Những bài bạn nghe giữa hai ngày</string>
+    <string name="add_tracks_mood">Tâm trạng</string>
+    <string name="add_tracks_mood_subtitle">Bài hát bạn đã gắn tâm trạng</string>
+    <string name="add_tracks_rating">Đánh giá</string>
+    <string name="add_tracks_rating_subtitle">Bài hát bạn đã cho sao</string>
+    <string name="add_tracks_similar">Bài hát tương tự</string>
+    <string name="add_tracks_similar_subtitle">Bài hát giống “%1$s”</string>
+    <string name="add_tracks_recommended">Đề xuất</string>
+    <string name="add_tracks_recommended_subtitle">Bài hát bạn thường nghe cùng “%1$s”</string>
+    <string name="add_tracks_today">Hôm nay</string>
+    <string name="add_tracks_last_7_days">7 ngày qua</string>
+    <string name="add_tracks_last_30_days">30 ngày qua</string>
+    <string name="add_tracks_this_year">Năm nay</string>
+    <string name="add_tracks_choose_dates">Chọn ngày</string>
+    <string name="add_tracks_stars_or_more">Từ %1$s trở lên</string>
+    <string name="add_tracks_marking_hint">Hãy đánh dấu bài hát trước: nhấn giữ một bài và chọn “Đánh giá và tâm trạng”.</string>
+    <plurals name="add_tracks_marked_count">
+        <item quantity="other">%1$d bài hát</item>
+    </plurals>
+    <plurals name="song_mark_stars">
+        <item quantity="other">%1$d sao</item>
+    </plurals>
+    <plurals name="repeat_more_times">
+        <item quantity="other">Lặp lại thêm %1$d lần</item>
+    </plurals>
 </resources>

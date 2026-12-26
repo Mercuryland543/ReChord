@@ -2171,4 +2171,54 @@
     <string name="concert_tuning_528">C5 528 Hz</string>
     <string name="concert_tuning_440_subtitle">Standard concert pitch (A4 = 440 Hz)</string>
     <string name="concert_tuning_528_subtitle">Shift C5 to 528 Hz (+15.6 cents, A4 ≈ 444 Hz)</string>
+    <string name="search_source_local">本地</string>
+    <string name="subscribed">已訂閱</string>
+    <string name="play_all">全部播放</string>
+    <string name="queue_nothing_to_clean">這裡沒有可清除的項目</string>
+    <string name="queue_all_of_it">全部加入播放佇列</string>
+    <string name="repeat_fewer">少重複一次</string>
+    <string name="repeat_more">多重複一次</string>
+    <string name="song_mark_title">評分與情緒</string>
+    <string name="song_mood_energetic">充滿活力</string>
+    <string name="song_mood_happy">開心</string>
+    <string name="song_mood_calm">平靜</string>
+    <string name="song_mood_sad">傷感</string>
+    <string name="song_mood_romantic">浪漫</string>
+    <string name="song_mood_party">派對</string>
+    <string name="song_mood_focus">專注</string>
+    <string name="song_mood_workout">健身</string>
+    <string name="song_mood_sleep">助眠</string>
+    <string name="song_mood_nostalgic">懷舊</string>
+    <string name="add_tracks_title">新增歌曲</string>
+    <string name="add_tracks_confirm">新增</string>
+    <string name="add_tracks_at_end">放到最後</string>
+    <string name="add_tracks_none_found">找不到可新增的新歌曲</string>
+    <string name="add_tracks_random">隨機</string>
+    <string name="add_tracks_random_subtitle">你的資料庫中的任何歌曲</string>
+    <string name="add_tracks_time_range">時間範圍</string>
+    <string name="add_tracks_time_range_subtitle">你在兩個日期之間聽過的歌曲</string>
+    <string name="add_tracks_mood">情緒</string>
+    <string name="add_tracks_mood_subtitle">你標記過情緒的歌曲</string>
+    <string name="add_tracks_rating">評分</string>
+    <string name="add_tracks_rating_subtitle">你給過星星的歌曲</string>
+    <string name="add_tracks_similar">相似歌曲</string>
+    <string name="add_tracks_similar_subtitle">與「%1$s」相似的歌曲</string>
+    <string name="add_tracks_recommended">推薦</string>
+    <string name="add_tracks_recommended_subtitle">你常與「%1$s」一起播放的歌曲</string>
+    <string name="add_tracks_today">今天</string>
+    <string name="add_tracks_last_7_days">最近 7 天</string>
+    <string name="add_tracks_last_30_days">最近 30 天</string>
+    <string name="add_tracks_this_year">今年</string>
+    <string name="add_tracks_choose_dates">選擇日期</string>
+    <string name="add_tracks_stars_or_more">%1$s 以上</string>
+    <string name="add_tracks_marking_hint">請先標記歌曲：長按歌曲並選擇「評分與情緒」。</string>
+    <plurals name="add_tracks_marked_count">
+        <item quantity="other">%1$d 首歌曲</item>
+    </plurals>
+    <plurals name="song_mark_stars">
+        <item quantity="other">%1$d 顆星</item>
+    </plurals>
+    <plurals name="repeat_more_times">
+        <item quantity="other">再重複 %1$d 次</item>
+    </plurals>
 </resources>

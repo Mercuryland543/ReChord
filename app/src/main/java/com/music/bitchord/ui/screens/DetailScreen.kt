@@ -316,6 +316,8 @@ fun DetailScreen(
      * page whose header never offered the button.
      */
     onToggleSubscription: (() -> Unit)? = null,
+    /** Plays this YouTube artist's radio; null on a page that offers none. */
+    onArtistRadio: (() -> Unit)? = null,
     /** Library state of releases shown as cards on this page, by browse id. */
     releaseLibrary: Map<String, LibraryState> = emptyMap(),
     onLoadReleaseLibrary: ((String) -> Unit)? = null,
@@ -1338,13 +1340,19 @@ fun DetailScreen(
 
             if (songs.isNotEmpty() && isArtistLayout && !(localPage && searching)) {
                 item(key = "actions") {
-                    ActionRow(
+                    if (isArtist) ArtistActionRow(
+                        subscriberCountText = page.subscriberCountText,
+                        subscription = effectiveSubscription,
+                        onToggleSubscription = onToggleSubscription,
+                        onRadio = onArtistRadio,
+                        onPlay = { onPlay(songs) },
+                        palette = palette,
+                    ) else ActionRow(
                         onPlay = { onPlay(songs) },
                         onShuffle = { onShuffle(songs) },
                         subscription = effectiveSubscription,
-                        onToggleSubscription = if (isArtist || localArtistPage) onToggleSubscription else null,
+                        onToggleSubscription = if (localArtistPage) onToggleSubscription else null,
                         bottomSpace = 22.dp,
-                        playColor = if (isArtist) appleArt?.keyColor?.let { Color(it) } else null,
                     )
                 }
             }
@@ -1355,8 +1363,9 @@ fun DetailScreen(
                 localArtistPage && !searching -> localArtistTopRelease
                 else -> null
             }
-            if (topRelease != null) {
-                item(key = "top-release") {
+            val topReleaseItem: LazyListScope.() -> Unit = {
+                if (topRelease != null) item(key = "top-release") {
+                    if (isArtist) Spacer(Modifier.height(18.dp))
                     TopReleaseCard(
                         item = topRelease,
                         palette = palette,
@@ -1373,6 +1382,9 @@ fun DetailScreen(
                 }
             }
 
+            // A YouTube artist's page opens on their songs, so there it follows them.
+            if (!isArtist) topReleaseItem()
+
             // YouTube's own editorial blurb — an album or an artist only, per
             // [DetailPage.description]. A playlist never carries one, and the
             // section is skipped for it even on the rare response that does.
@@ -1383,8 +1395,8 @@ fun DetailScreen(
             // empty still gets the section for them.
             val hasStats = isArtist &&
                 (page.subscriberCountText != null || page.monthlyListenerCount != null)
-            // The header holds Apple's logo here, so the ink goes at the foot of the page instead.
-            val aboutSignature = if (isArtistLayout && appleChecked && appleArt?.logoUrl != null) signature else null
+            // Where the header holds something else, the ink goes at the foot of the page instead.
+            val aboutSignature = signature.takeIf { isArtist || (isArtistLayout && appleChecked && appleArt?.logoUrl != null) }
             val showAbout = (!description.isNullOrBlank() &&
                 (page.type == BrowseType.ALBUM || isArtist)) || hasStats || aboutSignature != null
             if (!isArtist) {
@@ -1449,10 +1461,13 @@ fun DetailScreen(
                 onLocalGroupLongPress = onLocalGroupLongPress,
             )
 
+            if (isArtist) topReleaseItem()
+
             detailSuggestedAndSections(
                 suggested = suggested,
                 suggestedKeys = suggestedKeys,
                 displayedSections = displayedSections,
+                isArtist = isArtist,
                 sectionKeys = sectionKeys,
                 localArtistAlbumById = localArtistAlbumById,
                 palette = palette,

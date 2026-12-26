@@ -185,6 +185,8 @@ internal class AppChromeModals {
     var songActions by mutableStateOf<Song?>(null)
     var showLyricsOffset by mutableStateOf(false)
     var showSpeedPitch by mutableStateOf(false)
+    var showAddTracks by mutableStateOf(false)
+    var markingSong by mutableStateOf<Song?>(null)
     var showSpotifyCanvasAuth by mutableStateOf(false)
     var editingSource by mutableStateOf<SourceConfig?>(null)
     var importingSources by mutableStateOf(false)

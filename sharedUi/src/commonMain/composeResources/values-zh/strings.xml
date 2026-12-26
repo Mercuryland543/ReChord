@@ -302,4 +302,16 @@
     <string name="stopping_after_this_song">将在此歌曲后停止</string>
     <string name="stopping_after_track">将在 %1$s 后停止</string>
     <string name="cancel_stop_after">取消曲目后停止</string>
+    <string name="songs">歌曲</string>
+    <string name="genres">流派</string>
+    <string name="search_local_all">全部</string>
+    <string name="search_play_results">播放结果</string>
+    <string name="queue_clean_up">从播放队列中清除</string>
+    <string name="queue_clean_duplicates">重复歌曲</string>
+    <string name="queue_clean_previous">之前的</string>
+    <string name="queue_clean_next">之后的</string>
+    <string name="queue_clean_all">全部</string>
+    <string name="queue_add_tracks">添加歌曲</string>
+    <string name="queue_go_to_current">跳到当前歌曲</string>
+    <string name="queue_shuffle">随机播放</string>
 </resources>

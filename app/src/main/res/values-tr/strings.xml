@@ -2166,4 +2166,57 @@
     <string name="concert_tuning_528">C5 528 Hz</string>
     <string name="concert_tuning_440_subtitle">Standard concert pitch (A4 = 440 Hz)</string>
     <string name="concert_tuning_528_subtitle">Shift C5 to 528 Hz (+15.6 cents, A4 ≈ 444 Hz)</string>
+    <string name="search_source_local">Yerel</string>
+    <string name="subscribed">Abone olundu</string>
+    <string name="play_all">Tümünü çal</string>
+    <string name="queue_nothing_to_clean">Burada temizlenecek bir şey yok</string>
+    <string name="queue_all_of_it">Tümünü sıraya ekle</string>
+    <string name="repeat_fewer">Bir kez daha az</string>
+    <string name="repeat_more">Bir kez daha fazla</string>
+    <string name="song_mark_title">Puan ve ruh hali</string>
+    <string name="song_mood_energetic">Enerjik</string>
+    <string name="song_mood_happy">Neşeli</string>
+    <string name="song_mood_calm">Sakin</string>
+    <string name="song_mood_sad">Hüzünlü</string>
+    <string name="song_mood_romantic">Romantik</string>
+    <string name="song_mood_party">Parti</string>
+    <string name="song_mood_focus">Odak</string>
+    <string name="song_mood_workout">Antrenman</string>
+    <string name="song_mood_sleep">Uyku</string>
+    <string name="song_mood_nostalgic">Nostaljik</string>
+    <string name="add_tracks_title">Parça ekle</string>
+    <string name="add_tracks_confirm">Ekle</string>
+    <string name="add_tracks_at_end">Sona</string>
+    <string name="add_tracks_none_found">Eklenecek yeni parça bulunamadı</string>
+    <string name="add_tracks_random">Rastgele</string>
+    <string name="add_tracks_random_subtitle">Kitaplığındaki herhangi bir şarkı</string>
+    <string name="add_tracks_time_range">Zaman aralığı</string>
+    <string name="add_tracks_time_range_subtitle">İki tarih arasında dinledikleriniz</string>
+    <string name="add_tracks_mood">Ruh hali</string>
+    <string name="add_tracks_mood_subtitle">Ruh hali işaretlenmiş şarkılar</string>
+    <string name="add_tracks_rating">Puanlar</string>
+    <string name="add_tracks_rating_subtitle">Yıldız verdiğin şarkılar</string>
+    <string name="add_tracks_similar">Benzer parçalar</string>
+    <string name="add_tracks_similar_subtitle">“%1$s” gibi şarkılar</string>
+    <string name="add_tracks_recommended">Önerilenler</string>
+    <string name="add_tracks_recommended_subtitle">“%1$s” ile sık çaldığın şarkılar</string>
+    <string name="add_tracks_today">Bugün</string>
+    <string name="add_tracks_last_7_days">Son 7 gün</string>
+    <string name="add_tracks_last_30_days">Son 30 gün</string>
+    <string name="add_tracks_this_year">Bu yıl</string>
+    <string name="add_tracks_choose_dates">Tarih seç</string>
+    <string name="add_tracks_stars_or_more">%1$s ve üzeri</string>
+    <string name="add_tracks_marking_hint">Önce şarkıları işaretle: bir şarkıya uzun bas ve “Puan ve ruh hali” seç.</string>
+    <plurals name="add_tracks_marked_count">
+        <item quantity="one">%1$d şarkı</item>
+        <item quantity="other">%1$d şarkı</item>
+    </plurals>
+    <plurals name="song_mark_stars">
+        <item quantity="one">%1$d yıldız</item>
+        <item quantity="other">%1$d yıldız</item>
+    </plurals>
+    <plurals name="repeat_more_times">
+        <item quantity="one">%1$d kez daha tekrarla</item>
+        <item quantity="other">%1$d kez daha tekrarla</item>
+    </plurals>
 </resources>

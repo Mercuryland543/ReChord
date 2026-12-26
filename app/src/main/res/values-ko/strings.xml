@@ -2056,4 +2056,57 @@
     <string name="concert_tuning_528">C5 528 Hz</string>
     <string name="concert_tuning_440_subtitle">Standard concert pitch (A4 = 440 Hz)</string>
     <string name="concert_tuning_528_subtitle">Shift C5 to 528 Hz (+15.6 cents, A4 ≈ 444 Hz)</string>
+    <string name="search_source_local">로컬</string>
+    <string name="subscribed">구독 중</string>
+    <string name="play_all">모두 재생</string>
+    <string name="queue_nothing_to_clean">여기서 지울 항목이 없습니다</string>
+    <string name="queue_all_of_it">모두 대기열에 추가</string>
+    <string name="repeat_fewer">한 번 덜 반복</string>
+    <string name="repeat_more">한 번 더 반복</string>
+    <string name="song_mark_title">평점과 분위기</string>
+    <string name="song_mood_energetic">활기찬</string>
+    <string name="song_mood_happy">행복한</string>
+    <string name="song_mood_calm">차분한</string>
+    <string name="song_mood_sad">슬픈</string>
+    <string name="song_mood_romantic">로맨틱한</string>
+    <string name="song_mood_party">파티</string>
+    <string name="song_mood_focus">집중</string>
+    <string name="song_mood_workout">운동</string>
+    <string name="song_mood_sleep">잠</string>
+    <string name="song_mood_nostalgic">향수 어린</string>
+    <string name="add_tracks_title">곡 추가</string>
+    <string name="add_tracks_confirm">추가</string>
+    <string name="add_tracks_at_end">맨 뒤에</string>
+    <string name="add_tracks_none_found">추가할 새 곡을 찾지 못했습니다</string>
+    <string name="add_tracks_random">무작위</string>
+    <string name="add_tracks_random_subtitle">보관함의 아무 곡이나</string>
+    <string name="add_tracks_time_range">기간</string>
+    <string name="add_tracks_time_range_subtitle">두 날짜 사이에 들은 곡</string>
+    <string name="add_tracks_mood">분위기</string>
+    <string name="add_tracks_mood_subtitle">분위기를 표시한 곡</string>
+    <string name="add_tracks_rating">평점</string>
+    <string name="add_tracks_rating_subtitle">별점을 준 곡</string>
+    <string name="add_tracks_similar">비슷한 곡</string>
+    <string name="add_tracks_similar_subtitle">“%1$s”와 비슷한 곡</string>
+    <string name="add_tracks_recommended">추천</string>
+    <string name="add_tracks_recommended_subtitle">“%1$s”와 자주 함께 듣는 곡</string>
+    <string name="add_tracks_today">오늘</string>
+    <string name="add_tracks_last_7_days">최근 7일</string>
+    <string name="add_tracks_last_30_days">최근 30일</string>
+    <string name="add_tracks_this_year">올해</string>
+    <string name="add_tracks_choose_dates">날짜 선택</string>
+    <string name="add_tracks_stars_or_more">%1$s 이상</string>
+    <string name="add_tracks_marking_hint">먼저 곡에 표시하세요: 곡을 길게 누르고 “평점과 분위기”를 선택하세요.</string>
+    <plurals name="add_tracks_marked_count">
+        <item quantity="one">%1$d곡</item>
+        <item quantity="other">%1$d곡</item>
+    </plurals>
+    <plurals name="song_mark_stars">
+        <item quantity="one">별 %1$d개</item>
+        <item quantity="other">별 %1$d개</item>
+    </plurals>
+    <plurals name="repeat_more_times">
+        <item quantity="one">%1$d번 더 반복</item>
+        <item quantity="other">%1$d번 더 반복</item>
+    </plurals>
 </resources>

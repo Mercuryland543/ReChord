@@ -2261,4 +2261,63 @@
     <string name="concert_tuning_528">C5 528 Hz</string>
     <string name="concert_tuning_440_subtitle">Standard concert pitch (A4 = 440 Hz)</string>
     <string name="concert_tuning_528_subtitle">Shift C5 to 528 Hz (+15.6 cents, A4 ≈ 444 Hz)</string>
+    <string name="search_source_local">Локальные</string>
+    <string name="subscribed">Подписка оформлена</string>
+    <string name="play_all">Воспроизвести все</string>
+    <string name="queue_nothing_to_clean">Здесь нечего очищать</string>
+    <string name="queue_all_of_it">Добавить все в очередь</string>
+    <string name="repeat_fewer">На один раз меньше</string>
+    <string name="repeat_more">На один раз больше</string>
+    <string name="song_mark_title">Оценка и настроение</string>
+    <string name="song_mood_energetic">Бодрое</string>
+    <string name="song_mood_happy">Радостное</string>
+    <string name="song_mood_calm">Спокойное</string>
+    <string name="song_mood_sad">Грустное</string>
+    <string name="song_mood_romantic">Романтичное</string>
+    <string name="song_mood_party">Вечеринка</string>
+    <string name="song_mood_focus">Концентрация</string>
+    <string name="song_mood_workout">Тренировка</string>
+    <string name="song_mood_sleep">Сон</string>
+    <string name="song_mood_nostalgic">Ностальгическое</string>
+    <string name="add_tracks_title">Добавить треки</string>
+    <string name="add_tracks_confirm">Добавить</string>
+    <string name="add_tracks_at_end">В конец</string>
+    <string name="add_tracks_none_found">Нет новых треков для добавления</string>
+    <string name="add_tracks_random">Случайные</string>
+    <string name="add_tracks_random_subtitle">Любые треки из вашей медиатеки</string>
+    <string name="add_tracks_time_range">Период</string>
+    <string name="add_tracks_time_range_subtitle">Что вы слушали между двумя датами</string>
+    <string name="add_tracks_mood">Настроение</string>
+    <string name="add_tracks_mood_subtitle">Треки, которым задано настроение</string>
+    <string name="add_tracks_rating">Оценки</string>
+    <string name="add_tracks_rating_subtitle">Треки, которым вы поставили звёзды</string>
+    <string name="add_tracks_similar">Похожие треки</string>
+    <string name="add_tracks_similar_subtitle">Треки, похожие на «%1$s»</string>
+    <string name="add_tracks_recommended">Рекомендованные</string>
+    <string name="add_tracks_recommended_subtitle">Треки, которые вы часто включаете вместе с «%1$s»</string>
+    <string name="add_tracks_today">Сегодня</string>
+    <string name="add_tracks_last_7_days">Последние 7 дней</string>
+    <string name="add_tracks_last_30_days">Последние 30 дней</string>
+    <string name="add_tracks_this_year">В этом году</string>
+    <string name="add_tracks_choose_dates">Выбрать даты</string>
+    <string name="add_tracks_stars_or_more">%1$s и выше</string>
+    <string name="add_tracks_marking_hint">Сначала отметьте треки: нажмите и удерживайте трек и выберите «Оценка и настроение».</string>
+    <plurals name="add_tracks_marked_count">
+        <item quantity="one">%1$d песня</item>
+        <item quantity="few">%1$d песни</item>
+        <item quantity="many">%1$d песен</item>
+        <item quantity="other">%1$d песни</item>
+    </plurals>
+    <plurals name="song_mark_stars">
+        <item quantity="one">%1$d звезда</item>
+        <item quantity="few">%1$d звезды</item>
+        <item quantity="many">%1$d звезд</item>
+        <item quantity="other">%1$d звезды</item>
+    </plurals>
+    <plurals name="repeat_more_times">
+        <item quantity="one">Повторить ещё %1$d раз</item>
+        <item quantity="few">Повторить ещё %1$d раза</item>
+        <item quantity="many">Повторить ещё %1$d раз</item>
+        <item quantity="other">Повторить ещё %1$d раза</item>
+    </plurals>
 </resources>

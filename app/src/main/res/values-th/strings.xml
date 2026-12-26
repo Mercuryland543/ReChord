@@ -2182,4 +2182,54 @@
     <string name="concert_tuning_528">C5 528 Hz</string>
     <string name="concert_tuning_440_subtitle">Standard concert pitch (A4 = 440 Hz)</string>
     <string name="concert_tuning_528_subtitle">Shift C5 to 528 Hz (+15.6 cents, A4 ≈ 444 Hz)</string>
+    <string name="search_source_local">ในเครื่อง</string>
+    <string name="subscribed">ติดตามแล้ว</string>
+    <string name="play_all">เล่นทั้งหมด</string>
+    <string name="queue_nothing_to_clean">ไม่มีอะไรให้ล้างตรงนี้</string>
+    <string name="queue_all_of_it">เพิ่มทั้งหมดลงคิว</string>
+    <string name="repeat_fewer">ลดลงอีกหนึ่งครั้ง</string>
+    <string name="repeat_more">เพิ่มอีกหนึ่งครั้ง</string>
+    <string name="song_mark_title">คะแนนและอารมณ์</string>
+    <string name="song_mood_energetic">มีพลัง</string>
+    <string name="song_mood_happy">สนุกสนาน</string>
+    <string name="song_mood_calm">สงบ</string>
+    <string name="song_mood_sad">เศร้า</string>
+    <string name="song_mood_romantic">โรแมนติก</string>
+    <string name="song_mood_party">ปาร์ตี้</string>
+    <string name="song_mood_focus">มีสมาธิ</string>
+    <string name="song_mood_workout">ออกกำลังกาย</string>
+    <string name="song_mood_sleep">นอนหลับ</string>
+    <string name="song_mood_nostalgic">ความทรงจำ</string>
+    <string name="add_tracks_title">เพิ่มเพลง</string>
+    <string name="add_tracks_confirm">เพิ่ม</string>
+    <string name="add_tracks_at_end">ที่ท้ายคิว</string>
+    <string name="add_tracks_none_found">ไม่พบเพลงใหม่ให้เพิ่ม</string>
+    <string name="add_tracks_random">สุ่ม</string>
+    <string name="add_tracks_random_subtitle">เพลงใดก็ได้จากคลังของคุณ</string>
+    <string name="add_tracks_time_range">ช่วงเวลา</string>
+    <string name="add_tracks_time_range_subtitle">เพลงที่คุณฟังระหว่างสองวันที่</string>
+    <string name="add_tracks_mood">อารมณ์</string>
+    <string name="add_tracks_mood_subtitle">เพลงที่คุณกำหนดอารมณ์</string>
+    <string name="add_tracks_rating">คะแนน</string>
+    <string name="add_tracks_rating_subtitle">เพลงที่คุณให้ดาว</string>
+    <string name="add_tracks_similar">เพลงที่คล้ายกัน</string>
+    <string name="add_tracks_similar_subtitle">เพลงที่คล้ายกับ “%1$s”</string>
+    <string name="add_tracks_recommended">แนะนำ</string>
+    <string name="add_tracks_recommended_subtitle">เพลงที่คุณมักเล่นคู่กับ “%1$s”</string>
+    <string name="add_tracks_today">วันนี้</string>
+    <string name="add_tracks_last_7_days">7 วันที่ผ่านมา</string>
+    <string name="add_tracks_last_30_days">30 วันที่ผ่านมา</string>
+    <string name="add_tracks_this_year">ปีนี้</string>
+    <string name="add_tracks_choose_dates">เลือกวันที่</string>
+    <string name="add_tracks_stars_or_more">%1$s ดาวขึ้นไป</string>
+    <string name="add_tracks_marking_hint">ทำเครื่องหมายเพลงก่อน: กดค้างที่เพลงแล้วเลือก “คะแนนและอารมณ์”</string>
+    <plurals name="add_tracks_marked_count">
+        <item quantity="other">%1$d เพลง</item>
+    </plurals>
+    <plurals name="song_mark_stars">
+        <item quantity="other">%1$d ดาว</item>
+    </plurals>
+    <plurals name="repeat_more_times">
+        <item quantity="other">เล่นซ้ำอีก %1$d ครั้ง</item>
+    </plurals>
 </resources>

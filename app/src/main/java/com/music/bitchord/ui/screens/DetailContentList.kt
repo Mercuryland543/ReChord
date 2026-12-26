@@ -466,8 +466,14 @@ internal fun LazyListScope.detailSongsContent(
                         (isArtist && page.sections.any { s -> s.items.any { it.browseId?.startsWith("MPREb") == true } })
                     if (sourceSongs.isNotEmpty()) {
                         item(key = "artist-songs-hdr") {
-                            SectionHeading(
-                                title = stringResource(if (isArtist) R.string.top_songs else R.string.songs),
+                            if (isArtist) ArtistHeading(
+                                title = stringResource(R.string.top_songs),
+                                palette = palette,
+                                onOpen = if (canShowAllSongs) onShowAllArtistSongs else null,
+                                modifier = Modifier.padding(end = gutter),
+                                onPlayAll = { onSongClick(sourceSongs, 0) },
+                            ) else SectionHeading(
+                                title = stringResource(R.string.songs),
                                 palette = palette,
                                 onShowAll = if (canShowAllSongs) onShowAllArtistSongs else null,
                                 actionLabel = stringResource(R.string.all_songs),
@@ -501,6 +507,7 @@ internal fun LazyListScope.detailSongsContent(
                                                     downloadedTint = downloadedTint,
                                                     isCurrent = isCurrentRow(song),
                                                     isPlaying = isCurrentRow(song) && isPlaying,
+                                                    plays = page.songPlays[song.videoId],
                                                 )
                                             }
                                         }
@@ -671,6 +678,7 @@ internal fun LazyListScope.detailSuggestedAndSections(
     suggested: List<Song>,
     suggestedKeys: List<String>,
     displayedSections: List<HomeShelf>,
+    isArtist: Boolean,
     sectionKeys: List<String>,
     localArtistAlbumById: Map<String, com.music.bitchord.data.LocalGroup>,
     palette: ArtworkPalette,
@@ -724,7 +732,12 @@ internal fun LazyListScope.detailSuggestedAndSections(
                 }
                 val cardKeys = remember(displayItems) { uniqueKeys(displayItems) { it.browseId ?: it.videoId ?: it.title } }
                 Column(Modifier.padding(top = 22.dp)) {
-                    SectionHeading(
+                    if (isArtist) ArtistHeading(
+                        title = shelf.title,
+                        palette = palette,
+                        onOpen = if (canShowAll) { { onActiveShelfChange(shelf) } } else null,
+                        modifier = Modifier.padding(end = gutter),
+                    ) else SectionHeading(
                         title = shelf.title,
                         palette = palette,
                         onShowAll = if (canShowAll) { { onActiveShelfChange(shelf) } } else null,

@@ -354,6 +354,22 @@ class QueueWindow(
         return result
     }
 
+    /** Every entry the active cycle still has to play, however far ahead: [upcoming] unbounded. */
+    fun remainingThisCycle(): List<QueueWindowEntry> {
+        if (currentIndex == null) return emptyList()
+        return (logicalCursor + 1 until logicalOrder.size)
+            .map { QueueWindowEntry(logicalOrder[it], activeCycleId) }
+            .filter { it !in excludedEntries && (!shuffled || it.canonicalIndex !in consumed) }
+    }
+
+    /**
+     * Excludes everything the active cycle still has to play, so a queue the listener emptied is
+     * not refilled from the rest of the album or playlist. See [exclude].
+     */
+    fun excludeRemainingThisCycle() {
+        remainingThisCycle().forEach(::exclude)
+    }
+
     /** Alias that makes the current-track exclusion explicit at call sites. */
     fun upcomingContext(
         count: Int = WINDOW_AHEAD,

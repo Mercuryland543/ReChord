@@ -302,4 +302,16 @@
     <string name="stopping_after_this_song">Interruzione dopo questo brano</string>
     <string name="stopping_after_track">Interruzione dopo %1$s</string>
     <string name="cancel_stop_after">Annulla interruzione dopo il brano</string>
+    <string name="songs">Brani</string>
+    <string name="genres">Generi</string>
+    <string name="search_local_all">Tutti</string>
+    <string name="search_play_results">Risultati di riproduzione</string>
+    <string name="queue_clean_up">Rimuovi dalla coda</string>
+    <string name="queue_clean_duplicates">Brani duplicati</string>
+    <string name="queue_clean_previous">Precedenti</string>
+    <string name="queue_clean_next">Successivi</string>
+    <string name="queue_clean_all">Tutti</string>
+    <string name="queue_add_tracks">Aggiungi brani</string>
+    <string name="queue_go_to_current">Vai al brano attuale</string>
+    <string name="queue_shuffle">Casuale</string>
 </resources>

@@ -2148,4 +2148,57 @@
     <string name="concert_tuning_528">C5 528 Hz</string>
     <string name="concert_tuning_440_subtitle">Standard concert pitch (A4 = 440 Hz)</string>
     <string name="concert_tuning_528_subtitle">Shift C5 to 528 Hz (+15.6 cents, A4 ≈ 444 Hz)</string>
+    <string name="search_source_local">Locale</string>
+    <string name="subscribed">Iscritto</string>
+    <string name="play_all">Riproduci tutto</string>
+    <string name="queue_nothing_to_clean">Niente da rimuovere qui</string>
+    <string name="queue_all_of_it">Aggiungi tutto alla coda</string>
+    <string name="repeat_fewer">Una volta in meno</string>
+    <string name="repeat_more">Una volta in più</string>
+    <string name="song_mark_title">Valutazione e umore</string>
+    <string name="song_mood_energetic">Energico</string>
+    <string name="song_mood_happy">Allegro</string>
+    <string name="song_mood_calm">Rilassante</string>
+    <string name="song_mood_sad">Triste</string>
+    <string name="song_mood_romantic">Romantico</string>
+    <string name="song_mood_party">Festa</string>
+    <string name="song_mood_focus">Concentrazione</string>
+    <string name="song_mood_workout">Allenamento</string>
+    <string name="song_mood_sleep">Sonno</string>
+    <string name="song_mood_nostalgic">Nostalgico</string>
+    <string name="add_tracks_title">Aggiungi brani</string>
+    <string name="add_tracks_confirm">Aggiungi</string>
+    <string name="add_tracks_at_end">Alla fine</string>
+    <string name="add_tracks_none_found">Nessun nuovo brano da aggiungere</string>
+    <string name="add_tracks_random">Casuale</string>
+    <string name="add_tracks_random_subtitle">Qualsiasi brano della tua libreria</string>
+    <string name="add_tracks_time_range">Intervallo di tempo</string>
+    <string name="add_tracks_time_range_subtitle">Quello che hai ascoltato tra due date</string>
+    <string name="add_tracks_mood">Umore</string>
+    <string name="add_tracks_mood_subtitle">Brani ai quali hai assegnato un umore</string>
+    <string name="add_tracks_rating">Valutazioni</string>
+    <string name="add_tracks_rating_subtitle">Brani ai quali hai dato stelle</string>
+    <string name="add_tracks_similar">Brani simili</string>
+    <string name="add_tracks_similar_subtitle">Brani come “%1$s”</string>
+    <string name="add_tracks_recommended">Consigliati</string>
+    <string name="add_tracks_recommended_subtitle">Brani che ascolti spesso con “%1$s”</string>
+    <string name="add_tracks_today">Oggi</string>
+    <string name="add_tracks_last_7_days">Ultimi 7 giorni</string>
+    <string name="add_tracks_last_30_days">Ultimi 30 giorni</string>
+    <string name="add_tracks_this_year">Quest\'anno</string>
+    <string name="add_tracks_choose_dates">Scegli date</string>
+    <string name="add_tracks_stars_or_more">%1$s o più</string>
+    <string name="add_tracks_marking_hint">Segna prima i brani: tieni premuto un brano e scegli “Valutazione e umore”.</string>
+    <plurals name="add_tracks_marked_count">
+        <item quantity="one">%1$d brano</item>
+        <item quantity="other">%1$d brani</item>
+    </plurals>
+    <plurals name="song_mark_stars">
+        <item quantity="one">%1$d stella</item>
+        <item quantity="other">%1$d stelle</item>
+    </plurals>
+    <plurals name="repeat_more_times">
+        <item quantity="one">Ripeti ancora %1$d volta</item>
+        <item quantity="other">Ripeti ancora %1$d volte</item>
+    </plurals>
 </resources>
