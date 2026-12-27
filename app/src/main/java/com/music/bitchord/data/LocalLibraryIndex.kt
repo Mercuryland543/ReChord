@@ -54,7 +54,12 @@ internal object LocalLibraryIndex {
             phase == ScanPhase.BUILDING_INDEX
     }
 
-    data class ScanCompletion(val total: Int, val added: Int, val removed: Int)
+    data class ScanCompletion(
+        val total: Int,
+        val added: Int,
+        val removed: Int,
+        internal val duplicateGroups: List<LocalDuplicateDetector.DuplicateGroup> = emptyList(),
+    )
 
     private const val AUTO_REFRESH_COOLDOWN_MS = 15_000L
     private const val MEDIA_CHANGE_DEBOUNCE_MS = 2_000L
@@ -106,6 +111,11 @@ internal object LocalLibraryIndex {
     private val mutableScanCompletions = MutableSharedFlow<ScanCompletion>(extraBufferCapacity = 4)
     /** Emits once per manual (non-silent) scan completion so the UI can show a brief status notice. */
     val scanCompletions: SharedFlow<ScanCompletion> = mutableScanCompletions.asSharedFlow()
+
+    private val mutablePendingDuplicateAlert = MutableStateFlow<List<LocalDuplicateDetector.DuplicateGroup>>(emptyList())
+    /** Holds newly added duplicate song groups discovered during background folder-change scans until consumed by UI. */
+    internal val pendingDuplicateAlert: StateFlow<List<LocalDuplicateDetector.DuplicateGroup>> =
+        mutablePendingDuplicateAlert.asStateFlow()
 
     private val mutableArtworkProgress = MutableStateFlow<Pair<Int, Int>?>(null)
     /** Non-null (`done to total`) while background thumbnail pre-caching is active. */
@@ -623,6 +633,7 @@ internal object LocalLibraryIndex {
                     .map { it.id } + listOfNotNull(AppSettings.localMusicFolderUri.value.takeIf { it.isNotBlank() })
                 cancelScan()
                 AppSettings.resetLocalMusicConfig()
+                mutablePendingDuplicateAlert.value = emptyList()
                 mutableSongs.value = emptyList()
                 lock.withLock {
                     debouncedPersistJob?.cancel()
@@ -825,6 +836,25 @@ internal object LocalLibraryIndex {
 
     internal fun emitScanCompletion(completion: ScanCompletion) {
         mutableScanCompletions.tryEmit(completion)
+    }
+
+    internal fun emitDuplicateAlert(groups: List<LocalDuplicateDetector.DuplicateGroup>) {
+        if (groups.isEmpty()) return
+        val incomingKeys = groups.flatMap { it.allCopies }.mapTo(HashSet()) { songStableKey(it) }
+        mutablePendingDuplicateAlert.update { pending ->
+            pending.filterNot { g -> g.allCopies.any { songStableKey(it) in incomingKeys } } + groups
+        }
+    }
+
+    internal fun consumePendingDuplicateAlert() {
+        mutablePendingDuplicateAlert.value = emptyList()
+    }
+
+    internal fun dropPendingDuplicateAlertsCoveredBy(shownKeys: Set<String>) {
+        if (shownKeys.isEmpty()) return
+        mutablePendingDuplicateAlert.update { pending ->
+            pending.filterNot { g -> g.allCopies.all { songStableKey(it) in shownKeys } }
+        }
     }
 
     internal fun publishSongs(gen: Long, songs: List<Song>) = synchronized(jobsLock) {

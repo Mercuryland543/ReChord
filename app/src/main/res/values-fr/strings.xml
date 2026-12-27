@@ -2420,4 +2420,18 @@
     <string name="equalizer_exported">Égaliseur exporté</string>
     <string name="equalizer_export_failed">Impossible d\'enregistrer le fichier</string>
     <string name="equalizer_export_flat">L\'égaliseur est plat : rien à exporter</string>
+    <string name="local_check_duplicates_title">Vérifier les doublons lors de l\'analyse</string>
+    <string name="local_check_duplicates_subtitle">Proposer de vérifier et supprimer les fichiers audio en double après l\'analyse</string>
+    <string name="local_find_duplicates_now">Rechercher les doublons</string>
+    <string name="local_find_duplicates_now_subtitle">Analyser votre bibliothèque locale pour trouver les copies en double</string>
+    <string name="local_no_duplicates_found">Aucun titre en double trouvé</string>
+    <string name="local_duplicates_found_title">Titres en double détectés</string>
+    <string name="local_duplicates_found_subtitle_with_size">%1$d fichiers sélectionnés sur %2$d titres · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%1$d fichiers sélectionnés sur %2$d titres</string>
+    <string name="local_duplicates_best_badge">Meilleur</string>
+    <string name="local_duplicates_all_selected_warning">Toutes les copies sélectionnées</string>
+    <string name="local_duplicates_ignore">Ignorer</string>
+    <string name="local_duplicates_later">Plus tard</string>
+    <string name="local_duplicates_delete_count">Supprimer (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Confirmer (%1$d)</string>
 </resources>

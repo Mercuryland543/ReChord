@@ -1147,6 +1147,10 @@ object AppSettings {
     val groupLocalGenres = MutableStateFlow(true)
     /** True once the optional All-files access prompt has been shown for tag edit / delete. */
     val localAllFilesPromptShown = MutableStateFlow(false)
+    /** Check for duplicate local songs when a library scan finishes (enabled by default). */
+    val localCheckDuplicatesOnScan = MutableStateFlow(true)
+    /** Device-local duplicate group signatures ignored by the user ("Ignore" in duplicate dialog). */
+    val localDismissedDuplicateSignatures = MutableStateFlow<Set<String>>(emptySet())
 
     // ── WebDAV ────────────────────────────────────────────────────────────
 
@@ -1901,6 +1905,9 @@ object AppSettings {
         }.orEmpty()
         groupLocalGenres.value = prefs.getBoolean(KEY_GROUP_LOCAL_GENRES, true)
         localAllFilesPromptShown.value = prefs.getBoolean(KEY_LOCAL_ALL_FILES_PROMPT_SHOWN, false)
+        localCheckDuplicatesOnScan.value = prefs.getBoolean(KEY_LOCAL_CHECK_DUPLICATES_ON_SCAN, true)
+        localDismissedDuplicateSignatures.value = prefs.getStringSet(KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES, emptySet())
+            ?.filter { it.isNotBlank() }?.toSet().orEmpty()
         webdavUrl.value = prefs.getString(KEY_WEBDAV_URL, "").orEmpty()
         webdavUsername.value = prefs.getString(KEY_WEBDAV_USERNAME, "").orEmpty()
         webdavPassword.value = authStore.webdavPassword.orEmpty()
@@ -3864,6 +3871,23 @@ object AppSettings {
         if (this::prefs.isInitialized) prefs.edit().putBoolean(KEY_GROUP_LOCAL_GENRES, value).apply()
     }
 
+    fun setLocalCheckDuplicatesOnScan(value: Boolean) {
+        localCheckDuplicatesOnScan.value = value
+        if (this::prefs.isInitialized) {
+            prefs.edit().putBoolean(KEY_LOCAL_CHECK_DUPLICATES_ON_SCAN, value).apply()
+        }
+    }
+
+    fun dismissLocalDuplicateSignatures(signatures: Collection<String>) {
+        val clean = signatures.filter { it.isNotBlank() }
+        if (clean.isEmpty()) return
+        val next = localDismissedDuplicateSignatures.value + clean
+        localDismissedDuplicateSignatures.value = next
+        if (this::prefs.isInitialized) {
+            prefs.edit().putStringSet(KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES, next).apply()
+        }
+    }
+
     private fun readTagOverrides(): Map<String, LocalTagOverride> {
         val raw = prefs.getString(KEY_LOCAL_MUSIC_TAG_OVERRIDES, null).orEmpty()
         if (raw.isBlank()) return emptyMap()
@@ -3883,6 +3907,7 @@ object AppSettings {
         localMusicFolderUri.value = ""
         localMusicIgnoredUris.value = emptySet()
         localMusicTagOverrides.value = emptyMap()
+        localDismissedDuplicateSignatures.value = emptySet()
         if (this::prefs.isInitialized) {
             prefs.edit()
                 .putString(KEY_LOCAL_MUSIC_SCAN_MODE, LocalMusicScanMode.NOT_CONFIGURED.name)
@@ -3890,6 +3915,7 @@ object AppSettings {
                 .remove(KEY_LOCAL_MUSIC_EXCLUDED_FOLDERS)
                 .remove(KEY_LOCAL_MUSIC_IGNORED_URIS)
                 .remove(KEY_LOCAL_MUSIC_TAG_OVERRIDES)
+                .remove(KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES)
                 .putString(KEY_LOCAL_MUSIC_FOLDER_URI, "")
                 .apply()
         }
@@ -4387,6 +4413,7 @@ object AppSettings {
         KEY_FORCE_DOLBY_ATMOS,
         KEY_BUILT_IN_DAC_MODE,
         KEY_LOCAL_ALL_FILES_PROMPT_SHOWN,
+        KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES,
         KEY_JELLYFIN_DEVICE_ID,
     )
 
@@ -4636,6 +4663,8 @@ object AppSettings {
     private const val KEY_LOCAL_HUB_HIDDEN_CATEGORIES = "local_hub_hidden_categories"
     private const val KEY_APP_MODE = "app_mode"
     private const val KEY_LOCAL_MUSIC_RESPECT_NOMEDIA = "local_music_respect_nomedia"
+    private const val KEY_LOCAL_CHECK_DUPLICATES_ON_SCAN = "local_check_duplicates_on_scan"
+    private const val KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES = "local_dismissed_duplicate_signatures"
 }
 
 

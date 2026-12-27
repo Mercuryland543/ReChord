@@ -2394,4 +2394,18 @@
     <string name="equalizer_exported">Ecualizador exportado</string>
     <string name="equalizer_export_failed">No se pudo guardar el archivo</string>
     <string name="equalizer_export_flat">El ecualizador está plano, así que no hay nada que exportar</string>
+    <string name="local_check_duplicates_title">Buscar duplicados al escanear</string>
+    <string name="local_check_duplicates_subtitle">Preguntar para revisar y eliminar archivos de audio duplicados tras el escaneo</string>
+    <string name="local_find_duplicates_now">Buscar canciones duplicadas</string>
+    <string name="local_find_duplicates_now_subtitle">Analizar tu biblioteca local en busca de copias duplicadas</string>
+    <string name="local_no_duplicates_found">No se encontraron canciones duplicadas</string>
+    <string name="local_duplicates_found_title">Canciones duplicadas encontradas</string>
+    <string name="local_duplicates_found_subtitle_with_size">%1$d archivos seleccionados en %2$d canciones · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%1$d archivos seleccionados en %2$d canciones</string>
+    <string name="local_duplicates_best_badge">Mejor</string>
+    <string name="local_duplicates_all_selected_warning">Todas las copias seleccionadas</string>
+    <string name="local_duplicates_ignore">Ignorar</string>
+    <string name="local_duplicates_later">Más tarde</string>
+    <string name="local_duplicates_delete_count">Eliminar (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Confirmar (%1$d)</string>
 </resources>

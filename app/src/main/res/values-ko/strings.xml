@@ -2264,4 +2264,18 @@
     <string name="equalizer_exported">이퀄라이저를 내보냈습니다</string>
     <string name="equalizer_export_failed">파일을 저장할 수 없습니다</string>
     <string name="equalizer_export_flat">이퀄라이저가 평탄하여 내보낼 내용이 없습니다</string>
+    <string name="local_check_duplicates_title">스캔 시 중복 곡 확인</string>
+    <string name="local_check_duplicates_subtitle">스캔 후 중복된 오디오 파일을 검토하고 삭제할지 묻습니다</string>
+    <string name="local_find_duplicates_now">중복 곡 찾기</string>
+    <string name="local_find_duplicates_now_subtitle">로컬 보관함에서 중복된 복사본을 검사합니다</string>
+    <string name="local_no_duplicates_found">중복된 곡이 없습니다</string>
+    <string name="local_duplicates_found_title">중복된 곡 발견됨</string>
+    <string name="local_duplicates_found_subtitle_with_size">%2$d곡에서 %1$d개 파일 선택됨 · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%2$d곡에서 %1$d개 파일 선택됨</string>
+    <string name="local_duplicates_best_badge">최고 음질</string>
+    <string name="local_duplicates_all_selected_warning">모든 사본 선택됨</string>
+    <string name="local_duplicates_ignore">무시</string>
+    <string name="local_duplicates_later">나중에</string>
+    <string name="local_duplicates_delete_count">삭제 (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">삭제 확인 (%1$d)</string>
 </resources>

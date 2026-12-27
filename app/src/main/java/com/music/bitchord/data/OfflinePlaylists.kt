@@ -368,6 +368,63 @@ object OfflinePlaylists {
         }
     }
 
+    /**
+     * Migrates any offline-playlist or Liked entry matching a duplicate file about to be deleted
+     * to its surviving higher-quality counterpart (`deleted -> survivor`), preserving order and
+     * `playlistAddedOrdinal` while deduplicating if the survivor is already in that playlist.
+     */
+    fun migrateSongsToSurvivors(replacements: List<Pair<Song, Song>>) {
+        if (replacements.isEmpty()) return
+        mutate { list -> migratePlaylistsToSurvivors(list, replacements) }
+    }
+
+    internal fun migratePlaylistsToSurvivors(
+        list: List<OfflinePlaylist>,
+        replacements: List<Pair<Song, Song>>,
+    ): List<OfflinePlaylist> {
+        if (replacements.isEmpty() || list.isEmpty()) return list
+        val byKey = HashMap<String, Song>(replacements.size * 3)
+        for ((deleted, survivor) in replacements) {
+            if (survivor.localUri.isNullOrBlank()) continue
+            val delPlaylistKey = deleted.playlistKey()
+            val survPlaylistKey = survivor.playlistKey()
+            if (delPlaylistKey == survPlaylistKey) continue
+            if (delPlaylistKey.isNotBlank()) byKey[delPlaylistKey] = survivor
+            deleted.videoId.takeIf(String::isNotBlank)?.let { byKey[it] = survivor }
+            deleted.localUri?.takeIf(String::isNotBlank)?.let { byKey[it] = survivor }
+        }
+        if (byKey.isEmpty()) return list
+
+        var anyChanged = false
+        val next = list.map { playlist ->
+            val existingKeys = playlist.songs.mapTo(HashSet(playlist.songs.size)) { it.playlistKey() }
+            var playlistChanged = false
+            val updatedSongs = ArrayList<Song>(playlist.songs.size)
+            for (s in playlist.songs) {
+                val survivor = byKey[s.playlistKey()]
+                    ?: byKey[s.videoId]
+                    ?: s.localUri?.let { byKey[it] }
+                if (survivor == null) {
+                    updatedSongs.add(s)
+                } else {
+                    playlistChanged = true
+                    val survKey = survivor.playlistKey()
+                    if (existingKeys.add(survKey)) {
+                        updatedSongs.add(survivor.stored(s.playlistAddedOrdinal))
+                    }
+                    // If survivor was already in this playlist, drop the deleted duplicate cleanly.
+                }
+            }
+            if (playlistChanged) {
+                anyChanged = true
+                playlist.copy(songs = updatedSongs)
+            } else {
+                playlist
+            }
+        }
+        return if (anyChanged) next else list
+    }
+
     /** Removes every deleted track from all offline playlists and Liked songs in one atomic mutation. */
     fun removeSongsEverywhere(deleted: Collection<Song>) {
         if (deleted.isEmpty()) return

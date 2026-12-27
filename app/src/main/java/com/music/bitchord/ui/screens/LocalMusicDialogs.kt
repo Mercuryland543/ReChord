@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
 import com.music.bitchord.data.ArtworkSearchRepository
 import com.music.bitchord.data.LocalArtwork
+import com.music.bitchord.data.LocalDuplicateDetector
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.LocalLibraryIndex
 import com.music.bitchord.data.LocalMediaRepository
@@ -42,6 +43,7 @@ import com.music.bitchord.ui.components.ArtworkPickerDialog
 import com.music.bitchord.ui.components.LocalDeleteFromDeviceDialog
 import com.music.bitchord.ui.components.BatchTagEditRequest
 import com.music.bitchord.ui.components.LocalBatchTagEditorDialog
+import com.music.bitchord.ui.components.LocalDuplicateSongsDialog
 import com.music.bitchord.ui.components.LocalTagEditorDialog
 import com.music.bitchord.ui.theme.AccentRed
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +52,14 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+@androidx.compose.runtime.Immutable
+internal data class DuplicateDialogSelectionState(
+    val savedToken: String = "",
+    val checkedKeys: Set<String> = emptySet(),
+    val userUncheckedKeys: Set<String> = emptySet(),
+    val confirmArmed: Boolean = false,
+)
 
 /**
  * Side-effects and modal dialog request bus for Local Music management, kept
@@ -64,6 +74,11 @@ internal object LocalMusicDialogRequests {
     val artworkTarget = MutableStateFlow<ArtworkEditRequest?>(null)
     val playlistCoverTarget = MutableStateFlow<String?>(null)
     val deleteDeviceTargets = MutableStateFlow<List<Song>>(emptyList())
+    val duplicateGroupsTarget = MutableStateFlow<List<LocalDuplicateDetector.DuplicateGroup>>(emptyList())
+    /** Kept in memory (not Bundle `rememberSaveable`) so 2,000+ duplicate URIs never hit Binder 1 MB `TransactionTooLargeException` while still surviving rotation. */
+    val duplicateSelectionState = MutableStateFlow(DuplicateDialogSelectionState())
+    /** Survives Activity recreation while Android's `MediaStore.createDeleteRequest` system prompt is open. */
+    val pendingDuplicateSystemDelete = MutableStateFlow<Pair<List<Song>, List<Pair<Song, Song>>>?>(null)
     val customizeHubCategories = MutableStateFlow(false)
 
     fun openTagEditor(song: Song) {
@@ -73,6 +88,16 @@ internal object LocalMusicDialogRequests {
     fun openAlbumTagEditor(title: String, songs: List<Song>) {
         if (songs.isEmpty()) return
         batchEditTagsTarget.value = BatchTagEditRequest(title, songs.map(LocalLibraryIndex::libraryRowOf))
+    }
+
+    fun dismissDuplicateDialog() {
+        val shownKeys = duplicateGroupsTarget.value
+            .flatMap { it.allCopies }
+            .mapTo(HashSet()) { LocalLibraryIndex.songStableKey(it) }
+        LocalLibraryIndex.dropPendingDuplicateAlertsCoveredBy(shownKeys)
+        duplicateGroupsTarget.value = emptyList()
+        duplicateSelectionState.value = DuplicateDialogSelectionState()
+        pendingDuplicateSystemDelete.value = null
     }
 
     fun openSongArtwork(song: Song) {
@@ -178,6 +203,8 @@ internal fun LocalMusicEffectsAndDialogs(
     val artworkTarget by LocalMusicDialogRequests.artworkTarget.collectAsStateWithLifecycle()
     val playlistCoverTarget by LocalMusicDialogRequests.playlistCoverTarget.collectAsStateWithLifecycle()
     val deleteDeviceTargets by LocalMusicDialogRequests.deleteDeviceTargets.collectAsStateWithLifecycle()
+    val duplicateGroupsTarget by LocalMusicDialogRequests.duplicateGroupsTarget.collectAsStateWithLifecycle()
+    val pendingDuplicateAlert by LocalLibraryIndex.pendingDuplicateAlert.collectAsStateWithLifecycle()
     val showCustomizeHub by LocalMusicDialogRequests.customizeHubCategories.collectAsStateWithLifecycle()
     val localHubHidden by AppSettings.localHubHiddenCategories.collectAsStateWithLifecycle()
 
@@ -250,6 +277,29 @@ internal fun LocalMusicEffectsAndDialogs(
                     context.getString(R.string.local_scan_updated, result.added, result.removed, result.total)
             }
             onNotice(msg)
+            if (result.duplicateGroups.isNotEmpty()) {
+                if (LocalMusicDialogRequests.deleteDeviceTargets.value.isEmpty() &&
+                    LocalMusicDialogRequests.duplicateGroupsTarget.value.isEmpty()
+                ) {
+                    LocalLibraryIndex.consumePendingDuplicateAlert()
+                    LocalMusicDialogRequests.duplicateSelectionState.value = DuplicateDialogSelectionState()
+                    LocalMusicDialogRequests.duplicateGroupsTarget.value = result.duplicateGroups
+                } else {
+                    LocalLibraryIndex.emitDuplicateAlert(result.duplicateGroups)
+                }
+            }
+        }
+    }
+    val canShowQueuedDuplicateAlert = deleteDeviceTargets.isEmpty() && duplicateGroupsTarget.isEmpty()
+    LaunchedEffect(pendingDuplicateAlert, canShowQueuedDuplicateAlert) {
+        if (pendingDuplicateAlert.isNotEmpty() && canShowQueuedDuplicateAlert) {
+            val dismissed = AppSettings.localDismissedDuplicateSignatures.value
+            val nonDismissed = pendingDuplicateAlert.filterNot { it.signature in dismissed }
+            LocalLibraryIndex.consumePendingDuplicateAlert()
+            if (nonDismissed.isNotEmpty()) {
+                LocalMusicDialogRequests.duplicateSelectionState.value = DuplicateDialogSelectionState()
+                LocalMusicDialogRequests.duplicateGroupsTarget.value = nonDismissed
+            }
         }
     }
     LaunchedEffect(
@@ -310,6 +360,7 @@ internal fun LocalMusicEffectsAndDialogs(
                 TextButton(
                     onClick = {
                         onDismissClearConfirm()
+                        LocalMusicDialogRequests.dismissDuplicateDialog()
                         viewModel.clearLocalLibrary()
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = AccentRed),
@@ -377,6 +428,16 @@ internal fun LocalMusicEffectsAndDialogs(
             songs = deleteDeviceTargets,
             onDeleted = onSongsDeleted,
             onDismiss = { LocalMusicDialogRequests.deleteDeviceTargets.value = emptyList() },
+        )
+    } else if (duplicateGroupsTarget.isNotEmpty()) {
+        LocalDuplicateSongsDialog(
+            groups = duplicateGroupsTarget,
+            actionScope = scope,
+            onIgnoreGroups = { signatures ->
+                AppSettings.dismissLocalDuplicateSignatures(signatures)
+            },
+            onDeleted = onSongsDeleted,
+            onDismiss = LocalMusicDialogRequests::dismissDuplicateDialog,
         )
     }
     if (showCustomizeHub) {

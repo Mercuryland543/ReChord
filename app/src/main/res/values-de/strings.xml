@@ -2417,4 +2417,18 @@
     <string name="equalizer_exported">Equalizer exportiert</string>
     <string name="equalizer_export_failed">Datei konnte nicht gespeichert werden</string>
     <string name="equalizer_export_flat">Der Equalizer ist neutral, es gibt nichts zu exportieren</string>
+    <string name="local_check_duplicates_title">Beim Scannen auf Duplikate prüfen</string>
+    <string name="local_check_duplicates_subtitle">Nach dem Scannen doppelte Audiodateien überprüfen und löschen</string>
+    <string name="local_find_duplicates_now">Doppelte Titel suchen</string>
+    <string name="local_find_duplicates_now_subtitle">Lokale Mediathek auf doppelte Kopien prüfen</string>
+    <string name="local_no_duplicates_found">Keine doppelten Titel gefunden</string>
+    <string name="local_duplicates_found_title">Doppelte Titel gefunden</string>
+    <string name="local_duplicates_found_subtitle_with_size">%1$d Dateien ausgewählt in %2$d Titeln · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%1$d Dateien ausgewählt in %2$d Titeln</string>
+    <string name="local_duplicates_best_badge">Beste</string>
+    <string name="local_duplicates_all_selected_warning">Alle Kopien ausgewählt</string>
+    <string name="local_duplicates_ignore">Ignorieren</string>
+    <string name="local_duplicates_later">Später</string>
+    <string name="local_duplicates_delete_count">Löschen (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Löschen bestätigen (%1$d)</string>
 </resources>

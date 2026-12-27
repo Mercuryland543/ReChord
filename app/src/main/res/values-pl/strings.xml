@@ -2485,4 +2485,18 @@
     <string name="equalizer_exported">Wyeksportowano korektor</string>
     <string name="equalizer_export_failed">Nie udało się zapisać pliku</string>
     <string name="equalizer_export_flat">Korektor jest płaski, nie ma czego eksportować</string>
+    <string name="local_check_duplicates_title">Sprawdzaj duplikaty podczas skanowania</string>
+    <string name="local_check_duplicates_subtitle">Pytaj o przejrzenie i usunięcie zduplikowanych plików audio po skanowaniu</string>
+    <string name="local_find_duplicates_now">Znajdź duplikaty utworów</string>
+    <string name="local_find_duplicates_now_subtitle">Przeszukaj bibliotekę lokalną pod kątem duplikatów</string>
+    <string name="local_no_duplicates_found">Nie znaleziono zduplikowanych utworów</string>
+    <string name="local_duplicates_found_title">Znaleziono duplikaty utworów</string>
+    <string name="local_duplicates_found_subtitle_with_size">Wybrano %1$d plików w %2$d utworach · %3$s</string>
+    <string name="local_duplicates_found_subtitle">Wybrano %1$d plików w %2$d utworach</string>
+    <string name="local_duplicates_best_badge">Najlepszy</string>
+    <string name="local_duplicates_all_selected_warning">Wybrano wszystkie kopie</string>
+    <string name="local_duplicates_ignore">Ignoruj</string>
+    <string name="local_duplicates_later">Później</string>
+    <string name="local_duplicates_delete_count">Usuń (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Potwierdź (%1$d)</string>
 </resources>

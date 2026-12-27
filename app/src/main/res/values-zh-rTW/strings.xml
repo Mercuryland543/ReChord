@@ -2379,4 +2379,18 @@
     <string name="equalizer_exported">等化器已匯出</string>
     <string name="equalizer_export_failed">無法儲存檔案</string>
     <string name="equalizer_export_flat">等化器為平直狀態，沒有可匯出的內容</string>
+    <string name="local_check_duplicates_title">掃描時檢查重複歌曲</string>
+    <string name="local_check_duplicates_subtitle">掃描完成後提示檢視並刪除重複的音訊檔案</string>
+    <string name="local_find_duplicates_now">尋找重複歌曲</string>
+    <string name="local_find_duplicates_now_subtitle">檢查本機音樂庫中的重複檔案副本</string>
+    <string name="local_no_duplicates_found">未發現重複歌曲</string>
+    <string name="local_duplicates_found_title">發現重複歌曲</string>
+    <string name="local_duplicates_found_subtitle_with_size">已選 %1$d 個檔案（共 %2$d 首歌曲）· %3$s</string>
+    <string name="local_duplicates_found_subtitle">已選 %1$d 個檔案（共 %2$d 首歌曲）</string>
+    <string name="local_duplicates_best_badge">最佳音質</string>
+    <string name="local_duplicates_all_selected_warning">已全選所有副本</string>
+    <string name="local_duplicates_ignore">略過</string>
+    <string name="local_duplicates_later">稍後</string>
+    <string name="local_duplicates_delete_count">刪除 (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">確認刪除 (%1$d)</string>
 </resources>

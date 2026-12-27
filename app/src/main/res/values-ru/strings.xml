@@ -2479,4 +2479,18 @@
     <string name="equalizer_exported">Эквалайзер экспортирован</string>
     <string name="equalizer_export_failed">Не удалось сохранить файл</string>
     <string name="equalizer_export_flat">Эквалайзер ровный, экспортировать нечего</string>
+    <string name="local_check_duplicates_title">Проверять дубликаты при сканировании</string>
+    <string name="local_check_duplicates_subtitle">Предлагать просмотр и удаление дубликатов аудиофайлов после сканирования</string>
+    <string name="local_find_duplicates_now">Найти дубликаты треков</string>
+    <string name="local_find_duplicates_now_subtitle">Проверить локальную медиатеку на наличие копий</string>
+    <string name="local_no_duplicates_found">Дубликаты треков не найдены</string>
+    <string name="local_duplicates_found_title">Найдены дубликаты треков</string>
+    <string name="local_duplicates_found_subtitle_with_size">Выбрано %1$d файлов в %2$d треках · %3$s</string>
+    <string name="local_duplicates_found_subtitle">Выбрано %1$d файлов в %2$d треках</string>
+    <string name="local_duplicates_best_badge">Лучший</string>
+    <string name="local_duplicates_all_selected_warning">Выбраны все копии</string>
+    <string name="local_duplicates_ignore">Игнорировать</string>
+    <string name="local_duplicates_later">Позже</string>
+    <string name="local_duplicates_delete_count">Удалить (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Подтвердить (%1$d)</string>
 </resources>

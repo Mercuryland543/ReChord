@@ -2358,4 +2358,18 @@
     <string name="equalizer_exported">Equalizzatore esportato</string>
     <string name="equalizer_export_failed">Impossibile salvare il file</string>
     <string name="equalizer_export_flat">L\'equalizzatore è piatto, non c\'è nulla da esportare</string>
+    <string name="local_check_duplicates_title">Controlla duplicati durante la scansione</string>
+    <string name="local_check_duplicates_subtitle">Chiedi di rivedere ed eliminare i file audio duplicati dopo la scansione</string>
+    <string name="local_find_duplicates_now">Trova brani duplicati</string>
+    <string name="local_find_duplicates_now_subtitle">Cerca copie duplicate nella libreria locale</string>
+    <string name="local_no_duplicates_found">Nessun brano duplicato trovato</string>
+    <string name="local_duplicates_found_title">Brani duplicati trovati</string>
+    <string name="local_duplicates_found_subtitle_with_size">%1$d file selezionati in %2$d brani · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%1$d file selezionati in %2$d brani</string>
+    <string name="local_duplicates_best_badge">Migliore</string>
+    <string name="local_duplicates_all_selected_warning">Tutte le copie selezionate</string>
+    <string name="local_duplicates_ignore">Ignora</string>
+    <string name="local_duplicates_later">Più tardi</string>
+    <string name="local_duplicates_delete_count">Elimina (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Conferma (%1$d)</string>
 </resources>

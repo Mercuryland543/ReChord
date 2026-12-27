@@ -2295,4 +2295,18 @@
     <string name="equalizer_exported">Equalizer exported</string>
     <string name="equalizer_export_failed">Could not save the file</string>
     <string name="equalizer_export_flat">The equalizer is flat, so there is nothing to export</string>
+    <string name="local_check_duplicates_title">Check for duplicates on scan</string>
+    <string name="local_check_duplicates_subtitle">Prompt to review and delete duplicate audio files after scanning</string>
+    <string name="local_find_duplicates_now">Find duplicate songs</string>
+    <string name="local_find_duplicates_now_subtitle">Scan your local library for duplicate copies</string>
+    <string name="local_no_duplicates_found">No duplicate songs found</string>
+    <string name="local_duplicates_found_title">Duplicate songs found</string>
+    <string name="local_duplicates_found_subtitle_with_size">Selected: %1$d · Songs: %2$d · %3$s</string>
+    <string name="local_duplicates_found_subtitle">Selected: %1$d · Songs: %2$d</string>
+    <string name="local_duplicates_best_badge">Best</string>
+    <string name="local_duplicates_all_selected_warning">All copies selected</string>
+    <string name="local_duplicates_ignore">Ignore</string>
+    <string name="local_duplicates_later">Later</string>
+    <string name="local_duplicates_delete_count">Delete (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Confirm delete (%1$d)</string>
 </resources>

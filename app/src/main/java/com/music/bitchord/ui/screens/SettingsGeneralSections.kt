@@ -1136,7 +1136,53 @@ internal fun SettingsLocalMusicSection(
                     onClick = { AppSettings.setLocalMusicRespectNomedia(!localMusicRespectNomedia) },
                 )
             }
+            val checkDuplicatesOnScan by AppSettings.localCheckDuplicatesOnScan.collectAsStateWithLifecycle()
+            val checkDuplicatesTitle = stringResource(R.string.local_check_duplicates_title)
+            row(checkDuplicatesTitle, "duplicate", "duplicates", "copy", "clean", "storage", "scan") {
+                SettingsRow(
+                    icon = SfIcons.ContentCopy,
+                    title = checkDuplicatesTitle,
+                    subtitle = stringResource(R.string.local_check_duplicates_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = checkDuplicatesOnScan,
+                            onCheckedChange = AppSettings::setLocalCheckDuplicatesOnScan,
+                        )
+                    },
+                    onClick = { AppSettings.setLocalCheckDuplicatesOnScan(!checkDuplicatesOnScan) },
+                )
+            }
             if (localMusicScanMode != com.music.bitchord.data.settings.LocalMusicScanMode.NOT_CONFIGURED) {
+                val findDuplicatesTitle = stringResource(R.string.local_find_duplicates_now)
+                row(findDuplicatesTitle, "duplicate", "duplicates", "find", "clean", "storage") {
+                    SettingsRow(
+                        icon = SfIcons.ContentCopy,
+                        title = findDuplicatesTitle,
+                        subtitle = stringResource(R.string.local_find_duplicates_now_subtitle),
+                        onClick = {
+                            backupScope.launch {
+                                val snapshot = com.music.bitchord.data.LocalLibraryIndex.get(context)
+                                val groups = withContext(Dispatchers.Default) {
+                                    com.music.bitchord.data.LocalDuplicateDetector.findDuplicates(
+                                        songs = snapshot,
+                                        dismissedSignatures = emptySet(),
+                                    )
+                                }
+                                if (groups.isEmpty()) {
+                                    Toast.makeText(
+                                        context,
+                                        R.string.local_no_duplicates_found,
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                } else {
+                                    LocalMusicDialogRequests.duplicateSelectionState.value =
+                                        DuplicateDialogSelectionState()
+                                    LocalMusicDialogRequests.duplicateGroupsTarget.value = groups
+                                }
+                            }
+                        },
+                    )
+                }
                 val fullRescanTitle = stringResource(R.string.local_full_rescan)
                 row(fullRescanTitle, "rescan", "refresh", "index", "local") {
                     SettingsRow(

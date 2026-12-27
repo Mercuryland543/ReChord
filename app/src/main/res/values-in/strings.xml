@@ -2379,4 +2379,18 @@
     <string name="equalizer_exported">Ekualizer diekspor</string>
     <string name="equalizer_export_failed">Tidak dapat menyimpan file</string>
     <string name="equalizer_export_flat">Ekualizer datar, jadi tidak ada yang diekspor</string>
+    <string name="local_check_duplicates_title">Periksa lagu duplikat saat memindai</string>
+    <string name="local_check_duplicates_subtitle">Tampilkan opsi untuk meninjau dan menghapus file audio duplikat setelah pemindaian</string>
+    <string name="local_find_duplicates_now">Cari lagu duplikat</string>
+    <string name="local_find_duplicates_now_subtitle">Periksa pustaka lokal Anda untuk mencari salinan ganda</string>
+    <string name="local_no_duplicates_found">Tidak ada lagu duplikat ditemukan</string>
+    <string name="local_duplicates_found_title">Lagu duplikat ditemukan</string>
+    <string name="local_duplicates_found_subtitle_with_size">%1$d file dipilih dari %2$d lagu · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%1$d file dipilih dari %2$d lagu</string>
+    <string name="local_duplicates_best_badge">Terbaik</string>
+    <string name="local_duplicates_all_selected_warning">Semua salinan dipilih</string>
+    <string name="local_duplicates_ignore">Abaikan</string>
+    <string name="local_duplicates_later">Nanti</string>
+    <string name="local_duplicates_delete_count">Hapus (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Konfirmasi hapus (%1$d)</string>
 </resources>
