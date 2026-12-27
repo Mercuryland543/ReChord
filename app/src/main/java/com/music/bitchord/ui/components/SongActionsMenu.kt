@@ -913,7 +913,13 @@ private fun SleepTimerHeader(title: String, subtitle: String, onBack: () -> Unit
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 8.dp, end = 22.dp, bottom = 8.dp),
+            .padding(
+                start = 8.dp,
+                end = 22.dp,
+                // A card's corner needs the air a panel's own padding gives.
+                top = if (LocalGlassMenu.current) 8.dp else 0.dp,
+                bottom = 8.dp,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
