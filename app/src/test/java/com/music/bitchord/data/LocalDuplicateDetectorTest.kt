@@ -422,6 +422,21 @@ class LocalDuplicateDetectorTest {
     }
 
     @Test
+    fun `a copy on another album is listed but not ticked for deletion`() {
+        val album = localSong(uri = "content://media/20", path = "/Music/a.flac", format = "flac", sizeBytes = 30_000_000L).copy(albumName = "Album")
+        val hits = localSong(uri = "content://media/21", path = "/Music/b.mp3", format = "mp3", sizeBytes = 9_000_000L).copy(albumName = "Greatest Hits")
+        val stray = localSong(uri = "content://media/22", path = "/Music/c.mp3", format = "mp3", sizeBytes = 8_000_000L).copy(albumName = "ALBUM ")
+
+        val groups = LocalDuplicateDetector.findDuplicates(listOf(album, hits, stray))
+
+        assertEquals(3, groups.single().allCopies.size)
+        assertEquals(
+            listOf("content://media/22"),
+            LocalDuplicateDetector.reconcileCheckedKeys(groups, emptySet(), emptySet(), hadPriorState = false),
+        )
+    }
+
+    @Test
     fun `migratePlaylistsToSurvivors swaps deleted duplicate for kept high-quality copy without duplicating`() {
         val oldMp3 = localSong(
             uri = "content://media/external/audio/media/801",

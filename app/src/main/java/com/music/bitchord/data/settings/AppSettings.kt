@@ -1147,8 +1147,8 @@ object AppSettings {
     val groupLocalGenres = MutableStateFlow(true)
     /** True once the optional All-files access prompt has been shown for tag edit / delete. */
     val localAllFilesPromptShown = MutableStateFlow(false)
-    /** Check for duplicate local songs when a library scan finishes (enabled by default). */
-    val localCheckDuplicatesOnScan = MutableStateFlow(true)
+    /** Check for duplicate local songs when a library scan finishes. Off until asked for: it opens a dialog by itself. */
+    val localCheckDuplicatesOnScan = MutableStateFlow(false)
     /** Device-local duplicate group signatures ignored by the user ("Ignore" in duplicate dialog). */
     val localDismissedDuplicateSignatures = MutableStateFlow<Set<String>>(emptySet())
 
@@ -1905,7 +1905,7 @@ object AppSettings {
         }.orEmpty()
         groupLocalGenres.value = prefs.getBoolean(KEY_GROUP_LOCAL_GENRES, true)
         localAllFilesPromptShown.value = prefs.getBoolean(KEY_LOCAL_ALL_FILES_PROMPT_SHOWN, false)
-        localCheckDuplicatesOnScan.value = prefs.getBoolean(KEY_LOCAL_CHECK_DUPLICATES_ON_SCAN, true)
+        localCheckDuplicatesOnScan.value = prefs.getBoolean(KEY_LOCAL_CHECK_DUPLICATES_ON_SCAN, false)
         localDismissedDuplicateSignatures.value = prefs.getStringSet(KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES, emptySet())
             ?.filter { it.isNotBlank() }?.toSet().orEmpty()
         webdavUrl.value = prefs.getString(KEY_WEBDAV_URL, "").orEmpty()

@@ -184,7 +184,7 @@ internal object LocalDuplicateDetector {
 
     /**
      * Reconciles checked song keys when [groups] updates, keeping any file the user explicitly
-     * unchecked (`userUncheckedKeys`) unchecked and pre-checking only newly discovered non-best copies.
+     * unchecked (`userUncheckedKeys`) unchecked and pre-checking only newly discovered non-best copies on the same album.
      */
     fun reconcileCheckedKeys(
         groups: List<DuplicateGroup>,
@@ -196,11 +196,17 @@ internal object LocalDuplicateDetector {
         for (g in groups) {
             val keepKey = LocalLibraryIndex.songStableKey(g.recommendedKeep)
             val groupKeys = g.allCopies.map { LocalLibraryIndex.songStableKey(it) }
+            // The same song on a single, its album and a compilation is not a stray copy, so a
+            // copy from another album is listed but left for the listener to tick.
+            val keepAlbum = normalizeText(g.recommendedKeep.albumName)
+            val strayKeys = g.duplicates
+                .filter { normalizeText(it.albumName) == keepAlbum }
+                .mapTo(HashSet()) { LocalLibraryIndex.songStableKey(it) }
             val checked = groupKeys.filter { key ->
                 if (!hadPriorState) {
-                    key != keepKey
+                    key in strayKeys
                 } else {
-                    key in previousCheckedKeys || (key !in userUncheckedKeys && key != keepKey)
+                    key in previousCheckedKeys || (key !in userUncheckedKeys && key in strayKeys)
                 }
             }
             // Never allow reconciliation after an external removal to silently leave 0 survivors.

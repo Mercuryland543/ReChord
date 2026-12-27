@@ -9,7 +9,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import com.music.bitchord.data.AppDiagnostics
+import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.AutomixLiveStatus
@@ -1055,7 +1055,8 @@ class CrossfadeController(
         if (SleepTimer.shouldStopAfter(item?.mediaId, item?.queueEntryId) || mayMoveFocus()) return false
         if (item != null && focusNotedFor != item.mediaId) {
             focusNotedFor = item.mediaId
-            AppDiagnostics.recordPlayback(
+            TrackLog.w(
+                "BitChord",
                 "no crossfade for now: Android would refuse the audio to a second player in the background",
             )
         }
