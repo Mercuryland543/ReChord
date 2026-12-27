@@ -2399,4 +2399,40 @@
     <string name="home_customize_tabs">Нижняя панель</string>
     <string name="home_customize_sections_note">Отключите то, что не хотите видеть, и перетащите, чтобы изменить порядок.</string>
     <string name="home_customize_tabs_note">Главная и Поиск всегда на виду, а Поиск остаётся в конце.</string>
+
+    <!-- Listening insights -->
+    <string name="insights_calendar">Календарь прослушиваний</string>
+    <string name="insights_previous_month">Предыдущий месяц</string>
+    <string name="insights_next_month">Следующий месяц</string>
+    <string name="insights_tap_day">Нажмите на день, чтобы посмотреть, что слушали</string>
+    <string name="insights_nothing_that_day">Ничего не слушали</string>
+    <string name="insights_less">Меньше</string>
+    <string name="insights_more">Больше</string>
+    <string name="insights_hours">Ваша неделя по часам</string>
+    <string name="insights_hours_subtitle">Когда вы слушаете, по дням недели и часам</string>
+    <string name="insights_habits">Привычки</string>
+    <string name="insights_repeat_rate">Доля повторов</string>
+    <string name="insights_played_once">Песни, прослушанные один раз</string>
+    <string name="insights_played_often">Песни, прослушанные 10 раз и более</string>
+    <string name="insights_library_reach">Из вашей библиотеки прослушано</string>
+    <string name="insights_never_played">Песни, не прослушанные ни разу</string>
+    <string name="insights_first_listen">Обычное первое прослушивание за день</string>
+    <string name="insights_last_listen">Обычное последнее прослушивание за день</string>
+    <string name="insights_streak_now">Текущая серия</string>
+    <string name="insights_streak_best">Лучшая серия</string>
+    <string name="insights_song_streak">Серия одной песни</string>
+    <string name="insights_obsession">Одержимость</string>
+    <string name="insights_obsession_subtitle">Больше всего прослушано за один день</string>
+    <plurals name="insights_day_count">
+        <item quantity="one">%1$s день</item>
+        <item quantity="few">%1$s дня</item>
+        <item quantity="many">%1$s дней</item>
+        <item quantity="other">%1$s дня</item>
+    </plurals>
+    <plurals name="insights_days_with_music">
+        <item quantity="one">%1$s день с музыкой</item>
+        <item quantity="few">%1$s дня с музыкой</item>
+        <item quantity="many">%1$s дней с музыкой</item>
+        <item quantity="other">%1$s дня с музыкой</item>
+    </plurals>
 </resources>

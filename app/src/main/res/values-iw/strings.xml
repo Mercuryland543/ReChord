@@ -2349,4 +2349,38 @@
     <string name="home_customize_tabs">סרגל תחתון</string>
     <string name="home_customize_sections_note">כבה את מה שלא רוצים לראות, וגרור כדי לשנות את הסדר.</string>
     <string name="home_customize_tabs_note">הבית והחיפוש תמיד מוצגים, והחיפוש נשאר בסוף.</string>
+
+    <!-- Listening insights -->
+    <string name="insights_calendar">לוח שמיעות</string>
+    <string name="insights_previous_month">החודש הקודם</string>
+    <string name="insights_next_month">החודש הבא</string>
+    <string name="insights_tap_day">הקש על יום כדי לראות מה הושמע</string>
+    <string name="insights_nothing_that_day">לא הושמע דבר</string>
+    <string name="insights_less">פחות</string>
+    <string name="insights_more">יותר</string>
+    <string name="insights_hours">השבוע לפי שעות</string>
+    <string name="insights_hours_subtitle">מתי מאזינים, לפי יום בשבוע ושעה</string>
+    <string name="insights_habits">הרגלים</string>
+    <string name="insights_repeat_rate">שיעור חזרה</string>
+    <string name="insights_played_once">שירים שהושמעו פעם אחת</string>
+    <string name="insights_played_often">שירים שהושמעו 10 פעמים או יותר</string>
+    <string name="insights_library_reach">מהספרייה, הושמע</string>
+    <string name="insights_never_played">שירים שלא הושמעו</string>
+    <string name="insights_first_listen">ההשמעה הראשונה הרגילה ביום</string>
+    <string name="insights_last_listen">ההשמעה האחרונה הרגילה ביום</string>
+    <string name="insights_streak_now">רצף נוכחי</string>
+    <string name="insights_streak_best">הרצף הטוב ביותר</string>
+    <string name="insights_song_streak">רצף של שיר אחד</string>
+    <string name="insights_obsession">אובססיה</string>
+    <string name="insights_obsession_subtitle">הושמע הכי הרבה ביום אחד</string>
+    <plurals name="insights_day_count">
+        <item quantity="one">%1$s יום</item>
+        <item quantity="two">%1$s יומיים</item>
+        <item quantity="other">%1$s ימים</item>
+    </plurals>
+    <plurals name="insights_days_with_music">
+        <item quantity="one">%1$s יום עם מוזיקה</item>
+        <item quantity="two">%1$s יומיים עם מוזיקה</item>
+        <item quantity="other">%1$s ימים עם מוזיקה</item>
+    </plurals>
 </resources>

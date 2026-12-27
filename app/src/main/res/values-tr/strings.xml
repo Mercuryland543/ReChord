@@ -2298,4 +2298,36 @@
     <string name="home_customize_tabs">Alt çubuk</string>
     <string name="home_customize_sections_note">Görmek istemediklerinizi kapatın ve sırasını değiştirmek için sürükleyin.</string>
     <string name="home_customize_tabs_note">Ana sayfa ve Ara her zaman gösterilir, Ara en sonda kalır.</string>
+
+    <!-- Listening insights -->
+    <string name="insights_calendar">Dinleme takvimi</string>
+    <string name="insights_previous_month">Önceki ay</string>
+    <string name="insights_next_month">Sonraki ay</string>
+    <string name="insights_tap_day">Ne dinlediğini görmek için bir güne dokun</string>
+    <string name="insights_nothing_that_day">Dinleme yok</string>
+    <string name="insights_less">Az</string>
+    <string name="insights_more">Çok</string>
+    <string name="insights_hours">Haftanın saat dağılımı</string>
+    <string name="insights_hours_subtitle">Dinlediğin zamanlar, haftanın günü ve saate göre</string>
+    <string name="insights_habits">Alışkanlıklar</string>
+    <string name="insights_repeat_rate">Tekrar oranı</string>
+    <string name="insights_played_once">Bir kez çalınan şarkılar</string>
+    <string name="insights_played_often">10 veya daha fazla çalınan şarkılar</string>
+    <string name="insights_library_reach">Kitaplığının çalınan kısmı</string>
+    <string name="insights_never_played">Hiç çalınmayan şarkılar</string>
+    <string name="insights_first_listen">Günün olağan ilk dinlemesi</string>
+    <string name="insights_last_listen">Günün olağan son dinlemesi</string>
+    <string name="insights_streak_now">Mevcut seri</string>
+    <string name="insights_streak_best">En iyi seri</string>
+    <string name="insights_song_streak">Tek şarkı serisi</string>
+    <string name="insights_obsession">Takıntı</string>
+    <string name="insights_obsession_subtitle">Tek bir günde en çok çalınan</string>
+    <plurals name="insights_day_count">
+        <item quantity="one">%1$s gün</item>
+        <item quantity="other">%1$s gün</item>
+    </plurals>
+    <plurals name="insights_days_with_music">
+        <item quantity="one">%1$s müzikli gün</item>
+        <item quantity="other">%1$s müzikli gün</item>
+    </plurals>
 </resources>

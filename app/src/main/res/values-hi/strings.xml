@@ -2341,4 +2341,36 @@
     <string name="home_customize_tabs">निचला बार</string>
     <string name="home_customize_sections_note">जो नहीं देखना चाहते उसे बंद करें, और क्रम बदलने के लिए खींचें।</string>
     <string name="home_customize_tabs_note">होम और खोजें हमेशा दिखाए जाते हैं, और खोजें अंत में रहती है।</string>
+
+    <!-- Listening insights -->
+    <string name="insights_calendar">सुनने का कैलेंडर</string>
+    <string name="insights_previous_month">पिछला महीना</string>
+    <string name="insights_next_month">अगला महीना</string>
+    <string name="insights_tap_day">कोई दिन चुनें और देखें कि आपने क्या सुना</string>
+    <string name="insights_nothing_that_day">कुछ नहीं सुना</string>
+    <string name="insights_less">कम</string>
+    <string name="insights_more">ज़्यादा</string>
+    <string name="insights_hours">घंटे के हिसाब से आपका सप्ताह</string>
+    <string name="insights_hours_subtitle">आप सप्ताह के दिन और घंटे के अनुसार कब सुनते हैं</string>
+    <string name="insights_habits">आदतें</string>
+    <string name="insights_repeat_rate">दोहराने की दर</string>
+    <string name="insights_played_once">एक बार सुने गए गाने</string>
+    <string name="insights_played_often">10 या उससे ज़्यादा बार सुने गए गाने</string>
+    <string name="insights_library_reach">आपकी लाइब्रेरी का, सुना गया</string>
+    <string name="insights_never_played">बिना सुने गए गाने</string>
+    <string name="insights_first_listen">दिन की आम पहली बार सुनने का समय</string>
+    <string name="insights_last_listen">दिन की आम आख़िरी बार सुनने का समय</string>
+    <string name="insights_streak_now">मौजूदा स्ट्रीक</string>
+    <string name="insights_streak_best">सबसे अच्छी स्ट्रीक</string>
+    <string name="insights_song_streak">एक गाने की स्ट्रीक</string>
+    <string name="insights_obsession">जुनून</string>
+    <string name="insights_obsession_subtitle">एक दिन में सबसे ज़्यादा सुना गया</string>
+    <plurals name="insights_day_count">
+        <item quantity="one">%1$s दिन</item>
+        <item quantity="other">%1$s दिन</item>
+    </plurals>
+    <plurals name="insights_days_with_music">
+        <item quantity="one">%1$s दिन संगीत के साथ</item>
+        <item quantity="other">%1$s दिन संगीत के साथ</item>
+    </plurals>
 </resources>

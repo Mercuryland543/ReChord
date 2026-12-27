@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -259,6 +261,12 @@ object ListeningStats {
             bucket.hours[at.hour] += playedMs
             val day = at.dayOfMonth
             bucket.days[day] = (bucket.days[day] ?: 0L) + playedMs
+            bucket.dayHours.getOrPut(dayKey) { LongArray(24) }[at.hour] += playedMs
+            val waking = DayEdges.at(at.toLocalDateTime())
+            // The small hours of the 1st belong to the last night of the month before, whose file is closed.
+            if (YearMonth.from(waking.first) == YearMonth.from(at)) {
+                bucket.dayEdges.merge(waking.first.toString(), waking.second, DayEdges::plus)
+            }
             dirty = true
         }
     }
@@ -475,6 +483,13 @@ object ListeningStats {
         ReplayYearData(year, summary, dayMs, monthTops, busiestDaySong)
     }
 
+    /** The habits, streaks and calendar for [period], measured against [library]. See [ListeningInsights]. */
+    internal suspend fun insights(period: ReplayPeriod, library: List<Song>): ListeningInsights =
+        withContext(Dispatchers.IO) {
+            flushAndAwait()
+            buildListeningInsights(allMonths().flatMap(::bucketsOf), period, LocalDate.now(), library)
+        }
+
     private fun bucketsOf(month: YearMonth): List<StoredBucket> =
         listOfNotNull(read(month.toString())) + PeerListening.buckets(month.toString())
 
@@ -671,6 +686,8 @@ object ListeningStats {
         val trackDays: MutableMap<String, DayStats> = mutableMapOf(),
         val artistDays: MutableMap<String, DayStats> = mutableMapOf(),
         val albumDays: MutableMap<String, DayStats> = mutableMapOf(),
+        val dayHours: MutableMap<String, LongArray> = mutableMapOf(),
+        val dayEdges: MutableMap<String, DayEdges> = mutableMapOf(),
     ) {
         fun snapshot() = StoredBucket(
             month = key,
@@ -682,6 +699,8 @@ object ListeningStats {
             trackDays = trackDays.mapValues { it.value },
             artistDays = artistDays.mapValues { it.value },
             albumDays = albumDays.mapValues { it.value },
+            dayHours = dayHours.takeIf { it.isNotEmpty() }?.mapValues { it.value.toList() },
+            dayEdges = dayEdges.takeIf { it.isNotEmpty() }?.toMap(),
         )
 
         companion object {
@@ -700,6 +719,9 @@ object ListeningStats {
                 trackDays = stored.trackDays?.toMutableMap() ?: mutableMapOf(),
                 artistDays = stored.artistDays?.toMutableMap() ?: mutableMapOf(),
                 albumDays = stored.albumDays?.toMutableMap() ?: mutableMapOf(),
+                dayHours = stored.dayHours.orEmpty()
+                    .mapValuesTo(mutableMapOf()) { (_, hours) -> LongArray(24) { hours.getOrElse(it) { 0L } } },
+                dayEdges = stored.dayEdges.orEmpty().toMutableMap(),
             )
         }
     }
@@ -1195,6 +1217,7 @@ data class NameEntry(
 }
 
 /** One calendar month on disk. */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class StoredBucket(
     val version: Int = 1,
@@ -1212,6 +1235,17 @@ data class StoredBucket(
     val artistDays: Map<String, DayStats>? = null,
     /** Per-day sub-buckets for albums. Key: "YYYY-MM-DD". */
     val albumDays: Map<String, DayStats>? = null,
+    /**
+     * Milliseconds played per hour (0..23) of each day. Key: "YYYY-MM-DD".
+     *
+     * This and [dayEdges] are left out of the file while there are none, so a
+     * month recorded before they existed keeps the hash it was synced under.
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val dayHours: Map<String, List<Long>>? = null,
+    /** When listening began and ended on each day. Key: "YYYY-MM-DD", see [DayEdges]. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val dayEdges: Map<String, DayEdges>? = null,
 )
 
 /** A row on one of the four charts. */

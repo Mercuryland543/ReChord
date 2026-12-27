@@ -51,6 +51,14 @@ object BucketMath {
             trackDays = addDayMaps(a.trackDays, b.trackDays),
             artistDays = addDayMaps(a.artistDays, b.artistDays),
             albumDays = addDayMaps(a.albumDays, b.albumDays),
+            dayHours = if (a.dayHours == null && b.dayHours == null) null else {
+                addMaps(a.dayHours.orEmpty(), b.dayHours.orEmpty()) { x, y ->
+                    List(24) { x.getOrElse(it) { 0L } + y.getOrElse(it) { 0L } }
+                }
+            },
+            dayEdges = if (a.dayEdges == null && b.dayEdges == null) null else {
+                addMaps(a.dayEdges.orEmpty(), b.dayEdges.orEmpty(), DayEdges::plus)
+            },
         )
     }
 
@@ -89,6 +97,13 @@ object BucketMath {
             trackDays = a.trackDays?.let { subtractDays(it.toMutableMap(), b.trackDays.orEmpty()) },
             artistDays = a.artistDays?.let { subtractDays(it.toMutableMap(), b.artistDays.orEmpty()) },
             albumDays = a.albumDays?.let { subtractDays(it.toMutableMap(), b.albumDays.orEmpty()) },
+            dayHours = a.dayHours?.mapNotNull { (day, hours) ->
+                val old = b.dayHours?.get(day).orEmpty()
+                val left = List(24) { (hours.getOrElse(it) { 0L } - old.getOrElse(it) { 0L }).coerceAtLeast(0) }
+                if (left.any { it > 0 }) day to left else null
+            }?.toMap(),
+            // Not a counter: adding the same edges back changes nothing, so there is nothing to take away.
+            dayEdges = a.dayEdges,
         )
     }
 

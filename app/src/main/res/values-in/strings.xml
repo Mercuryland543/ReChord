@@ -2305,4 +2305,34 @@
     <string name="home_customize_tabs">Bilah bawah</string>
     <string name="home_customize_sections_note">Nonaktifkan yang tidak ingin Anda lihat, lalu seret untuk mengubah urutan.</string>
     <string name="home_customize_tabs_note">Beranda dan Cari selalu ditampilkan, dan Cari tetap di akhir.</string>
+
+    <!-- Listening insights -->
+    <string name="insights_calendar">Kalender mendengarkan</string>
+    <string name="insights_previous_month">Bulan sebelumnya</string>
+    <string name="insights_next_month">Bulan berikutnya</string>
+    <string name="insights_tap_day">Ketuk hari untuk melihat apa yang diputar</string>
+    <string name="insights_nothing_that_day">Tidak ada yang diputar</string>
+    <string name="insights_less">Lebih sedikit</string>
+    <string name="insights_more">Lebih banyak</string>
+    <string name="insights_hours">Minggu ini per jam</string>
+    <string name="insights_hours_subtitle">Kapan mendengarkan, menurut hari dan jam</string>
+    <string name="insights_habits">Kebiasaan</string>
+    <string name="insights_repeat_rate">Tingkat pengulangan</string>
+    <string name="insights_played_once">Lagu yang diputar sekali</string>
+    <string name="insights_played_often">Lagu yang diputar 10 kali atau lebih</string>
+    <string name="insights_library_reach">Dari perpustakaan, yang diputar</string>
+    <string name="insights_never_played">Lagu yang belum diputar</string>
+    <string name="insights_first_listen">Pemutaran pertama yang biasa di hari itu</string>
+    <string name="insights_last_listen">Pemutaran terakhir yang biasa di hari itu</string>
+    <string name="insights_streak_now">Rentetan saat ini</string>
+    <string name="insights_streak_best">Rentetan terbaik</string>
+    <string name="insights_song_streak">Rentetan satu lagu</string>
+    <string name="insights_obsession">Obsesi</string>
+    <string name="insights_obsession_subtitle">Paling sering diputar dalam sehari</string>
+    <plurals name="insights_day_count">
+        <item quantity="other">%1$s hari</item>
+    </plurals>
+    <plurals name="insights_days_with_music">
+        <item quantity="other">%1$s hari dengan musik</item>
+    </plurals>
 </resources>

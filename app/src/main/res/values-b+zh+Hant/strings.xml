@@ -2300,4 +2300,34 @@
     <string name="home_customize_tabs">底部導覽列</string>
     <string name="home_customize_sections_note">關閉不想顯示的項目，並拖曳以變更順序。</string>
     <string name="home_customize_tabs_note">首頁和搜尋一律顯示，搜尋會固定在最後。</string>
+
+    <!-- Listening insights -->
+    <string name="insights_calendar">聽歌日曆</string>
+    <string name="insights_previous_month">上個月</string>
+    <string name="insights_next_month">下個月</string>
+    <string name="insights_tap_day">點選某一天，查看當天播放的內容</string>
+    <string name="insights_nothing_that_day">當天沒有播放</string>
+    <string name="insights_less">少</string>
+    <string name="insights_more">多</string>
+    <string name="insights_hours">你的一週（依小時）</string>
+    <string name="insights_hours_subtitle">依星期與小時查看聽歌時間</string>
+    <string name="insights_habits">習慣</string>
+    <string name="insights_repeat_rate">重複率</string>
+    <string name="insights_played_once">只播放過一次的歌曲</string>
+    <string name="insights_played_often">播放 10 次或以上的歌曲</string>
+    <string name="insights_library_reach">資料庫中已播放</string>
+    <string name="insights_never_played">未播放的歌曲</string>
+    <string name="insights_first_listen">每日常見的首次播放時間</string>
+    <string name="insights_last_listen">每日常見的最後播放時間</string>
+    <string name="insights_streak_now">目前連續天數</string>
+    <string name="insights_streak_best">最長連續天數</string>
+    <string name="insights_song_streak">單曲連續天數</string>
+    <string name="insights_obsession">執迷</string>
+    <string name="insights_obsession_subtitle">單日播放最多</string>
+    <plurals name="insights_day_count">
+        <item quantity="other">%1$s 天</item>
+    </plurals>
+    <plurals name="insights_days_with_music">
+        <item quantity="other">%1$s 天有音樂</item>
+    </plurals>
 </resources>
