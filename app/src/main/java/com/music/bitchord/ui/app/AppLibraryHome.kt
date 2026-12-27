@@ -122,6 +122,7 @@ internal fun LibraryHomeTab(
     listPadding: PaddingValues,
     replayYearBadge: ReplayYearBadge?,
     localPlaylistItems: List<ShelfItem>,
+    artworkMotion: Boolean,
 ) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { LibraryHomeStore.observe(context.applicationContext) }
@@ -181,6 +182,7 @@ internal fun LibraryHomeTab(
         contentPadding = listPadding,
         currentSong = player.song,
         isPlaying = player.isPlaying,
+        artworkMotion = artworkMotion,
         header = {
             HomeHeader(
                 showsLibrary = true,
@@ -476,18 +478,19 @@ private fun shelfCards(items: List<ShelfItem>): List<LibraryHomeCard> = items.ma
 }
 
 /** Each mix under a cover of its own, as far as they go round. */
-private fun mixCards(mixes: List<HomeMix>, titles: List<String>): List<LibraryHomeCard> {
+internal fun mixCards(mixes: List<HomeMix>, titles: List<String>): List<LibraryHomeCard> {
     val used = HashSet<String>()
     return mixes.mapIndexed { index, mix ->
-        val covers = mix.songs.mapNotNull { it.thumbnailUrl }
-        val cover = covers.firstOrNull { it !in used } ?: covers.firstOrNull()
-        cover?.let(used::add)
+        val covered = mix.songs.filter { it.thumbnailUrl != null }
+        val cover = covered.firstOrNull { it.thumbnailUrl !in used } ?: covered.firstOrNull()
+        cover?.thumbnailUrl?.let(used::add)
         LibraryHomeCard(
             id = mix.kind.name,
             title = titles[index],
             subtitle = mix.songs.take(4).joinToString { it.title },
-            artwork = listOf(cover),
+            artwork = listOf(cover?.thumbnailUrl),
             badge = mix.songs.size.toString(),
+            coverSong = cover,
         )
     }
 }
