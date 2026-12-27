@@ -176,4 +176,17 @@ class ReleaseDateSortTest {
         )
         assertTrue(LocalMusicSort.YEAR_DESC in filtered)
     }
+
+    @Test
+    fun `editing other tags keeps the full release date`() {
+        val before = song("a", year = 2024, releaseDate = "2024-05-17")
+        fun edited(year: String) = com.music.bitchord.data.LocalTagWriter.buildUpdatedSong(
+            before,
+            com.music.bitchord.data.EditableTags(title = "New", artist = "Artist", album = "", albumArtist = "", trackNumber = null, discNumber = null, genre = "", year = year),
+        )
+        assertEquals("2024-05-17", edited("2024").releaseDate)
+        assertEquals("2023", edited("2023").releaseDate)
+        assertEquals(2023, edited("2023").localYear)
+        assertNull(edited("").releaseDate)
+    }
 }

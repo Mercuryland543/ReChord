@@ -112,9 +112,14 @@ object LocalTagWriter {
                 mapped.takeIf { AudioTagCodecRegistry.supportsExtension(it) }
             }
 
-    private fun buildUpdatedSong(song: Song, tags: EditableTags): Song {
-        val parsedReleaseDate = FastAudioTagReader.parseReleaseDate(tags.year)
-        val parsedYear = FastAudioTagReader.parseYear(parsedReleaseDate ?: tags.year)
+    internal fun buildUpdatedSong(song: Song, tags: EditableTags): Song {
+        // The editors show the year alone. Left as it was, it must not cost the song its month and day.
+        val parsedReleaseDate = if (tags.year.trim() == song.localYear?.toString().orEmpty()) {
+            song.releaseDate
+        } else {
+            FastAudioTagReader.parseReleaseDate(tags.year)
+        }
+        val parsedYear = FastAudioTagReader.parseYear(tags.year)
         return song.copy(
             title = tags.title.trim().ifBlank { song.title },
             artist = tags.artist.trim().ifBlank { "Unknown Artist" },
