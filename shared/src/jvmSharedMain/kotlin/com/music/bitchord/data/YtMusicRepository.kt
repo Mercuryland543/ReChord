@@ -323,7 +323,8 @@ object YtMusicRepository {
                 )
             }
         }.orEmpty()
-        if (qpSongs.isNotEmpty()) return@call qpSongs
+        val qpFiltered = qpSongs.filterAiSongs()
+        if (qpFiltered.isNotEmpty()) return@call qpFiltered
 
         // 2. All shelves on Home (excluding shelves mentioning recent/history, and skipping top shelf if multiple exist)
         val candidateShelves = if (shelves.size > 1) {
@@ -349,7 +350,8 @@ object YtMusicRepository {
             }
         }.distinctBy { it.videoId }
 
-        if (homeShelfSongs.isNotEmpty()) return@call homeShelfSongs
+        val homeShelfFiltered = homeShelfSongs.filterAiSongs()
+        if (homeShelfFiltered.isNotEmpty()) return@call homeShelfFiltered
 
         // 3. Any shelf items on Home that have videoId
         val allHomeTrackSongs = shelves.flatMap { shelf ->
@@ -367,7 +369,7 @@ object YtMusicRepository {
             }
         }.distinctBy { it.videoId }
 
-        val uniqueAllHome = allHomeTrackSongs.filterNot { it.videoId in excludeSongIds }
+        val uniqueAllHome = allHomeTrackSongs.filterNot { it.videoId in excludeSongIds }.filterAiSongs()
         if (uniqueAllHome.isNotEmpty()) return@call uniqueAllHome
 
         // 4. Explore / New releases
@@ -387,10 +389,11 @@ object YtMusicRepository {
             }
         }.distinctBy { it.videoId }
 
-        if (exploreSongs.isNotEmpty()) return@call exploreSongs
+        val exploreFiltered = exploreSongs.filterAiSongs()
+        if (exploreFiltered.isNotEmpty()) return@call exploreFiltered
 
         // 5. Fallback if everything was filtered out
-        allHomeTrackSongs.ifEmpty { exploreSongs }
+        allHomeTrackSongs.filterAiSongs().ifEmpty { exploreFiltered }
     }
 
     private const val HISTORY = "FEmusic_history"
@@ -414,14 +417,12 @@ object YtMusicRepository {
      */
     suspend fun moodGenreShelves(browseId: String, params: String?): Result<List<HomeShelf>> {
         val key = "$browseId:${params.orEmpty()}"
-        moodGenreShelfCache[key]?.let { return Result.success(it) }
+        moodGenreShelfCache[key]?.let { return Result.success(it.filterAiShelves()) }
         return call("mood-genre:$browseId") {
-            InnertubeParser.parseHome(Innertube.browse(browseId, params))
-        }.also { result ->
-            result.getOrNull()?.let {
-                if (moodGenreShelfCache.size >= MAX_SHELF_CACHE) moodGenreShelfCache.clear()
-                moodGenreShelfCache.putIfAbsent(key, it)
-            }
+            val raw = InnertubeParser.parseHome(Innertube.browse(browseId, params))
+            if (moodGenreShelfCache.size >= MAX_SHELF_CACHE) moodGenreShelfCache.clear()
+            moodGenreShelfCache.putIfAbsent(key, raw)
+            raw.filterAiShelves()
         }
     }
 
@@ -503,12 +504,13 @@ object YtMusicRepository {
         call("typeahead:$input") {
             val cards = InnertubeParser.parseSearchSuggestionEntities(Innertube.searchSuggestions(input))
                 .distinctBy { it.identityKey() }
+                .filterAiResults()
             if (cards.isNotEmpty()) return@call SearchPage(cards, continuation = null)
             InnertubeParser.parseSearchPage(
                 Innertube.searchTypeahead(input),
                 includeVideos = false,
             ).let { page ->
-                SearchPage(page.rows.distinctBy { it.identityKey() }, page.continuation)
+                SearchPage(page.rows.distinctBy { it.identityKey() }.filterAiResults(), page.continuation)
             }
         }
 
@@ -1582,7 +1584,8 @@ object YtMusicRepository {
         val response = if (token == null) Innertube.nextPlaylist("RDAMVM$seed", seed)
             else Innertube.nextQueuePage(token)
         SongPage(
-            songs = InnertubeParser.parseWatchQueue(response, preferAudio = !preferVideo, preferVideo = preferVideo),
+            songs = InnertubeParser.parseWatchQueue(response, preferAudio = !preferVideo, preferVideo = preferVideo)
+                .filterAiSongs(),
             continuation = InnertubeParser.watchQueueContinuation(response)?.takeUnless { it == token },
         )
     }
@@ -1590,7 +1593,7 @@ object YtMusicRepository {
     suspend fun relatedSongs(videoId: String): Result<List<Song>> = call("related:$videoId") {
         val browseId = InnertubeParser.relatedBrowseId(Innertube.next(videoId)) ?: return@call emptyList()
         val related = Innertube.browse(browseId)
-        InnertubeParser.relatedTrackRows(related)
+        InnertubeParser.relatedTrackRows(related).filterAiSongs()
     }
 
     suspend fun newReleases(): Result<List<ShelfItem>> = call("explore:new-releases") {
@@ -1602,7 +1605,7 @@ object YtMusicRepository {
     suspend fun watchRadioPage(target: WatchTarget): Result<SongPage> = call("watch-radio:${target.playlistId}") {
         val response = Innertube.nextPlaylist(target.playlistId, target.videoId, target.params)
         SongPage(
-            songs = InnertubeParser.parseWatchQueue(response).filterNot { it.isVideo },
+            songs = InnertubeParser.parseWatchQueue(response).filterNot { it.isVideo }.filterAiSongs(),
             continuation = InnertubeParser.watchQueueContinuation(response),
         )
     }
@@ -1610,7 +1613,7 @@ object YtMusicRepository {
     suspend fun watchQueue(target: WatchTarget): Result<List<Song>> = call("watch:${target.playlistId}") {
         InnertubeParser.parseWatchQueue(
             Innertube.nextPlaylist(target.playlistId, target.videoId, target.params),
-        ).filterNot { it.isVideo }
+        ).filterNot { it.isVideo }.filterAiSongs()
     }
 
     /**

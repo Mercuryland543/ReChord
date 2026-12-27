@@ -1655,8 +1655,8 @@ object AppSettings {
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
         filterAiMusic.value = prefs.getBoolean(KEY_FILTER_AI_MUSIC, false)
         aiFilterAllowlist.value = prefs.getStringSet(KEY_AI_FILTER_ALLOWLIST, emptySet()).orEmpty().toSet()
-        com.music.bitchord.data.aifilter.AiMusicFilter.enabled.value = filterAiMusic.value
         com.music.bitchord.data.aifilter.AiMusicFilter.setAllowlist(aiFilterAllowlist.value)
+        com.music.bitchord.data.aifilter.AiMusicFilter.setEnabled(filterAiMusic.value)
         autoplayMode.value = runCatching {
             com.music.bitchord.data.model.AutoplayMode.valueOf(
                 prefs.getString("autoplay_mode", null) ?: com.music.bitchord.data.model.AutoplayMode.FAMILIAR.name,
@@ -2090,22 +2090,24 @@ object AppSettings {
     }
 
     fun setFilterAiMusic(value: Boolean) {
+        // Update engine state before publishing the Flow so synchronous Main.immediate
+        // collectors (Feed/Search delegates) never read the previous toggle state.
+        com.music.bitchord.data.aifilter.AiMusicFilter.setEnabled(value)
         filterAiMusic.value = value
-        com.music.bitchord.data.aifilter.AiMusicFilter.enabled.value = value
         prefs.edit().putBoolean(KEY_FILTER_AI_MUSIC, value).apply()
     }
 
     fun allowAiKeys(keys: Collection<String>) {
         if (keys.isEmpty()) return
         val updated = (aiFilterAllowlist.value + keys).toSet()
-        aiFilterAllowlist.value = updated
         com.music.bitchord.data.aifilter.AiMusicFilter.setAllowlist(updated)
+        aiFilterAllowlist.value = updated
         prefs.edit().putStringSet(KEY_AI_FILTER_ALLOWLIST, updated).apply()
     }
 
     fun clearAiAllowlist() {
-        aiFilterAllowlist.value = emptySet()
         com.music.bitchord.data.aifilter.AiMusicFilter.setAllowlist(emptySet())
+        aiFilterAllowlist.value = emptySet()
         prefs.edit().remove(KEY_AI_FILTER_ALLOWLIST).apply()
     }
 

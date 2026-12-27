@@ -5,6 +5,7 @@ import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.lyrics.LyricsTranslation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -27,6 +28,7 @@ import okhttp3.Request
 import java.io.File
 import java.net.URLDecoder
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.TimeUnit
 
 /**
@@ -124,7 +126,7 @@ object AiMusicFilter {
     private var listSourceHash: Int = 0
 
     /** Cached videoId -> resolved [UploaderIdentity] (EMPTY when checked and no handle/channel found). */
-    private val uploaderCache = ConcurrentHashMap<String, UploaderIdentity>()
+    internal val uploaderCache = ConcurrentHashMap<String, UploaderIdentity>()
 
     /** Cached videoId -> known `UC...` channel IDs lifted from Song metadata. */
     private val knownChannelIds = ConcurrentHashMap<String, List<String>>()
@@ -132,11 +134,32 @@ object AiMusicFilter {
     /** Cached videoId -> compact artist keys (`>= 5` alphanumeric chars) lifted from Song metadata. */
     private val knownArtistKeys = ConcurrentHashMap<String, List<String>>()
 
+    @Volatile
+    internal var uploaderFetcher: suspend (String) -> UploaderIdentity? = { fetchUploaderIdentity(it) }
+
+    @Volatile
+    internal var listLoaderOverride: (suspend () -> Unit)? = null
+
     private val cacheDir: File?
         get() = LyricsTranslation.cacheDir?.let { File(it, CACHE_DIR_NAME) }
 
     fun isFlagged(videoId: String?): Boolean =
-        videoId != null && videoId in _flaggedVideoIds.value
+        enabled.value && videoId != null && videoId in _flaggedVideoIds.value
+
+    /**
+     * Single write owner for the master toggle.
+     * Turning OFF immediately clears visible badges; turning ON recomputes from
+     * cache and warms the blocklist in the background.
+     */
+    fun setEnabled(value: Boolean) {
+        enabled.value = value
+        if (!value) {
+            _flaggedVideoIds.value = emptySet()
+            return
+        }
+        recomputeFlagged()
+        warmUp()
+    }
 
     /** Updates the personal allowlist and immediately recomputes flagged badges. */
     fun setAllowlist(keys: Set<String>) {
@@ -165,8 +188,9 @@ object AiMusicFilter {
         return keys
     }
 
-    /** Preloads the cached blocklist and refreshes it in the background if stale. Call at startup. */
+    /** Preloads the cached blocklist and refreshes it in the background if stale. */
     fun warmUp() {
+        if (!enabled.value) return
         scope.launch { runCatching { ensureListLoaded() } }
     }
 
@@ -200,8 +224,13 @@ object AiMusicFilter {
 
         val validIds = items.mapNotNull(videoIdOf).filter(::isLikelyYouTubeVideoId).distinct()
         if (waitMs > 0L) {
-            withTimeoutOrNull(waitMs) {
+            val completed = withTimeoutOrNull(waitMs) {
                 if (validIds.isNotEmpty()) resolveVideoIds(validIds) else ensureListLoaded()
+                true
+            } != null
+            if (!completed && validIds.isNotEmpty()) {
+                val remaining = validIds.filterNot { uploaderCache.containsKey(it) }
+                if (remaining.isNotEmpty()) prefetchBadges(remaining)
             }
         } else {
             if (validIds.isNotEmpty()) prefetchBadges(validIds)
@@ -255,26 +284,39 @@ object AiMusicFilter {
     }
 
     private suspend fun resolveVideoIds(videoIds: Collection<String>) = withContext(Dispatchers.IO) {
+        if (!enabled.value) return@withContext
         ensureListLoaded()
+        if (!enabled.value) return@withContext
         val unknown = videoIds.filter { isLikelyYouTubeVideoId(it) && !uploaderCache.containsKey(it) }.distinct()
         if (unknown.isEmpty()) {
             recomputeFlagged()
             return@withContext
         }
-        val resolved = coroutineScope {
-            unknown.map { id ->
-                async {
-                    oembedPermits.withPermit { fetchUploaderIdentity(id) }?.let { id to it }
-                }
-            }.awaitAll()
-        }.filterNotNull()
-
-        if (resolved.isNotEmpty()) {
-            cacheMutex.withLock {
-                resolved.forEach { (id, identity) -> uploaderCache[id] = identity }
-                persistUploaderEntries(resolved)
+        val resolved = ConcurrentLinkedQueue<Pair<String, UploaderIdentity>>()
+        try {
+            coroutineScope {
+                unknown.map { id ->
+                    async {
+                        if (!enabled.value) return@async
+                        val identity = oembedPermits.withPermit {
+                            if (!enabled.value) null else uploaderFetcher(id)
+                        }
+                        if (identity != null) {
+                            uploaderCache[id] = identity
+                            resolved.add(id to identity)
+                        }
+                    }
+                }.awaitAll()
             }
-            recomputeFlagged()
+        } finally {
+            // Persist any lookups that completed before a filterList timeout cancelled the batch.
+            val batch = resolved.toList()
+            if (batch.isNotEmpty()) {
+                withContext(NonCancellable) {
+                    cacheMutex.withLock { persistUploaderEntries(batch) }
+                    recomputeFlagged()
+                }
+            }
         }
     }
 
@@ -309,7 +351,7 @@ object AiMusicFilter {
 
     internal fun recomputeFlagged() {
         val currentIndex = index
-        if (currentIndex.isEmpty) {
+        if (!enabled.value || currentIndex.isEmpty) {
             _flaggedVideoIds.value = emptySet()
             return
         }
@@ -339,7 +381,12 @@ object AiMusicFilter {
 
     // ── Blocklist & disk cache ───────────────────────────────────────────
 
-    private suspend fun ensureListLoaded() = listMutex.withLock {
+    private suspend fun ensureListLoaded() {
+        listLoaderOverride?.let {
+            it()
+            return
+        }
+        listMutex.withLock {
         val now = System.currentTimeMillis()
         if (!index.isEmpty && lastListCheckMs != 0L && now - lastListCheckMs < LIST_TTL_MS) return@withLock
         if (lastListCheckMs == 0L) loadUploaderCacheFromDisk()
@@ -383,6 +430,7 @@ object AiMusicFilter {
             if (!index.isEmpty) lastListCheckMs = now
         }
         recomputeFlagged()
+        }
     }
 
     private sealed interface FetchResult {
