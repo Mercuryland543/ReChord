@@ -17,8 +17,11 @@ object HomeSections {
     val cards = listOf(CONTINUE, RELEASE, SONG, ARTIST)
     val shelves = listOf(RECENTS, EXPLORE, RADIO, QUICK_PICKS, MOODS, TOP_SONGS, TRENDING)
 
+    /** The app's own additions to YouTube Music's page, which start switched off in favour of that page as served. */
+    val offByDefault = setOf(CAROUSEL, RECENTS, EXPLORE, RADIO, MOODS, TOP_SONGS, TRENDING)
+
     fun visible(key: String, overrides: Map<String, Boolean>): Boolean =
-        overrides[key] ?: (key != TOP_SONGS && key != TRENDING)
+        overrides[key] ?: (key !in offByDefault)
 
     private val editorialOrder = listOf(
         RECENTS, QUICK_PICKS, "feed:mixed for you", "feed:your daily discover",
@@ -73,6 +76,14 @@ object HomeSections {
         feed.filter { isRecurring(it) && visible(key(it), overrides) }.sortedBy {
             editorialOrder.indexOf(key(it)).takeIf { rank -> rank >= 0 } ?: editorialOrder.size
         }
+
+    /**
+     * The feed as YouTube Music sends it: its order, single-artist and one-card shelves included, less
+     * what the listener switched off. The one shelf that isn't YouTube's own, Recents, leads when shown.
+     */
+    fun asServed(feed: List<HomeShelf>, overrides: Map<String, Boolean>): List<HomeShelf> =
+        feed.filter { it.items.isNotEmpty() && visible(key(it), overrides) }
+            .sortedBy { if (key(it) == RECENTS) 0 else 1 }
 
     fun key(shelf: HomeShelf): String {
         val title = shelf.title.trim().lowercase()

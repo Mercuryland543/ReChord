@@ -9,6 +9,7 @@ import com.music.bitchord.data.model.ArtistRef
 import com.music.bitchord.data.model.completeArtistCredits
 import com.music.bitchord.data.model.BrowseItem
 import com.music.bitchord.data.model.BrowseType
+import com.music.bitchord.data.model.HomeFilter
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.LibraryState
 import com.music.bitchord.data.model.LikeStatus
@@ -213,17 +214,30 @@ object InnertubeParser {
         .o("watchNextTabbedResultsRenderer").a("tabs").orEmpty()
         .getOrNull(2).o("tabRenderer").o("endpoint").o("browseEndpoint").s("browseId")
 
-    fun parseHome(response: JsonObject): List<HomeShelf> {
+    /** @param episodes whether shelves of podcast episodes are read too; Explore's are left out. */
+    fun parseHome(response: JsonObject, episodes: Boolean = false): List<HomeShelf> {
         val sections = response.o("contents")
             .o("singleColumnBrowseResultsRenderer").a("tabs")?.firstOrNull()
             .o("tabRenderer").o("content").o("sectionListRenderer").a("contents")
             .orEmpty()
 
         return sections.mapNotNull { section ->
-            section.o("musicCarouselShelfRenderer")?.let(::carouselShelf)
+            (section.o("musicCarouselShelfRenderer") ?: section.o("musicImmersiveCarouselShelfRenderer"))
+                ?.let { carouselShelf(it, episodes) }
                 ?: section.o("musicShelfRenderer")?.let(::plainShelf)
         }
     }
+
+    /** The filters over the Home feed, in YouTube Music's order. */
+    fun parseHomeFilters(response: JsonObject): List<HomeFilter> =
+        collectRenderers(response, "chipCloudChipRenderer").mapNotNull { chip ->
+            val endpoint = chip.o("navigationEndpoint").o("browseEndpoint")
+            if (endpoint.s("browseId") != "FEmusic_home") return@mapNotNull null
+            HomeFilter(
+                title = chip.o("text").runs().takeIf { it.isNotBlank() } ?: return@mapNotNull null,
+                params = endpoint.s("params") ?: return@mapNotNull null,
+            )
+        }.distinctBy { it.title }
 
     /**
      * The Moods & genres browse page is a set of navigation-button grids, not
@@ -283,8 +297,8 @@ object InnertubeParser {
         fun walk(node: JsonElement) {
             when (node) {
                 is JsonObject -> {
-                    (node["musicCarouselShelfRenderer"] as? JsonObject)
-                        ?.let(::carouselShelf)?.let(out::add)
+                    ((node["musicCarouselShelfRenderer"] ?: node["musicImmersiveCarouselShelfRenderer"]) as? JsonObject)
+                        ?.let { carouselShelf(it, episodes = true) }?.let(out::add)
                     (node["musicShelfRenderer"] as? JsonObject)
                         ?.let(::plainShelf)?.let(out::add)
                     node.values.forEach(::walk)
@@ -302,7 +316,7 @@ object InnertubeParser {
             it.o("navigationEndpoint").o("browseEndpoint").s("browseId")
         }
 
-    private fun carouselShelf(carousel: JsonObject): HomeShelf? {
+    private fun carouselShelf(carousel: JsonObject, episodes: Boolean = false): HomeShelf? {
         val header = carousel.o("header").o("musicCarouselShelfBasicHeaderRenderer")
         val title = header.o("title").runs()
         val strapline = header.o("strapline").runs()
@@ -320,6 +334,9 @@ object InnertubeParser {
                 // artist alone, no track — falls through parseResponsiveListItem
                 // (it demands a videoId) and used to drop the whole shelf.
                 ?: parseArtistRow(item.o("musicResponsiveListItemRenderer"))
+                ?: item.o("musicMultiRowListItemRenderer").takeIf { episodes }
+                    ?.let { parseMultiRowListItem(it, show = null) }
+                    ?.let { ShelfItem(it.title, it.artist, it.thumbnailUrl, it.videoId, null) }
         }
         // A shelf billed as videos ("Video charts", "Recommended music videos")
         // keeps the videos it can play and loses the video compilations, which
@@ -327,7 +344,9 @@ object InnertubeParser {
         val items = if (VIDEO_WORD.containsMatchIn(title)) parsed.filter { it.videoId != null } else parsed
         if (items.isEmpty()) return null
         val shelfTitle = title.ifBlank { "For you" }
-        val fromList = contents.firstOrNull().o("musicResponsiveListItemRenderer") != null
+        val first = contents.firstOrNull()
+        val fromList = first.o("musicResponsiveListItemRenderer") != null ||
+            first.o("musicMultiRowListItemRenderer") != null
         return HomeShelf(
             shelfTitle, items, strapline, layout = shelfLayoutFor(shelfTitle, items, fromList),
             subjectBrowseId = shelfSubject(header.o("title")) ?: header.o("moreContentButton")

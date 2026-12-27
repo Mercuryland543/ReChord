@@ -10,6 +10,7 @@ import com.music.bitchord.data.model.normalizedArtistName
 import com.music.bitchord.data.model.ArtistPage
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.HomeFeed
+import com.music.bitchord.data.model.HomeFilter
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.KeyedMix
 import com.music.bitchord.data.model.LibraryPage
@@ -155,7 +156,17 @@ object YtMusicRepository {
      */
     suspend fun home(): Result<HomeFeed> = call("home") {
         val home = Innertube.browse("FEmusic_home")
-        HomeFeed(InnertubeParser.parseHome(home), InnertubeParser.continuationToken(home))
+        HomeFeed(
+            shelves = InnertubeParser.parseHome(home, episodes = true),
+            continuation = InnertubeParser.continuationToken(home),
+            filters = InnertubeParser.parseHomeFilters(home),
+        )
+    }
+
+    /** The Home feed under one of its [HomeFeed.filters]. It pages through [moreHome] like the feed itself. */
+    suspend fun filteredHome(filter: HomeFilter): Result<HomeFeed> = call("home:filter") {
+        val response = Innertube.browse("FEmusic_home", filter.params)
+        HomeFeed(InnertubeParser.parseHome(response, episodes = true), InnertubeParser.continuationToken(response))
     }
 
     /** Recently played is rendered independently, at the top of the Play page. */
@@ -166,6 +177,9 @@ object YtMusicRepository {
         shelvesOf(browseId)
     }
 
+    private const val MAX_SKIPPED_HOME_PAGES = 3
+
+    /** Added to a guest's page only: signed in, Home is the account's own feed and these are the same for everyone. */
     val HOME_SUPPLEMENT_BROWSE_IDS = listOf(
         "FEmusic_explore",
     )
@@ -177,11 +191,17 @@ object YtMusicRepository {
      * FEmusic_new_releases are one-shot and don't participate.
      */
     suspend fun moreHome(token: String): Result<HomeFeed> = call("home:more") {
-        val response = Innertube.browseContinuation(token)
-        HomeFeed(
-            shelves = InnertubeParser.parseHomeContinuation(response),
-            continuation = InnertubeParser.continuationToken(response),
-        )
+        var response = Innertube.browseContinuation(token)
+        var shelves = InnertubeParser.parseHomeContinuation(response)
+        var next = InnertubeParser.continuationToken(response)
+        // A page holding nothing this app can draw is not the end of the feed.
+        var skipped = 0
+        while (shelves.isEmpty() && next != null && skipped++ < MAX_SKIPPED_HOME_PAGES) {
+            response = Innertube.browseContinuation(next)
+            shelves = InnertubeParser.parseHomeContinuation(response)
+            next = InnertubeParser.continuationToken(response)
+        }
+        HomeFeed(shelves, next)
     }
 
     /**

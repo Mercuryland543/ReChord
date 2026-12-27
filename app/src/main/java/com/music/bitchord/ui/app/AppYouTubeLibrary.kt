@@ -1,19 +1,32 @@
 package com.music.bitchord.ui.app
 
 import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
@@ -24,6 +37,7 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.download.SavedCollection
 import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.components.PAGE_GUTTER
+import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.screens.LibraryExtras
 import com.music.bitchord.ui.screens.LibraryHomeSection
@@ -31,6 +45,7 @@ import com.music.bitchord.ui.screens.LibraryLink
 import com.music.bitchord.ui.screens.LibraryLinkCard
 import com.music.bitchord.ui.screens.LibraryScreen
 import com.music.bitchord.ui.screens.YOUTUBE_LIBRARY_BROWSE_ID
+import com.music.bitchord.ui.screens.hubCard
 import com.music.bitchord.ui.screens.libraryDeviceItems
 import com.music.bitchord.ui.screens.libraryFavoriteLocalArtistItems
 import com.music.bitchord.ui.screens.libraryLinks
@@ -63,23 +78,55 @@ internal fun rememberLibraryExtras(
     )
 }
 
-/** The way from Home's YouTube Music page to the account's own collection. */
+/** The ways on from Home's YouTube Music page: to the account's own collection, and to Explore. */
 @Composable
-internal fun YouTubeLibraryLink(onClick: () -> Unit) {
-    LibraryLinkCard(
-        link = LibraryLink(
-            item = ShelfItem(
-                title = stringResource(R.string.youtube_collection),
-                subtitle = "",
-                thumbnailUrl = null,
-                videoId = null,
-                browseId = YOUTUBE_LIBRARY_BROWSE_ID,
+internal fun YouTubeLibraryLink(
+    onClick: () -> Unit,
+    exploreLabel: String,
+    /** Null where Explore has its own row further down the page. */
+    onExplore: (() -> Unit)?,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = PAGE_GUTTER)
+            .padding(top = 6.dp, bottom = 16.dp)
+            .height(IntrinsicSize.Min),
+    ) {
+        LibraryLinkCard(
+            link = LibraryLink(
+                item = ShelfItem(
+                    title = stringResource(R.string.youtube_collection),
+                    subtitle = "",
+                    thumbnailUrl = null,
+                    videoId = null,
+                    browseId = YOUTUBE_LIBRARY_BROWSE_ID,
+                ),
+                icon = Icons.AutoMirrored.Rounded.QueueMusic,
             ),
-            icon = Icons.AutoMirrored.Rounded.QueueMusic,
-        ),
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER).padding(top = 6.dp, bottom = 16.dp),
-    )
+            onClick = onClick,
+            modifier = Modifier.weight(1f),
+            titleMaxLines = 2,
+        )
+        if (onExplore != null) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(56.dp)
+                    .hubCard(MaterialTheme.colorScheme.onBackground)
+                    .clickable(role = Role.Button, onClick = onExplore),
+            ) {
+                Icon(
+                    imageVector = SfIcons.Apps,
+                    contentDescription = exploreLabel,
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+    }
 }
 
 /** The YouTube account's playlists, albums, artists, subscriptions and podcasts, once Library's own page. */

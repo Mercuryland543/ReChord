@@ -289,6 +289,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ---- Delegated public StateFlows ----------------------------------------
 
     val home: StateFlow<UiState<List<HomeShelf>>> = feedDelegate.home
+    val homeFilter get() = feedDelegate.homeFilter
     val homeLoadingMore: StateFlow<Boolean> = feedDelegate.homeLoadingMore
     val homeRecentlyPlayedLoading: StateFlow<Boolean> = feedDelegate.homeRecentlyPlayedLoading
     val topPicks: StateFlow<List<TopPick>?> = feedDelegate.topPicks
