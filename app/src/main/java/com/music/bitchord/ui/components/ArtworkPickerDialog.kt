@@ -152,7 +152,7 @@ internal fun ArtworkPickerDialog(
     var searchJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
 
     val onlinePlaylist = request.onlinePlaylist
-    val hasCustomOverride = remember(request.songs, onlinePlaylist) {
+    val hasCustomOverride = remember(request) {
         onlinePlaylist == null && request.songs.any {
             LocalTagWriter.hasCustomArtworkOverride(it) || (request.spotifyOnly && SongCovers.isChosen(it))
         }
