@@ -365,13 +365,13 @@ internal fun FolderMenuOverlay(
             )
             onDismiss()
         }) else null,
-        onToggleViewType = if (isHub) null else ({
-            val next = if (viewType == LibraryViewType.GRID) LibraryViewType.LIST else LibraryViewType.GRID
+        // Everywhere but the root the bar has a view button of its own.
+        onToggleViewType = if (isHub || !isLocalRoot) null else ({
+            val next = if (viewType == LibraryViewType.LIST) LibraryViewType.GRID else LibraryViewType.LIST
             if (folderState != null) {
                 folderState.viewTypes = folderState.viewTypes + (tab to next)
                 LocalMusicViewPrefs.setTabViewType(context, menuFolder, tab.name, next)
-            } else if (downloadsFolder) AppSettings.setDownloadedMusicViewType(next)
-            else AppSettings.setLocalMusicViewType(next)
+            } else AppSettings.setLocalMusicViewType(next)
             onDismiss()
         }),
         onDismiss = onDismiss,
@@ -401,7 +401,7 @@ private fun FrostedFolderMenu(
     onDismiss: () -> Unit,
 ) {
     FrostedMenuPanel(hazeState = hazeState, onDismiss = onDismiss) {
-        val grid = viewType == LibraryViewType.GRID
+        val grid = viewType != LibraryViewType.LIST
         val hasViewSection = onToggleLocalLayout != null || onToggleViewType != null || onToggleHiResOnly != null
         val hasSortSection = sorts.isNotEmpty()
         val hasActionsSection = onCustomizeCategories != null || onCreatePlaylist != null || onImportPlaylist != null ||
@@ -519,7 +519,7 @@ private fun FrostedFolderMenu(
 /** The scrim and frosted panel both top-bar menus are drawn on. */
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
-private fun FrostedMenuPanel(
+internal fun FrostedMenuPanel(
     hazeState: HazeState,
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
@@ -897,7 +897,7 @@ private fun FrostedSortRow(
 
 /** One option on a frosted menu: its label, and a tick or [icon] at the end. */
 @Composable
-private fun FrostedMenuRow(
+internal fun FrostedMenuRow(
     label: String,
     checked: Boolean,
     onClick: () -> Unit,

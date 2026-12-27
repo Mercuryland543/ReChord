@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.LibraryGridSpec
 import com.music.bitchord.ui.components.uniqueKeys
 
 import com.music.bitchord.ui.components.trackArtSize
@@ -347,7 +348,7 @@ internal fun LazyListScope.detailSongsContent(
     isPlaying: Boolean,
     localSongKeys: List<String>,
     currentQueueRow: (Song) -> Boolean,
-    gridColumns: Int,
+    gridColumns: LibraryGridSpec,
     gutter: Dp,
     safeWidth: Dp,
     isCompactLandscape: Boolean,
@@ -441,7 +442,7 @@ internal fun LazyListScope.detailSongsContent(
                         groups = folderGroups,
                         query = effectiveQuery,
                         searching = searching,
-                        columns = gridColumns,
+                        grid = gridColumns,
                         indexGutter = gutter,
                         scanProgress = scanProgress,
                         palette = palette,
@@ -601,7 +602,38 @@ internal fun LazyListScope.detailSongsContent(
                             add(if (occurrence == 0) base else "$base#$occurrence")
                         }
                     }
-                    itemsIndexed(
+                    val playDisplayed: (Int) -> Unit = { position ->
+                        val song = displayedMatches[position].value
+                        val verifiedIndex = displayedQueue.getOrNull(position)
+                            ?.takeIf { it.videoId == song.videoId && it.setVideoId == song.setVideoId }
+                            ?.let { position }
+                            ?: displayedQueue.indexOfFirst {
+                                it.videoId == song.videoId && it.setVideoId == song.setVideoId
+                            }.takeIf { it >= 0 }
+                            ?: position
+                        playFromLibrary(displayedQueue, verifiedIndex)
+                    }
+                    if (gridColumns.isGrid) {
+                        gridRowsIndexed(displayedMatches.size, gridColumns, gutter, key = { displayedKeys[it] }) { position ->
+                            val song = displayedMatches[position].value
+                            val isCurrent = isCurrentRow(song)
+                            val cardSong = remember(song, page.thumbnailUrl) {
+                                if (song.thumbnailUrl != null || page.thumbnailUrl == null) song
+                                else song.copy(thumbnailUrl = page.thumbnailUrl)
+                            }
+                            SongGridCard(
+                                song = cardSong,
+                                selected = false,
+                                selecting = false,
+                                isCurrent = isCurrent,
+                                isPlaying = isCurrent && isPlaying,
+                                palette = palette,
+                                onClick = { playDisplayed(position) },
+                                onLongPress = { onSongLongPress(song) },
+                                onMore = { onSongLongPress(song) },
+                            )
+                        }
+                    } else itemsIndexed(
                         items = displayedMatches,
                         key = { position, _ -> displayedKeys[position] },
                         contentType = { _, _ -> "track" },
@@ -635,16 +667,7 @@ internal fun LazyListScope.detailSongsContent(
                         SongRow(
                             song = displaySong,
                             modifier = Modifier.padding(end = gutter),
-                            onClick = {
-                                val verifiedIndex = displayedQueue.getOrNull(position)
-                                    ?.takeIf { it.videoId == song.videoId && it.setVideoId == song.setVideoId }
-                                    ?.let { position }
-                                    ?: displayedQueue.indexOfFirst {
-                                        it.videoId == song.videoId && it.setVideoId == song.setVideoId
-                                    }.takeIf { it >= 0 }
-                                    ?: position
-                                playFromLibrary(displayedQueue, verifiedIndex)
-                            },
+                            onClick = { playDisplayed(position) },
                             onLongPress = { onSongLongPress(song) },
                             onSwipeToQueue = { onSongSwipe(song) },
                             rowBackground = Color.Transparent,
@@ -794,7 +817,7 @@ internal fun BoxScope.DetailFastScrollAndPinnedOverlays(
     grouped: Boolean,
     totalScrollItems: Int,
     totalLazyItems: Int,
-    gridColumns: Int,
+    gridColumns: LibraryGridSpec,
     gutter: Dp,
     baseLetterOffsets: Map<String, Int>,
     indexAlphabet: LocalAlphabet,
@@ -830,8 +853,7 @@ internal fun BoxScope.DetailFastScrollAndPinnedOverlays(
     val reorder: Any? = if (reorderActive) Unit else null
                 if (hasFastScroll && reorder == null) {
                     val start = listLayoutSpec.contentStartIndex
-                    val activeViewType = folderState?.let { it.viewTypes[it.tab] } ?: folder?.viewType
-                    val columns = (if (activeViewType == com.music.bitchord.data.settings.LibraryViewType.GRID) gridColumns else 1).coerceAtLeast(1)
+                    val columns = gridColumns.columns
                     val positions = remember(baseLetterOffsets, start, columns) {
                         baseLetterOffsets.mapValues { (_, rawIdx) -> start + rawIdx / columns }
                     }

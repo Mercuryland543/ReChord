@@ -393,6 +393,7 @@ private fun AppRoutePage(
                 }
             }
             val libraryShelfSorts by AppSettings.libraryShelfSorts.collectAsStateWithLifecycle()
+            val pageViewTypes by AppSettings.pageViewTypes.collectAsStateWithLifecycle()
             val shelfQuery = androidx.compose.runtime.saveable.rememberSaveable(shelf.title) {
                 androidx.compose.runtime.mutableStateOf("")
             }
@@ -422,6 +423,7 @@ private fun AppRoutePage(
                     null
                 },
                 sortOverride = libraryShelfSorts[shelf.title.trim()],
+                viewType = pageViewTypes[libraryShelfViewKey(shelf.title)] ?: LibraryViewType.GRID,
                 searching = shell.detailSearching,
                 query = shelfQuery.value,
                 onQueryChange = { shelfQuery.value = it },
