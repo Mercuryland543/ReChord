@@ -313,5 +313,4 @@
     <string name="queue_clean_all">Semua</string>
     <string name="queue_add_tracks">Tambah lagu</string>
     <string name="queue_go_to_current">Buka lagu yang sedang diputar</string>
-    <string name="queue_shuffle">Acak</string>
 </resources>

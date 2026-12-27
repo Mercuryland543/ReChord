@@ -393,5 +393,4 @@
     <string name="queue_clean_all">전체</string>
     <string name="queue_add_tracks">곡 추가</string>
     <string name="queue_go_to_current">현재 곡으로 이동</string>
-    <string name="queue_shuffle">셔플</string>
 </resources>

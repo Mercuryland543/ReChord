@@ -63,8 +63,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeDown
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CastConnected
+import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Tv
@@ -787,26 +789,38 @@ internal fun PlayerActionRow(
     onCycleRepeat: () -> Unit,
     onToggleAutoplay: () -> Unit,
     onOpenOutput: () -> Unit,
+    queue: List<Song>,
+    queueIndex: Int,
     showModesInActionRow: Boolean = true,
     compactToFit: Boolean = false,
 ) {
+    // The queue's own actions share this row while it is up: adding tracks takes
+    // the lyrics glyph's place, and the broom joins the capsule.
+    val tools = PlayerPlatform.host.queueTools
     // Just the output glyph in the middle.
     val showModes = queueOpen && showModesInActionRow
     val compact = !showModes
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val segmentWidth = if (compactToFit) {
+        val segments = if (tools != null) 4 else 3
+        val roomySegment = if (compactToFit) {
             ((maxWidth - BOTTOM_ACTION_SIZE * 2 - 2.dp) / 3)
                 .coerceIn(BOTTOM_ACTION_SIZE, PILL_SEGMENT_WIDTH)
         } else {
             PILL_SEGMENT_WIDTH
         }
-        // Sized for the wider of the two capsules — the three-up one — whether
+        val segmentWidth = if (tools != null) {
+            ((maxWidth - BOTTOM_ACTION_SIZE * 2 - 3.dp - QUEUE_CAPSULE_GAP * 4) / 4)
+                .coerceIn(QUEUE_SEGMENT_MIN_WIDTH, PILL_SEGMENT_WIDTH)
+        } else {
+            roomySegment
+        }
+        // Sized for the wider of the two capsules — the queue's — whether
         // that or the output one is up, so the lyrics and queue glyphs
         // hold still as they swap. A lone output glyph is spaced as though the
         // two-up capsule held it — closer in, without crowding — and they part
         // again as the queue opens to make room.
-        val edgeInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(3, segmentWidth)) / 4).coerceAtLeast(0.dp)
-        val compactInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(2, segmentWidth)) / 4).coerceAtLeast(0.dp)
+        val edgeInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(segments, segmentWidth)) / 4).coerceAtLeast(0.dp)
+        val compactInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(2, roomySegment)) / 4).coerceAtLeast(0.dp)
         val closeIn = compactInset - edgeInset
         // Held as State and read only in the glyphs' placement, so the slide
         // re-places two glyphs a frame rather than recomposing and remeasuring
@@ -826,14 +840,28 @@ internal fun PlayerActionRow(
                     .align(Alignment.CenterStart)
                     .offset { IntOffset((closeIn.toPx() * compactness.value).roundToInt(), 0) },
             ) {
-                BottomGlyph(
-                    icon = BitChordIcons.LyricsQuote,
-                    contentDescription = stringResource(if (lyricsOpen) Res.string.close_lyrics else Res.string.open_lyrics),
-                    // Lyrics and the queue are two things to show in one place, so
-                    // opening either closes the other; lit to say which is up.
-                    onClick = onToggleLyrics,
-                    highlighted = lyricsOpen,
-                )
+                Crossfade(
+                    targetState = if (showModes) tools else null,
+                    animationSpec = tween(220),
+                    label = "playerBottomStart",
+                ) { adding ->
+                    if (adding != null) {
+                        BottomGlyph(
+                            icon = Icons.Rounded.Add,
+                            contentDescription = stringResource(Res.string.queue_add_tracks),
+                            onClick = adding::openAddTracks,
+                        )
+                    } else {
+                        BottomGlyph(
+                            icon = BitChordIcons.LyricsQuote,
+                            contentDescription = stringResource(if (lyricsOpen) Res.string.close_lyrics else Res.string.open_lyrics),
+                            // Lyrics and the queue are two things to show in one place, so
+                            // opening either closes the other; lit to say which is up.
+                            onClick = onToggleLyrics,
+                            highlighted = lyricsOpen,
+                        )
+                    }
+                }
             }
             AnimatedContent(
                 targetState = showModes,
@@ -853,6 +881,9 @@ internal fun PlayerActionRow(
                         shuffleEnabled, repeatMode, autoplayEnabled,
                         onToggleShuffle, onCycleRepeat, onToggleAutoplay,
                         segmentWidth = segmentWidth,
+                        trailing = {
+                            if (tools != null) QueueCleanupSegment(tools, queue, queueIndex, segmentWidth)
+                        },
                     )
                 } else {
                     val output = rememberOutputGlyph()
@@ -890,6 +921,7 @@ internal fun PlayerQueueModes(
     onCycleRepeat: () -> Unit,
     onToggleAutoplay: () -> Unit,
     segmentWidth: Dp = PILL_SEGMENT_WIDTH,
+    trailing: @Composable () -> Unit = {},
 ) {
     Pill {
         PillSegment(
@@ -937,6 +969,26 @@ internal fun PlayerQueueModes(
             haptic = if (autoplayEnabled) Haptic.ToggleOff else Haptic.ToggleOn,
             tapWindowMs = AUTOPLAY_TAP_WINDOW_MS,
         )
+        trailing()
+    }
+}
+
+/** The broom at the end of the queue's capsule, and the menu it opens. */
+@Composable
+private fun QueueCleanupSegment(tools: QueueToolsHost, queue: List<Song>, queueIndex: Int, width: Dp) {
+    var open by remember { mutableStateOf(false) }
+    Row {
+        PillDivider()
+        Box {
+            PillSegment(
+                width = width,
+                icon = Icons.Rounded.CleaningServices,
+                iconSize = 22.dp,
+                contentDescription = stringResource(Res.string.queue_clean_up),
+                onClick = { open = true },
+            )
+            QueueCleanupMenu(tools, queue, queueIndex, expanded = open, onDismiss = { open = false })
+        }
     }
 }
 
@@ -1184,6 +1236,12 @@ private const val BOTTOM_ACTIVE_TILE_ALPHA = 0.62f
 
 /** Width of each playback-mode segment in the queue capsule. */
 private val PILL_SEGMENT_WIDTH = 64.dp
+
+/** Air kept either side of the queue's four-up capsule before its segments stop growing. */
+private val QUEUE_CAPSULE_GAP = 6.dp
+
+/** As narrow as the queue's segments go, in a landscape phone's half-width column. */
+private val QUEUE_SEGMENT_MIN_WIDTH = 32.dp
 
 /**
  * Optical sizes, not equal ones.

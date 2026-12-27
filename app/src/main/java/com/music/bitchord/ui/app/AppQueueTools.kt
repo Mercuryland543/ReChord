@@ -18,7 +18,6 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.stats.ListeningStats
 import com.music.bitchord.playback.loadAutoplayTracks
 import com.music.bitchord.playback.removeQueueEntriesWithUndo
-import com.music.bitchord.playback.toggleShuffle
 import com.music.bitchord.ui.components.AddTracksDialog
 import com.music.bitchord.ui.components.AddTracksRequest
 import com.music.bitchord.ui.components.BrowseTarget
@@ -40,7 +39,6 @@ internal fun AppQueueToolsHost(shell: AppShellState, actions: AppPlaybackActions
             if (actions.refusedByHost()) return@collect
             when (command) {
                 QueueToolCommand.AddTracks -> modals.showAddTracks = true
-                QueueToolCommand.ToggleShuffle -> actions.controller?.toggleShuffle()
                 is QueueToolCommand.CleanUp -> if (command.entries.isEmpty()) {
                     shell.showQueueNotice(context.getString(R.string.queue_nothing_to_clean))
                 } else {

@@ -590,6 +590,22 @@ internal fun InlineQueue(
         }
     }
 
+    // On the heading rather than in the deck, which steps aside as the list
+    // scrolls: that is exactly when the way back is wanted. The title and the
+    // totals under it take the same tap, so together they make a full-size target.
+    val goToCurrentTap = Modifier.clickable(
+        interactionSource = null,
+        indication = null,
+        enabled = !selectionState.active && nowPlaying != null,
+        onClickLabel = stringResource(Res.string.queue_go_to_current),
+    ) {
+        barScope.launch {
+            val target = nowPlayingRowIndex(latestTracks)
+            if (reduceAnimation) listState.scrollToItem(target, playingRowOffset)
+            else listState.animateScrollToItem(target, playingRowOffset)
+        }
+    }
+
     Column(modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -603,6 +619,7 @@ internal fun InlineQueue(
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = goToCurrentTap,
             )
             if (!selectionState.active && autoplayEnabled && onAutoplayModeChange != null && !controlsLocked) {
                 BoxWithConstraints(
@@ -645,7 +662,7 @@ internal fun InlineQueue(
                 )
             }
         }
-        if (!selectionState.active) QueueTotals(queue, currentIndex)
+        if (!selectionState.active) QueueTotals(queue, currentIndex, goToCurrentTap)
         Spacer(Modifier.height(4.dp))
         val stopAfterBannerLabel = when {
             stopAfterTrack != null -> stringResource(Res.string.stopping_after_track, stopAfterTrack!!.title)
@@ -731,7 +748,7 @@ internal fun InlineQueue(
                 ) {
                     QueueHeading(
                         title = stringResource(Res.string.next_in_queue),
-                        modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
+                        modifier = Modifier.padding(top = 8.dp),
                         hasClearAction = true,
                     ) {
                         if (!selectionState.active) {
@@ -759,7 +776,7 @@ internal fun InlineQueue(
                         } else {
                             stringResource(Res.string.queue)
                         },
-                        modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
+                        modifier = Modifier.padding(top = 8.dp),
                     ) {
                         if (!selectionState.active) if (canAddAll) QueueAddAllButton(controlsLocked) { addAll(tracks.context) }
                     }
@@ -774,7 +791,7 @@ internal fun InlineQueue(
                 ) {
                     QueueHeading(
                         title = stringResource(Res.string.added_to_queue),
-                        modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
+                        modifier = Modifier.padding(top = 8.dp),
                         hasClearAction = onClearAppend != null,
                     ) {
                         if (!selectionState.active) {
@@ -835,15 +852,6 @@ internal fun InlineQueue(
                     .onSizeChanged { footerHeight = with(density) { it.height.toDp() } },
             ) {
                 undoNotice(hazeState)
-                if (!selectionState.active) {
-                    QueueToolsBar(queue, currentIndex, controlsLocked, hazeState, onGoToCurrent = {
-                        barScope.launch {
-                            val target = nowPlayingRowIndex(latestTracks)
-                            if (reduceAnimation) listState.scrollToItem(target, playingRowOffset)
-                            else listState.animateScrollToItem(target, playingRowOffset)
-                        }
-                    })
-                }
                 QueueSelectionBar(
                     selectionState,
                     allTracks,

@@ -313,5 +313,4 @@
     <string name="queue_clean_all">全部</string>
     <string name="queue_add_tracks">添加歌曲</string>
     <string name="queue_go_to_current">跳到当前歌曲</string>
-    <string name="queue_shuffle">随机播放</string>
 </resources>

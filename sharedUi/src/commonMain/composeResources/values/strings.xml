@@ -402,5 +402,4 @@
     <string name="queue_clean_all">All</string>
     <string name="queue_add_tracks">Add tracks</string>
     <string name="queue_go_to_current">Go to the current song</string>
-    <string name="queue_shuffle">Shuffle</string>
 </resources>
