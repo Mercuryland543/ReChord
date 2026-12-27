@@ -1181,7 +1181,7 @@ private fun phraseSwitch(
         nextDuration = nextLength,
         advanced = advanced,
     ) as? WsolaPlanResult.Planned ?: return null
-    // The incoming song is slowed by at most 10% and sped up by at most 25%;
+    // The incoming song is slowed by at most 10% and sped up by at most 12%;
     // the audible outgoing song is never retimed. A phrase switch that needs
     // more degrades to the vocal-aware filter planner below.
     if (planned.stretchRatio !in MIN_INCOMING_RATE..MAX_INCOMING_RATE) return null

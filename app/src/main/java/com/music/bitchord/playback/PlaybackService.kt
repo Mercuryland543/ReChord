@@ -1789,6 +1789,8 @@ class PlaybackService : MediaLibraryService() {
             standby = { requireNotNull(spare) },
             onHandoff = ::adoptPlayer,
             mayMoveFocus = { BackgroundFocusGate.mayMoveFocus(this) },
+            mayMoveFocusFresh = { BackgroundFocusGate.mayMoveFocus(this, fresh = true) },
+            usesSonicSpeed = { !configuredFloatOutput },
             analysisFor = { item -> trackAnalyzer.analysisFor(item.mediaId) },
             requestAnalysis = { item, durationMs ->
                 item.localConfiguration?.uri?.takeUnless { memoryUnderPressure() }?.let { uri ->

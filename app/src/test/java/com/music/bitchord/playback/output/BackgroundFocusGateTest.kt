@@ -2,6 +2,8 @@ package com.music.bitchord.playback.output
 
 import android.app.ActivityManager.RunningAppProcessInfo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackgroundFocusGateTest {
@@ -32,4 +34,13 @@ class BackgroundFocusGateTest {
 
     @Test
     fun olderAndroidDoesNotRefuse() = check(true, 34, RunningAppProcessInfo.IMPORTANCE_CACHED, restricted = true)
+
+    @Test
+    fun freshCheckBypassesTheShortCacheWindow() {
+        assertFalse(BackgroundFocusGate.shouldRefresh(readAtMs = 1_000L, nowMs = 1_100L, fresh = false))
+        assertTrue(BackgroundFocusGate.shouldRefresh(readAtMs = 1_000L, nowMs = 1_100L, fresh = true))
+        assertTrue(BackgroundFocusGate.shouldRefresh(readAtMs = 1_000L, nowMs = 1_250L, fresh = false))
+        assertTrue(BackgroundFocusGate.shouldRefresh(readAtMs = Long.MIN_VALUE, nowMs = 0L, fresh = false))
+        assertTrue(BackgroundFocusGate.shouldRefresh(readAtMs = 1_000L, nowMs = 900L, fresh = false))
+    }
 }

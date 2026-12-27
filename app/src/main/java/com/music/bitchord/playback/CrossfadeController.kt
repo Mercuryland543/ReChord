@@ -246,6 +246,10 @@ class CrossfadeController(
     private val onMixPositionJump: (wrapped: Boolean) -> Unit = {},
     /** Whether Android would give the audio to a second player now; see [BackgroundFocusGate]. */
     private val mayMoveFocus: () -> Boolean = { true },
+    /** Live uncached check right before committing an audio-focus handover. */
+    private val mayMoveFocusFresh: () -> Boolean = mayMoveFocus,
+    /** Whether speed changes run through Media3's SonicAudioProcessor (non-float PCM16 route). */
+    private val usesSonicSpeed: () -> Boolean = { false },
 ) {
 
     private enum class Phase {
@@ -701,6 +705,10 @@ class CrossfadeController(
     /** Applies the listener's speed without exposing AudioTrack's parameter-change click. */
     fun applyPlaybackSpeed(speed: Float) {
         if (isTransitioning()) return
+        val hadActiveRamp = softSpeedJob?.isActive == true
+        softSpeedJob?.cancel()
+        softSpeedJob = null
+        if (hadActiveRamp) active().volume = 1f
         // User-controlled speed must track the slider immediately. A previous
         // gain-notch wrapper restarted for every slider emission and sounded
         // like repeated stalls while dragging.
@@ -848,7 +856,7 @@ class CrossfadeController(
             val held = heldAtEnd ?: return
             if (held !== listeningTo) return
             val into = incoming
-            if (phase == Phase.FADING && !handedOff && into != null && mayMoveFocus()) {
+            if (phase == Phase.FADING && !handedOff && into != null && mayMoveFocusFresh()) {
                 // The blend is running and the incoming track is already
                 // playing under it: this is just the handoff, a little late.
                 handOff(held, into)
@@ -880,7 +888,7 @@ class CrossfadeController(
             Phase.ARMING, Phase.LOOP_ARMING, Phase.LOOP_RUNNING -> bail()
             Phase.FADING -> {
                 // Already on the next track with the focus it had: only the second copy has to go.
-                if (!mayMoveFocus()) return bail("audio focus could not move")
+                if (!mayMoveFocusFresh()) return bail("audio focus could not move")
                 val out = outgoing ?: return bail()
                 val into = incoming ?: return bail()
                 Log.d(TAG, "outgoing ran on into the next track before the handoff")
@@ -2273,6 +2281,7 @@ class CrossfadeController(
         val visualEnd = wallSpan / 1000.0
         val visualTime = progress * wallSpan / 1000.0
         if (!handedOff && (progress >= render.handoffAt || (outRemaining != null && outRemaining <= HANDOFF_GUARD_MS))) {
+            if (!mayMoveFocusFresh()) return bail("audio focus could not move")
             handOff(out, player, visualTime, visualEnd)
         }
         AutoMixVisualFeed.advance(visualGeneration, visualTime, visualEnd)
@@ -2320,6 +2329,7 @@ class CrossfadeController(
         val tailDone = !render.echo || elapsed / wallSpan >= render.echoAt + render.echoTailMs / wallSpan
         val done = (progress >= 1f && tailDone) || settingSwitchedOff
         if (done) {
+            if (!handedOff && !mayMoveFocusFresh()) return bail("audio focus could not move")
             // A blend cut short before its midpoint still ends on the incoming
             // track — it is the one playing on, and what [finish] keeps.
             handOff(out, player)
@@ -3165,6 +3175,7 @@ class CrossfadeController(
             )
         }
         if (!handedOff && m >= session.clock.handoffAt) {
+            if (!mayMoveFocusFresh()) return loopBail("audio focus could not move")
             handOff(out, into, m, visualEnd)
         }
         if (m >= 0.0) {
@@ -4197,9 +4208,20 @@ class CrossfadeController(
      * its gain notch on every beat was the audible part, heard as a pump.
      */
     private fun beginEase(player: ExoPlayer, rate: Double, analysis: TrackAnalysis) {
+        val targetSpeed = AppSettings.playbackSpeed.value
         val stretch = rate - 1.0
         if (abs(stretch) < EASE_DONE) {
-            player.setPlaybackSpeed(AppSettings.playbackSpeed.value)
+            if (abs(player.playbackParameters.speed - targetSpeed) >= SPEED_CHANGE_EPSILON) {
+                player.setPlaybackSpeed(targetSpeed)
+            }
+            return
+        }
+        if (shouldUseSingleClicklessEase(stretch, usesSonicSpeed())) {
+            // On PCM16 routes Media3 uses SonicAudioProcessor, where each live
+            // setPlaybackSpeed() drains Sonic to EOS with zero-padding and
+            // cold-recreates it. One short clickless settle replaces dozens of
+            // mid-phrase Sonic crackles.
+            setPlaybackSpeedClickless(player, targetSpeed)
             return
         }
         val beat = when {
@@ -4215,7 +4237,10 @@ class CrossfadeController(
         easeNextAtMs = player.currentPosition + easeStepMs
         easing = player
         // Drops any phase-lock nudge still in flight back onto the plain stretch.
-        player.setPlaybackSpeed((AppSettings.playbackSpeed.value * rate).toFloat())
+        val stretchedSpeed = (targetSpeed * rate).toFloat()
+        if (abs(player.playbackParameters.speed - stretchedSpeed) >= SPEED_CHANGE_EPSILON) {
+            player.setPlaybackSpeed(stretchedSpeed)
+        }
     }
 
     /**
@@ -4270,8 +4295,24 @@ class CrossfadeController(
 
     /** Puts the easing player on the listener's own speed and forgets it. Idempotent. */
     private fun endEase(clickless: Boolean = true) {
-        val player = easing ?: return
+        val player = easing
         easing = null
+        if (player == null) {
+            if (!clickless) {
+                val hadActiveRamp = softSpeedJob?.isActive == true
+                softSpeedJob?.cancel()
+                softSpeedJob = null
+                if (hadActiveRamp) {
+                    val current = active()
+                    current.volume = 1f
+                    current.playbackParameters = androidx.media3.common.PlaybackParameters(
+                        AppSettings.playbackSpeed.value,
+                        AppSettings.effectivePlaybackPitch(),
+                    )
+                }
+            }
+            return
+        }
         if (clickless) {
             setPlaybackSpeedClickless(player, AppSettings.playbackSpeed.value)
         } else {
@@ -4565,9 +4606,6 @@ class CrossfadeController(
         /** The ceiling on a phase-lock nudge stacked on a speed-up. */
         const val MAX_TOTAL_SPEED_UP = 1.12
 
-        /** Close enough to the listener's own speed to call the ease done. */
-        const val EASE_DONE = 1e-4
-
         /** A step every this long when the track has no beat to step on. */
         const val EASE_FALLBACK_STEP_MS = 500L
 
@@ -4813,6 +4851,17 @@ class CrossfadeController(
         const val LOOP_RENDERER_CLOSE_DELAY_MS = 1_500L
     }
 }
+
+/** Close enough to the listener's own speed to call the ease done. */
+internal const val EASE_DONE = 1e-4
+
+/**
+ * On PCM16 routes Media3 routes speed through `SonicAudioProcessor`, where every
+ * live `setPlaybackSpeed()` drains Sonic and cold-recreates it; settle once with
+ * a short clickless notch instead of stepping beat-by-beat.
+ */
+internal fun shouldUseSingleClicklessEase(stretch: Double, usesSonicSpeed: Boolean): Boolean =
+    usesSonicSpeed && abs(stretch) >= EASE_DONE
 
 /**
  * Shared trim for two tracks overlapping.

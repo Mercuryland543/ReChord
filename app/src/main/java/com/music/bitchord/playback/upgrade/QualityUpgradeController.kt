@@ -609,6 +609,9 @@ internal class QualityUpgradeController(host: QualityUpgradeControllerHost) : Qu
             // Keep a quiet copy of the outgoing audio underneath the focus
             // transition. If Android suspends the incoming AudioTrack for a
             // fraction of a second, this is preferable to digital silence.
+            if (!BackgroundFocusGate.mayMoveFocus(context, fresh = true)) {
+                return fail("background_focus")
+            }
             active.volume = 0.20f
             setSessionOwner(active, owns = false)
             setSessionOwner(standby, owns = true)

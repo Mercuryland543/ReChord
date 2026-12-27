@@ -25,6 +25,7 @@ class CrossfadeBackgroundFocusTest {
         val listeners = mutableListOf<Player.Listener>()
         val calls = mutableListOf<String>()
         var held = false
+        var volume = 1f
         val player = Proxy.newProxyInstance(
             ExoPlayer::class.java.classLoader, arrayOf(ExoPlayer::class.java),
         ) { proxy, method, args ->
@@ -48,7 +49,8 @@ class CrossfadeBackgroundFocusTest {
                 "hasNextMediaItem" -> true
                 "getPlaybackParameters" -> PlaybackParameters.DEFAULT
                 "getCurrentTimeline" -> Timeline.EMPTY
-                "getVolume" -> 1f
+                "setVolume" -> { volume = args[0] as Float; null }
+                "getVolume" -> volume
                 "equals" -> proxy === args[0]
                 "hashCode" -> System.identityHashCode(proxy)
                 "toString" -> "FakePlayer"
@@ -68,6 +70,7 @@ class CrossfadeBackgroundFocusTest {
     private val standby = FakePlayer(queue, 0L, wanted = false)
     private val scope = TestScope(StandardTestDispatcher())
     private var allowed = true
+    private var allowedFresh = true
     private var handoffs = 0
     private val controller = CrossfadeController(
         scope = scope,
@@ -75,6 +78,7 @@ class CrossfadeBackgroundFocusTest {
         standby = { standby.player },
         onHandoff = { _, _ -> handoffs++ },
         mayMoveFocus = { allowed },
+        mayMoveFocusFresh = { allowedFresh },
     )
     private val secondsBefore = AppSettings.crossfadeSeconds.value
     private val smartBefore = AppSettings.smartFadeEnabled.value
@@ -110,6 +114,7 @@ class CrossfadeBackgroundFocusTest {
     @Test
     fun withoutFocusForASecondPlayerTheQueuePlaysOnOnTheFirst() {
         allowed = false
+        allowedFresh = false
         playTo(left = 14_000)
         assertFalse("the track may run on into the next", playing.held)
         playTo(left = 5_000)
@@ -124,6 +129,7 @@ class CrossfadeBackgroundFocusTest {
         playTo(left = 7_000)
         assertTrue("prepare" in standby.calls)
         allowed = false
+        allowedFresh = false
         run(600)
         assertFalse(playing.held)
         assertFalse(controller.isTransitioning())
@@ -135,9 +141,27 @@ class CrossfadeBackgroundFocusTest {
     fun aTrackThatEndsMidBlendWithoutFocusGoesOnByItself() {
         blend()
         allowed = false
+        allowedFresh = false
         trackEnds()
         assertTrue("the queue moves on", playing.wanted)
         assertFalse(playing.held)
+        assertEquals(0, handoffs)
+    }
+
+    @Test
+    fun staleCachedFocusCannotCommitAHandoffWhenLiveCheckRefuses() {
+        blend()
+        allowed = true
+        allowedFresh = false
+        // Advance incoming past midpoint so driveFade tries to commit handOff.
+        standby.position = 4_000L
+        run(600)
+        assertEquals("live fresh check must block handoff even if 250ms cache was still true", 0, handoffs)
+        assertEquals("bail restores outgoing volume immediately", 1f, playing.volume, 0.001f)
+        // Even while bail's short ramp is running, track end releases the hold and keeps playing.
+        trackEnds()
+        assertFalse("hold released so outgoing track runs on", playing.held)
+        assertTrue("outgoing track keeps playing", playing.wanted)
         assertEquals(0, handoffs)
     }
 

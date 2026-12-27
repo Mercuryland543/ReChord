@@ -404,6 +404,10 @@ internal class VersionSwapController(host: VersionSwapControllerHost) : VersionS
                     delay(16)
                 }
 
+                if (!BackgroundFocusGate.mayMoveFocus(context, fresh = true)) {
+                    applyDirectly("would lose the audio in the background")
+                    return@launch
+                }
                 // Adopt incoming player cleanly
                 adoptPlayerForVersionSwap(outgoing = activePlayer, incoming = standbyPlayer)
                 onSwapCommitted?.invoke()

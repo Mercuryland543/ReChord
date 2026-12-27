@@ -26,11 +26,14 @@ internal object BackgroundFocusGate {
             importance <= RunningAppProcessInfo.IMPORTANCE_FOREGROUND ||
             (importance <= RunningAppProcessInfo.IMPORTANCE_FOREGROUND_SERVICE && !backgroundRestricted)
 
-    /** A blend asks on every step, so an answer is kept for a moment. */
-    fun mayMoveFocus(context: Context): Boolean {
+    internal fun shouldRefresh(readAtMs: Long, nowMs: Long, fresh: Boolean): Boolean =
+        fresh || readAtMs == Long.MIN_VALUE || nowMs < readAtMs || nowMs - readAtMs >= FRESH_MS
+
+    /** A blend asks on every step, so an answer is kept for a moment unless [fresh] is set for a handover commit. */
+    fun mayMoveFocus(context: Context, fresh: Boolean = false): Boolean {
         if (Build.VERSION.SDK_INT < FIRST_SDK) return true
         val now = SystemClock.elapsedRealtime()
-        if (readAtMs == Long.MIN_VALUE || now - readAtMs >= FRESH_MS) {
+        if (shouldRefresh(readAtMs, now, fresh)) {
             // Without an answer, blends stay as they are.
             last = runCatching {
                 val process = RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)
