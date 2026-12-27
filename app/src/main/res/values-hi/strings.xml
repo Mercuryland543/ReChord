@@ -2381,4 +2381,32 @@
         <item quantity="other">%1$s दिन संगीत के साथ</item>
     </plurals>
     <string name="find_on_youtube_music">YouTube Music पर खोजें</string>
+    <string name="sound_effects">साउंड इफ़ेक्ट</string>
+    <string name="sound_effects_footer">इफ़ेक्ट चालू करने के लिए टैप करें और तीव्रता के लिए बगल में खींचें। 8D ऑडियो के लिए हेडफ़ोन चाहिए। इंस्ट्रुमेंटल बीच में मिक्स की गई आवाज़ हटाता है, इसलिए गायन का कुछ हिस्सा रह सकता है।</string>
+    <string name="sound_effects_reset">सभी इफ़ेक्ट बंद करें</string>
+    <string name="sound_effect_bass">बेस बूस्टर</string>
+    <string name="sound_effect_reverb">रिवर्ब</string>
+    <string name="sound_effect_surround">सराउंड साउंड</string>
+    <string name="sound_effect_orbit">8D ऑडियो</string>
+    <string name="sound_effect_instrumental">इंस्ट्रुमेंटल</string>
+    <string name="sound_effect_compressor">कंप्रेसर</string>
+    <string name="sound_effect_crossfeed">क्रॉसफ़ीड</string>
+    <string name="sound_effect_echo">इको</string>
+    <string name="sound_effect_tube">ट्यूब वॉर्म्थ</string>
+    <string name="sound_effect_chorus">कोरस</string>
+    <string name="sound_effect_orbit_speed">%1$d से. प्रति चक्कर</string>
+    <string name="sound_mono">मोनो ऑडियो</string>
+    <string name="sound_mono_subtitle">दोनों कान एक जैसा सुनते हैं</string>
+    <string name="sound_scope_all">सभी गाने</string>
+    <string name="sound_scope_song">यह गाना</string>
+    <string name="sound_scope_song_unset">कुछ बदलने तक सामान्य सेटिंग का उपयोग करता है</string>
+    <string name="sound_scope_song_set">इसकी अपनी सेटिंग है</string>
+    <string name="sound_scope_song_clear">इस गाने की सेटिंग हटाएँ</string>
+    <string name="sound_scope_all_note">इस गाने की अपनी सेटिंग है, इसलिए यहाँ किए बदलाव इसमें सुनाई नहीं देंगे।</string>
+    <string name="sound_bit_perfect">Bit-Perfect आउटपुट चालू है और इक्वलाइज़र व इफ़ेक्ट को छोड़ देता है</string>
+    <string name="equalizer_export">इक्वलाइज़र निर्यात करें</string>
+    <string name="equalizer_export_footer">Equalizer APO फ़ॉर्मैट में .txt फ़ाइल सहेजता है, जिसे ReChord, अन्य इक्वलाइज़र और कई DAC ऐप आयात कर सकते हैं।</string>
+    <string name="equalizer_exported">इक्वलाइज़र निर्यात हुआ</string>
+    <string name="equalizer_export_failed">फ़ाइल सहेजी नहीं जा सकी</string>
+    <string name="equalizer_export_flat">इक्वलाइज़र सपाट है, निर्यात करने को कुछ नहीं है</string>
 </resources>

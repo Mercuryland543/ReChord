@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
+import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.EqualizerMode
 import com.music.bitchord.playback.AudioOutputStatus
@@ -90,6 +91,10 @@ import com.music.bitchord.playback.ParametricBand
 import com.music.bitchord.playback.PeqParseResult
 import com.music.bitchord.playback.PeqProfile
 import com.music.bitchord.playback.PeqProfileParser
+import com.music.bitchord.playback.SoundProfile
+import com.music.bitchord.playback.SoundProfiles
+import com.music.bitchord.playback.audio.bitperfect.BitPerfectOutput
+import com.music.bitchord.playback.toEqualizerApoText
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import java.util.Locale
@@ -114,37 +119,39 @@ import kotlin.math.roundToInt
  * Both drive the same filters — see [EqLayout] — so the tab is a way of
  * describing a curve rather than a different piece of audio machinery, and
  * switching between them glides rather than clicks.
+ *
+ * Everything here is set either for every song or for the one playing — see [SoundScopeSection].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EqualizerScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    /** The song playing, which can be given a sound of its own. */
+    song: Song? = null,
     /** Opens the list of preset curves as a page — see [EqualizerPresetPage]. */
     onOpenPresets: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val sessionId by AppSettings.audioSessionId.collectAsStateWithLifecycle()
-    val enabled by AppSettings.equalizerEnabled.collectAsStateWithLifecycle()
-    val mode by AppSettings.equalizerMode.collectAsStateWithLifecycle()
-    val toneX by AppSettings.equalizerToneX.collectAsStateWithLifecycle()
-    val toneY by AppSettings.equalizerToneY.collectAsStateWithLifecycle()
-    val focused by AppSettings.equalizerFocused.collectAsStateWithLifecycle()
-    val balance by AppSettings.equalizerBalance.collectAsStateWithLifecycle()
-    val bands by AppSettings.equalizerBands.collectAsStateWithLifecycle()
-    val preampDb by AppSettings.equalizerPreampDb.collectAsStateWithLifecycle()
-    val autoPreamp by AppSettings.equalizerAutoPreamp.collectAsStateWithLifecycle()
-    val limiterEnabled by AppSettings.equalizerLimiter.collectAsStateWithLifecycle()
+    val sounds by AppSettings.songSounds.collectAsStateWithLifecycle()
+    val songId = song?.videoId?.takeIf { it.isNotBlank() }
+    val editing = rememberEditedSong(songId)
+    val sound = rememberSoundProfile(editing)
+    fun edit(change: (SoundProfile) -> SoundProfile) = SoundProfiles.edit(editing, change)
+    val enabled = sound.equalizerOn
+    val mode = sound.mode
+    val autoPreamp = sound.autoPreamp
+    val limiterEnabled = sound.limiter
     val customPresets by AppSettings.equalizerCustomPresets.collectAsStateWithLifecycle()
     val peqProfiles by AppSettings.equalizerPeqProfiles.collectAsStateWithLifecycle()
-    val activePeqId by AppSettings.equalizerActivePeqId.collectAsStateWithLifecycle()
-    val preset by AppSettings.equalizerPreset.collectAsStateWithLifecycle()
     val outputStatus by AudioOutputStatus.current.collectAsStateWithLifecycle()
+    val bitPerfect by BitPerfectOutput.status.collectAsStateWithLifecycle()
     var showSavePresetDialog by remember { mutableStateOf(false) }
     var renamePeqTarget by remember { mutableStateOf<PeqProfile?>(null) }
 
-    val activePeq = remember(peqProfiles, activePeqId) {
-        peqProfiles.firstOrNull { it.id == activePeqId } ?: peqProfiles.firstOrNull()
+    val activePeq = remember(peqProfiles, sound.peqId) {
+        peqProfiles.firstOrNull { it.id == sound.peqId } ?: peqProfiles.firstOrNull()
     }
 
     val scope = rememberCoroutineScope()
@@ -168,10 +175,13 @@ fun EqualizerScreen(
             }
             when (val parsed = PeqProfileParser.parse(rawText, fallbackName = fallbackName)) {
                 is PeqParseResult.Success -> {
+                    val generalPeqId = AppSettings.equalizerActivePeqId.value
                     val imported = AppSettings.importPeqProfiles(parsed.profiles)
                     if (imported != null) {
-                        AppSettings.setEqualizerMode(EqualizerMode.PARAMETRIC)
-                        if (!enabled) AppSettings.setEqualizerEnabled(true)
+                        // Importing also makes the profile the general one, which is not what was
+                        // asked for when it is being picked for a single song.
+                        if (editing != null && generalPeqId != null) AppSettings.setActivePeqProfile(generalPeqId)
+                        edit { it.copy(mode = EqualizerMode.PARAMETRIC, equalizerOn = true, peqId = imported.id) }
                         val count = parsed.profiles.size
                         val msg = if (count == 1) {
                             context.getString(R.string.equalizer_peq_imported_single, imported.name)
@@ -190,10 +200,33 @@ fun EqualizerScreen(
         }
     }
 
-    val matchingCustomPreset = remember(customPresets, bands, preampDb) {
-        customPresets.firstOrNull { it.matches(bands, preampDb) }
+    val matchingCustomPreset = remember(customPresets, sound.bands, sound.preampDb) {
+        customPresets.firstOrNull { it.matches(sound.bands, sound.preampDb) }
     }
-    val activePresetLabel = matchingCustomPreset?.name ?: preset.localizedLabel()
+    val activePresetLabel = matchingCustomPreset?.name ?: sound.preset.localizedLabel()
+    val exportName = when (mode) {
+        EqualizerMode.DYNAMIC -> mode.localizedLabel()
+        EqualizerMode.MANUAL -> activePresetLabel
+        EqualizerMode.PARAMETRIC -> activePeq?.name ?: mode.localizedLabel()
+    }
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain"),
+    ) { uri: Uri? ->
+        val text = sound.curve().toEqualizerApoText(exportName)
+        if (uri == null || text == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                runCatching {
+                    requireNotNull(context.contentResolver.openOutputStream(uri, "wt")).use { it.write(text.toByteArray()) }
+                }.isSuccess
+            }
+            Toast.makeText(
+                context,
+                if (saved) R.string.equalizer_exported else R.string.equalizer_export_failed,
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
 
     val haptics = rememberHaptics()
 
@@ -204,9 +237,21 @@ fun EqualizerScreen(
             .padding(contentPadding),
     ) {
         SettingsPageTitle(stringResource(R.string.equalizer))
+        if (song != null && songId != null) {
+            SoundScopeSection(song = song, editing = editing != null, hasOwn = songId in sounds)
+        }
+        if (bitPerfect.active) {
+            SettingsGroup(topSpacing = if (songId != null) 26.dp else 0.dp) {
+                SettingsRow(
+                    icon = SfIcons.Warning,
+                    title = stringResource(R.string.equalizer_bitstream_title),
+                    subtitle = stringResource(R.string.sound_bit_perfect),
+                )
+            }
+        }
         SettingsGroup(
             footer = stringResource(R.string.equalizer_footer),
-            topSpacing = 0.dp,
+            topSpacing = if (songId != null || bitPerfect.active) 26.dp else 0.dp,
         ) {
             SettingsRow(
                 icon = SfIcons.Tune,
@@ -214,15 +259,15 @@ fun EqualizerScreen(
                 trailing = {
                     IosSwitch(
                         checked = enabled,
-                        onCheckedChange = {
-                            haptics.play(if (it) Haptic.ToggleOn else Haptic.ToggleOff)
-                            AppSettings.setEqualizerEnabled(it)
+                        onCheckedChange = { on ->
+                            haptics.play(if (on) Haptic.ToggleOn else Haptic.ToggleOff)
+                            edit { it.copy(equalizerOn = on) }
                         },
                     )
                 },
                 onClick = {
                     haptics.play(if (!enabled) Haptic.ToggleOn else Haptic.ToggleOff)
-                    AppSettings.setEqualizerEnabled(!enabled)
+                    edit { it.copy(equalizerOn = !enabled) }
                 },
             )
         }
@@ -244,7 +289,7 @@ fun EqualizerScreen(
             SegmentedControl(
                 options = EqualizerMode.entries.map { it.localizedLabel() },
                 selectedIndex = EqualizerMode.entries.indexOf(mode),
-                onSelect = { AppSettings.setEqualizerMode(EqualizerMode.entries[it]) },
+                onSelect = { index -> edit { it.copy(mode = EqualizerMode.entries[index]) } },
                 enabled = enabled,
                 modifier = Modifier.padding(horizontal = GROUP_INSET),
             )
@@ -254,28 +299,28 @@ fun EqualizerScreen(
                     SettingsGroup(
                         header = stringResource(R.string.equalizer_tone),
                         footer = stringResource(
-                            if (focused) R.string.equalizer_focused_footer else R.string.equalizer_broad_footer,
+                            if (sound.focused) R.string.equalizer_focused_footer else R.string.equalizer_broad_footer,
                         ),
                     ) {
                         TonePad(
-                            x = toneX,
-                            y = toneY,
-                            onChange = { newX, newY -> AppSettings.setEqualizerTone(newX, newY) },
+                            x = sound.toneX,
+                            y = sound.toneY,
+                            onChange = { newX, newY -> edit { it.copy(toneX = newX, toneY = newY) } },
                             enabled = enabled,
                         )
-                        ToneReadout(x = toneX, y = toneY)
+                        ToneReadout(x = sound.toneX, y = sound.toneY)
                         RowDivider()
                         ChoiceRow(
                             label = stringResource(R.string.equalizer_broad),
-                            selected = !focused,
-                            onClick = { AppSettings.setEqualizerFocused(false) },
+                            selected = !sound.focused,
+                            onClick = { edit { it.copy(focused = false) } },
                             enabled = enabled,
                         )
                         RowDivider()
                         ChoiceRow(
                             label = stringResource(R.string.equalizer_focused),
-                            selected = focused,
-                            onClick = { AppSettings.setEqualizerFocused(true) },
+                            selected = sound.focused,
+                            onClick = { edit { it.copy(focused = true) } },
                             enabled = enabled,
                         )
                     }
@@ -296,10 +341,10 @@ fun EqualizerScreen(
                         footer = stringResource(R.string.equalizer_bands_footer),
                     ) {
                         BandSliders(
-                            preampDb = preampDb,
-                            onPreampChange = { AppSettings.setEqualizerPreampDb(it) },
-                            bands = bands,
-                            onChange = { AppSettings.setEqualizerBands(it) },
+                            preampDb = sound.preampDb,
+                            onPreampChange = { preamp -> edit { it.copy(preampDb = preamp) } },
+                            bands = sound.bands,
+                            onChange = { bands -> edit { it.copy(bands = bands) } },
                             enabled = enabled,
                         )
                         RowDivider()
@@ -315,7 +360,7 @@ fun EqualizerScreen(
                             enabled = enabled,
                         ) {
                             haptics.play(Haptic.Select)
-                            AppSettings.setEqualizerPreset(EqualizerPreset.FLAT)
+                            edit { it.withPreset(EqualizerPreset.FLAT) }
                         }
                     }
                     SettingsGroup {
@@ -327,11 +372,11 @@ fun EqualizerScreen(
                             trailing = {
                                 IosSwitch(
                                     checked = autoPreamp,
-                                    onCheckedChange = AppSettings::setEqualizerAutoPreamp,
+                                    onCheckedChange = { on -> edit { it.copy(autoPreamp = on) } },
                                     enabled = enabled,
                                 )
                             },
-                            onClick = { AppSettings.setEqualizerAutoPreamp(!autoPreamp) },
+                            onClick = { edit { it.copy(autoPreamp = !autoPreamp) } },
                         )
                         RowDivider()
                         SettingsRow(
@@ -342,11 +387,11 @@ fun EqualizerScreen(
                             trailing = {
                                 IosSwitch(
                                     checked = limiterEnabled,
-                                    onCheckedChange = AppSettings::setEqualizerLimiter,
+                                    onCheckedChange = { on -> edit { it.copy(limiter = on) } },
                                     enabled = enabled,
                                 )
                             },
-                            onClick = { AppSettings.setEqualizerLimiter(!limiterEnabled) },
+                            onClick = { edit { it.copy(limiter = !limiterEnabled) } },
                         )
                     }
                 }
@@ -385,7 +430,7 @@ fun EqualizerScreen(
                                     enabled = enabled,
                                     onSelect = {
                                         haptics.play(Haptic.Select)
-                                        AppSettings.setActivePeqProfile(profile.id)
+                                        edit { it.copy(peqId = profile.id) }
                                     },
                                     onRename = { renamePeqTarget = profile },
                                     onDelete = {
@@ -414,11 +459,11 @@ fun EqualizerScreen(
                             trailing = {
                                 IosSwitch(
                                     checked = autoPreamp,
-                                    onCheckedChange = AppSettings::setEqualizerAutoPreamp,
+                                    onCheckedChange = { on -> edit { it.copy(autoPreamp = on) } },
                                     enabled = enabled,
                                 )
                             },
-                            onClick = { AppSettings.setEqualizerAutoPreamp(!autoPreamp) },
+                            onClick = { edit { it.copy(autoPreamp = !autoPreamp) } },
                         )
                         RowDivider()
                         SettingsRow(
@@ -429,11 +474,11 @@ fun EqualizerScreen(
                             trailing = {
                                 IosSwitch(
                                     checked = limiterEnabled,
-                                    onCheckedChange = AppSettings::setEqualizerLimiter,
+                                    onCheckedChange = { on -> edit { it.copy(limiter = on) } },
                                     enabled = enabled,
                                 )
                             },
-                            onClick = { AppSettings.setEqualizerLimiter(!limiterEnabled) },
+                            onClick = { edit { it.copy(limiter = !limiterEnabled) } },
                         )
                     }
                 }
@@ -444,9 +489,27 @@ fun EqualizerScreen(
                 footer = stringResource(R.string.equalizer_balance_footer),
             ) {
                 BalanceControl(
-                    balance = balance,
-                    onChange = { AppSettings.setEqualizerBalance(it) },
+                    balance = sound.balance,
+                    onChange = { balance -> edit { it.copy(balance = balance) } },
                     enabled = enabled,
+                )
+            }
+
+            SettingsGroup(footer = stringResource(R.string.equalizer_export_footer)) {
+                SettingsRow(
+                    icon = SfIcons.Upload,
+                    title = stringResource(R.string.equalizer_export),
+                    enabled = enabled,
+                    onClick = {
+                        if (sound.curve().toEqualizerApoText(exportName) == null) {
+                            Toast.makeText(context, R.string.equalizer_export_flat, Toast.LENGTH_SHORT).show()
+                        } else {
+                            val file = exportName.replace(Regex("[\\\\/:*?\"<>|]"), "_")
+                            runCatching { exportLauncher.launch("$file.txt") }.onFailure {
+                                Toast.makeText(context, R.string.equalizer_export_failed, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    },
                 )
             }
 
@@ -474,6 +537,8 @@ fun EqualizerScreen(
 
         }
 
+        SoundEffectsSection(effects = sound.effects, onChange = { effects -> edit { it.copy(effects = effects) } })
+
         // Outside the dimmed block on purpose: the device's own panel works
         // whether or not ours is switched on, and greying out a route to
         // somebody else's equaliser would be claiming ground we do not hold.
@@ -495,7 +560,7 @@ fun EqualizerScreen(
             initialName = matchingCustomPreset?.name.orEmpty(),
             onDismiss = { showSavePresetDialog = false },
             onConfirm = { name ->
-                AppSettings.saveCustomEqualizerPreset(name, bands, preampDb)
+                AppSettings.saveCustomEqualizerPreset(name, sound.bands, sound.preampDb)
                 showSavePresetDialog = false
             },
         )
@@ -1272,10 +1337,13 @@ fun EqualizerPresetPage(
     onChosen: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    song: Song? = null,
 ) {
-    val selected by AppSettings.equalizerPreset.collectAsStateWithLifecycle()
-    val bands by AppSettings.equalizerBands.collectAsStateWithLifecycle()
-    val preampDb by AppSettings.equalizerPreampDb.collectAsStateWithLifecycle()
+    val editing = rememberEditedSong(song?.videoId?.takeIf { it.isNotBlank() })
+    val sound = rememberSoundProfile(editing)
+    val selected = sound.preset
+    val bands = sound.bands
+    val preampDb = sound.preampDb
     val customPresets by AppSettings.equalizerCustomPresets.collectAsStateWithLifecycle()
     var renaming by remember { mutableStateOf<CustomEqualizerPreset?>(null) }
     var deleting by remember { mutableStateOf<CustomEqualizerPreset?>(null) }
@@ -1296,7 +1364,7 @@ fun EqualizerPresetPage(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                AppSettings.applyCustomEqualizerPreset(custom)
+                                SoundProfiles.edit(editing) { it.withPreset(custom) }
                                 onChosen()
                             }
                             .padding(start = ROW_INSET, end = 6.dp, top = 6.dp, bottom = 6.dp),
@@ -1359,7 +1427,7 @@ fun EqualizerPresetPage(
                     selected = !activeCustom && preset == selected,
                     enabled = preset != EqualizerPreset.CUSTOM,
                     onClick = {
-                        AppSettings.setEqualizerPreset(preset)
+                        SoundProfiles.edit(editing) { it.withPreset(preset) }
                         onChosen()
                     },
                 )
