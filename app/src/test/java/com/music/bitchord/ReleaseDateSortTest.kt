@@ -182,7 +182,7 @@ class ReleaseDateSortTest {
         val before = song("a", year = 2024, releaseDate = "2024-05-17")
         fun edited(year: String) = com.music.bitchord.data.LocalTagWriter.buildUpdatedSong(
             before,
-            com.music.bitchord.data.EditableTags(title = "New", artist = "Artist", album = "", albumArtist = "", trackNumber = null, discNumber = null, genre = "", year = year),
+            com.music.bitchord.data.tags.EditableTags(title = "New", artist = "Artist", album = "", albumArtist = "", trackNumber = null, discNumber = null, genre = "", year = year),
         )
         assertEquals("2024-05-17", edited("2024").releaseDate)
         assertEquals("2023", edited("2023").releaseDate)
