@@ -1936,6 +1936,8 @@
     <string name="playback_fade">Fade ao reproduzir, pausar e pular</string>
     <string name="playback_fade_subtitle">Suaviza o volume ao iniciar, pausar ou trocar de faixa</string>
     <string name="change_artwork">Alterar capa</string>
+    <string name="find_spotify_cover">Buscar capa no Spotify</string>
+    <string name="spotify_covers_unreachable">Não foi possível conectar ao Spotify. Verifique sua conexão e tente novamente.</string>
     <string name="change_album_art">Alterar capa do álbum</string>
     <string name="change_cover">Alterar capa</string>
     <string name="reset_cover">Redefinir capa</string>

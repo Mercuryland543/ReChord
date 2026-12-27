@@ -1898,6 +1898,8 @@
     <string name="playback_fade">Fade saat putar, jeda &amp; lewati</string>
     <string name="playback_fade_subtitle">Memudarkan volume secara halus saat memutar, menjeda, atau melewati lagu</string>
     <string name="change_artwork">Ubah sampul</string>
+    <string name="find_spotify_cover">Cari sampul di Spotify</string>
+    <string name="spotify_covers_unreachable">Tidak dapat terhubung ke Spotify. Periksa koneksi Anda dan coba lagi.</string>
     <string name="change_album_art">Ubah sampul album</string>
     <string name="change_cover">Ubah sampul</string>
     <string name="reset_cover">Atur ulang sampul</string>

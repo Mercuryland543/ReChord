@@ -1904,6 +1904,8 @@
     <string name="playback_fade">เฟดเมื่อเล่น หยุดชั่วคราว และข้ามเพลง</string>
     <string name="playback_fade_subtitle">ค่อยๆ ปรับระดับเสียงอย่างนุ่มนวลเมื่อเริ่มเล่น หยุดชั่วคราว หรือเปลี่ยนเพลง</string>
     <string name="change_artwork">เปลี่ยนภาพปก</string>
+    <string name="find_spotify_cover">ค้นหาปกใน Spotify</string>
+    <string name="spotify_covers_unreachable">เชื่อมต่อ Spotify ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="change_album_art">เปลี่ยนปกอัลบั้ม</string>
     <string name="change_cover">เปลี่ยนภาพปก</string>
     <string name="reset_cover">รีเซ็ตภาพปก</string>

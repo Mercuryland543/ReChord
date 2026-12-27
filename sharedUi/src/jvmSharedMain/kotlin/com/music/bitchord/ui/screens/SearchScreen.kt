@@ -6,6 +6,7 @@ import com.music.bitchord.ui.components.uniqueKeys
 import com.music.bitchord.ui.components.trackArtSize
 import androidx.compose.ui.layout.ContentScale
 import com.music.bitchord.data.model.toSong
+import com.music.bitchord.ui.player.rememberRemoteArtworkUrl
 import com.music.bitchord.ui.components.SwipeToQueueBox
 import com.music.bitchord.ui.components.contextClick
 import androidx.compose.ui.unit.Dp
@@ -575,7 +576,7 @@ private fun TopResultCard(
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
-                model = rememberBrowseArtworkRequest(song.thumbnailUrl?.artworkAt(ROW_ART_PX), ROW_ART_PX),
+                model = rememberBrowseArtworkRequest(rememberRemoteArtworkUrl(song).artworkAt(ROW_ART_PX), ROW_ART_PX),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.trackArtSize(72.dp, song.isVideo).clip(RoundedCornerShape(10.dp)),
@@ -810,7 +811,7 @@ private fun TypeaheadSongRow(
         ) {
             Box(Modifier.trackArtSize(52.dp, song.isVideo)) {
                 AsyncImage(
-                    model = rememberBrowseArtworkRequest(song.artworkAt(ROW_ART_PX), ROW_ART_PX),
+                    model = rememberBrowseArtworkRequest(rememberRemoteArtworkUrl(song).artworkAt(ROW_ART_PX), ROW_ART_PX),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier

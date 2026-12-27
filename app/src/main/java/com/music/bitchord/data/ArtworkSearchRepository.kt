@@ -10,6 +10,7 @@ import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.SearchFilter
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.artworkAt
+import com.music.bitchord.data.spotify.SpotifyCoverSearch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -27,6 +28,7 @@ enum class ArtworkSource {
     ITUNES,
     DEEZER,
     YOUTUBE_MUSIC,
+    SPOTIFY,
 }
 
 data class ArtworkCandidate(
@@ -136,6 +138,21 @@ object ArtworkSearchRepository {
         }
         combined
     }
+
+    /** Spotify's covers for a song, on request only. Unlike [search], a failure is thrown, not an empty list. */
+    suspend fun searchSpotify(query: String): List<ArtworkCandidate> =
+        SpotifyCoverSearch.search(query).map { cover ->
+            ArtworkCandidate(
+                id = "spotify:${cover.trackId}",
+                title = cover.album ?: cover.title,
+                subtitle = cover.artist,
+                previewUrl = cover.url,
+                fullUrl = cover.url,
+                width = null,
+                height = null,
+                source = ArtworkSource.SPOTIFY,
+            )
+        }
 
     private fun searchItunes(query: String, albumMode: Boolean): List<ArtworkCandidate> {
         val entity = if (albumMode) "album" else "song"

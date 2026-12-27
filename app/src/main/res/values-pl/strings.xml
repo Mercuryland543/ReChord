@@ -1989,6 +1989,8 @@
     <string name="playback_fade">Płynne przejście przy odtwarzaniu, pauzie i zmianie</string>
     <string name="playback_fade_subtitle">Płynnie wycisza i podgłaśnia dźwięk przy starcie, pauzie lub zmianie utworu</string>
     <string name="change_artwork">Zmień okładkę</string>
+    <string name="find_spotify_cover">Znajdź okładkę w Spotify</string>
+    <string name="spotify_covers_unreachable">Nie udało się połączyć ze Spotify. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="change_album_art">Zmień okładkę albumu</string>
     <string name="change_cover">Zmień okładkę</string>
     <string name="reset_cover">Przywróć okładkę</string>

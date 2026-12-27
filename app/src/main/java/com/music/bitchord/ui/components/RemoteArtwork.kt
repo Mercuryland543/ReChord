@@ -7,11 +7,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.music.bitchord.data.SongCovers
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.remote.RemoteArtworkStore
+import com.music.bitchord.data.settings.AppSettings
 
 /**
- * A drawable art URL for [song]: its own thumbnail when it has one, else the
+ * A drawable art URL for [song]: the cover picked for it by hand, else its own thumbnail when it has one, else the
  * embedded picture pulled out of the remote file and cached — else null.
  *
  * The extraction only ever runs for remote-library tracks with no thumbnail;
@@ -24,7 +27,8 @@ import com.music.bitchord.data.remote.RemoteArtworkStore
 fun rememberRemoteArtworkUrl(song: Song?): String? {
     val context = LocalContext.current
     val videoId = song?.videoId
-    val thumb = song?.thumbnailUrl
+    val covers by AppSettings.songCovers.collectAsStateWithLifecycle()
+    val thumb = song?.let { SongCovers.urlFor(it, covers) ?: it.thumbnailUrl }
     var resolved by remember(videoId, thumb) {
         mutableStateOf(
             thumb?.takeIf(String::isNotBlank)

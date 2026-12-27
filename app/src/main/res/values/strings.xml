@@ -1826,6 +1826,8 @@
     <string name="playback_fade">Fade on play, pause &amp; skip</string>
     <string name="playback_fade_subtitle">Smoothly fades volume when starting, pausing, or skipping tracks</string>
     <string name="change_artwork">Change artwork</string>
+    <string name="find_spotify_cover">Find cover on Spotify</string>
+    <string name="spotify_covers_unreachable">Couldn\'t reach Spotify. Check your connection and try again.</string>
     <string name="change_album_art">Change album art</string>
     <string name="change_cover">Change cover</string>
     <string name="reset_cover">Reset cover</string>

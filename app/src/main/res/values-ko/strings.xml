@@ -1778,6 +1778,8 @@
     <string name="playback_fade">재생, 일시정지 및 건너뛰기 페이드</string>
     <string name="playback_fade_subtitle">트랙을 재생, 일시정지하거나 건너뛸 때 볼륨을 부드럽게 페이드합니다</string>
     <string name="change_artwork">아트워크 변경</string>
+    <string name="find_spotify_cover">Spotify에서 커버 찾기</string>
+    <string name="spotify_covers_unreachable">Spotify에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
     <string name="change_album_art">앨범 아트 변경</string>
     <string name="change_cover">커버 변경</string>
     <string name="reset_cover">커버 초기화</string>

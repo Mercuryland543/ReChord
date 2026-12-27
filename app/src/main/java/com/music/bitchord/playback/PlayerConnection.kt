@@ -1065,7 +1065,8 @@ fun Song.toMediaItem(): MediaItem {
             // track that cannot be filed under one.
             .setAlbumTitle(albumName)
             .apply {
-                val rawArtwork = artworkAt(NOTIFICATION_ART_PX)?.let { youTubeThumbnailFallback(it) ?: it }
+                val rawArtwork = com.music.bitchord.data.SongCovers.urlFor(this@toMediaItem)
+                    ?: artworkAt(NOTIFICATION_ART_PX)?.let { youTubeThumbnailFallback(it) ?: it }
                 setArtworkUri(ArtworkContentProvider.proxyUriOrOriginal(rawArtwork))
                 // System media surfaces (One UI's Now Bar, Android Auto, Assistant)
                 // classify a session by its media type; untyped sessions get treated

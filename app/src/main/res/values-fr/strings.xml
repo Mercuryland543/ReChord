@@ -1932,6 +1932,8 @@
     <string name="playback_fade">Fondu lecture, pause et saut</string>
     <string name="playback_fade_subtitle">Fait varier le volume en douceur à la lecture, à la pause ou au changement de piste</string>
     <string name="change_artwork">Changer la pochette</string>
+    <string name="find_spotify_cover">Chercher une pochette sur Spotify</string>
+    <string name="spotify_covers_unreachable">Impossible de joindre Spotify. Vérifiez votre connexion et réessayez.</string>
     <string name="change_album_art">Changer la pochette de l\'album</string>
     <string name="change_cover">Changer la couverture</string>
     <string name="reset_cover">Réinitialiser la couverture</string>

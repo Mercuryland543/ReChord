@@ -1899,6 +1899,8 @@
     <string name="playback_fade">再生・一時停止・スキップ時のフェード</string>
     <string name="playback_fade_subtitle">再生の開始・一時停止・曲送り時に音量を滑らかにフェードします</string>
     <string name="change_artwork">アートワークを変更</string>
+    <string name="find_spotify_cover">Spotifyでカバーを探す</string>
+    <string name="spotify_covers_unreachable">Spotifyに接続できませんでした。接続を確認して、もう一度お試しください。</string>
     <string name="change_album_art">アルバムアートを変更</string>
     <string name="change_cover">カバーを変更</string>
     <string name="reset_cover">カバーをリセット</string>
