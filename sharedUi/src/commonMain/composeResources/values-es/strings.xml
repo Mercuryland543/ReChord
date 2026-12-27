@@ -314,5 +314,4 @@
     <string name="queue_clean_all">Todo</string>
     <string name="queue_add_tracks">Añadir pistas</string>
     <string name="queue_go_to_current">Ir a la canción actual</string>
-    <string name="queue_shuffle">Mezclar</string>
 </resources>

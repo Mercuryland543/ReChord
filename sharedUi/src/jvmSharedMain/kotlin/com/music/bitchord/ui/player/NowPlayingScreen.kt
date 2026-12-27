@@ -1369,6 +1369,7 @@ private class NowPlayingModals {
     var showCast by mutableStateOf(false)
     var showAudioOutput by mutableStateOf(false)
     var showVideoQuality by mutableStateOf(false)
+    var showQueueCleanup by mutableStateOf(false)
     var showLyricsProviders by mutableStateOf(false)
     var showListenTogetherMembers by mutableStateOf(false)
 }
@@ -1926,7 +1927,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
     val overlayOpen = remember {
         derivedStateOf {
             currentMenuOpen() || showAudioPipeline || showCast || showAudioOutput || showVideoQuality ||
-                showLyricsProviders || showListenTogetherMembers || lyricsShare != null || currentLyricsOffsetOpen
+                showQueueCleanup || showLyricsProviders || showListenTogetherMembers || lyricsShare != null || currentLyricsOffsetOpen
         }
     }
     // Available on any platform that supports turning picked lyrics into a card or video.
@@ -2677,6 +2678,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
             onCycleRepeat = onCycleRepeat,
             onToggleAutoplay = onToggleAutoplay,
             onOpenOutput = openAudioOutput,
+            onOpenCleanup = { showQueueCleanup = true },
             compactToFit = compactToFit,
         )
         if (!(sideways && !fullscreenInPlace)) {
@@ -2703,6 +2705,14 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
             VideoQualitySheet(
                 hazeState = playerHaze,
                 onDismiss = { showVideoQuality = false },
+            )
+        }
+        if (showQueueCleanup) {
+            QueueCleanupSheet(
+                timeline = queue,
+                currentIndex = queueIndex,
+                hazeState = playerHaze,
+                onDismiss = { showQueueCleanup = false },
             )
         }
         if (showAudioOutput) {
@@ -5517,12 +5527,11 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     // block only then keeps the box above it the size the collapse
                     // animation was computed against.
                     DefaultDeckCreditsSection(deckCreditsCall)
-                    // Current lyric, one line, directly above the scrubber. It stays in
-                    // the layout — and stays fully visible — whether or not the queue
-                    // is open: dropping it would shorten this block and the controls
-                    // under it would jump the moment the queue started sliding in, and
-                    // fading it away behind the queue left this the one place in the
-                    // player where the current line simply vanished.
+                    // Current lyric, one line, directly above the scrubber. Gone while
+                    // the queue is up: somebody arranging what plays next has no use
+                    // for it, and the list gets its height. It goes with the credits
+                    // above, faded with the collapse and removed once that has settled;
+                    // the deck is pinned to the foot, so nothing under it moves.
                     //
                     // Switched off in Settings it goes entirely, rather than sitting
                     // there saying no lyrics were found: none were looked for. It is
@@ -5534,10 +5543,14 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     // loading, "not available", status and blank lines titleMedium's
                     // 24sp, taller again in Devanagari or Thai — so every track change
                     // (sung line → loading line) grew the deck and shrank the sleeve.
+                    WhileShown({ lyricsOpen || deckCreditsCall.show() }) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(lyricSlotHeight)
+                            .graphicsLayer {
+                                alpha = if (lyricsOpen) 1f else (1f - p() * 2f).coerceIn(0f, 1f)
+                            }
                             .then(if (lyricsStyle != LyricsStyle.DEFAULT) Modifier.clipToBounds() else Modifier),
                         contentAlignment = Alignment.CenterStart,
                     ) {
@@ -5549,10 +5562,6 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                             isPlaying = isPlaying && position.advancing,
                             lyricsUnavailable = lyricsUnavailable,
                             loadingText = lyricsLoadingText,
-                            // Still visible over the queue, so still a valid way in:
-                            // opens the same full lyrics panel it always has, closing
-                            // the queue behind it the same way the "Up next" glyph
-                            // closes lyrics behind the queue.
                             onClick = openLyrics,
                         )
                     }
@@ -5576,6 +5585,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                 .offset(y = 6.dp)
                                 .padding(vertical = 4.dp),
                         )
+                    }
                     }
                     }
                     val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
