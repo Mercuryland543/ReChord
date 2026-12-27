@@ -60,6 +60,7 @@ import com.music.bitchord.playback.PlayerReads
 import com.music.bitchord.playback.QueueShuffle
 import com.music.bitchord.playback.SessionTasteFeedback
 import com.music.bitchord.playback.SleepTimer
+import com.music.bitchord.playback.SoundProfiles
 import com.music.bitchord.playback.VersionDisplayAction
 import com.music.bitchord.playback.hasYouTubeOriginal
 import com.music.bitchord.playback.pruneArtistAutoplay
@@ -87,6 +88,7 @@ import com.music.bitchord.ui.player.QueueSongPreview
 import com.music.bitchord.ui.screens.CACHE_FOLDER_BROWSE_ID
 import com.music.bitchord.ui.screens.LocalMusicDialogRequests
 import com.music.bitchord.ui.screens.localizedLabel
+import com.music.bitchord.ui.screens.rememberSoundProfile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -440,27 +442,29 @@ internal fun AppSongMenuBody(
 
 @Composable
 private fun rememberEqualizerMenuStatus(): Pair<String, String?> {
-    val enabled by AppSettings.equalizerEnabled.collectAsStateWithLifecycle()
-    if (!enabled) return stringResource(R.string.off) to null
-    val mode by AppSettings.equalizerMode.collectAsStateWithLifecycle()
-    if (mode == EqualizerMode.DYNAMIC) return mode.localizedLabel() to null
+    val playingId by SoundProfiles.playingId.collectAsStateWithLifecycle()
+    val sounds by AppSettings.songSounds.collectAsStateWithLifecycle()
+    val sound = rememberSoundProfile(playingId)
+    // A song with a sound of its own says so first: it is why this one may differ from the rest.
+    val note = if (playingId in sounds) stringResource(R.string.sound_scope_song) else null
+    if (!sound.equalizerOn) {
+        return stringResource(if (sound.effects.isActive) R.string.enabled else R.string.off) to note
+    }
+    val mode = sound.mode
+    if (mode == EqualizerMode.DYNAMIC) return mode.localizedLabel() to note
     if (mode == EqualizerMode.PARAMETRIC) {
         val profiles by AppSettings.equalizerPeqProfiles.collectAsStateWithLifecycle()
-        val activeId by AppSettings.equalizerActivePeqId.collectAsStateWithLifecycle()
-        val active = profiles.firstOrNull { it.id == activeId } ?: profiles.firstOrNull()
-        return mode.localizedLabel() to active?.name
+        val active = profiles.firstOrNull { it.id == sound.peqId } ?: profiles.firstOrNull()
+        return mode.localizedLabel() to (note ?: active?.name)
     }
-    val bands by AppSettings.equalizerBands.collectAsStateWithLifecycle()
-    val preampDb by AppSettings.equalizerPreampDb.collectAsStateWithLifecycle()
     val customPresets by AppSettings.equalizerCustomPresets.collectAsStateWithLifecycle()
-    val preset by AppSettings.equalizerPreset.collectAsStateWithLifecycle()
-    val matchingCustomPreset = remember(customPresets, bands, preampDb) {
-        customPresets.firstOrNull { it.matches(bands, preampDb) }
+    val matchingCustomPreset = remember(customPresets, sound.bands, sound.preampDb) {
+        customPresets.firstOrNull { it.matches(sound.bands, sound.preampDb) }
     }
     return if (matchingCustomPreset != null) {
-        mode.localizedLabel() to matchingCustomPreset.name
+        mode.localizedLabel() to (note ?: matchingCustomPreset.name)
     } else {
-        preset.localizedLabel() to null
+        sound.preset.localizedLabel() to note
     }
 }
 

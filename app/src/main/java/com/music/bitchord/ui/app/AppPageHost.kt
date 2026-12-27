@@ -1410,10 +1410,12 @@ internal fun SettingsAndIntegrationRoute(
             )
             AppRoute.Equalizer -> EqualizerScreen(
                 contentPadding = contentPadding,
+                song = player.song,
                 onOpenPresets = { navigator.push(AppRoute.EqualizerPresets) },
             )
             AppRoute.EqualizerPresets -> EqualizerPresetPage(
                 onChosen = { navigator.pop() },
+                song = player.song,
                 contentPadding = contentPadding,
             )
             is AppRoute.SettingsChoice -> SettingsChoicePage(

@@ -2227,7 +2227,7 @@ class PlaybackService : MediaLibraryService() {
             applySettings(player)
             applySettings(newSpare)
             player.repeatMode = snapshot.repeatMode
-            dsp.applyEqualizer()
+            dsp.applySounds()
             dsp.applySpatialAudioEnabled()
             val items = snapshot.items
             if (items.isNotEmpty()) {
