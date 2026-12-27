@@ -134,6 +134,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -842,6 +843,7 @@ private fun ReleaseHeader(
                                     startY = size.height * (1f - FULL_BLEED_FADE_FRACTION),
                                     endY = size.height,
                                 ),
+                                size = size.pastFoot(),
                                 blendMode = BlendMode.DstIn,
                             )
                         }
@@ -1535,7 +1537,9 @@ internal fun PageBackground(
                                             0.74f to Color.Black.copy(alpha = 0.55f),
                                             0.90f to Color.Black.copy(alpha = 0.14f),
                                             1.00f to Color.Transparent,
+                                            endY = size.height,
                                         ),
+                                        size = size.pastFoot(),
                                         blendMode = BlendMode.DstIn,
                                     )
                                 }
@@ -1560,6 +1564,15 @@ internal fun PageBackground(
                     modifier = Modifier.matchParentSize(),
                 )
             }
+
+            // Keeps the clock and battery readable over a white photograph, as the
+            // top bar's own fade does over a release.
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(topBarContentPadding())
+                    .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent))),
+            )
 
             // The same sleeve, blurred and faded in over the lower half, so the
             // picture loses its detail before it loses its colour — a merge
@@ -1619,6 +1632,9 @@ internal fun PageBackground(
  */
 private fun LazyListState.headerTop(artHeightPx: Float): Float =
     if (firstVisibleItemIndex == 0) -firstVisibleItemScrollOffset.toFloat() else -artHeightPx * 2f
+
+/** A mask's size, over the edge: cut flush, the picture's last row of pixels can escape it as a line. */
+private fun Size.pastFoot() = copy(height = height + 2f)
 
 /** Where the blurred copy starts to show and where it has fully taken over. */
 private val SOFT_FOOT_MASK = Brush.verticalGradient(

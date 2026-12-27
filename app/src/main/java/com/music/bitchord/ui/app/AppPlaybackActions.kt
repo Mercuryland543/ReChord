@@ -438,8 +438,9 @@ internal class AppPlaybackActions(
             for (name in names) {
                 val answer = YtMusicRepository.findArtistPageId(name)
                 if (viewModel.detailStack.value.lastOrNull()?.browseId != page.browseId) return@launch
-                if (answer.isFailure) {
-                    Toast.makeText(context, context.getString(R.string.couldnt_find, name), Toast.LENGTH_SHORT).show()
+                answer.exceptionOrNull()?.let { failure ->
+                    val message = if (failure is java.io.IOException) R.string.no_internet_connection else R.string.something_went_wrong
+                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     return@launch
                 }
                 found = answer.getOrNull()?.also { id ->
