@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,7 +47,6 @@ private val tabKey: (Int) -> String = { id ->
     when (id) {
         TAB_HOME -> "home"
         TAB_LIBRARY -> "library"
-        TAB_LOCAL -> "local"
         else -> "search"
     }
 }
@@ -70,15 +67,25 @@ internal fun homeArrangementOf(shown: List<Arrangement.Entry<LibraryHomeSection>
 }
 
 /** The tabs that can be moved. Search is not among them: the bar draws its last tab as a button of its own. */
-internal fun movableTabs(stored: String, localOnly: Boolean): List<Arrangement.Entry<Int>> = Arrangement.read(
-    stored,
-    if (localOnly) listOf(TAB_HOME, TAB_LOCAL, TAB_LIBRARY) else listOf(TAB_HOME, TAB_LIBRARY, TAB_LOCAL),
-    tabKey,
-)
+internal fun movableTabs(stored: String): List<Arrangement.Entry<Int>> =
+    Arrangement.read(withLocalMusicInLibrary(stored), listOf(TAB_HOME, TAB_LIBRARY), tabKey)
+
+/**
+ * An arrangement saved while Local Music was a tab of its own. Library shows that music now, so where
+ * Library was the one switched off it takes Local Music's place in the bar; otherwise it keeps its own.
+ */
+private fun withLocalMusicInLibrary(stored: String): String {
+    val tokens = stored.split(',')
+    return if ("local" in tokens && "library" !in tokens) {
+        tokens.filter { it != "-library" }.joinToString(",") { if (it == "local") "library" else it }
+    } else {
+        stored
+    }
+}
 
 /** What the bar shows: Home always, and the tab in use even where it is hidden, for as long as it is. */
-internal fun bottomTabIds(stored: String, localOnly: Boolean, selectedTab: Int): List<Int> =
-    movableTabs(stored, localOnly)
+internal fun bottomTabIds(stored: String, selectedTab: Int): List<Int> =
+    movableTabs(stored)
         .filter { it.visible || it.item == TAB_HOME || it.item == selectedTab }
         .map { it.item } + TAB_SEARCH
 
@@ -94,13 +101,12 @@ internal fun CustomizeHomePage(
     val homeStored by AppSettings.homeArrangement.collectAsStateWithLifecycle()
     val tabsStored by AppSettings.tabArrangement.collectAsStateWithLifecycle()
     val sections = remember(homeStored, localOnly) { homeSections(homeStored, localOnly) }
-    val tabs = remember(tabsStored, localOnly) { movableTabs(tabsStored, localOnly) }
+    val tabs = remember(tabsStored) { movableTabs(tabsStored) }
     val titles = homeSectionTitles(
         stringResource(R.string.replay_year_summary_title, remember { LocalDate.now().year }.toString()),
     )
     val home = stringResource(R.string.home)
     val library = stringResource(R.string.library)
-    val localMusic = stringResource(R.string.local_music)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(listPadding)) {
         ArrangementGroup(
@@ -118,12 +124,8 @@ internal fun CustomizeHomePage(
             header = stringResource(R.string.home_customize_tabs),
             footer = stringResource(R.string.home_customize_tabs_note),
             entries = tabs,
-            title = { if (it == TAB_HOME) home else if (it == TAB_LIBRARY) library else localMusic },
-            icon = {
-                if (it == TAB_HOME) BitChordIcons.Home
-                else if (it == TAB_LIBRARY) BitChordIcons.TabLibrary
-                else Icons.Rounded.LibraryMusic
-            },
+            title = { if (it == TAB_HOME) home else library },
+            icon = { if (it == TAB_HOME) BitChordIcons.Home else BitChordIcons.TabLibrary },
             canHide = { it != TAB_HOME },
             onChange = { AppSettings.setTabArrangement(Arrangement.write(it, tabKey)) },
         )

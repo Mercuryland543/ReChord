@@ -2,6 +2,7 @@ package com.music.bitchord.ui.app
 
 import android.content.Intent
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.BoxScope
@@ -16,12 +17,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.IosShare
-import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Sort
@@ -51,8 +53,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.session.MediaController
 import com.music.bitchord.R
@@ -98,9 +105,11 @@ import com.music.bitchord.ui.components.menuAnchor
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import com.music.bitchord.ui.icons.BitChordIcons
+import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.player.PlayerDock
 import com.music.bitchord.ui.player.rememberMiniAutoMixArtwork
+import com.music.bitchord.ui.screens.LocalMusicDialogRequests
 import com.music.bitchord.ui.screens.sortedForDetail
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -222,6 +231,10 @@ internal fun BoxScope.AppTopChromeBar(
                         modifier = Modifier.size(36.dp),
                     )
                 }
+            } else if (route == null && detail == null &&
+                selectedMoodGenre == null && shell.selectedTab == TAB_LIBRARY
+            ) {
+                { LibraryBarTitle(title, scrolled = scrolled) }
             } else null,
             accessory = if (
                 shell.selectedTab == TAB_SEARCH && route == null && detail == null && selectedMoodGenre == null
@@ -251,6 +264,33 @@ internal fun BoxScope.AppTopChromeBar(
     }
 }
 
+/** Library's own name, on the bar's line beside its buttons; the page under it starts at Play and Shuffle. */
+@Composable
+private fun LibraryBarTitle(title: String, scrolled: Boolean) {
+    // Leaves with the top of the page, as an in-page heading would, so no tile is read through it.
+    val alpha by animateFloatAsState(if (scrolled) 0f else 1f, tween(180), label = "libraryBarTitle")
+    // Clear of the three buttons and the download ring that share the bar.
+    val room = LocalConfiguration.current.screenWidthDp.dp - LIBRARY_BAR_ACTIONS_WIDTH
+    BasicText(
+        text = title,
+        style = MaterialTheme.typography.headlineMedium.copy(
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onBackground,
+        ),
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = 16.sp,
+            maxFontSize = MaterialTheme.typography.headlineMedium.fontSize,
+            stepSize = 1.sp,
+        ),
+        modifier = Modifier.widthIn(max = room.coerceAtLeast(96.dp)).graphicsLayer { this.alpha = alpha }.semantics { heading() },
+    )
+}
+
+private val LIBRARY_BAR_ACTIONS_WIDTH = 232.dp
+
 @Composable
 private fun resolveTopBarTitle(
     route: AppRoute?,
@@ -271,6 +311,7 @@ private fun resolveTopBarTitle(
     is AppRoute.ArtistShelf -> route.shelf.title
     is AppRoute.HomeSongs -> route.title.ifBlank { stringResource(R.string.home_queue_untitled) }
     AppRoute.CustomizeHome -> stringResource(R.string.home_customize)
+    AppRoute.YouTubeLibrary -> stringResource(R.string.youtube_collection)
     AppRoute.Moods -> stringResource(R.string.find_your_mood)
     AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
     AppRoute.Sources -> stringResource(R.string.sources)
@@ -338,6 +379,8 @@ internal data class DetailTopBarFlags(
     val showShare: Boolean = false,
     val showHistory: Boolean = false,
     val showUpdate: Boolean = false,
+    /** Library: which of its categories are shown. */
+    val showCategories: Boolean = false,
 ) {
     val nonProfileActionCount: Int
         get() = (if (showSearch) 1 else 0) +
@@ -345,7 +388,8 @@ internal data class DetailTopBarFlags(
             (if (showMore) 1 else 0) +
             (if (showShare) 1 else 0) +
             (if (showHistory) 1 else 0) +
-            (if (showUpdate) 1 else 0)
+            (if (showUpdate) 1 else 0) +
+            (if (showCategories) 1 else 0)
 
     val showProfile: Boolean
         get() = nonProfileActionCount < 3
@@ -365,6 +409,7 @@ internal fun resolveDetailTopBarFlags(
     showLibraryHistory: Boolean,
     showHomeUpdate: Boolean,
     isPlaylistDetail: Boolean = false,
+    showCategories: Boolean = false,
 ): DetailTopBarFlags {
     if (isLibraryShowAll) {
         return DetailTopBarFlags(
@@ -387,6 +432,7 @@ internal fun resolveDetailTopBarFlags(
         showShare = isOnlineArtistChannel,
         showHistory = showLibraryHistory,
         showUpdate = showHomeUpdate,
+        showCategories = showCategories,
     )
 }
 
@@ -442,7 +488,8 @@ private fun AppTopBarActions(
         releaseHasSongs = releaseSongs.isNotEmpty(),
         isOnlineArtistChannel = detail != null && !isLocalDetail && detail.type == BrowseType.ARTIST &&
             detailActiveShelf == null && detail.browseId.startsWith("UC"),
-        showLibraryHistory = !localOnly && route == null && detail == null && shell.selectedTab == TAB_LIBRARY,
+        showLibraryHistory = !localOnly && route == AppRoute.YouTubeLibrary,
+        showCategories = activeLocalPage?.browseId == "local:all",
         showHomeUpdate = route == null && detail == null && shell.selectedTab == TAB_HOME && updateNotice != null,
         isPlaylistDetail = detail != null && detail.type == BrowseType.PLAYLIST && detail.songs !is UiState.Loading,
     )
@@ -479,6 +526,15 @@ private fun AppTopBarActions(
                     contentDescription = stringResource(
                         if (shell.detailSearching) R.string.close_search else R.string.search_this_list,
                     ),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+        if (flags.showCategories) {
+            IconButton(onClick = { LocalMusicDialogRequests.customizeHubCategories.value = true }) {
+                Icon(
+                    SfIcons.Sliders,
+                    contentDescription = stringResource(R.string.local_customize_categories),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -851,13 +907,11 @@ internal fun buildBottomTabs(
     ids: List<Int>,
     homeLabel: String,
     libraryLabel: String,
-    localMusicLabel: String,
     searchLabel: String,
 ): List<BottomTab> = ids.map { id ->
     when (id) {
         TAB_HOME -> BottomTab(homeLabel, BitChordIcons.Home)
         TAB_LIBRARY -> BottomTab(libraryLabel, BitChordIcons.TabLibrary)
-        TAB_LOCAL -> BottomTab(localMusicLabel, Icons.Rounded.LibraryMusic)
         else -> BottomTab(searchLabel, BitChordIcons.TabSearch)
     }
 }

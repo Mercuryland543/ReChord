@@ -1614,7 +1614,7 @@
     <string name="local_setup_subtitle">Scegli se scansionare tutte le cartelle audio o selezionare cartelle specifiche.</string>
     <string name="local_search_all_folders">Cerca in tutte le cartelle</string>
     <string name="local_search_specific_folders">Cerca in cartelle specifiche</string>
-    <string name="local_not_scanned_yet">La musica locale non è ancora stata scansionata. Apri Musica locale per scansionare.</string>
+    <string name="local_not_scanned_yet">La tua musica non è ancora stata scansionata. Apri Libreria per scansionare.</string>
     <string name="local_scan_discovering">Scansione cartelle… (%1$d trovati)</string>
     <string name="local_scan_adding_progress">Aggiunta musica %1$d di %2$d</string>
     <string name="local_scan_cancel">Annulla</string>
@@ -1843,12 +1843,12 @@
     <string name="import_playlist_success">Importata %1$s (%2$d di %3$d brani)</string>
     <string name="import_playlist_empty">Nessun brano locale corrispondente in %1$s</string>
     <string name="import_playlist_failed">Impossibile leggere il file della playlist</string>
-    <string name="local_music_layout">Layout Musica locale</string>
+    <string name="local_music_layout">Layout della Libreria</string>
     <string name="local_music_layout_subtitle">Scegli tra la griglia del menu categorie o le classiche schede orizzontali</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Schede</string>
     <string name="local_customize_categories">Personalizza categorie</string>
-    <string name="local_customize_categories_subtitle">Scegli quali categorie mostrare in Musica locale</string>
+    <string name="local_customize_categories_subtitle">Scegli quali categorie mostrare nella Libreria</string>
     <string name="local_recently_played_empty">Nessun brano riprodotto di recente</string>
     <string name="local_most_played_empty">Nessuna cronologia di riproduzione</string>
     <string name="local_scan_up_to_date">Libreria aggiornata (%1$d brani)</string>
@@ -2276,6 +2276,7 @@
     <string name="home_queue_untitled">Coda</string>
     <string name="home_resume_queue">Riprendi la coda</string>
     <string name="home_customize">Personalizza Home</string>
+    <string name="youtube_collection">Le mie playlist YouTube</string>
     <string name="home_customize_sections">Sezioni della Home</string>
     <string name="home_customize_tabs">Barra inferiore</string>
     <string name="home_customize_sections_note">Disattiva ciò che non vuoi vedere e trascina per cambiare l\'ordine.</string>

@@ -53,6 +53,9 @@ sealed interface AppRoute {
         val index: Int = 0,
     ) : AppRoute
 
+    /** The YouTube account's own collection: playlists, albums, artists, subscriptions. Opened from Home. */
+    data object YouTubeLibrary : AppRoute
+
     /** What Home and the bottom bar show, and in what order. */
     data object CustomizeHome : AppRoute
 

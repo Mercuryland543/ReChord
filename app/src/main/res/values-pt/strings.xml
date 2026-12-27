@@ -1680,7 +1680,7 @@
     <string name="local_setup_subtitle">Escolha escanear todas as pastas de áudio ou selecionar pastas específicas.</string>
     <string name="local_search_all_folders">Pesquisar todas as pastas</string>
     <string name="local_search_specific_folders">Pesquisar pastas específicas</string>
-    <string name="local_not_scanned_yet">A música local ainda não foi escaneada. Abra Música local para escanear.</string>
+    <string name="local_not_scanned_yet">Sua música ainda não foi escaneada. Abra Biblioteca para escanear.</string>
     <string name="local_scan_discovering">Escaneando pastas… (%1$d encontrados)</string>
     <string name="local_scan_adding_progress">Adicionando música %1$d de %2$d</string>
     <string name="local_scan_cancel">Cancelar</string>
@@ -1909,12 +1909,12 @@
     <string name="import_playlist_success">%1$s importada (%2$d de %3$d faixas)</string>
     <string name="import_playlist_empty">Nenhuma faixa local correspondente encontrada em %1$s</string>
     <string name="import_playlist_failed">Não foi possível ler o arquivo da playlist</string>
-    <string name="local_music_layout">Layout de Música local</string>
+    <string name="local_music_layout">Layout da Biblioteca</string>
     <string name="local_music_layout_subtitle">Escolha entre a grade do menu de categorias ou as abas horizontais clássicas</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Abas</string>
     <string name="local_customize_categories">Personalizar categorias</string>
-    <string name="local_customize_categories_subtitle">Escolha quais categorias aparecem em Música local</string>
+    <string name="local_customize_categories_subtitle">Escolha quais categorias aparecem na Biblioteca</string>
     <string name="local_recently_played_empty">Nenhuma música tocada recentemente ainda</string>
     <string name="local_most_played_empty">Nenhum histórico de reprodução ainda</string>
     <string name="local_scan_up_to_date">Biblioteca atualizada (%1$d músicas)</string>
@@ -2342,6 +2342,7 @@
     <string name="home_queue_untitled">Fila</string>
     <string name="home_resume_queue">Retomar a fila</string>
     <string name="home_customize">Personalizar início</string>
+    <string name="youtube_collection">Minhas playlists do YouTube</string>
     <string name="home_customize_sections">Seções do início</string>
     <string name="home_customize_tabs">Barra inferior</string>
     <string name="home_customize_sections_note">Desative o que não quer ver e arraste para mudar a ordem.</string>

@@ -277,7 +277,9 @@ private fun YtMusicWebSessionOverlay(
                             shell.webSession = null
                             if (mode == WebSessionMode.SIGN_IN) {
                                 viewModel.navigator.clear()
-                                shell.selectedTab = TAB_LIBRARY
+                                // What signing in was for: the account's own collection.
+                                shell.selectedTab = TAB_HOME
+                                viewModel.navigator.push(AppRoute.YouTubeLibrary)
                             }
                         } else {
                             captureFailed = true
@@ -472,7 +474,7 @@ private fun AppUpdateAndSortDialogs(
             onCreatePlaylist = { shell.creatingOfflinePlaylist = true },
             onImportPlaylist = importLocalPlaylist,
             onSortApplied = {
-                val activeList = if (detail == null && shell.selectedTab == TAB_LOCAL) {
+                val activeList = if (detail == null && shell.selectedTab == TAB_LIBRARY) {
                     shell.localTabListState
                 } else {
                     detailListState

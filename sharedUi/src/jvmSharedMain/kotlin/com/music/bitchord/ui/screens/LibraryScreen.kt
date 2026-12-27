@@ -130,6 +130,8 @@ fun LibraryScreen(
     favoriteLocalArtists: List<ShelfItem> = emptyList(),
     /** The big "Library" heading; the desktop's pages carry none. */
     showTitle: Boolean = true,
+    /** What that heading says where this page isn't Library itself. */
+    title: String? = null,
     /** Purely Local mode hides online YouTube Music shelves and sign-in prompts. */
     localOnly: Boolean = false,
 ) {
@@ -151,7 +153,7 @@ fun LibraryScreen(
             if (showTitle) {
                 item {
                     Text(
-                        text = stringResource(Res.string.library),
+                        text = title ?: stringResource(Res.string.library),
                         style = MaterialTheme.typography.displayLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
@@ -390,7 +392,7 @@ private const val LIBRARY_ROW_MAX_ITEMS = 5
  * against that cap — see [PlaylistShelf].
  */
 @Composable
-internal fun LibraryGridShelf(
+fun LibraryGridShelf(
     shelf: HomeShelf,
     onItemClick: (ShelfItem) -> Unit,
     onItemLongPress: (ShelfItem) -> Unit,

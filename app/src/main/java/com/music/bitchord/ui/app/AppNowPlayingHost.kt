@@ -735,7 +735,7 @@ private fun openPlaybackSourceFromPlayer(
             viewModel.closeMoodGenre()
             shell.detailSearching = false
             if (id == "local:all") {
-                shell.selectedTab = TAB_LOCAL
+                shell.selectedTab = TAB_LIBRARY
             } else {
                 viewModel.openDetail(id, sourceTitle)
             }

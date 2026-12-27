@@ -3,7 +3,6 @@ package com.music.bitchord
 import com.music.bitchord.data.home.Arrangement
 import com.music.bitchord.ui.app.TAB_HOME
 import com.music.bitchord.ui.app.TAB_LIBRARY
-import com.music.bitchord.ui.app.TAB_LOCAL
 import com.music.bitchord.ui.app.TAB_SEARCH
 import com.music.bitchord.ui.app.bottomTabIds
 import com.music.bitchord.ui.app.homeArrangementOf
@@ -52,15 +51,27 @@ class HomeArrangementTest {
     }
 
     @Test
-    fun `the bar keeps each mode's order until it is arranged`() {
-        assertEquals(listOf(TAB_HOME, TAB_LIBRARY, TAB_LOCAL, TAB_SEARCH), bottomTabIds("", false, TAB_HOME))
-        assertEquals(listOf(TAB_HOME, TAB_LOCAL, TAB_LIBRARY, TAB_SEARCH), bottomTabIds("", true, TAB_HOME))
-        assertEquals(listOf(TAB_LOCAL, TAB_HOME, TAB_SEARCH), bottomTabIds("local,-library,home", false, TAB_HOME))
+    fun `the bar is Home, Library and Search until it is arranged`() {
+        assertEquals(listOf(TAB_HOME, TAB_LIBRARY, TAB_SEARCH), bottomTabIds("", TAB_HOME))
+        assertEquals(listOf(TAB_LIBRARY, TAB_HOME, TAB_SEARCH), bottomTabIds("library,home", TAB_HOME))
+    }
+
+    @Test
+    fun `Library takes Local Music's place where it was the one switched off`() {
+        assertEquals(listOf(TAB_LIBRARY, TAB_HOME, TAB_SEARCH), bottomTabIds("local,-library,home", TAB_HOME))
+        assertEquals(listOf(TAB_HOME, TAB_LIBRARY, TAB_SEARCH), bottomTabIds("home,-library,local", TAB_HOME))
+    }
+
+    @Test
+    fun `Library keeps its own place and choice where Local Music doesn't decide it`() {
+        assertEquals(listOf(TAB_LIBRARY, TAB_HOME, TAB_SEARCH), bottomTabIds("library,home,local", TAB_HOME))
+        assertEquals(listOf(TAB_LIBRARY, TAB_HOME, TAB_SEARCH), bottomTabIds("library,home,-local", TAB_HOME))
+        assertEquals(listOf(TAB_HOME, TAB_SEARCH), bottomTabIds("home,-library,-local", TAB_HOME))
     }
 
     @Test
     fun `Home cannot be hidden, and a hidden tab shows while it is open`() {
-        assertEquals(listOf(TAB_HOME, TAB_SEARCH), bottomTabIds("-home,-library,-local", false, TAB_HOME))
-        assertEquals(listOf(TAB_HOME, TAB_LOCAL, TAB_SEARCH), bottomTabIds("home,-library,-local", false, TAB_LOCAL))
+        assertEquals(listOf(TAB_HOME, TAB_SEARCH), bottomTabIds("-home,-library", TAB_HOME))
+        assertEquals(listOf(TAB_HOME, TAB_LIBRARY, TAB_SEARCH), bottomTabIds("home,-library", TAB_LIBRARY))
     }
 }

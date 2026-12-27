@@ -25,6 +25,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -70,6 +72,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.music.bitchord.ui.graphics.rememberCompactArtworkRequest
 import com.music.bitchord.R
@@ -219,29 +222,26 @@ internal val LOCAL_HUB_CATEGORIES: List<LocalHubCategorySpec> = listOf(
     LocalHubCategorySpec(LocalFolderTab.SONGS, Icons.Rounded.MusicNote) { counts ->
         pluralStringResource(R.plurals.song_count_plural, counts.songs, counts.songs)
     },
-    LocalHubCategorySpec(LocalFolderTab.HI_RES, Icons.Rounded.GraphicEq) { counts ->
-        pluralStringResource(R.plurals.song_count_plural, counts.hiRes, counts.hiRes)
-    },
     LocalHubCategorySpec(LocalFolderTab.ALBUMS, Icons.Rounded.Album) { counts ->
         pluralStringResource(R.plurals.album_count, counts.albums, counts.albums)
     },
     LocalHubCategorySpec(LocalFolderTab.ARTISTS, Icons.Rounded.Person) { counts ->
         pluralStringResource(R.plurals.artist_count, counts.artists, counts.artists)
     },
-    LocalHubCategorySpec(LocalFolderTab.ALBUM_ARTISTS, Icons.Rounded.RecentActors) { counts ->
-        pluralStringResource(R.plurals.artist_count, counts.albumArtists, counts.albumArtists)
+    LocalHubCategorySpec(LocalFolderTab.PLAYLISTS, Icons.AutoMirrored.Rounded.QueueMusic) { counts ->
+        pluralStringResource(R.plurals.playlist_count_plural, counts.playlists, counts.playlists)
     },
     LocalHubCategorySpec(LocalFolderTab.GENRES, Icons.Rounded.Category) { counts ->
         pluralStringResource(R.plurals.genre_count_plural, counts.genres, counts.genres)
     },
-    LocalHubCategorySpec(LocalFolderTab.YEARS, Icons.Rounded.CalendarToday) { counts ->
-        pluralStringResource(R.plurals.year_count_plural, counts.years, counts.years)
-    },
     LocalHubCategorySpec(LocalFolderTab.FOLDERS, Icons.Rounded.Folder) { counts ->
         pluralStringResource(R.plurals.folder_count_plural, counts.folders, counts.folders)
     },
-    LocalHubCategorySpec(LocalFolderTab.PLAYLISTS, Icons.AutoMirrored.Rounded.QueueMusic) { counts ->
-        pluralStringResource(R.plurals.playlist_count_plural, counts.playlists, counts.playlists)
+    LocalHubCategorySpec(LocalFolderTab.YEARS, Icons.Rounded.CalendarToday) { counts ->
+        pluralStringResource(R.plurals.year_count_plural, counts.years, counts.years)
+    },
+    LocalHubCategorySpec(LocalFolderTab.HI_RES, Icons.Rounded.GraphicEq) { counts ->
+        pluralStringResource(R.plurals.song_count_plural, counts.hiRes, counts.hiRes)
     },
     LocalHubCategorySpec(LocalFolderTab.RECENTLY_ADDED, Icons.Rounded.NewReleases) { counts ->
         pluralStringResource(R.plurals.song_count_plural, counts.recentlyAdded, counts.recentlyAdded)
@@ -252,10 +252,13 @@ internal val LOCAL_HUB_CATEGORIES: List<LocalHubCategorySpec> = listOf(
     LocalHubCategorySpec(LocalFolderTab.MOST_PLAYED, Icons.Rounded.TrendingUp) { counts ->
         pluralStringResource(R.plurals.song_count_plural, counts.mostPlayed, counts.mostPlayed)
     },
+    LocalHubCategorySpec(LocalFolderTab.ALBUM_ARTISTS, Icons.Rounded.RecentActors) { counts ->
+        pluralStringResource(R.plurals.artist_count, counts.albumArtists, counts.albumArtists)
+    },
 )
 
 /**
- * Sony Walkman-inspired 2-column category tile grid for Local Music (`local:all`),
+ * Sony Walkman-inspired 2-column category tile grid for Library (`local:all`),
  * adapting to 3 columns on landscape/medium screens and 4 columns on wide tablets.
  * When [searching] is true and [query] is non-blank, renders live grouped search
  * results across local Artists, Albums, and Songs.
@@ -287,6 +290,7 @@ internal fun LazyListScope.localMusicHubItems(
                 onSearchSpecific = folder.onSearchSpecificFolders,
             )
         }
+        folder.library?.let { libraryExtraItems(it, availableWidth) }
         return
     }
 
@@ -438,18 +442,19 @@ internal fun LazyListScope.localMusicHubItems(
         }
         val tightPadding = compactHeight || innerWidth < 360.dp
         val rows = tiles.chunked(cols)
+        val slides = rememberHubSlides(allSongs, folder.playlists)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(if (tightPadding) 8.dp else 10.dp),
         ) {
-            rows.forEach { row ->
+            rows.forEachIndexed { rowIndex, row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(if (tightPadding) 8.dp else 10.dp),
                 ) {
-                    row.forEach { tile ->
+                    row.forEachIndexed { column, tile ->
                         val title = tile.tab.label()
                         WalkmanHubTile(
                             icon = tile.icon,
@@ -457,6 +462,7 @@ internal fun LazyListScope.localMusicHubItems(
                             subtitle = tile.subtitle(counts),
                             palette = palette,
                             compact = tightPadding,
+                            cover = slides.coverOf(tile.tab, rowIndex * cols + column),
                             onClick = { onOpenCategory(tile.tab, title) },
                             modifier = Modifier.weight(1f),
                         )
@@ -468,6 +474,7 @@ internal fun LazyListScope.localMusicHubItems(
             }
         }
     }
+    folder.library?.let { libraryExtraItems(it, availableWidth) }
 }
 
 @Composable
@@ -477,65 +484,90 @@ private fun WalkmanHubTile(
     subtitle: String,
     palette: ArtworkPalette,
     compact: Boolean = false,
+    /** The cover blurred behind the tile, one of those in it; null leaves the tile plain. */
+    cover: String? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val slide = rememberHubSlide(cover)
+    Box(modifier = modifier.hubCard(palette.onBackground).clickable(onClick = onClick)) {
+        HubSlideBackground(slide, Modifier.matchParentSize())
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = if (compact) 12.dp else 14.dp, vertical = if (compact) 10.dp else 14.dp),
+        ) {
+            HubIconBadge(overCover = slide != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            BasicText(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.onBackground,
+                ),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                // The longer names shrink a little before they are cut short.
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 12.sp,
+                    maxFontSize = MaterialTheme.typography.titleMedium.fontSize,
+                    stepSize = 0.5.sp,
+                ),
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (slide != null) palette.onBackground else palette.onBackgroundVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** The surface every tile and link on Library sits on, in glass where that is on. */
+@Composable
+internal fun Modifier.hubCard(onBackground: Color): Modifier {
     val shape = RoundedCornerShape(16.dp)
-    val badgeShape = RoundedCornerShape(10.dp)
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported() && !reduceDynamicBlur
     val isLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-    val iconAccent = MaterialTheme.colorScheme.primary
     val surfaceColor = if (useGlass) {
-        palette.onBackground.copy(alpha = if (isLight) 0.045f else 0.05f)
+        onBackground.copy(alpha = if (isLight) 0.045f else 0.05f)
     } else {
         MaterialTheme.colorScheme.surfaceContainerLow
     }
     val borderColor = if (useGlass) {
-        palette.onBackground.copy(alpha = if (isLight) 0.10f else 0.08f)
+        onBackground.copy(alpha = if (isLight) 0.10f else 0.08f)
     } else {
         MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
     }
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(surfaceColor, shape)
-            .then(if (useGlass) Modifier.liquidGlassRim(shape) else Modifier)
-            .border(if (useGlass) 0.5.dp else 0.75.dp, borderColor, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = if (compact) 12.dp else 14.dp, vertical = if (compact) 10.dp else 14.dp),
+    return clip(shape)
+        .background(surfaceColor, shape)
+        .then(if (useGlass) Modifier.liquidGlassRim(shape) else Modifier)
+        .border(if (useGlass) 0.5.dp else 0.75.dp, borderColor, shape)
+}
+
+@Composable
+internal fun HubIconBadge(overCover: Boolean = false, icon: @Composable () -> Unit) {
+    val isLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    val accent = MaterialTheme.colorScheme.primary
+    val fill = if (overCover) MaterialTheme.colorScheme.background.copy(alpha = 0.45f)
+    else accent.copy(alpha = if (isLight) 0.12f else 0.15f)
+    Box(
+        modifier = Modifier.size(34.dp).background(fill, RoundedCornerShape(10.dp)),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(badgeShape)
-                .background(iconAccent.copy(alpha = if (isLight) 0.12f else 0.15f), badgeShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconAccent,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = palette.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = palette.onBackgroundVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        icon()
     }
 }
 
@@ -670,7 +702,7 @@ private fun LocalGroupSearchRow(
 }
 
 /**
- * Scrollable dialog for hiding/showing any of the 12 Local Music categories in both the
+ * Scrollable dialog for hiding/showing any of the 12 Library categories in both the
  * 2-column Hub menu and the classic horizontal Tabs layout (always keeps at least 1 visible).
  */
 @Composable

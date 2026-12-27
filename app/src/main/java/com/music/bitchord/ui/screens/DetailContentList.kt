@@ -411,6 +411,7 @@ internal fun LazyListScope.detailSongsContent(
                     )
                 } else {
                     item { MessageState(state.message) }
+                    if (isLocalHub && !searching) folder?.library?.let { libraryExtraItems(it, safeWidth) }
                 }
                 is UiState.Success -> if (isLocalHub && folder != null && folderState != null) {
                     localMusicHubItems(

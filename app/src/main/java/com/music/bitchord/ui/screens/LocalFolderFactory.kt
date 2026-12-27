@@ -114,6 +114,7 @@ internal fun rememberLocalFolderConfig(
     folderViewType: LibraryViewType,
     viewModel: MainViewModel,
     callbacks: LocalFolderHostCallbacks,
+    library: LibraryExtras? = null,
 ): LocalFolder {
     val isDownloads = page.browseId == "local:downloads"
     val isCache = page.browseId == CACHE_FOLDER_BROWSE_ID
@@ -240,5 +241,6 @@ internal fun rememberLocalFolderConfig(
         } else {
             null
         },
+        library = library,
     )
 }

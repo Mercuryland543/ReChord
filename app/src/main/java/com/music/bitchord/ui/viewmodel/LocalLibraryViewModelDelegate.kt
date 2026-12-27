@@ -47,7 +47,7 @@ internal class LocalLibraryViewModelDelegate(
     private val _localRootPage = MutableStateFlow(
         DetailPage(
             browseId = "local:all",
-            title = text(R.string.local_music),
+            title = text(R.string.library),
             subtitle = text(R.string.audio_files_on_device),
             thumbnailUrl = null,
             songs = UiState.Success(com.music.bitchord.data.LocalLibraryIndex.songs.value),

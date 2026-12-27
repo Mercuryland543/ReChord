@@ -1647,7 +1647,7 @@
     <string name="local_setup_subtitle">Elige si quieres escanear todas las carpetas de audio o seleccionar carpetas específicas.</string>
     <string name="local_search_all_folders">Buscar en todas las carpetas</string>
     <string name="local_search_specific_folders">Buscar en carpetas específicas</string>
-    <string name="local_not_scanned_yet">La música local aún no se ha escaneado. Abre Música local para escanear tus carpetas.</string>
+    <string name="local_not_scanned_yet">Tu música aún no se ha escaneado. Abre Biblioteca para escanear tus carpetas.</string>
     <string name="local_scan_discovering">Escaneando carpetas… (%1$d encontrados)</string>
     <string name="local_scan_adding_progress">Añadiendo música %1$d de %2$d</string>
     <string name="local_scan_cancel">Cancelar</string>
@@ -1876,12 +1876,12 @@
     <string name="import_playlist_success">Se importó %1$s (%2$d de %3$d pistas)</string>
     <string name="import_playlist_empty">No se encontraron pistas locales coincidentes en %1$s</string>
     <string name="import_playlist_failed">No se pudo leer el archivo de lista</string>
-    <string name="local_music_layout">Diseño de Música local</string>
+    <string name="local_music_layout">Diseño de Biblioteca</string>
     <string name="local_music_layout_subtitle">Elige entre el menú de categorías o las pestañas horizontales clásicas</string>
     <string name="local_music_layout_hub">Menú</string>
     <string name="local_music_layout_tabs">Pestañas</string>
     <string name="local_customize_categories">Personalizar categorías</string>
-    <string name="local_customize_categories_subtitle">Elige qué categorías aparecen en Música local</string>
+    <string name="local_customize_categories_subtitle">Elige qué categorías aparecen en Biblioteca</string>
     <string name="local_recently_played_empty">Aún no hay canciones reproducidas recientemente</string>
     <string name="local_most_played_empty">Aún no hay historial de reproducción</string>
     <string name="local_scan_up_to_date">Biblioteca actualizada (%1$d canciones)</string>
@@ -2312,6 +2312,7 @@
     <string name="home_queue_untitled">Cola</string>
     <string name="home_resume_queue">Continuar la cola</string>
     <string name="home_customize">Personalizar inicio</string>
+    <string name="youtube_collection">Mis listas de YouTube</string>
     <string name="home_customize_sections">Secciones del inicio</string>
     <string name="home_customize_tabs">Barra inferior</string>
     <string name="home_customize_sections_note">Apaga lo que no quieras ver y arrastra para cambiar el orden.</string>
