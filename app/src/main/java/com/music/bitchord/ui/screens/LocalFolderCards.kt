@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.LocalDenseGrid
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -575,7 +576,7 @@ private fun GridCardCornerAction(
                 )
             }
         }
-    } else {
+    } else if (!LocalDenseGrid.current) {
         Box(
             modifier = modifier
                 .size(48.dp)

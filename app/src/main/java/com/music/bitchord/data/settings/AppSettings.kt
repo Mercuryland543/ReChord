@@ -849,7 +849,7 @@ object AppSettings {
     val hideHomeMoods = MutableStateFlow(false)
 
     /** Music videos are square wherever they show — see [com.music.bitchord.ui.components.VideoThumbnails]. */
-    val squareVideoThumbnails = MutableStateFlow(false)
+    val squareVideoThumbnails = MutableStateFlow(true)
 
     /** Remembered Now Playing video container aspect ratio: true = square crop, false = original video aspect. */
     val videoSquareAspect = MutableStateFlow(false)
@@ -1091,6 +1091,8 @@ object AppSettings {
     val librarySort = MutableStateFlow(LibrarySort.DEFAULT)
 
     /** Per-shelf sort order on Library "Show All" grids (falls back to [librarySort]). */
+    /** List or grid, by the kind of page — see [com.music.bitchord.ui.app.viewKeyFor]. A page not here keeps its own default. */
+    val pageViewTypes = MutableStateFlow<Map<String, LibraryViewType>>(emptyMap())
     val libraryShelfSorts = MutableStateFlow<Map<String, LibrarySort>>(emptyMap())
 
     /**
@@ -1719,7 +1721,7 @@ object AppSettings {
                     (if (it.value) "+" else "-") + it.key
                 }).apply()
         }
-        squareVideoThumbnails.value = prefs.getBoolean(KEY_SQUARE_VIDEO_THUMBNAILS, false)
+        squareVideoThumbnails.value = prefs.getBoolean(KEY_SQUARE_VIDEO_THUMBNAILS, true)
         VideoThumbnails.square = squareVideoThumbnails.value
         videoSquareAspect.value = prefs.getBoolean(KEY_VIDEO_SQUARE_ASPECT, false)
         smartVersionAlignment.value = prefs.getBoolean(KEY_SMART_VERSION_ALIGNMENT, true)
@@ -1823,6 +1825,7 @@ object AppSettings {
         librarySort.value = prefs.getString(KEY_LIBRARY_SORT, null)
             ?.let { saved -> LibrarySort.entries.firstOrNull { it.name == saved } }
             ?: LibrarySort.DEFAULT
+        pageViewTypes.value = parsePageViewTypes(prefs.getString(KEY_PAGE_VIEW_TYPES, null))
         libraryShelfSorts.value = parseLibraryShelfSorts(prefs.getString(KEY_LIBRARY_SHELF_SORTS, null))
         detailSongSorts.value = readDetailSongSorts()
         localMusicFolderUri.value = prefs.getString(KEY_LOCAL_MUSIC_FOLDER_URI, "").orEmpty()
@@ -3564,6 +3567,11 @@ object AppSettings {
         ).apply()
     }
 
+    fun setPageViewType(pageKey: String, value: LibraryViewType) {
+        pageViewTypes.value = pageViewTypes.value + (pageKey to value)
+        prefs.edit().putString(KEY_PAGE_VIEW_TYPES, serializePageViewTypes(pageViewTypes.value)).apply()
+    }
+
     fun setDetailSongSort(browseId: String, value: SongSort) {
         detailSongSorts.value = detailSongSorts.value + (browseId to value)
         prefs.edit().putString(
@@ -4034,6 +4042,22 @@ object AppSettings {
         prefs.edit().putString(KEY_PINNED_PLAYLISTS, updated.joinToString(",")).apply()
     }
 
+    internal fun serializePageViewTypes(map: Map<String, LibraryViewType>): String =
+        Json.encodeToString(
+            MapSerializer(String.serializer(), String.serializer()),
+            map.mapValues { (_, view) -> view.name },
+        )
+
+    internal fun parsePageViewTypes(raw: String?): Map<String, LibraryViewType> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        val decoded = runCatching {
+            Json.decodeFromString(MapSerializer(String.serializer(), String.serializer()), raw)
+        }.getOrNull() ?: return emptyMap()
+        return decoded.mapNotNull { (key, name) ->
+            LibraryViewType.entries.firstOrNull { it.name == name }?.let { key to it }
+        }.toMap()
+    }
+
     internal fun serializeLibraryShelfSorts(map: Map<String, LibrarySort>): String =
         Json.encodeToString(
             MapSerializer(String.serializer(), String.serializer()),
@@ -4452,6 +4476,7 @@ object AppSettings {
     private const val KEY_LOCAL_MUSIC_SORT = "local_music_sort"
     private const val KEY_DOWNLOADED_MUSIC_SORT = "downloaded_music_sort"
     private const val KEY_LIBRARY_SORT = "library_sort"
+    private const val KEY_PAGE_VIEW_TYPES = "page_view_types"
     private const val KEY_LIBRARY_SHELF_SORTS = "library_shelf_sorts"
     private const val KEY_DETAIL_SONG_SORTS = "detail_song_sorts"
     private const val KEY_LOCAL_MUSIC_VIEW_TYPE = "local_music_view_type"

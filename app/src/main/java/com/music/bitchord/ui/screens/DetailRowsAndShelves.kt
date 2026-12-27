@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.GridDensity
+import com.music.bitchord.data.settings.LibraryViewType
 import com.music.bitchord.ui.components.uniqueKeys
 
 import com.music.bitchord.ui.components.trackArtSize
@@ -967,6 +969,7 @@ internal fun ArtistShelfGridPage(
     fallbackSongsFor: (ShelfItem) -> List<Song> = { emptyList() },
 ) {
     val gridState = rememberLazyGridState()
+    val views by AppSettings.pageViewTypes.collectAsStateWithLifecycle()
     val filteredItems = remember(shelf.items, sort, applyShelfSort, alphabet, query) {
         val ordered = if (applyShelfSort) sortArtistShelfItems(shelf.items, sort, alphabet) else shelf.items
         filterArtistShelfItems(ordered, query)
@@ -982,47 +985,58 @@ internal fun ArtistShelfGridPage(
         val safeH = horizontalSafeInsets.asPaddingValues()
         val safeW = (maxWidth - safeH.calculateStartPadding(layoutDir) - safeH.calculateEndPadding(layoutDir))
             .coerceAtLeast(240.dp)
-        val grid = libraryGrid(safeW - PAGE_GUTTER * 2)
+        val grid = libraryGrid(safeW - PAGE_GUTTER * 2, views[ARTIST_SHELF_VIEW] ?: LibraryViewType.GRID)
         val topInset = topBarContentPadding()
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(grid.columns),
-            state = gridState,
-            contentPadding = PaddingValues(
-                top = topInset + if (searching) SEARCH_BAR_HEIGHT else 0.dp,
-                bottom = contentPadding.calculateBottomPadding() + 16.dp,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(horizontalSafeInsets)
-                .padding(horizontal = PAGE_GUTTER),
-        ) {
-            if (!searching && shelf.title.isNotBlank()) {
-                item(key = "shelf-title", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
-                    Text(
-                        text = shelf.title,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = palette.onBackground,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
+        GridDensity(grid.dense) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(grid.columns),
+                state = gridState,
+                contentPadding = PaddingValues(
+                    top = topInset + if (searching) SEARCH_BAR_HEIGHT else 0.dp,
+                    bottom = contentPadding.calculateBottomPadding() + 16.dp,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
+                verticalArrangement = Arrangement.spacedBy(if (grid.isGrid) 20.dp else 0.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(horizontalSafeInsets)
+                    .padding(horizontal = PAGE_GUTTER),
+            ) {
+                if (!searching && shelf.title.isNotBlank()) {
+                    item(key = "shelf-title", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
+                        Text(
+                            text = shelf.title,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = palette.onBackground,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
                 }
-            }
-            if (searching && query.isNotBlank() && filteredItems.isEmpty()) {
-                item(key = "no-matches", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
-                    MessageState(stringResource(R.string.nothing_matches, query))
-                }
-            } else {
-                items(filteredItems.size, key = { cardKeys[it] }, contentType = { "card" }) { index ->
-                    val item = filteredItems[index]
-                    SectionCard(
-                        item = item,
-                        palette = palette,
-                        onClick = { onItemClick(item) },
-                        onLongPress = onItemLongPress?.let { { it(item) } },
-                        modifier = Modifier.fillMaxWidth(),
-                        fallbackSongs = fallbackSongsFor(item),
-                    )
+                if (searching && query.isNotBlank() && filteredItems.isEmpty()) {
+                    item(key = "no-matches", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
+                        MessageState(stringResource(R.string.nothing_matches, query))
+                    }
+                } else {
+                    items(filteredItems.size, key = { cardKeys[it] }, contentType = { "card" }) { index ->
+                        val item = filteredItems[index]
+                        if (grid.isGrid) SectionCard(
+                            item = item,
+                            palette = palette,
+                            onClick = { onItemClick(item) },
+                            onLongPress = onItemLongPress?.let { { it(item) } },
+                            modifier = Modifier.fillMaxWidth(),
+                            fallbackSongs = fallbackSongsFor(item),
+                        ) else ShelfListRow(
+                            title = item.title,
+                            subtitle = item.subtitle,
+                            thumbnailUrl = item.thumbnailUrl?.takeIf(String::isNotBlank)
+                                ?: rememberRemoteGroupArtworkUrl(fallbackSongsFor(item)),
+                            onClick = { onItemClick(item) },
+                            onLongPress = onItemLongPress?.let { { it(item) } },
+                            titleColor = palette.onBackground,
+                            subtitleColor = palette.onBackgroundVariant,
+                        )
+                    }
                 }
             }
         }
@@ -1209,7 +1223,12 @@ internal fun ArtistAllSongsPage(
             listState.scrollToItem(0)
         }
     }
-    Box(modifier.fillMaxSize().background(palette.background)) {
+    val views by AppSettings.pageViewTypes.collectAsStateWithLifecycle()
+    BoxWithConstraints(modifier.fillMaxSize().background(palette.background)) {
+        val layoutDir = LocalLayoutDirection.current
+        val safeH = horizontalSafeInsets.asPaddingValues()
+        val safeW = maxWidth - safeH.calculateStartPadding(layoutDir) - safeH.calculateEndPadding(layoutDir)
+        val grid = libraryGrid(safeW - PAGE_GUTTER * 2, views[SONG_LISTS_VIEW] ?: LibraryViewType.LIST)
         val topInset = topBarContentPadding()
         LazyColumn(
             state = listState,
@@ -1251,7 +1270,22 @@ internal fun ArtistAllSongsPage(
                     MessageState(stringResource(R.string.nothing_matches, query))
                 }
             } else {
-                itemsIndexed(filteredSongs, key = { i, _ -> songKeys[i] }, contentType = { _, _ -> "song" }) { index, song ->
+                if (grid.isGrid) {
+                    gridRowsIndexed(filteredSongs.size, grid, 0.dp, key = { songKeys[it] }) { index ->
+                        val song = filteredSongs[index]
+                        SongGridCard(
+                            song = song,
+                            selected = false,
+                            selecting = false,
+                            isCurrent = isCurrentRow(song),
+                            isPlaying = isCurrentRow(song) && isPlaying,
+                            palette = palette,
+                            onClick = { onSongClick(filteredSongs, index) },
+                            onLongPress = { onSongLongPress(song) },
+                            onMore = { onSongLongPress(song) },
+                        )
+                    }
+                } else itemsIndexed(filteredSongs, key = { i, _ -> songKeys[i] }, contentType = { _, _ -> "song" }) { index, song ->
                     SongRow(
                         song = song,
                         onClick = { onSongClick(filteredSongs, index) },

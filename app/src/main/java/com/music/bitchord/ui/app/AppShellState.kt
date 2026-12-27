@@ -317,6 +317,7 @@ internal class AppShellState(
     var preLocalOnlySearchSource by mutableStateOf<SearchSource?>(null)
     var songSortMenuOpen by mutableStateOf(false)
     var folderMenuOpen by mutableStateOf(false)
+    var viewMenuOpen by mutableStateOf(false)
     var showLocalFolderPicker by mutableStateOf(false)
     var showClearLocalConfirm by mutableStateOf(false)
     var pendingLocalScan by mutableStateOf<Triple<LocalMusicScanMode, List<LocalScanFolder>, List<LocalScanFolder>>?>(null)

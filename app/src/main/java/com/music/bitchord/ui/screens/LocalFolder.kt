@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.LibraryGridSpec
+import com.music.bitchord.ui.components.GridDensity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
@@ -710,7 +712,7 @@ internal fun LazyListScope.localFolderItems(
      * letter shifted everything under it as the text was typed.
      */
     searching: Boolean = false,
-    columns: Int,
+    grid: LibraryGridSpec,
     indexGutter: Dp,
     scanProgress: LocalLibraryIndex.ScanProgress,
     palette: ArtworkPalette,
@@ -853,7 +855,6 @@ internal fun LazyListScope.localFolderItems(
         }
     }
 
-    val grid = (state.viewTypes[state.tab] ?: folder.viewType) == LibraryViewType.GRID
     val empty = when {
         state.tab.isTrackList -> songs.isEmpty()
         else -> groups.isEmpty()
@@ -907,9 +908,9 @@ internal fun LazyListScope.localFolderItems(
     val isCurrentRow = isCurrentSong ?: playingRowMatcher(songs, currentSong)
     when (state.tab) {
         LocalFolderTab.SONGS, LocalFolderTab.HI_RES, LocalFolderTab.RECENTLY_ADDED,
-        LocalFolderTab.RECENTLY_PLAYED, LocalFolderTab.MOST_PLAYED -> if (grid) {
+        LocalFolderTab.RECENTLY_PLAYED, LocalFolderTab.MOST_PLAYED -> if (grid.isGrid) {
             val keys = if (songKeys.size == songs.size) songKeys else com.music.bitchord.ui.components.uniqueKeys(songs) { "local-song:${it.videoId}" }
-            gridRowsIndexed(songs.size, columns, indexGutter, key = { keys[it] }) { index ->
+            gridRowsIndexed(songs.size, grid, indexGutter, key = { keys[it] }) { index ->
                 val song = songs[index]
                 val isSelected = state.selecting && song.videoId in state.selectedIds
                 SongGridCard(
@@ -958,8 +959,8 @@ internal fun LazyListScope.localFolderItems(
             }
         }
 
-        LocalFolderTab.ARTISTS, LocalFolderTab.ALBUM_ARTISTS -> if (grid) {
-            gridRows(groups, columns, indexGutter, key = { it.browseId }) { group ->
+        LocalFolderTab.ARTISTS, LocalFolderTab.ALBUM_ARTISTS -> if (grid.isGrid) {
+            gridRows(groups, grid, indexGutter, key = { it.browseId }) { group ->
                 val isSelected = state.selecting && group.browseId in state.selectedGroups
                 ArtistGridCard(
                     group = group,
@@ -991,8 +992,8 @@ internal fun LazyListScope.localFolderItems(
         }
 
         LocalFolderTab.ALBUMS, LocalFolderTab.PLAYLISTS, LocalFolderTab.FOLDERS,
-        LocalFolderTab.GENRES, LocalFolderTab.YEARS -> if (grid) {
-            gridRows(groups, columns, indexGutter, key = { it.browseId }) { group ->
+        LocalFolderTab.GENRES, LocalFolderTab.YEARS -> if (grid.isGrid) {
+            gridRows(groups, grid, indexGutter, key = { it.browseId }) { group ->
                 val isSelected = state.selecting && group.browseId in state.selectedGroups
                 AlbumGridCard(
                     group = group,
@@ -1048,32 +1049,34 @@ internal fun LocalFolderTab.label(): String = stringResource(
  * A short last row keeps its cards the width of the rest rather than
  * stretching them across the gap.
  */
-private fun LazyListScope.gridRowsIndexed(
+internal fun LazyListScope.gridRowsIndexed(
     count: Int,
-    columns: Int,
+    grid: LibraryGridSpec,
     indexGutter: Dp,
     key: (Int) -> Any,
     card: @Composable (Int) -> Unit,
 ) {
     if (count <= 0) return
-    val cols = columns.coerceAtLeast(1)
+    val cols = grid.columns.coerceAtLeast(1)
     val rowCount = (count + cols - 1) / cols
     items(rowCount, key = { row -> "grid-${key(row * cols)}" }, contentType = { "local-grid" }) { row ->
         val start = row * cols
         val end = minOf(start + cols, count)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = PAGE_GUTTER, end = PAGE_GUTTER + indexGutter, bottom = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
-        ) {
-            for (idx in start until end) {
-                androidx.compose.runtime.key(key(idx)) {
-                    Box(Modifier.weight(1f)) { card(idx) }
+        GridDensity(grid.dense) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = PAGE_GUTTER, end = PAGE_GUTTER + indexGutter, bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
+            ) {
+                for (idx in start until end) {
+                    androidx.compose.runtime.key(key(idx)) {
+                        Box(Modifier.weight(1f)) { card(idx) }
+                    }
                 }
-            }
-            repeat(cols - (end - start)) {
-                Spacer(Modifier.weight(1f))
+                repeat(cols - (end - start)) {
+                    Spacer(Modifier.weight(1f))
+                }
             }
         }
     }
@@ -1081,28 +1084,11 @@ private fun LazyListScope.gridRowsIndexed(
 
 private fun <T> LazyListScope.gridRows(
     items: List<T>,
-    columns: Int,
+    grid: LibraryGridSpec,
     indexGutter: Dp,
     key: (T) -> Any,
     card: @Composable (T) -> Unit,
-) {
-    val rows = items.chunked(columns.coerceAtLeast(1))
-    items(rows.size, key = { "grid-${key(rows[it].first())}" }, contentType = { "local-grid" }) { row ->
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = PAGE_GUTTER, end = PAGE_GUTTER + indexGutter, bottom = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
-        ) {
-            rows[row].forEach { entry ->
-                androidx.compose.runtime.key(key(entry)) {
-                    Box(Modifier.weight(1f)) { card(entry) }
-                }
-            }
-            repeat(columns - rows[row].size) { Spacer(Modifier.weight(1f)) }
-        }
-    }
-}
+) = gridRowsIndexed(items.size, grid, indexGutter, key = { key(items[it]) }) { card(items[it]) }
 
 @Composable
 internal fun LocalMusicSort.localizedLabel(): String = when (this) {

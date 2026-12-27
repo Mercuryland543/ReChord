@@ -18,8 +18,19 @@ enum class LibrarySort {
     TRACK_COUNT_ASC,
 }
 
-/** Display mode for music lists: compact rows or grid cards. */
-enum class LibraryViewType {
-    LIST,
-    GRID,
+/**
+ * Display mode for music lists: compact rows, a grid of as many cards as fit,
+ * or a grid of a set number across. Saved by name.
+ */
+enum class LibraryViewType(
+    /** How many across; null fits as many as the width allows. */
+    val columns: Int?,
+) {
+    LIST(1),
+    GRID(null),
+    GRID_2(2),
+    GRID_3(3),
+    GRID_4(4),
+    GRID_5(5),
+    GRID_6(6),
 }

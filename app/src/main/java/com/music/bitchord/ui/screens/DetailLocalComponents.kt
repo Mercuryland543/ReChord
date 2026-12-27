@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.LibraryViewType
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
@@ -660,3 +662,22 @@ internal fun localArtistAppleCatalogue(
         addTitle(it.title)
     }
 }
+
+/**
+ * How a page's rows are laid out: a device folder's own choice for the tab it
+ * is on, or the one shared by every other list of songs. An album is always a
+ * list, since a grid of it would be one cover over and over, and an artist's
+ * songs page sideways.
+ */
+@Composable
+internal fun rememberDetailViewType(folder: LocalFolder?, state: LocalFolderState?, alwaysList: Boolean): LibraryViewType {
+    if (folder != null) return state?.let { it.viewTypes[it.tab] } ?: folder.viewType
+    val views by AppSettings.pageViewTypes.collectAsStateWithLifecycle()
+    return if (alwaysList) LibraryViewType.LIST else views[SONG_LISTS_VIEW] ?: LibraryViewType.LIST
+}
+
+/** The [AppSettings.pageViewTypes] key every list of songs outside a device folder shares. */
+internal const val SONG_LISTS_VIEW = "songs"
+
+/** The key of an artist's "Show all" shelves. */
+internal const val ARTIST_SHELF_VIEW = "artist-shelf"

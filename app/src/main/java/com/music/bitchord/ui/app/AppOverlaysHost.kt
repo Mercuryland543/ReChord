@@ -457,6 +457,18 @@ private fun AppUpdateAndSortDialogs(
         )
     }
 
+    if (shell.viewMenuOpen) {
+        val detailStack by viewModel.detailStack.collectAsStateWithLifecycle()
+        val route = viewModel.navigator.visibleRoute(detailStack.size)
+        ViewMenuOverlay(
+            shell = shell,
+            route = route.takeUnless { it is AppRoute.ArtistShelf },
+            activeShelf = (route as? AppRoute.ArtistShelf)?.shelf,
+            detail = detail,
+            folder = activeLocalPage,
+        )
+    }
+
     val menuFolder = activeLocalPage?.browseId?.takeIf { it.isDeviceFolder() }
     if (shell.folderMenuOpen && menuFolder != null) {
         val folderSongs = (activeLocalPage?.songs as? UiState.Success)?.data.orEmpty()

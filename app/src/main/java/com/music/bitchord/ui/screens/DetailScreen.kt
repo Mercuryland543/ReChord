@@ -1106,7 +1106,7 @@ fun DetailScreen(
                     SideEffect { keptGutter = wantedGutter }
                 }
                 val gutter = if (searching) keptGutter else wantedGutter
-                val gridColumns = libraryGrid(safeWidth - PAGE_GUTTER * 2 - gutter).columns
+                val gridColumns = libraryGrid(safeWidth - PAGE_GUTTER * 2 - gutter, rememberDetailViewType(folder, folderState, isImmersiveArtistOrAlbum))
                 val tabFadeAlpha = remember(page.browseId) { Animatable(1f) }
                 val tabSlideOffset = remember(page.browseId) { Animatable(0f) }
                 var previousFolderTab by remember(page.browseId) { mutableStateOf(folderState?.tab) }
