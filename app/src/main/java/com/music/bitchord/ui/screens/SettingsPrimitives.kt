@@ -52,6 +52,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.LightMode
 import com.music.bitchord.data.settings.KeepScreenOnMode
 import androidx.compose.material.icons.automirrored.rounded.Notes
@@ -1332,6 +1333,7 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
     CONTENT_PREFERENCES(R.string.content_preferences),
     APPEARANCE(R.string.appearance),
     ANIMATED_COVERS(R.string.animated_covers),
+    GENRES(R.string.local_tab_genres),
     PERFORMANCE(R.string.performance),
     LOCAL_MUSIC(R.string.local_music),
     STORAGE(R.string.storage),
@@ -1350,6 +1352,7 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
             CONTENT_PREFERENCES -> SfIcons.Video
             APPEARANCE -> SfIcons.Appearance
             ANIMATED_COVERS -> SfIcons.AutoAwesome
+            GENRES -> Icons.Rounded.Category
             PERFORMANCE -> SfIcons.Performance
             LOCAL_MUSIC -> SfIcons.LibraryMusic
             STORAGE -> SfIcons.Storage

@@ -24,9 +24,16 @@ internal object ApeV2TagCodec : AudioTagCodec {
     private const val FLAG_HAS_HEADER = 1 shl 31
     private const val FLAG_IS_HEADER = 1 shl 29
 
-    private val REPLACED_KEYS = setOf(
-        "TITLE", "ARTIST", "ALBUM", "ALBUM ARTIST", "ALBUMARTIST",
-        "TRACK", "DISC", "GENRE", "YEAR", "DATE",
+    /** Every key a field may be stored under; the first is the one written. */
+    private val KEYS_BY_FIELD = mapOf(
+        TagField.TITLE to listOf("Title"),
+        TagField.ARTIST to listOf("Artist"),
+        TagField.ALBUM to listOf("Album"),
+        TagField.ALBUM_ARTIST to listOf("Album Artist", "AlbumArtist"),
+        TagField.TRACK_NUMBER to listOf("Track"),
+        TagField.DISC_NUMBER to listOf("Disc"),
+        TagField.GENRE to listOf("Genre"),
+        TagField.YEAR to listOf("Year", "Date"),
     )
 
     private data class ApeItem(
@@ -82,7 +89,7 @@ internal object ApeV2TagCodec : AudioTagCodec {
                         val itemsBuf = ByteArray(itemsLen)
                         raf.seek(tailEnd - tagSize)
                         raf.readFully(itemsBuf)
-                        parseApeItems(itemsBuf, itemCount, existingItems)
+                        if (!parseApeItems(itemsBuf, itemCount, existingItems)) return false
                     }
                     tailEnd - totalBytes
                 } else {
@@ -106,42 +113,38 @@ internal object ApeV2TagCodec : AudioTagCodec {
         return true
     }
 
-    private fun parseApeItems(buf: ByteArray, itemCount: Int, out: MutableList<ApeItem>) {
+    /** False when the item list is damaged, so a rewrite never drops the items after the damage. */
+    private fun parseApeItems(buf: ByteArray, itemCount: Int, out: MutableList<ApeItem>): Boolean {
         var pos = 0
-        for (i in 0 until itemCount.coerceIn(0, 4096)) {
-            if (pos + 8 > buf.size) break
+        if (itemCount !in 0..4096) return false
+        for (i in 0 until itemCount) {
+            if (pos + 8 > buf.size) return false
             val valLen = TagIo.le32(buf, pos)
             val flags = TagIo.le32(buf, pos + 4)
             pos += 8
-            if (valLen < 0) break
+            if (valLen < 0) return false
             var keyEnd = pos
             while (keyEnd < buf.size && buf[keyEnd] != 0.toByte()) keyEnd++
-            if (keyEnd >= buf.size) break
+            if (keyEnd >= buf.size) return false
             val key = String(buf, pos, keyEnd - pos, Charsets.US_ASCII)
             pos = keyEnd + 1
-            if (pos + valLen > buf.size) break
+            if (pos + valLen > buf.size) return false
             val value = buf.copyOfRange(pos, pos + valLen)
             pos += valLen
             out.add(ApeItem(key, flags, value))
         }
+        return true
     }
 
     private fun mergeItems(existing: List<ApeItem>, tags: EditableTags): List<ApeItem> {
+        val replaced = KEYS_BY_FIELD.filterKeys(tags::writes).values.flatten()
+            .mapTo(HashSet()) { it.uppercase(Locale.ROOT) }
         val out = existing.filterTo(ArrayList(existing.size + 8)) { item ->
-            item.key.uppercase(Locale.ROOT) !in REPLACED_KEYS
+            item.key.uppercase(Locale.ROOT) !in replaced
         }
-        fun addText(key: String, value: String?) {
-            val trimmed = value?.trim()?.takeIf { it.isNotEmpty() } ?: return
-            out.add(ApeItem(key, 0, trimmed.toByteArray(Charsets.UTF_8)))
+        for ((field, keys) in KEYS_BY_FIELD) {
+            tags.textToWrite(field)?.let { out.add(ApeItem(keys.first(), 0, it.toByteArray(Charsets.UTF_8))) }
         }
-        addText("Title", tags.title)
-        addText("Artist", tags.artist)
-        addText("Album", tags.album)
-        addText("Album Artist", tags.albumArtist)
-        addText("Track", tags.trackNumber?.toString())
-        addText("Disc", tags.discNumber?.toString())
-        addText("Genre", tags.genre)
-        addText("Year", tags.year)
         return out
     }
 

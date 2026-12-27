@@ -316,10 +316,10 @@ internal fun AppSongMenuBody(
             }
         } else null,
         onEditTags = if (song.localUri != null) {
-            { modals.songActions = null; LocalMusicDialogRequests.editTagsTarget.value = song }
+            { modals.songActions = null; LocalMusicDialogRequests.openTagEditor(song) }
         } else null,
         onChangeArtwork = if (song.localUri != null) {
-            { modals.songActions = null; LocalMusicDialogRequests.openSongArtwork(song) }
+            { modals.songActions = null; LocalMusicDialogRequests.openSongArtwork(LocalLibraryIndex.libraryRowOf(song)) }
         } else null,
         onSaveLyrics = if (song.localUri != null) {
             { modals.songActions = null; LocalMusicDialogRequests.saveLyricsTarget.value = song }
@@ -1150,6 +1150,15 @@ private fun AppBrowseMenuBody(
                     songs = songs,
                     currentCoverUrl = target.thumbnailUrl,
                 )
+            }
+        },
+        onEditAlbumTags = target.browseId?.takeIf { LocalGroups.isAlbum(it) }?.let { albumBrowseId ->
+            {
+                val songs = target.songs.ifEmpty {
+                    LocalGroups.songsOf(albumBrowseId, LocalLibraryIndex.songs.value)
+                }
+                shell.browseActions = null
+                LocalMusicDialogRequests.openAlbumTagEditor(target.title, songs)
             }
         },
         onChangeCover = when {

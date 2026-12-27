@@ -668,6 +668,7 @@ fun SettingsScreen(
         }
 
         if (shows(SettingsCategory.ANIMATED_COVERS)) SettingsAnimatedCoversSection(search)
+        if (shows(SettingsCategory.GENRES)) SettingsGenresSection(search)
 
         if (shows(SettingsCategory.PERFORMANCE)) {
             SettingsPerformanceSection(

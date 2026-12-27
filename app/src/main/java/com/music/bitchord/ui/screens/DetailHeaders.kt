@@ -73,7 +73,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Album
@@ -1644,7 +1646,7 @@ private fun ActionPill(
     filled: Boolean,
     modifier: Modifier = Modifier,
     size: Dp = 50.dp,
-    horizontalPadding: Dp = 24.dp,
+    horizontalPadding: Dp = 12.dp,
 ) {
     // Resume rather than a flat tap: both start a queue, and the rising pair
     // says so.
@@ -1679,11 +1681,17 @@ private fun ActionPill(
             modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.width(8.dp))
-        Text(
+        BasicText(
             text = label,
-            style = MaterialTheme.typography.titleMedium,
-            color = content,
+            style = MaterialTheme.typography.titleMedium.copy(color = content),
             maxLines = 1,
+            softWrap = false,
+            // "Reproducir" beside two more buttons is wider than its share of a narrow phone.
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = 10.sp,
+                maxFontSize = MaterialTheme.typography.titleMedium.fontSize,
+                stepSize = 0.5.sp,
+            ),
         )
     }
 }

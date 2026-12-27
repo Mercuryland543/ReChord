@@ -164,11 +164,11 @@ private fun CoverRow(row: LibraryCovers.Row, community: String) {
 }
 
 @Composable
-private fun FigureRow(label: Int, value: String) =
+internal fun FigureRow(label: Int, value: String) =
     SettingsRow(title = stringResource(label), titleMaxLines = 2, trailing = { Figure(value) })
 
 @Composable
-private fun Figure(text: String) = Text(
+internal fun Figure(text: String) = Text(
     text = text,
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -176,7 +176,7 @@ private fun Figure(text: String) = Text(
 )
 
 @Composable
-private fun outOf(count: Int, total: Int): String = stringResource(R.string.covers_count_of, count, total)
+internal fun outOf(count: Int, total: Int): String = stringResource(R.string.covers_count_of, count, total)
 
 /** The phases a tap on Search now can do something about. */
 private val RUNNABLE = setOf(Phase.SCHEDULED, Phase.RESTING)

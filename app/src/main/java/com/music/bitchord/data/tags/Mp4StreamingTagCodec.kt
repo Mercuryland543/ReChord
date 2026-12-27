@@ -21,7 +21,16 @@ internal object Mp4StreamingTagCodec : AudioTagCodec {
     override val name: String = "MP4"
 
     private val CONTAINERS = setOf("moov", "trak", "mdia", "minf", "stbl")
-    private val EDITABLE_TAG_ATOMS = setOf("©nam", "©ART", "©alb", "aART", "trkn", "disk", "©gen", "gnre", "©day")
+    private val ATOMS_BY_FIELD = mapOf(
+        TagField.TITLE to listOf("©nam"),
+        TagField.ARTIST to listOf("©ART"),
+        TagField.ALBUM to listOf("©alb"),
+        TagField.ALBUM_ARTIST to listOf("aART"),
+        TagField.TRACK_NUMBER to listOf("trkn"),
+        TagField.DISC_NUMBER to listOf("disk"),
+        TagField.GENRE to listOf("©gen", "gnre"),
+        TagField.YEAR to listOf("©day"),
+    )
     private const val FREEFORM_MEAN = "com.music.bitchord"
 
     private data class FileBoxRef(
@@ -157,20 +166,10 @@ internal object Mp4StreamingTagCodec : AudioTagCodec {
         val removeAtomTypes = HashSet<String>()
         val newItems = ArrayList<ByteArray>(12)
         if (tags != null) {
-            if (!extras.preserveBlankTags) {
-                removeAtomTypes.addAll(EDITABLE_TAG_ATOMS)
-            } else {
-                if (tags.title.isNotBlank()) removeAtomTypes.add("©nam")
-                if (tags.artist.isNotBlank()) removeAtomTypes.add("©ART")
-                if (tags.album.isNotBlank()) removeAtomTypes.add("©alb")
-                if (tags.albumArtist.isNotBlank()) removeAtomTypes.add("aART")
-                if (tags.trackNumber != null && tags.trackNumber in 1..65535) removeAtomTypes.add("trkn")
-                if (tags.discNumber != null && tags.discNumber in 1..65535) removeAtomTypes.add("disk")
-                if (tags.genre.isNotBlank()) {
-                    removeAtomTypes.add("©gen")
-                    removeAtomTypes.add("gnre")
+            for ((field, atoms) in ATOMS_BY_FIELD) {
+                if (tags.writes(field) && (!extras.preserveBlankTags || hasAtomValue(tags, field))) {
+                    removeAtomTypes.addAll(atoms)
                 }
-                if (tags.year.isNotBlank()) removeAtomTypes.add("©day")
             }
             val existingTrackTotal = readExistingPairTotal(moovBytes, initialMoov, "trkn")
             val existingDiscTotal = readExistingPairTotal(moovBytes, initialMoov, "disk")
@@ -339,19 +338,22 @@ internal object Mp4StreamingTagCodec : AudioTagCodec {
         existingDiscTotal: Int,
     ): List<ByteArray> {
         val items = ArrayList<ByteArray>(8)
-        if (tags.title.isNotBlank()) items += textItem("©nam", tags.title.trim())
-        if (tags.artist.isNotBlank()) items += textItem("©ART", tags.artist.trim())
-        if (tags.album.isNotBlank()) items += textItem("©alb", tags.album.trim())
-        if (tags.albumArtist.isNotBlank()) items += textItem("aART", tags.albumArtist.trim())
-        tags.trackNumber?.takeIf { it in 1..65535 }?.let {
-            items += pairItem("trkn", it, existingTrackTotal, payloadBytes = 8)
+        for ((field, atoms) in ATOMS_BY_FIELD) {
+            if (!hasAtomValue(tags, field)) continue
+            items += when (field) {
+                TagField.TRACK_NUMBER -> pairItem(atoms.first(), tags.trackNumber!!, existingTrackTotal, payloadBytes = 8)
+                TagField.DISC_NUMBER -> pairItem(atoms.first(), tags.discNumber!!, existingDiscTotal, payloadBytes = 6)
+                else -> textItem(atoms.first(), tags.textOf(field))
+            }
         }
-        tags.discNumber?.takeIf { it in 1..65535 }?.let {
-            items += pairItem("disk", it, existingDiscTotal, payloadBytes = 6)
-        }
-        if (tags.genre.isNotBlank()) items += textItem("©gen", tags.genre.trim())
-        if (tags.year.isNotBlank()) items += textItem("©day", tags.year.trim())
         return items
+    }
+
+    /** True when [field] is being written with a value this container can hold. */
+    private fun hasAtomValue(tags: EditableTags, field: TagField): Boolean = when (field) {
+        TagField.TRACK_NUMBER -> tags.writes(field) && tags.trackNumber?.let { it in 1..65535 } == true
+        TagField.DISC_NUMBER -> tags.writes(field) && tags.discNumber?.let { it in 1..65535 } == true
+        else -> tags.textToWrite(field) != null
     }
 
     private fun collectOffsetBoxes(bytes: ByteArray, box: MemBoxRef, out: MutableList<MemBoxRef>) {

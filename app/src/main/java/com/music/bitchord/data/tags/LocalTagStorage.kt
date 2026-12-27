@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import com.music.bitchord.data.DebugLog as Log
+import com.music.bitchord.data.FastAudioTagReader
 import com.music.bitchord.data.LocalFileOps
 import com.music.bitchord.data.model.Song
 import java.io.File
@@ -109,6 +110,13 @@ internal object LocalTagStorage {
             )
         }
 
+        val ext = extHint ?: inputFile.extension
+        val before = FastAudioTagReader.readFile(inputFile, ext)
+        val changes = tags?.let { it.copy(untouched = it.untouched + fieldsMatchingFile(it, before)) }
+        if (directFile != null && extras == null && changes != null && TagField.entries.none(changes::writes)) {
+            return CommitResult.Committed(lastModifiedMs = directFile.lastModified(), sizeBytes = directFile.length())
+        }
+
         // Prefer staging in the target folder for atomic same-FS rename when direct file write is allowed.
         val sameDirTmp = if (canDirectFile && directFile?.parentFile?.canWrite() == true) {
             File(directFile.parentFile, ".${directFile.name}.rechord.${System.nanoTime()}.tmp")
@@ -120,9 +128,9 @@ internal object LocalTagStorage {
         try {
             val rewritten = runCatching {
                 if (extras != null) {
-                    codec.rewriteWithExtras(inputFile, tmpOut, tags, extras)
+                    codec.rewriteWithExtras(inputFile, tmpOut, changes, extras)
                 } else {
-                    tags != null && codec.rewrite(inputFile, tmpOut, tags)
+                    changes != null && codec.rewrite(inputFile, tmpOut, changes)
                 }
             }
                 .onFailure { Log.w(TAG, "tag codec ${codec.name} failed for ${song.title}: ${it.message}") }
@@ -133,7 +141,9 @@ internal object LocalTagStorage {
             // never audio payload. Reject unexpected drastic shrinkage before touching the destination file.
             val suspiciousShrink = inputLen > TagCodecLimits.MAX_METADATA_BYTES.toLong() &&
                 outLen < inputLen - TagCodecLimits.MAX_METADATA_BYTES.toLong()
-            if (!rewritten || !tmpOut.exists() || outLen <= 0L || suspiciousShrink) {
+            if (!rewritten || !tmpOut.exists() || outLen <= 0L || suspiciousShrink ||
+                !stillPlaysTheSame(inputFile, tmpOut, ext, coverMayChange = extras?.replaceCover == true || extras?.coverArt != null)
+            ) {
                 Log.w(TAG, "tag codec ${codec.name} rejected layout for ${song.localPath ?: song.localUri} (in=$inputLen out=$outLen)")
                 return CommitResult.Failed(
                     reason = TagWriteFailureReason.UNSUPPORTED_LAYOUT,
@@ -230,6 +240,43 @@ internal object LocalTagStorage {
             tmpIn?.let { runCatching { it.delete() } }
             runCatching { tmpOut.delete() }
         }
+    }
+
+    /** The fields of [tags] that already hold what the file says, once read the way the app reads it. */
+    internal fun fieldsMatchingFile(tags: EditableTags, file: FastAudioTagReader.FastTags?): Set<TagField> {
+        if (file == null) return emptySet()
+        val current = EditableTags(
+            title = file.title.orEmpty(),
+            artist = file.artist.orEmpty(),
+            album = file.album.orEmpty(),
+            albumArtist = file.albumArtist.orEmpty(),
+            trackNumber = file.trackNumber,
+            discNumber = file.discNumber,
+            genre = file.genre.orEmpty(),
+            year = file.year?.toString().orEmpty(),
+        )
+        return TagField.entries.filterTo(HashSet()) { tags.textOf(it) == current.textOf(it) }
+    }
+
+    /** Reads the rewritten copy back before it replaces anything: same audio, same cover. */
+    internal fun stillPlaysTheSame(
+        original: File,
+        rewritten: File,
+        ext: String,
+        coverMayChange: Boolean,
+    ): Boolean {
+        val before = FastAudioTagReader.readFile(original, ext)
+        if (before != null) {
+            val after = FastAudioTagReader.readFile(rewritten, ext) ?: return false
+            val sameAudio = after.sampleRateHz == before.sampleRateHz && after.channels == before.channels &&
+                after.bitsPerSample == before.bitsPerSample && after.codec == before.codec
+            if (!sameAudio) return false
+        }
+        if (coverMayChange) return true
+        val cover = FastAudioTagReader.readEmbeddedPictureFile(original, extension = ext) ?: return true
+        val kept = FastAudioTagReader.readEmbeddedPictureFile(rewritten, extension = ext) ?: return false
+        // A cover the reader only got part of (old iTunes frame sizes) comes back whole.
+        return kept.size >= cover.size && cover.indices.all { kept[it] == cover[it] }
     }
 
     /**

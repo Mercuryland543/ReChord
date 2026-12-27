@@ -21,10 +21,17 @@ internal object FlacTagCodec : AudioTagCodec {
     override val name: String = "FLAC"
 
     private const val MAX_FLAC_BLOCK_BYTES = 0xFFFFFF
+    private const val MAX_COMMENTS = 4096
 
-    private val REPLACED_KEYS = setOf(
-        "TITLE", "ARTIST", "ALBUM", "ALBUMARTIST", "ALBUM ARTIST",
-        "TRACKNUMBER", "DISCNUMBER", "GENRE", "DATE", "YEAR",
+    private val KEYS_BY_FIELD = mapOf(
+        TagField.TITLE to setOf("TITLE"),
+        TagField.ARTIST to setOf("ARTIST"),
+        TagField.ALBUM to setOf("ALBUM"),
+        TagField.ALBUM_ARTIST to setOf("ALBUMARTIST", "ALBUM ARTIST"),
+        TagField.TRACK_NUMBER to setOf("TRACKNUMBER"),
+        TagField.DISC_NUMBER to setOf("DISCNUMBER"),
+        TagField.GENRE to setOf("GENRE"),
+        TagField.YEAR to setOf("DATE", "YEAR"),
     )
 
     override fun rewrite(inputFile: File, outputFile: File, tags: EditableTags): Boolean =
@@ -77,7 +84,7 @@ internal object FlacTagCodec : AudioTagCodec {
             if (len < 0 || totalBlockBytes > TagCodecLimits.MAX_METADATA_BYTES) return false
             val payload = TagIo.readExact(input, len) ?: return false
             when (type) {
-                4 -> parseVorbisCommentsPreserving(payload, existingComments)?.let { vendor = it }
+                4 -> vendor = parseVorbisCommentsPreserving(payload, existingComments) ?: return false
                 6 -> if (!replacePicture) blocks.add(type to payload)
                 else -> blocks.add(type to payload)
             }
@@ -112,6 +119,7 @@ internal object FlacTagCodec : AudioTagCodec {
         return true
     }
 
+    /** Returns the vendor string, or null when the block is damaged and rewriting it would lose comments. */
     internal fun parseVorbisCommentsPreserving(
         data: ByteArray,
         out: MutableList<Pair<String, String>>,
@@ -125,12 +133,12 @@ internal object FlacTagCodec : AudioTagCodec {
         off += vendorLen
         val count = TagIo.le32(data, off)
         off += 4
-        if (count < 0) return null
-        for (i in 0 until count.coerceAtMost(4096)) {
-            if (off + 4 > data.size) break
+        if (count !in 0..MAX_COMMENTS) return null
+        for (i in 0 until count) {
+            if (off + 4 > data.size) return null
             val len = TagIo.le32(data, off)
             off += 4
-            if (len < 0 || off + len > data.size) break
+            if (len < 0 || off + len > data.size) return null
             val entry = String(data, off, len, Charsets.UTF_8)
             off += len
             val eq = entry.indexOf('=')
@@ -148,29 +156,17 @@ internal object FlacTagCodec : AudioTagCodec {
         tags: EditableTags?,
         extras: ExtraTagPayload = ExtraTagPayload(),
     ): List<Pair<String, String>> {
-        val clearYear = tags != null && !extras.preserveBlankTags && tags.year.isBlank()
+        val clearYear = tags != null && !extras.preserveBlankTags &&
+            tags.writes(TagField.YEAR) && tags.year.isBlank()
         val dropPlainLyrics = !extras.plainLyrics.isNullOrBlank()
         val dropWordLyrics = !extras.wordLyrics.isNullOrBlank()
         val wordKey = WORD_LYRICS_FIELD.uppercase(Locale.ROOT)
-        val droppedBasicKeys: Set<String> = when {
-            tags == null -> emptySet()
-            !extras.preserveBlankTags -> REPLACED_KEYS
-            else -> buildSet {
-                if (tags.title.isNotBlank()) add("TITLE")
-                if (tags.artist.isNotBlank()) add("ARTIST")
-                if (tags.album.isNotBlank()) add("ALBUM")
-                if (tags.albumArtist.isNotBlank()) {
-                    add("ALBUMARTIST")
-                    add("ALBUM ARTIST")
-                }
-                if (tags.trackNumber != null) add("TRACKNUMBER")
-                if (tags.discNumber != null) add("DISCNUMBER")
-                if (tags.genre.isNotBlank()) add("GENRE")
-                if (tags.year.isNotBlank()) {
-                    add("DATE")
-                    add("YEAR")
-                }
-            }
+        val droppedBasicKeys: Set<String> = if (tags == null) {
+            emptySet()
+        } else {
+            KEYS_BY_FIELD.filterKeys { field ->
+                tags.writes(field) && (!extras.preserveBlankTags || tags.textToWrite(field) != null)
+            }.values.flatten().toSet()
         }
         val preserved = existing.filterTo(ArrayList(existing.size + 10)) { (k, _) ->
             val upper = k.uppercase(Locale.ROOT)
@@ -183,21 +179,14 @@ internal object FlacTagCodec : AudioTagCodec {
             if (!trimmed.isNullOrEmpty()) preserved.add(key to trimmed)
         }
         if (tags != null) {
-            addIfPresent("TITLE", tags.title)
-            addIfPresent("ARTIST", tags.artist)
-            addIfPresent("ALBUM", tags.album)
-            addIfPresent("ALBUMARTIST", tags.albumArtist)
-            addIfPresent("TRACKNUMBER", tags.trackNumber?.toString())
-            addIfPresent("DISCNUMBER", tags.discNumber?.toString())
-            addIfPresent("GENRE", tags.genre)
-            addIfPresent("DATE", tags.year)
+            for ((field, keys) in KEYS_BY_FIELD) addIfPresent(keys.first(), tags.textToWrite(field))
         }
         if (dropPlainLyrics) preserved.add("LYRICS" to extras.plainLyrics!!)
         if (dropWordLyrics) preserved.add(WORD_LYRICS_FIELD to extras.wordLyrics!!)
         return preserved
     }
 
-    private fun encodeFlacPicture(cover: CoverArtSpec): ByteArray {
+    internal fun encodeFlacPicture(cover: CoverArtSpec): ByteArray {
         val mime = cover.mimeType.toByteArray(Charsets.US_ASCII)
         val out = ByteArrayOutputStream(32 + mime.size + cover.bytes.size)
         TagIo.writeBe32(out, 3) // Cover (front)

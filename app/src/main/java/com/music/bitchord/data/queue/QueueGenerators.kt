@@ -1,7 +1,7 @@
 package com.music.bitchord.data.queue
 
 import com.music.bitchord.data.LocalArtistSplitter
-import com.music.bitchord.data.LocalGenreSplitter
+import com.music.bitchord.data.listedGenres
 import com.music.bitchord.data.SongMark
 import com.music.bitchord.data.SongMood
 import com.music.bitchord.data.model.Song
@@ -224,7 +224,7 @@ internal object QueueGenerators {
         LocalArtistSplitter.split(song.artist).mapNotNullTo(HashSet()) { name -> name.key()?.takeIf { it != UNTAGGED_ARTIST } }
 
     private fun genreKeys(song: Song): Set<String> =
-        LocalGenreSplitter.split(song.localGenre).mapNotNullTo(HashSet()) { it.key() }
+        song.listedGenres().mapNotNullTo(HashSet()) { it.key() }
 
     private fun String?.key(): String? = this?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() }
 }

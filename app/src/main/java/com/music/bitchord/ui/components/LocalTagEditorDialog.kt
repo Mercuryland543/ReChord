@@ -113,6 +113,7 @@ internal fun LocalTagEditorDialog(
     }
     var userEditedGenre by remember(song.videoId) { mutableStateOf(false) }
     var userEditedYear by remember(song.videoId) { mutableStateOf(false) }
+    val hasAppOnlyTags = remember(song.videoId) { LocalTagWriter.hasAppOnlyTags(song) }
     var hydrating by remember(song.videoId) { mutableStateOf(true) }
     var saving by remember { mutableStateOf(false) }
     var errorNotice by remember(song.videoId) { mutableStateOf<String?>(null) }
@@ -144,9 +145,11 @@ internal fun LocalTagEditorDialog(
 
     LaunchedEffect(song.videoId) {
         try {
+            val fast = withContext(Dispatchers.IO) {
+                song.localPath?.let(::File)?.takeIf { it.exists() && it.canRead() }?.let(FastAudioTagReader::readFile)
+            }
             val (loadedGenre, loadedYear) = withContext(Dispatchers.IO) {
                 val file = song.localPath?.let(::File)?.takeIf { it.exists() && it.canRead() }
-                val fast = file?.let(FastAudioTagReader::readFile)
                 val ret = if (fast?.genre == null || fast.year == null) {
                     LocalAudioMetadata.extractFromRetriever(
                         context = context,
@@ -159,6 +162,12 @@ internal fun LocalTagEditorDialog(
                 val g = FastAudioTagReader.cleanId3Genre(fast?.genre ?: ret?.genre, allowBareNumeric = false).orEmpty()
                 val y = (fast?.year ?: ret?.year)?.takeIf { it in 1000..2999 }?.toString().orEmpty()
                 g to y
+            }
+            // A download played from its own row can miss these; saving would erase them from the file.
+            if (!hasAppOnlyTags) {
+                if (albumArtist == song.localAlbumArtist.orEmpty()) albumArtist = albumArtist.ifEmpty { fast?.albumArtist.orEmpty() }
+                if (trackText.isEmpty() && song.trackNumber == null) trackText = fast?.trackNumber?.toString().orEmpty()
+                if (discText.isEmpty() && song.localDiscNumber == null) discText = fast?.discNumber?.toString().orEmpty()
             }
             if (!userEditedGenre && genre.isEmpty() && loadedGenre.isNotEmpty()) genre = loadedGenre
             if (!userEditedYear && year.isEmpty() && loadedYear.isNotEmpty()) year = loadedYear

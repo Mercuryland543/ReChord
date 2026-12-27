@@ -193,6 +193,11 @@ data class Song(
     val localDiscNumber: Int? = null,
     val localAlbumArtwork: String? = null,
     val localGenre: String? = null,
+    /**
+     * What the app lists this under when that is not [localGenre] as it is, which
+     * stays the file's own. Worked out again on every load, never written to a file.
+     */
+    val localListedGenre: String? = null,
     val localYear: Int? = null,
     /** Audio stream specs captured at index time for local files (info sheet & Hi-Res badge). */
     val localSampleRateHz: Int? = null,

@@ -1,5 +1,6 @@
 package com.music.bitchord.data.settings
 
+import com.music.bitchord.data.genres.GenreFix
 import com.music.bitchord.data.jellyfin.updateFromUrl
 import com.music.bitchord.data.webdav.update
 import com.music.bitchord.ui.components.VideoThumbnails
@@ -1122,6 +1123,10 @@ object AppSettings {
     val localMusicIgnoredUris = MutableStateFlow<Set<String>>(emptySet())
     /** App-only tag overrides keyed by song localUri (survives rescans, never modifies file). */
     val localMusicTagOverrides = MutableStateFlow<Map<String, LocalTagOverride>>(emptyMap())
+    /** Genres corrected in the app alone, by [com.music.bitchord.data.genres.LibraryGenresModel.keyOf]. */
+    internal val localGenreFixes = MutableStateFlow<Map<String, GenreFix>>(emptyMap())
+    /** List local songs under the short list of [com.music.bitchord.data.genres.MainGenre]. */
+    val groupLocalGenres = MutableStateFlow(true)
     /** True once the optional All-files access prompt has been shown for tag edit / delete. */
     val localAllFilesPromptShown = MutableStateFlow(false)
 
@@ -1850,6 +1855,10 @@ object AppSettings {
         localMusicIgnoredUris.value = prefs.getStringSet(KEY_LOCAL_MUSIC_IGNORED_URIS, emptySet())
             ?.filter { it.isNotBlank() }?.toSet().orEmpty()
         localMusicTagOverrides.value = readTagOverrides()
+        localGenreFixes.value = prefs.getString(KEY_LOCAL_GENRE_FIXES, null)?.let {
+            runCatching { localFoldersJson.decodeFromString(genreFixesSerializer, it) }.getOrNull()
+        }.orEmpty()
+        groupLocalGenres.value = prefs.getBoolean(KEY_GROUP_LOCAL_GENRES, true)
         localAllFilesPromptShown.value = prefs.getBoolean(KEY_LOCAL_ALL_FILES_PROMPT_SHOWN, false)
         webdavUrl.value = prefs.getString(KEY_WEBDAV_URL, "").orEmpty()
         webdavUsername.value = prefs.getString(KEY_WEBDAV_USERNAME, "").orEmpty()
@@ -3740,6 +3749,21 @@ object AppSettings {
         }
     }
 
+    @Synchronized
+    internal fun updateLocalGenreFixes(edit: (Map<String, GenreFix>) -> Map<String, GenreFix>) {
+        val next = edit(localGenreFixes.value)
+        if (next == localGenreFixes.value) return
+        localGenreFixes.value = next
+        if (this::prefs.isInitialized) {
+            prefs.edit().putString(KEY_LOCAL_GENRE_FIXES, localFoldersJson.encodeToString(genreFixesSerializer, next)).apply()
+        }
+    }
+
+    fun setGroupLocalGenres(value: Boolean) {
+        groupLocalGenres.value = value
+        if (this::prefs.isInitialized) prefs.edit().putBoolean(KEY_GROUP_LOCAL_GENRES, value).apply()
+    }
+
     private fun readTagOverrides(): Map<String, LocalTagOverride> {
         val raw = prefs.getString(KEY_LOCAL_MUSIC_TAG_OVERRIDES, null).orEmpty()
         if (raw.isBlank()) return emptyMap()
@@ -4440,6 +4464,9 @@ object AppSettings {
     private const val KEY_LOCAL_MUSIC_MIN_DURATION_SEC = "local_music_min_duration_sec"
     private const val KEY_LOCAL_MUSIC_IGNORED_URIS = "local_music_ignored_uris"
     private const val KEY_LOCAL_MUSIC_TAG_OVERRIDES = "local_music_tag_overrides"
+    private const val KEY_LOCAL_GENRE_FIXES = "local_genre_fixes"
+    private const val KEY_GROUP_LOCAL_GENRES = "group_local_genres"
+    private val genreFixesSerializer = MapSerializer(String.serializer(), GenreFix.serializer())
     private const val KEY_LOCAL_ALL_FILES_PROMPT_SHOWN = "local_all_files_prompt_shown"
     private const val KEY_WEBDAV_URL = "webdav_url"
     private const val KEY_WEBDAV_USERNAME = "webdav_username"

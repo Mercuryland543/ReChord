@@ -14,7 +14,7 @@ import java.util.Locale
  */
 
 internal fun Song.normalizedGenre(): String? =
-    LocalGenreSplitter.split(localGenre).firstOrNull()
+    listedGenres().firstOrNull()
 
 internal fun Song.normalizedArtist(): String? =
     artist.trim().takeIf { it.isNotEmpty() }

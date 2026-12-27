@@ -98,8 +98,8 @@ object FastAudioTagReader {
 
     private const val MAX_HEADER_BYTES = 512 * 1024
 
-    fun readFile(file: File): FastTags? {
-        val ext = file.extension.lowercase(Locale.ROOT)
+    fun readFile(file: File, extension: String = file.extension): FastTags? {
+        val ext = extension.lowercase(Locale.ROOT)
         return runCatching {
             when (ext) {
                 "flac" -> readFlacFile(file)
@@ -162,8 +162,12 @@ object FastAudioTagReader {
      * type 6) and MP3 (`ID3v2 APIC` frame), avoiding heavy `MediaMetadataRetriever`
      * binder IPC during background thumbnail caching and fast list scrolling.
      */
-    fun readEmbeddedPictureFile(file: File, maxBytes: Int = 16 * 1024 * 1024): ByteArray? {
-        val ext = file.extension.lowercase(Locale.ROOT)
+    fun readEmbeddedPictureFile(
+        file: File,
+        maxBytes: Int = 16 * 1024 * 1024,
+        extension: String = file.extension,
+    ): ByteArray? {
+        val ext = extension.lowercase(Locale.ROOT)
         if (ext != "flac" && ext != "mp3") return null
         return runCatching {
             FileInputStream(file).use { fis ->

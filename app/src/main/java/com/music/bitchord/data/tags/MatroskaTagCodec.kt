@@ -18,6 +18,7 @@ import java.util.Locale
  * - Trailing `Tags` elements at the end of `Segment` are cleanly replaced.
  * - Inline `Tags` elements sitting before `Cluster` are overwritten in-place with an exact-length
  *   Matroska `Void` (`0xEC`) element so zero byte offsets move, and updated `Tags` are appended.
+ * - The `SeekHead` entry for `Tags` follows them, or other players would look where they used to be.
  */
 internal object MatroskaTagCodec : AudioTagCodec {
     override val name: String = "Matroska"
@@ -31,6 +32,10 @@ internal object MatroskaTagCodec : AudioTagCodec {
     private const val ID_TAGNAME = 0x45A3L
     private const val ID_TAGSTRING = 0x4487L
     private const val ID_VOID = 0xECL
+    private const val ID_SEEKHEAD = 0x114D9B74L
+    private const val ID_SEEK = 0x4DBBL
+    private const val ID_SEEKID = 0x53ABL
+    private const val ID_SEEKPOSITION = 0x53ACL
     private const val ID_ATTACHMENTS = 0x1941A469L
 
     private val BYTES_TAGS = byteArrayOf(0x12, 0x54, 0xC3.toByte(), 0x67)
@@ -47,10 +52,23 @@ internal object MatroskaTagCodec : AudioTagCodec {
     private val BYTES_FILEDATA = byteArrayOf(0x46, 0x5C)
     private val BYTES_FILEUID = byteArrayOf(0x46, 0xAE.toByte())
 
-    private val REPLACED_NAMES = setOf(
-        "TITLE", "ARTIST", "ALBUM", "ALBUM_ARTIST", "ALBUMARTIST",
-        "PART_NUMBER", "TRACK", "DISCNUMBER", "DISC", "GENRE", "DATE_RELEASED", "DATE", "YEAR",
+    /** Every name a field may be stored under; the first is the one written. */
+    private val NAMES_BY_FIELD = mapOf(
+        TagField.TITLE to listOf("TITLE"),
+        TagField.ARTIST to listOf("ARTIST"),
+        TagField.ALBUM to listOf("ALBUM"),
+        TagField.ALBUM_ARTIST to listOf("ALBUM_ARTIST", "ALBUMARTIST"),
+        TagField.TRACK_NUMBER to listOf("PART_NUMBER", "TRACK"),
+        TagField.DISC_NUMBER to listOf("DISCNUMBER", "DISC"),
+        TagField.GENRE to listOf("GENRE"),
+        TagField.YEAR to listOf("DATE_RELEASED", "DATE", "YEAR"),
     )
+
+    private val WRITTEN_NAMES =
+        NAMES_BY_FIELD.values.flatten().toSet() + "LYRICS" + WORD_LYRICS_FIELD.uppercase(Locale.ROOT)
+
+    /** TagTrackUID, TagEditionUID, TagChapterUID and TagAttachmentUID. */
+    private val TARGET_UIDS = setOf(0x63C5L, 0x63C9L, 0x63C4L, 0x63C6L)
 
     private data class Vint(val value: Long, val width: Int, val isUnknown: Boolean = false)
     private data class ElementSpan(val offset: Long, val totalSize: Long, val id: Long)
@@ -72,6 +90,7 @@ internal object MatroskaTagCodec : AudioTagCodec {
         if (fileLen < 16L) return false
 
         val existingTags = ArrayList<Pair<String, String>>()
+        val trackTags = ArrayList<ByteArray>()
         val spans = ArrayList<ElementSpan>()
         val segmentSizeOffset: Long
         val segmentSize: Vint
@@ -118,7 +137,7 @@ internal object MatroskaTagCodec : AudioTagCodec {
                 if (id.value == ID_TAGS && sz.value <= TagCodecLimits.MAX_METADATA_BYTES) {
                     val buf = ByteArray(sz.value.toInt())
                     raf.readFully(buf)
-                    parseTagsPayload(buf, existingTags)
+                    parseTagsPayload(buf, existingTags, trackTags)
                 }
                 pos = elemEnd
             }
@@ -138,7 +157,7 @@ internal object MatroskaTagCodec : AudioTagCodec {
         val copyEnd = if (keptSpans.isEmpty()) segmentContentStart else keptSpans.last().let { it.offset + it.totalSize }
         val inlineVoidRanges = keptSpans.filter { it.id in voidIds }
 
-        val newTagsElem = buildTagsElement(existingTags, tags, extras)
+        val newTagsElem = buildTagsElement(existingTags, trackTags, tags, extras)
         val newAttachElem = extras.coverArt?.takeIf { it.bytes.isNotEmpty() }?.let { buildCoverAttachment(it) }
         val appendedBytes = (newTagsElem?.size ?: 0).toLong() + (newAttachElem?.size ?: 0).toLong()
         val newSegmentSize = (copyEnd - segmentContentStart) + appendedBytes
@@ -174,7 +193,61 @@ internal object MatroskaTagCodec : AudioTagCodec {
                 raf.write(vintBytes)
             }
         }
+        if (newTagsElem != null) {
+            keptSpans.filter { it.id == ID_SEEKHEAD }.forEach {
+                pointSeekHeadAtTags(outputFile, it, position = copyEnd - segmentContentStart)
+            }
+        }
         return true
+    }
+
+    /** Overwrites, never resizes: an entry too narrow for [position] is left as it is. */
+    private fun pointSeekHeadAtTags(file: File, seekHead: ElementSpan, position: Long) {
+        if (seekHead.totalSize > TagCodecLimits.MAX_METADATA_BYTES) return
+        RandomAccessFile(file, "rw").use { raf ->
+            val buf = ByteArray(seekHead.totalSize.toInt())
+            raf.seek(seekHead.offset)
+            raf.readFully(buf)
+            forEachChild(buf, 0, buf.size) { headId, headStart, headEnd ->
+                if (headId == ID_SEEKHEAD) forEachChild(buf, headStart, headEnd) { id, start, end ->
+                    var target = 0L
+                    var at = -1
+                    var width = 0
+                    if (id == ID_SEEK) forEachChild(buf, start, end) { childId, childStart, childEnd ->
+                        when (childId) {
+                            ID_SEEKID -> target = readMemElementId(buf, childStart)?.first ?: 0L
+                            ID_SEEKPOSITION -> { at = childStart; width = childEnd - childStart }
+                        }
+                    }
+                    if (target == ID_TAGS && at >= 0 && width in 1..8 && (width == 8 || position < (1L shl (8 * width)))) {
+                        raf.seek(seekHead.offset + at)
+                        raf.write(ByteArray(width) { i -> (position ushr (8 * (width - 1 - i))).toByte() })
+                    }
+                }
+            }
+        }
+    }
+
+    /** Calls [visit] with the id and content range of each element in [start]..[end], up to a damaged one. */
+    private inline fun forEachChild(buf: ByteArray, start: Int, end: Int, visit: (id: Long, start: Int, end: Int) -> Unit) {
+        var pos = start
+        while (pos < end) {
+            val (id, idWidth) = readMemElementId(buf, pos) ?: return
+            val (size, sizeWidth) = readMemVintSize(buf, pos + idWidth) ?: return
+            val content = pos + idWidth + sizeWidth
+            if (size < 0L || content + size > end) return
+            visit(id, content, content + size.toInt())
+            pos = content + size.toInt()
+        }
+    }
+
+    /** Whether the Tag in [start]..[end] describes one track or chapter, not the recording. */
+    private fun isTargeted(buf: ByteArray, start: Int, end: Int): Boolean {
+        var targeted = false
+        forEachChild(buf, start, end) { id, from, to ->
+            if (id == ID_TARGETS) forEachChild(buf, from, to) { child, _, _ -> if (child in TARGET_UIDS) targeted = true }
+        }
+        return targeted
     }
 
     private fun buildExactVoidElement(totalBytes: Long): ByteArray? {
@@ -194,9 +267,15 @@ internal object MatroskaTagCodec : AudioTagCodec {
         return null
     }
 
-    private fun parseTagsPayload(buf: ByteArray, out: MutableList<Pair<String, String>>) {
+    /** A Tag about one track goes to [trackTags] as it is, unless it holds a field this editor writes. */
+    private fun parseTagsPayload(
+        buf: ByteArray,
+        out: MutableList<Pair<String, String>>,
+        trackTags: MutableList<ByteArray>,
+    ) {
         var pos = 0
         while (pos < buf.size) {
+            val start = pos
             val (id, idW) = readMemElementId(buf, pos) ?: break
             pos += idW
             val (sz, szW) = readMemVintSize(buf, pos) ?: break
@@ -204,7 +283,13 @@ internal object MatroskaTagCodec : AudioTagCodec {
             if (sz < 0L || pos + sz > buf.size) break
             val end = pos + sz.toInt()
             if (id == ID_TAG) {
-                parseTagChildren(buf, pos, end, out)
+                val fields = ArrayList<Pair<String, String>>()
+                parseTagChildren(buf, pos, end, fields)
+                if (isTargeted(buf, pos, end) && fields.none { it.first.uppercase(Locale.ROOT) in WRITTEN_NAMES }) {
+                    trackTags.add(buf.copyOfRange(start, end))
+                } else {
+                    out.addAll(fields)
+                }
             }
             pos = end
         }
@@ -248,34 +333,15 @@ internal object MatroskaTagCodec : AudioTagCodec {
 
     private fun buildTagsElement(
         existing: List<Pair<String, String>>,
+        trackTags: List<ByteArray>,
         tags: EditableTags?,
         extras: ExtraTagPayload,
     ): ByteArray? {
         val dropped = HashSet<String>()
         if (tags != null) {
-            if (!extras.preserveBlankTags) {
-                dropped.addAll(REPLACED_NAMES)
-            } else {
-                if (tags.title.isNotBlank()) dropped.add("TITLE")
-                if (tags.artist.isNotBlank()) dropped.add("ARTIST")
-                if (tags.album.isNotBlank()) dropped.add("ALBUM")
-                if (tags.albumArtist.isNotBlank()) {
-                    dropped.add("ALBUM_ARTIST")
-                    dropped.add("ALBUMARTIST")
-                }
-                if (tags.trackNumber != null) {
-                    dropped.add("PART_NUMBER")
-                    dropped.add("TRACK")
-                }
-                if (tags.discNumber != null) {
-                    dropped.add("DISCNUMBER")
-                    dropped.add("DISC")
-                }
-                if (tags.genre.isNotBlank()) dropped.add("GENRE")
-                if (tags.year.isNotBlank()) {
-                    dropped.add("DATE_RELEASED")
-                    dropped.add("DATE")
-                    dropped.add("YEAR")
+            for ((field, names) in NAMES_BY_FIELD) {
+                if (tags.writes(field) && (!extras.preserveBlankTags || tags.textToWrite(field) != null)) {
+                    dropped.addAll(names)
                 }
             }
         }
@@ -288,28 +354,24 @@ internal object MatroskaTagCodec : AudioTagCodec {
                 simpleElems.add(simpleTag(k, v))
             }
         }
-        fun add(name: String, value: String?) {
-            val v = value?.trim()?.takeIf { it.isNotEmpty() } ?: return
-            simpleElems.add(simpleTag(name, v))
-        }
         if (tags != null) {
-            add("TITLE", tags.title)
-            add("ARTIST", tags.artist)
-            add("ALBUM", tags.album)
-            add("ALBUM_ARTIST", tags.albumArtist)
-            add("PART_NUMBER", tags.trackNumber?.toString())
-            add("DISCNUMBER", tags.discNumber?.toString())
-            add("GENRE", tags.genre)
-            add("DATE_RELEASED", tags.year)
+            for ((field, names) in NAMES_BY_FIELD) {
+                tags.textToWrite(field)?.let { simpleElems.add(simpleTag(names.first(), it)) }
+            }
         }
         if (!extras.plainLyrics.isNullOrBlank()) simpleElems.add(simpleTag("LYRICS", extras.plainLyrics))
         if (!extras.wordLyrics.isNullOrBlank()) simpleElems.add(simpleTag(WORD_LYRICS_FIELD, extras.wordLyrics))
-        if (simpleElems.isEmpty()) return null
+        if (simpleElems.isEmpty() && trackTags.isEmpty()) return null
 
-        val payload = ByteArrayOutputStream()
-        payload.write(elem(BYTES_TARGETS, ByteArray(0)))
-        for (s in simpleElems) payload.write(s)
-        return elem(BYTES_TAGS, elem(BYTES_TAG, payload.toByteArray()))
+        val all = ByteArrayOutputStream()
+        if (simpleElems.isNotEmpty()) {
+            val payload = ByteArrayOutputStream()
+            payload.write(elem(BYTES_TARGETS, ByteArray(0)))
+            for (s in simpleElems) payload.write(s)
+            all.write(elem(BYTES_TAG, payload.toByteArray()))
+        }
+        for (tag in trackTags) all.write(tag)
+        return elem(BYTES_TAGS, all.toByteArray())
     }
 
     private fun buildCoverAttachment(cover: CoverArtSpec): ByteArray {

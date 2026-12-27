@@ -8,10 +8,13 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.LocalTagOverride
 import com.music.bitchord.data.tags.AudioTagCodecRegistry
 import com.music.bitchord.data.tags.CoverArtSpec
+import com.music.bitchord.data.tags.ExtraTagPayload
 import com.music.bitchord.data.tags.FlacTagCodec
 import com.music.bitchord.data.tags.Id3TagCodec
 import com.music.bitchord.data.tags.LocalTagStorage
 import com.music.bitchord.data.tags.Mp4StreamingTagCodec
+import com.music.bitchord.data.tags.OggTagCodec
+import com.music.bitchord.data.tags.TagField
 import com.music.bitchord.data.tags.TagSaveResult
 import com.music.bitchord.data.tags.TagWriteFailureReason
 import com.music.bitchord.download.Downloads
@@ -55,7 +58,43 @@ object LocalTagWriter {
         data class Error(val message: String) : BatchArtworkResult()
     }
 
-    private val ARTWORK_EMBED_EXTS = setOf("flac", "mp3", "m4a", "mp4")
+    /**
+     * Partial tag update for batch/album editing.
+     * A `null` field means "leave each track's existing value unchanged"; a blank string clears it.
+     */
+    data class BatchTagPatch(
+        val album: String? = null,
+        val artist: String? = null,
+        val albumArtist: String? = null,
+        val genre: String? = null,
+        val year: String? = null,
+        val discNumber: Int? = null,
+        val clearDiscNumber: Boolean = false,
+    ) {
+        val fields: Set<TagField>
+            get() = buildSet {
+                if (album != null) add(TagField.ALBUM)
+                if (artist != null) add(TagField.ARTIST)
+                if (albumArtist != null) add(TagField.ALBUM_ARTIST)
+                if (genre != null) add(TagField.GENRE)
+                if (year != null) add(TagField.YEAR)
+                if (discNumber != null || clearDiscNumber) add(TagField.DISC_NUMBER)
+            }
+
+        fun isEmpty(): Boolean = fields.isEmpty()
+    }
+
+    sealed class BatchTagResult {
+        data class Saved(
+            val updatedSongs: List<Song>,
+            val fileWriteCount: Int,
+            val appOnlyCount: Int,
+        ) : BatchTagResult()
+        data class NeedsWritePermission(val mediaUris: List<Uri>) : BatchTagResult()
+        data class NeedsSingleWritePermission(val intentSender: android.content.IntentSender) : BatchTagResult()
+    }
+
+    private val ARTWORK_EMBED_EXTS = setOf("flac", "mp3", "m4a", "mp4", "m4b", "alac", "ogg", "oga", "opus")
     private const val MAX_TAG_REGION_BYTES = 24 * 1024 * 1024
 
     /** True when [song] is a standalone audio file in a container that supports embedded tag writing. */
@@ -98,7 +137,8 @@ object LocalTagWriter {
         }
 
         val ext = songExtension(song)
-        when (val commit = LocalTagStorage.rewriteAndCommit(context, song, ext, tags, afterSystemGrant)) {
+        val changes = tags.copy(untouched = fieldsLeftAlone(song, tags, overrideOf(song)))
+        when (val commit = LocalTagStorage.rewriteAndCommit(context, song, ext, changes, afterSystemGrant)) {
             is LocalTagStorage.CommitResult.Committed -> {
                 val synced = updatedSong.copy(
                     localFileSizeBytes = commit.sizeBytes.takeIf { it > 0L } ?: updatedSong.localFileSizeBytes,
@@ -142,6 +182,181 @@ object LocalTagWriter {
         reason: TagWriteFailureReason? = null,
     ): TagSaveResult.SavedAppOnly = withContext(Dispatchers.IO) {
         saveAppOnlyInternal(context, buildUpdatedSong(song, tags), tags, reason)
+    }
+
+    private fun overrideKey(song: Song): String =
+        if (song.clipStartMs != null) song.videoId else (song.localUri ?: song.videoId)
+
+    private fun overrideOf(song: Song): LocalTagOverride? =
+        AppSettings.localMusicTagOverrides.value.let { it[overrideKey(song)] ?: it[song.videoId] }
+
+    fun hasAppOnlyTags(song: Song): Boolean = overriddenFields(overrideOf(song)).isNotEmpty()
+
+    /** The fields [override] sets or clears: their value lives in the app, not in the file. */
+    internal fun overriddenFields(override: LocalTagOverride?): Set<TagField> = buildSet {
+        val ov = override ?: return@buildSet
+        val cleared = ov.clearedFields
+        if (ov.title != null) add(TagField.TITLE)
+        if (ov.artist != null) add(TagField.ARTIST)
+        if (ov.albumName != null || LocalTagOverride.FIELD_ALBUM in cleared) add(TagField.ALBUM)
+        if (ov.albumArtist != null || LocalTagOverride.FIELD_ALBUM_ARTIST in cleared) add(TagField.ALBUM_ARTIST)
+        if (ov.trackNumber != null || LocalTagOverride.FIELD_TRACK_NUMBER in cleared) add(TagField.TRACK_NUMBER)
+        if (ov.discNumber != null || LocalTagOverride.FIELD_DISC_NUMBER in cleared) add(TagField.DISC_NUMBER)
+        if (ov.genre != null || LocalTagOverride.FIELD_GENRE in cleared) add(TagField.GENRE)
+        if (ov.year != null || LocalTagOverride.FIELD_YEAR in cleared) add(TagField.YEAR)
+    }
+
+    /**
+     * The fields the user left as [song] shows them, so the file keeps its own fuller value.
+     * An app-only value isn't in the file yet and has to be written. A blank one isn't counted:
+     * [song] may simply not know the field, and [LocalTagStorage] compares it with the file.
+     */
+    internal fun fieldsLeftAlone(song: Song, tags: EditableTags, override: LocalTagOverride?): Set<TagField> {
+        val shown = shownTags(song)
+        val overridden = overriddenFields(override)
+        return TagField.entries.filterTo(HashSet()) { field ->
+            val text = tags.textOf(field)
+            text.isNotEmpty() && text == shown.textOf(field) && field !in overridden
+        }
+    }
+
+    private fun shownTags(song: Song) = EditableTags(
+        title = song.title,
+        artist = song.artist,
+        album = song.albumName.orEmpty(),
+        albumArtist = song.localAlbumArtist.orEmpty(),
+        trackNumber = song.trackNumber,
+        discNumber = song.localDiscNumber,
+        genre = song.localGenre.orEmpty(),
+        year = song.localYear?.toString().orEmpty(),
+    )
+
+    internal fun applyBatchPatch(
+        song: Song,
+        patch: BatchTagPatch,
+        override: LocalTagOverride? = null,
+    ): EditableTags {
+        val shown = shownTags(song)
+        return shown.copy(
+            artist = patch.artist ?: shown.artist,
+            album = patch.album ?: shown.album,
+            albumArtist = patch.albumArtist ?: shown.albumArtist,
+            discNumber = if (patch.clearDiscNumber) null else patch.discNumber ?: shown.discNumber,
+            genre = patch.genre ?: shown.genre,
+            year = patch.year ?: shown.year,
+            untouched = TagField.entries.toSet() - patch.fields - overriddenFields(override),
+        )
+    }
+
+    /** [existing] with only the fields of [patch] changed to what [updated] holds. */
+    internal fun patchOverride(existing: LocalTagOverride?, updated: Song, patch: BatchTagPatch): LocalTagOverride {
+        var ov = existing ?: LocalTagOverride()
+        fun mark(field: String, isBlank: Boolean) {
+            ov = ov.copy(clearedFields = if (isBlank) ov.clearedFields + field else ov.clearedFields - field)
+        }
+        for (field in patch.fields) {
+            when (field) {
+                TagField.ARTIST -> ov = ov.copy(artist = updated.artist)
+                TagField.ALBUM -> {
+                    ov = ov.copy(albumName = updated.albumName)
+                    mark(LocalTagOverride.FIELD_ALBUM, updated.albumName == null)
+                }
+                TagField.ALBUM_ARTIST -> {
+                    ov = ov.copy(albumArtist = updated.localAlbumArtist)
+                    mark(LocalTagOverride.FIELD_ALBUM_ARTIST, updated.localAlbumArtist == null)
+                }
+                TagField.DISC_NUMBER -> {
+                    ov = ov.copy(discNumber = updated.localDiscNumber)
+                    mark(LocalTagOverride.FIELD_DISC_NUMBER, updated.localDiscNumber == null)
+                }
+                TagField.GENRE -> {
+                    ov = ov.copy(genre = updated.localGenre)
+                    mark(LocalTagOverride.FIELD_GENRE, updated.localGenre == null)
+                }
+                TagField.YEAR -> {
+                    ov = ov.copy(year = updated.localYear)
+                    mark(LocalTagOverride.FIELD_YEAR, updated.localYear == null)
+                }
+                TagField.TITLE, TagField.TRACK_NUMBER -> Unit // Not shared by an album's tracks.
+            }
+        }
+        return ov
+    }
+
+    /**
+     * Applies [patch] to every song, writing the files that allow it and keeping the rest app-only.
+     * Adapted from ReChord 1.32.6's bulk album tag editor by @iamarielae.
+     */
+    suspend fun saveBatchTags(
+        context: Context,
+        songs: List<Song>,
+        patch: BatchTagPatch,
+        afterSystemGrant: Boolean = false,
+        appOnly: Boolean = false,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+    ): BatchTagResult = withContext(Dispatchers.IO) {
+        if (songs.isEmpty() || patch.isEmpty()) return@withContext BatchTagResult.Saved(emptyList(), 0, 0)
+        val appContext = context.applicationContext
+
+        if (!appOnly && !afterSystemGrant &&
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R &&
+            !LocalFileOps.hasAllFilesAccess()
+        ) {
+            val needUris = songs.mapNotNull { song ->
+                if (!supportsDirectFileWrite(song) || LocalSafSupport.isSafDocumentUri(song.localUri)) null
+                else LocalFileOps.resolveMediaStoreUri(appContext, song)
+            }.distinct()
+            if (needUris.isNotEmpty()) return@withContext BatchTagResult.NeedsWritePermission(needUris)
+        }
+
+        val updatedList = ArrayList<Song>(songs.size)
+        val modifiedByKey = HashMap<String, Long>(songs.size)
+        val sizeByKey = HashMap<String, Long>(songs.size)
+        var fileWriteCount = 0
+        var neededGrant: android.content.IntentSender? = null
+
+        for ((index, song) in songs.withIndex()) {
+            onProgress(index, songs.size)
+            val override = overrideOf(song)
+            val tags = applyBatchPatch(song, patch, override)
+            val updatedSong = buildUpdatedSong(song, tags)
+            val key = overrideKey(song)
+
+            val commit = if (appOnly || !supportsDirectFileWrite(song)) {
+                null
+            } else {
+                LocalTagStorage.rewriteAndCommit(appContext, song, songExtension(song), tags, afterSystemGrant)
+            }
+            if (commit is LocalTagStorage.CommitResult.NeedsWritePermission) {
+                neededGrant = commit.intentSender
+                break
+            }
+            if (commit is LocalTagStorage.CommitResult.Committed) {
+                fileWriteCount++
+                clearTextOverridesPreservingArtwork(key, song.videoId)
+                updatedList += updatedSong.copy(
+                    localFileSizeBytes = commit.sizeBytes.takeIf { it > 0L } ?: updatedSong.localFileSizeBytes,
+                    localDateModifiedSeconds = (commit.lastModifiedMs / 1_000L).takeIf { it > 0L }
+                        ?: updatedSong.localDateModifiedSeconds,
+                )
+                if (commit.lastModifiedMs > 0L) modifiedByKey[key] = commit.lastModifiedMs
+                if (commit.sizeBytes > 0L) sizeByKey[key] = commit.sizeBytes
+            } else {
+                AppSettings.setLocalTagOverride(key, patchOverride(override, updatedSong, patch))
+                updatedList += updatedSong
+            }
+        }
+
+        // Files already on disk must reach the index even if the dialog is gone by now.
+        withContext(NonCancellable) {
+            LocalLibraryIndex.updateSongsInPlace(appContext, updatedList, modifiedByKey, sizeByKey)
+            Downloads.updateSavedSongsMetadata(updatedList, includeArtwork = false)
+            OfflinePlaylists.updateSongsMetadata(updatedList, includeArtwork = false)
+            LocalGroups.clearCaches()
+        }
+        neededGrant?.let { return@withContext BatchTagResult.NeedsSingleWritePermission(it) }
+        onProgress(songs.size, songs.size)
+        BatchTagResult.Saved(updatedList, fileWriteCount, appOnlyCount = updatedList.size - fileWriteCount)
     }
 
     private suspend fun saveAppOnlyInternal(
@@ -450,11 +665,31 @@ object LocalTagWriter {
     }
 
     private fun writeArtworkFile(file: File, ext: String, jpeg: NormalizedJpeg?): Boolean {
-        if (ext == "m4a" || ext == "mp4") {
+        if (ext == "m4a" || ext == "mp4" || ext == "m4b" || ext == "alac") {
             val tmp = File(file.parentFile ?: return false, ".${file.name}.rechord.tmp")
             val cover = jpeg?.let { CoverArtSpec(bytes = it.bytes, mimeType = "image/jpeg", isPng = false) }
             return try {
                 val ok = Mp4StreamingTagCodec.replaceCoverStreaming(file, tmp, cover)
+                if (!ok) {
+                    tmp.delete()
+                    return false
+                }
+                replaceAtomically(tmp, file)
+            } catch (_: Exception) {
+                runCatching { tmp.delete() }
+                false
+            }
+        }
+        if (ext == "ogg" || ext == "oga" || ext == "opus") {
+            val tmp = File(file.parentFile ?: return false, ".${file.name}.rechord.tmp")
+            val cover = jpeg?.let { CoverArtSpec(bytes = it.bytes, mimeType = "image/jpeg", isPng = false) }
+            return try {
+                val ok = OggTagCodec.rewriteWithExtras(
+                    inputFile = file,
+                    outputFile = tmp,
+                    tags = null,
+                    extras = ExtraTagPayload(coverArt = cover, replaceCover = true),
+                )
                 if (!ok) {
                     tmp.delete()
                     return false
@@ -502,9 +737,18 @@ object LocalTagWriter {
             val ok = when (ext) {
                 "flac" -> FileInputStream(tmpIn).use { i -> FileOutputStream(tmpOut).use { o -> rewriteFlacArtworkOnly(i, o, jpeg) } }
                 "mp3" -> FileInputStream(tmpIn).use { i -> FileOutputStream(tmpOut).use { o -> rewriteMp3ArtworkOnly(i, o, jpeg) } }
-                "m4a", "mp4" -> {
+                "m4a", "mp4", "m4b", "alac" -> {
                     val cover = jpeg?.let { CoverArtSpec(bytes = it.bytes, mimeType = "image/jpeg", isPng = false) }
                     Mp4StreamingTagCodec.replaceCoverStreaming(tmpIn, tmpOut, cover)
+                }
+                "ogg", "oga", "opus" -> {
+                    val cover = jpeg?.let { CoverArtSpec(bytes = it.bytes, mimeType = "image/jpeg", isPng = false) }
+                    OggTagCodec.rewriteWithExtras(
+                        inputFile = tmpIn,
+                        outputFile = tmpOut,
+                        tags = null,
+                        extras = ExtraTagPayload(coverArt = cover, replaceCover = true),
+                    )
                 }
                 else -> false
             }
