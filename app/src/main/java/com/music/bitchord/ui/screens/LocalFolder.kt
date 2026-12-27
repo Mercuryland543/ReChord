@@ -923,6 +923,7 @@ internal fun LazyListScope.localFolderItems(
                     onClick = { songClick(index) },
                     onLongPress = { songHold(song) },
                     onMore = { onSongLongPress(song) },
+                    holdSelects = folder.selectable,
                     modifier = itemTransitionModifier,
                 )
             }
@@ -970,6 +971,7 @@ internal fun LazyListScope.localFolderItems(
                     onClick = { groupClick(group) },
                     onLongPress = { groupHold(group) },
                     onMore = { folder.onGroupLongPress(group) },
+                    holdSelects = folder.selectable,
                     modifier = itemTransitionModifier,
                 )
             }
@@ -1003,6 +1005,7 @@ internal fun LazyListScope.localFolderItems(
                     onClick = groupClick,
                     onLongPress = { groupHold(group) },
                     onMore = { folder.onGroupLongPress(group) },
+                    holdSelects = folder.selectable,
                     modifier = itemTransitionModifier,
                 )
             }

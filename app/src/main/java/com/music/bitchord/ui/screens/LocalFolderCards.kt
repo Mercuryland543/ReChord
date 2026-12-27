@@ -141,6 +141,7 @@ internal fun SongGridCard(
     onClick: () -> Unit,
     onLongPress: () -> Unit,
     onMore: () -> Unit,
+    holdSelects: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -187,6 +188,7 @@ internal fun SongGridCard(
                 selected = selected,
                 selecting = selecting,
                 onMore = onMore,
+                holdSelects = holdSelects,
                 modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
             )
         }
@@ -268,6 +270,7 @@ internal fun ArtistGridCard(
     onClick: () -> Unit,
     onLongPress: () -> Unit,
     onMore: () -> Unit,
+    holdSelects: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -284,6 +287,7 @@ internal fun ArtistGridCard(
                 selected = selected,
                 selecting = selecting,
                 onMore = onMore,
+                holdSelects = holdSelects,
                 modifier = Modifier.align(Alignment.TopEnd).padding(2.dp),
             )
         }
@@ -369,6 +373,7 @@ internal fun AlbumGridCard(
     onClick: (LocalGroup) -> Unit,
     onLongPress: () -> Unit,
     onMore: () -> Unit,
+    holdSelects: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val resolvedArt = rememberLocalGroupArtwork(group)
@@ -427,6 +432,7 @@ internal fun AlbumGridCard(
                 selected = selected,
                 selecting = selecting,
                 onMore = onMore,
+                holdSelects = holdSelects,
                 modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
             )
         }
@@ -557,6 +563,7 @@ private fun GridCardCornerAction(
     selected: Boolean,
     selecting: Boolean,
     onMore: () -> Unit,
+    holdSelects: Boolean,
     modifier: Modifier = Modifier,
 ) {
     if (selecting) {
@@ -576,17 +583,20 @@ private fun GridCardCornerAction(
                 )
             }
         }
-    } else if (!LocalDenseGrid.current) {
+    } else if (!LocalDenseGrid.current || holdSelects) {
+        // A narrow card keeps the button only where a hold selects instead of
+        // opening the menu, and smaller, so the rest of the cover still plays.
+        val dense = LocalDenseGrid.current
         Box(
             modifier = modifier
-                .size(48.dp)
+                .size(if (dense) 26.dp else 48.dp)
                 .menuAnchor()
                 .clickable(onClick = onMore),
             contentAlignment = Alignment.TopEnd,
         ) {
             Box(
                 modifier = Modifier
-                    .size(28.dp)
+                    .size(if (dense) 20.dp else 28.dp)
                     .clip(CircleShape)
                     .background(Color.Black.copy(alpha = 0.45f)),
                 contentAlignment = Alignment.Center,
@@ -595,7 +605,7 @@ private fun GridCardCornerAction(
                     imageVector = Icons.Rounded.MoreVert,
                     contentDescription = stringResource(R.string.local_more_actions),
                     tint = Color.White,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(if (dense) 14.dp else 16.dp),
                 )
             }
         }
