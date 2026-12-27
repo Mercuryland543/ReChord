@@ -214,6 +214,8 @@ class LocalFolder(
     val onShareSelected: ((List<Song>) -> Unit)? = null,
     val onRemoveFromLibrary: ((List<Song>) -> Unit)? = null,
     val onDeleteFromDevice: ((List<Song>) -> Unit)? = null,
+    /** Library's own page only: what it shows besides the music on the device. */
+    val library: LibraryExtras? = null,
 )
 
 enum class LocalFolderTab {

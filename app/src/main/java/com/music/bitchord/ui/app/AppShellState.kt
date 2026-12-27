@@ -101,7 +101,8 @@ import java.util.Locale
 
 internal const val TAB_HOME = 0
 internal const val TAB_LIBRARY = 1
-internal const val TAB_LOCAL = 2
+/** The Local Music tab as it was tab until Library took its place. The number is not reused: a restored session can still hold it. */
+private const val TAB_LOCAL_RETIRED = 2
 internal const val TAB_SEARCH = 3
 
 /** How much of an artist page's header scrolls away before the top fade begins. */
@@ -394,6 +395,7 @@ internal fun rememberAppShellState(): AppShellState {
     val selectedTabState = rememberSaveable {
         mutableIntStateOf(TAB_HOME)
     }
+    if (selectedTabState.intValue == TAB_LOCAL_RETIRED) selectedTabState.intValue = TAB_LIBRARY
     val showNowPlayingState = remember { mutableStateOf(false) }
     val playerDock = remember { PlayerDock() }
     val playerSheetScope = rememberCoroutineScope()

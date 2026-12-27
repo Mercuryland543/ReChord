@@ -406,11 +406,17 @@ internal class DetailHeaderBundle(
     val onArtistClick: ((String, String) -> Unit)?,
     val onToggleLibrary: (() -> Unit)?,
     val onDownloadAll: (() -> Unit)?,
+    /** Library's tab, whose name is on the top bar: the header is Play and Shuffle alone. */
+    val libraryTab: LibraryExtras? = null,
+    /** Whether that header carries Library's links, for the layout with no page to put them under. */
+    val libraryLinks: Boolean = false,
 )
 
 @Composable
 internal fun DetailHeaderSlot(bundle: DetailHeaderBundle) {
-    if (bundle.isArtistLayout) {
+    if (bundle.libraryTab != null) {
+        LibraryTabHeader(bundle, bundle.libraryTab)
+    } else if (bundle.isArtistLayout) {
         ArtistHeader(
             page = bundle.page,
             palette = bundle.palette,
@@ -448,6 +454,43 @@ internal fun DetailHeaderSlot(bundle: DetailHeaderBundle) {
             onToggleLibrary = bundle.onToggleLibrary,
             onDownloadAll = bundle.onDownloadAll,
         )
+    }
+}
+
+@Composable
+private fun LibraryTabHeader(bundle: DetailHeaderBundle, library: LibraryExtras) {
+    val size = if (bundle.compactLandscape) 42.dp else 46.dp
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = topBarContentPadding(), bottom = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (bundle.showActions && bundle.songs.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ActionPill(
+                    icon = BitChordIcons.Play,
+                    label = stringResource(R.string.play),
+                    onClick = bundle.onPlay,
+                    filled = true,
+                    size = size,
+                    modifier = Modifier.weight(1f),
+                )
+                ActionPill(
+                    icon = BitChordIcons.Shuffle,
+                    label = stringResource(R.string.shuffle),
+                    onClick = bundle.onShuffle,
+                    filled = false,
+                    size = size,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        if (bundle.libraryLinks) LibraryLinkChips(library)
     }
 }
 

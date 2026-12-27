@@ -189,7 +189,7 @@ internal fun LibraryHomeTab(
                 showSwitch = showsYouTube,
             )
         },
-        empty = if (data?.isEmpty == true) ({ LibraryHomeEmpty { shell.selectedTab = TAB_LOCAL } }) else null,
+        empty = if (data?.isEmpty == true) ({ LibraryHomeEmpty { shell.selectedTab = TAB_LIBRARY } }) else null,
     )
 }
 
@@ -521,13 +521,13 @@ private fun runtime(seconds: Int, format: MeasureFormat): String {
 
 /** Nothing to show yet: scanning, or never told where the music is. */
 @Composable
-private fun LibraryHomeEmpty(onOpenLocalMusic: () -> Unit) {
+private fun LibraryHomeEmpty(onOpenLibrary: () -> Unit) {
     val progress by LocalLibraryIndex.progress.collectAsStateWithLifecycle()
     MessageState(
         message = if (progress.isActive) stringResource(R.string.local_scan_discovering, progress.discovered)
         else stringResource(R.string.local_not_scanned_yet),
-        actionLabel = stringResource(R.string.local_music),
-        onAction = onOpenLocalMusic,
+        actionLabel = stringResource(R.string.library),
+        onAction = onOpenLibrary,
     )
 }
 

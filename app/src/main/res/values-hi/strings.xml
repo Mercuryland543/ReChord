@@ -1675,7 +1675,7 @@
     <string name="local_setup_subtitle">डिवाइस के सभी ऑडियो फ़ोल्डर स्कैन करें या विशिष्ट फ़ोल्डर चुनें।</string>
     <string name="local_search_all_folders">सभी फ़ोल्डर खोजें</string>
     <string name="local_search_specific_folders">विशिष्ट फ़ोल्डर खोजें</string>
-    <string name="local_not_scanned_yet">लोकल संगीत अभी तक स्कैन नहीं किया गया है।</string>
+    <string name="local_not_scanned_yet">आपका संगीत अभी तक स्कैन नहीं किया गया है। स्कैन करने के लिए लाइब्रेरी खोलें।</string>
     <string name="local_scan_discovering">फ़ोल्डर स्कैन हो रहे हैं… (%1$d मिले)</string>
     <string name="local_scan_adding_progress">संगीत जोड़ा जा रहा है: %2$d में से %1$d</string>
     <string name="local_scan_cancel">रद्द करें</string>
@@ -1904,12 +1904,12 @@
     <string name="import_playlist_success">%1$s आयात किया गया (%3$d में से %2$d ट्रैक)</string>
     <string name="import_playlist_empty">%1$s में कोई मेल खाने वाला स्थानीय ट्रैक नहीं मिला</string>
     <string name="import_playlist_failed">प्लेलिस्ट फ़ाइल नहीं पढ़ी जा सकी</string>
-    <string name="local_music_layout">स्थानीय संगीत लेआउट</string>
+    <string name="local_music_layout">लाइब्रेरी लेआउट</string>
     <string name="local_music_layout_subtitle">श्रेणी मेनू ग्रिड या क्लासिक क्षैतिज टैब में से चुनें</string>
     <string name="local_music_layout_hub">मेनू</string>
     <string name="local_music_layout_tabs">टैब</string>
     <string name="local_customize_categories">श्रेणियां कस्टमाइज़ करें</string>
-    <string name="local_customize_categories_subtitle">चुनें कि स्थानीय संगीत में कौन सी श्रेणियां दिखें</string>
+    <string name="local_customize_categories_subtitle">चुनें कि लाइब्रेरी में कौन सी श्रेणियां दिखें</string>
     <string name="local_recently_played_empty">अभी तक कोई हाल ही में चलाया गया गाना नहीं है</string>
     <string name="local_most_played_empty">अभी तक कोई प्ले इतिहास नहीं है</string>
     <string name="local_scan_up_to_date">लाइब्रेरी अप टू डेट है (%1$d गाने)</string>
@@ -2337,6 +2337,7 @@
     <string name="home_queue_untitled">कतार</string>
     <string name="home_resume_queue">कतार फिर शुरू करें</string>
     <string name="home_customize">होम कस्टमाइज़ करें</string>
+    <string name="youtube_collection">मेरी YouTube प्लेलिस्ट</string>
     <string name="home_customize_sections">होम सेक्शन</string>
     <string name="home_customize_tabs">निचला बार</string>
     <string name="home_customize_sections_note">जो नहीं देखना चाहते उसे बंद करें, और क्रम बदलने के लिए खींचें।</string>

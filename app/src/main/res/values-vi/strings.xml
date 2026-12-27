@@ -1582,7 +1582,7 @@
     <string name="local_setup_subtitle">Chọn quét tất cả thư mục âm thanh hoặc chỉ định các thư mục cụ thể.</string>
     <string name="local_search_all_folders">Tìm trong tất cả thư mục</string>
     <string name="local_search_specific_folders">Tìm trong thư mục cụ thể</string>
-    <string name="local_not_scanned_yet">Nhạc trên thiết bị chưa được quét. Mở Nhạc trên thiết bị để quét.</string>
+    <string name="local_not_scanned_yet">Nhạc của bạn chưa được quét. Mở Thư viện để quét.</string>
     <string name="local_scan_discovering">Đang quét thư mục… (tìm thấy %1$d)</string>
     <string name="local_scan_adding_progress">Đang thêm nhạc %1$d / %2$d</string>
     <string name="local_scan_cancel">Hủy</string>
@@ -1811,12 +1811,12 @@
     <string name="import_playlist_success">Đã nhập %1$s (%2$d/%3$d bài hát)</string>
     <string name="import_playlist_empty">Không tìm thấy bài hát cục bộ phù hợp trong %1$s</string>
     <string name="import_playlist_failed">Không thể đọc tệp danh sách phát</string>
-    <string name="local_music_layout">Bố cục Nhạc cục bộ</string>
+    <string name="local_music_layout">Bố cục Thư viện</string>
     <string name="local_music_layout_subtitle">Chọn giữa lưới menu danh mục hoặc các tab ngang cổ điển</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Tab</string>
     <string name="local_customize_categories">Tùy chỉnh danh mục</string>
-    <string name="local_customize_categories_subtitle">Chọn các danh mục hiển thị trong Nhạc cục bộ</string>
+    <string name="local_customize_categories_subtitle">Chọn các danh mục hiển thị trong Thư viện</string>
     <string name="local_recently_played_empty">Chưa có bài hát nào được phát gần đây</string>
     <string name="local_most_played_empty">Chưa có lịch sử phát</string>
     <string name="local_scan_up_to_date">Thư viện đã cập nhật (%1$d bài hát)</string>
@@ -2241,6 +2241,7 @@
     <string name="home_queue_untitled">Hàng đợi</string>
     <string name="home_resume_queue">Tiếp tục hàng đợi</string>
     <string name="home_customize">Tùy chỉnh Trang chủ</string>
+    <string name="youtube_collection">Danh sách phát YouTube của tôi</string>
     <string name="home_customize_sections">Mục trên Trang chủ</string>
     <string name="home_customize_tabs">Thanh dưới cùng</string>
     <string name="home_customize_sections_note">Tắt những mục bạn không muốn thấy và kéo để thay đổi thứ tự.</string>

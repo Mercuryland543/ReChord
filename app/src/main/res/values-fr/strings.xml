@@ -1676,7 +1676,7 @@
     <string name="local_setup_subtitle">Choisissez d\'analyser tous les dossiers audio ou de sélectionner des dossiers spécifiques.</string>
     <string name="local_search_all_folders">Rechercher dans tous les dossiers</string>
     <string name="local_search_specific_folders">Rechercher dans des dossiers spécifiques</string>
-    <string name="local_not_scanned_yet">La musique locale n\'a pas encore été analysée. Ouvrez Musique locale pour scanner vos dossiers.</string>
+    <string name="local_not_scanned_yet">Votre musique n\'a pas encore été analysée. Ouvrez Bibliothèque pour scanner vos dossiers.</string>
     <string name="local_scan_discovering">Analyse des dossiers… (%1$d trouvés)</string>
     <string name="local_scan_adding_progress">Ajout de musique %1$d sur %2$d</string>
     <string name="local_scan_cancel">Annuler</string>
@@ -1905,12 +1905,12 @@
     <string name="import_playlist_success">%1$s importée (%2$d sur %3$d titres)</string>
     <string name="import_playlist_empty">Aucun titre local correspondant trouvé dans %1$s</string>
     <string name="import_playlist_failed">Impossible de lire le fichier de playlist</string>
-    <string name="local_music_layout">Disposition de Musique locale</string>
+    <string name="local_music_layout">Disposition de la Bibliothèque</string>
     <string name="local_music_layout_subtitle">Choisissez entre la grille de catégories ou les onglets horizontaux classiques</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Onglets</string>
     <string name="local_customize_categories">Personnaliser les catégories</string>
-    <string name="local_customize_categories_subtitle">Choisissez les catégories affichées dans Musique locale</string>
+    <string name="local_customize_categories_subtitle">Choisissez les catégories affichées dans la Bibliothèque</string>
     <string name="local_recently_played_empty">Aucun titre écouté récemment</string>
     <string name="local_most_played_empty">Aucun historique d\'écoute</string>
     <string name="local_scan_up_to_date">Bibliothèque à jour (%1$d titres)</string>
@@ -2338,6 +2338,7 @@
     <string name="home_queue_untitled">File d\'attente</string>
     <string name="home_resume_queue">Reprendre la file d\'attente</string>
     <string name="home_customize">Personnaliser l\'accueil</string>
+    <string name="youtube_collection">Mes playlists YouTube</string>
     <string name="home_customize_sections">Sections de l\'accueil</string>
     <string name="home_customize_tabs">Barre inférieure</string>
     <string name="home_customize_sections_note">Désactivez ce que vous ne voulez pas voir et faites glisser pour changer l\'ordre.</string>

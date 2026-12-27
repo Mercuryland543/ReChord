@@ -72,7 +72,10 @@ import com.music.bitchord.ui.components.BrowseTarget
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.player.MusicVideoEngine
 import com.music.bitchord.ui.player.QueueBulkAction
+import com.music.bitchord.ui.replay.ReplayStoryPage
+import com.music.bitchord.ui.screens.REPLAY_BROWSE_ID
 import com.music.bitchord.ui.screens.SPOTIFY_BROWSE_ID
+import com.music.bitchord.ui.screens.YOUTUBE_LIBRARY_BROWSE_ID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -756,6 +759,15 @@ internal class AppPlaybackActions(
         item.browseId?.let { id ->
             if (id == SPOTIFY_BROWSE_ID) {
                 viewModel.navigator.push(AppRoute.Spotify)
+                return@let
+            }
+            if (id == YOUTUBE_LIBRARY_BROWSE_ID) {
+                viewModel.navigator.push(AppRoute.YouTubeLibrary)
+                return@let
+            }
+            if (id == REPLAY_BROWSE_ID) {
+                shell.replayLandingPage = ReplayStoryPage.INTRO
+                viewModel.navigator.push(AppRoute.Replay)
                 return@let
             }
             val scanMode = localMusicScanModeState.value

@@ -103,7 +103,6 @@ import com.music.bitchord.ui.components.topBarHeight
 import com.music.bitchord.ui.navigation.AppDestination
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.navigation.RouteEntry
-import com.music.bitchord.ui.replay.ReplayHeroCard
 import com.music.bitchord.ui.replay.ReplayState
 import com.music.bitchord.ui.replay.ReplayStoryPage
 import com.music.bitchord.ui.replay.ReplayScreen
@@ -118,8 +117,7 @@ import com.music.bitchord.ui.screens.ExploreScreen
 import com.music.bitchord.ui.screens.HistoryScreen
 import com.music.bitchord.ui.screens.HomeScreen
 import com.music.bitchord.ui.screens.LibraryGridPage
-import com.music.bitchord.ui.screens.LibraryReplayEntry
-import com.music.bitchord.ui.screens.LibraryScreen
+import com.music.bitchord.ui.screens.LibraryExtras
 import com.music.bitchord.ui.screens.ListenTogetherScreen
 import com.music.bitchord.ui.screens.LocalFolderHostCallbacks
 import com.music.bitchord.ui.screens.MixesScreen
@@ -133,9 +131,6 @@ import com.music.bitchord.ui.screens.SettingsScreen
 import com.music.bitchord.ui.screens.SourcesScreen
 import com.music.bitchord.ui.screens.SpotifyLibraryScreen
 import com.music.bitchord.ui.screens.WearOsScreen
-import com.music.bitchord.ui.screens.libraryDeviceItems
-import com.music.bitchord.ui.screens.libraryFavoriteLocalArtistItems
-import com.music.bitchord.ui.screens.libraryLinks
 import com.music.bitchord.ui.screens.rememberLocalFolderConfig
 import com.music.bitchord.ui.screens.detailSortKey
 import com.music.bitchord.ui.screens.songSortForBrowseId
@@ -180,7 +175,6 @@ internal fun AppPageHost(
     listPadding: PaddingValues,
     replay: ReplayState,
     setReplayPeriod: (ReplayPeriod) -> Unit,
-    replayCards: List<ReplayHeroCard>,
     replayYearBadge: ReplayYearBadge?,
     replayListState: LazyListState,
     detailSongSorts: Map<String, SongSort>,
@@ -229,14 +223,14 @@ internal fun AppPageHost(
         val live = when {
             destination is AppDestination.Release ->
                 detailStack.lastOrNull()?.takeIf { it.browseId == destination.browseId }
-            (destination as? AppDestination.Tab)?.index == TAB_LOCAL ->
+            (destination as? AppDestination.Tab)?.index == TAB_LIBRARY ->
                 localRootPage
             else -> null
         }
         val held = remember(key) { mutableStateOf(live) }
         if (live != null) held.value = live
         val page = held.value
-        val pageDetailListState = if ((destination as? AppDestination.Tab)?.index == TAB_LOCAL) {
+        val pageDetailListState = if ((destination as? AppDestination.Tab)?.index == TAB_LIBRARY) {
             shell.localTabListState
         } else {
             remember(key) {
@@ -265,6 +259,7 @@ internal fun AppPageHost(
                     selectedMoodGenre = selectedMoodGenre,
                     refreshing = refreshing,
                     explorePull = explorePull,
+                    libraryPull = libraryPull,
                     listPadding = listPadding,
                     replay = replay,
                     setReplayPeriod = setReplayPeriod,
@@ -295,6 +290,14 @@ internal fun AppPageHost(
                     importLocalPlaylist = importLocalPlaylist,
                     launchMediaPermission = launchMediaPermission,
                     listPadding = listPadding,
+                    libraryExtras = if (page.browseId == "local:all") rememberLibraryExtras(
+                        actions = actions,
+                        viewModel = viewModel,
+                        localOnly = localOnly,
+                        isTab = destination is AppDestination.Tab,
+                        downloadedReleases = downloadedReleases,
+                        localPlaylistItems = localPlaylistItems,
+                    ) else null,
                 )
                 else -> AppTabPage(
                     tabIndex = (destination as? AppDestination.Tab)?.index ?: shell.selectedTab,
@@ -308,14 +311,10 @@ internal fun AppPageHost(
                     account = account,
                     refreshing = refreshing,
                     homePull = homePull,
-                    libraryPull = libraryPull,
                     listPadding = listPadding,
                     topPicks = topPicks,
                     artworkMotion = artworkMotion,
-                    replay = replay,
-                    replayCards = replayCards,
                     replayYearBadge = replayYearBadge,
-                    downloadedReleases = downloadedReleases,
                     localPlaylistItems = localPlaylistItems,
                     exploreLabel = exploreLabel,
                     searchLabel = searchLabel,
@@ -340,6 +339,7 @@ private fun AppRoutePage(
     selectedMoodGenre: MoodGenre?,
     refreshing: Set<MainViewModel.Feed>,
     explorePull: PullToRefreshState,
+    libraryPull: PullToRefreshState,
     listPadding: PaddingValues,
     replay: ReplayState,
     setReplayPeriod: (ReplayPeriod) -> Unit,
@@ -432,6 +432,15 @@ private fun AppRoutePage(
         pageRoute == AppRoute.CustomizeHome -> CustomizeHomePage(
             listPadding = listPadding,
             onYouTubeHidden = { shell.homeShowsLibrary = true },
+        )
+        pageRoute == AppRoute.YouTubeLibrary -> YouTubeLibraryPage(
+            shell = shell,
+            viewModel = viewModel,
+            actions = actions,
+            signedIn = signedIn,
+            refreshing = MainViewModel.Feed.LIBRARY in refreshing,
+            pullState = libraryPull,
+            listPadding = listPadding,
         )
         pageRoute == AppRoute.Moods -> MoodGridPage(
             gridState = shell.moodsGridState,
@@ -590,6 +599,7 @@ private fun AppReleaseDetailPage(
     importLocalPlaylist: () -> Unit,
     launchMediaPermission: () -> Unit,
     listPadding: PaddingValues,
+    libraryExtras: LibraryExtras?,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -609,6 +619,7 @@ private fun AppReleaseDetailPage(
             folderSort = folderSortOf(page.browseId),
             folderViewType = folderViewTypeOf(page.browseId),
             viewModel = viewModel,
+            library = libraryExtras,
             callbacks = LocalFolderHostCallbacks(
                 openBrowseMenu = shell::openBrowseMenu,
                 uploadToWebDav = actions::uploadToWebDav,
@@ -851,20 +862,25 @@ private fun AppTabPage(
     account: Account?,
     refreshing: Set<MainViewModel.Feed>,
     homePull: PullToRefreshState,
-    libraryPull: PullToRefreshState,
     listPadding: PaddingValues,
     topPicks: List<TopPick>?,
     artworkMotion: Boolean,
-    replay: ReplayState,
-    replayCards: List<ReplayHeroCard>,
     replayYearBadge: ReplayYearBadge?,
-    downloadedReleases: List<SavedCollection>,
     localPlaylistItems: List<ShelfItem>,
     exploreLabel: String,
     searchLabel: String,
 ) {
     when (tabIndex) {
-        TAB_HOME -> if (shell.homeShowsLibrary || localOnly) LibraryHomeTab(
+        TAB_SEARCH -> SearchTabContent(
+            shell = shell,
+            viewModel = viewModel,
+            actions = actions,
+            player = player,
+            localOnly = localOnly,
+            listPadding = listPadding,
+            searchLabel = searchLabel,
+        )
+        else -> if (shell.homeShowsLibrary || localOnly) LibraryHomeTab(
             shell = shell,
             viewModel = viewModel,
             actions = actions,
@@ -888,30 +904,6 @@ private fun AppTabPage(
             artworkMotion = artworkMotion,
             replayYearBadge = replayYearBadge,
             exploreLabel = exploreLabel,
-        )
-        TAB_SEARCH -> SearchTabContent(
-            shell = shell,
-            viewModel = viewModel,
-            actions = actions,
-            player = player,
-            localOnly = localOnly,
-            listPadding = listPadding,
-            searchLabel = searchLabel,
-        )
-        else -> LibraryTabContent(
-            shell = shell,
-            viewModel = viewModel,
-            actions = actions,
-            localOnly = localOnly,
-            signedIn = signedIn,
-            account = account,
-            refreshing = MainViewModel.Feed.LIBRARY in refreshing,
-            libraryPull = libraryPull,
-            listPadding = listPadding,
-            replay = replay,
-            replayCards = replayCards,
-            downloadedReleases = downloadedReleases,
-            localPlaylistItems = localPlaylistItems,
         )
     }
 }
@@ -1018,6 +1010,7 @@ private fun HomeTabContent(
                 onShowLibrary = { shell.homeShowsLibrary = it },
                 onCustomize = { navigator.push(AppRoute.CustomizeHome) },
             )
+            YouTubeLibraryLink(onClick = { navigator.push(AppRoute.YouTubeLibrary) })
         },
         onTopPickLongPress = { pick ->
             handleTopPickLongPress(pick, player.song, shell::openSongMenu, shell::openBrowseMenu)
@@ -1255,79 +1248,13 @@ private fun SearchTabContent(
                     songs,
                     index,
                     QueueSource(
-                        context.getString(R.string.local_music),
+                        context.getString(R.string.library),
                         PlaybackSourceType.BROWSE,
                         "local:all",
                     ),
                 )
             }
         },
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun LibraryTabContent(
-    shell: AppShellState,
-    viewModel: MainViewModel,
-    actions: AppPlaybackActions,
-    localOnly: Boolean,
-    signedIn: Boolean,
-    account: Account?,
-    refreshing: Boolean,
-    libraryPull: PullToRefreshState,
-    listPadding: PaddingValues,
-    replay: ReplayState,
-    replayCards: List<ReplayHeroCard>,
-    downloadedReleases: List<SavedCollection>,
-    localPlaylistItems: List<ShelfItem>,
-) {
-    val context = LocalContext.current
-    val libraryState by viewModel.library.collectAsStateWithLifecycle()
-    val favoriteLocalArtists by AppSettings.favoriteLocalArtists.collectAsStateWithLifecycle()
-    val localSongs by com.music.bitchord.data.LocalLibraryIndex.songs.collectAsStateWithLifecycle()
-    val favoriteLocalArtistItems = libraryFavoriteLocalArtistItems(favoriteLocalArtists, localSongs)
-    val navigator = viewModel.navigator
-    LibraryScreen(
-        signedIn = signedIn,
-        state = libraryState,
-        listState = shell.libraryListState,
-        onShelfItemClick = actions::onLibraryItemClick,
-        onShelfItemLongPress = actions::onBrowseLongPress,
-        onNewPlaylist = {
-            when {
-                signedIn -> shell.creatingPlaylist = true
-                localOnly -> shell.creatingOfflinePlaylist = true
-                else -> {
-                    Toast.makeText(context, R.string.sign_in_youtube_music, Toast.LENGTH_SHORT).show()
-                    shell.webSession = WebSessionMode.SIGN_IN
-                }
-            }
-        },
-        onImportSpotifyPlaylist = { shell.showSpotifyImportDialog = true },
-        onShowAll = { shelf -> navigator.push(AppRoute.LibraryShowAll(shelf)) },
-        replay = {
-            LibraryReplayEntry(
-                cards = replayCards,
-                loading = replay.loading,
-                holder = account?.name.orEmpty(),
-                memberSince = replay.memberSince,
-                onOpenReplay = { page ->
-                    shell.replayLandingPage = page
-                    navigator.push(AppRoute.Replay)
-                },
-            )
-        },
-        onSignIn = { shell.webSession = WebSessionMode.SIGN_IN },
-        onRetry = viewModel::loadLibrary,
-        refreshing = refreshing,
-        onRefresh = { viewModel.refresh(MainViewModel.Feed.LIBRARY) },
-        pullState = libraryPull,
-        contentPadding = listPadding,
-        links = libraryLinks(localOnly = localOnly),
-        deviceItems = libraryDeviceItems(downloadedReleases) + localPlaylistItems,
-        favoriteLocalArtists = favoriteLocalArtistItems,
-        localOnly = localOnly,
     )
 }
 
@@ -1745,7 +1672,7 @@ internal fun PageDestinationSlot(
     pageContent: @Composable () -> Unit,
 ) {
     val managesOwnHorizontalInsets = destination is AppDestination.Release ||
-        (destination as? AppDestination.Tab)?.index == TAB_LOCAL
+        (destination as? AppDestination.Tab)?.index == TAB_LIBRARY
     CompositionLocalProvider(LocalPlayingBarsMotion provides barsMotion) {
         if (destination is AppDestination.Tab) {
             Box(

@@ -1642,7 +1642,7 @@
     <string name="local_setup_subtitle">Pilih untuk memindai semua folder audio atau memilih folder tertentu.</string>
     <string name="local_search_all_folders">Cari semua folder</string>
     <string name="local_search_specific_folders">Cari folder tertentu</string>
-    <string name="local_not_scanned_yet">Musik Lokal belum dipindai. Buka Musik Lokal untuk memindai folder.</string>
+    <string name="local_not_scanned_yet">Musik Anda belum dipindai. Buka Perpustakaan untuk memindai folder.</string>
     <string name="local_scan_discovering">Memindai folder… (%1$d ditemukan)</string>
     <string name="local_scan_adding_progress">Menambahkan musik %1$d dari %2$d</string>
     <string name="local_scan_cancel">Batal</string>
@@ -1871,12 +1871,12 @@
     <string name="import_playlist_success">Mengimpor %1$s (%2$d dari %3$d lagu)</string>
     <string name="import_playlist_empty">Tidak ada lagu lokal yang cocok di %1$s</string>
     <string name="import_playlist_failed">Tidak dapat membaca file playlist</string>
-    <string name="local_music_layout">Tata letak Musik Lokal</string>
+    <string name="local_music_layout">Tata letak Perpustakaan</string>
     <string name="local_music_layout_subtitle">Pilih antara menu kategori atau tab horizontal klasik</string>
     <string name="local_music_layout_hub">Menu</string>
     <string name="local_music_layout_tabs">Tab</string>
     <string name="local_customize_categories">Sesuaikan kategori</string>
-    <string name="local_customize_categories_subtitle">Pilih kategori yang ditampilkan di Musik Lokal</string>
+    <string name="local_customize_categories_subtitle">Pilih kategori yang ditampilkan di Perpustakaan</string>
     <string name="local_recently_played_empty">Belum ada lagu yang baru diputar</string>
     <string name="local_most_played_empty">Belum ada riwayat pemutaran</string>
     <string name="local_scan_up_to_date">Pustaka sudah terbaru (%1$d lagu)</string>
@@ -2301,6 +2301,7 @@
     <string name="home_queue_untitled">Antrean</string>
     <string name="home_resume_queue">Lanjutkan antrean</string>
     <string name="home_customize">Sesuaikan Beranda</string>
+    <string name="youtube_collection">Playlist YouTube saya</string>
     <string name="home_customize_sections">Bagian beranda</string>
     <string name="home_customize_tabs">Bilah bawah</string>
     <string name="home_customize_sections_note">Nonaktifkan yang tidak ingin Anda lihat, lalu seret untuk mengubah urutan.</string>

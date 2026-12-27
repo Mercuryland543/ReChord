@@ -1675,7 +1675,7 @@
     <string name="local_setup_subtitle">Wähle aus, ob alle Audioordner oder bestimmte Ordner durchsucht werden sollen.</string>
     <string name="local_search_all_folders">Alle Ordner durchsuchen</string>
     <string name="local_search_specific_folders">Bestimmte Ordner durchsuchen</string>
-    <string name="local_not_scanned_yet">Lokale Musik wurde noch nicht gescannt. Öffne Lokale Musik zum Scannen.</string>
+    <string name="local_not_scanned_yet">Deine Musik wurde noch nicht gescannt. Öffne die Bibliothek zum Scannen.</string>
     <string name="local_scan_discovering">Ordner werden gescannt… (%1$d gefunden)</string>
     <string name="local_scan_adding_progress">Musik wird hinzugefügt: %1$d von %2$d</string>
     <string name="local_scan_cancel">Abbrechen</string>
@@ -1904,12 +1904,12 @@
     <string name="import_playlist_success">%1$s importiert (%2$d von %3$d Titeln)</string>
     <string name="import_playlist_empty">Keine passenden lokalen Titel in %1$s gefunden</string>
     <string name="import_playlist_failed">Playlist-Datei konnte nicht gelesen werden</string>
-    <string name="local_music_layout">Layout für lokale Musik</string>
+    <string name="local_music_layout">Layout der Bibliothek</string>
     <string name="local_music_layout_subtitle">Wähle zwischen dem Kategorie-Menüraster oder den klassischen horizontalen Tabs</string>
     <string name="local_music_layout_hub">Menü</string>
     <string name="local_music_layout_tabs">Tabs</string>
     <string name="local_customize_categories">Kategorien anpassen</string>
-    <string name="local_customize_categories_subtitle">Wähle aus, welche Kategorien in „Lokale Musik“ angezeigt werden</string>
+    <string name="local_customize_categories_subtitle">Wähle aus, welche Kategorien in der Bibliothek angezeigt werden</string>
     <string name="local_recently_played_empty">Noch keine kürzlich gespielten Titel</string>
     <string name="local_most_played_empty">Noch kein Wiedergabeverlauf</string>
     <string name="local_scan_up_to_date">Mediathek aktuell (%1$d Titel)</string>
@@ -2337,6 +2337,7 @@
     <string name="home_queue_untitled">Warteschlange</string>
     <string name="home_resume_queue">Warteschlange fortsetzen</string>
     <string name="home_customize">Startseite anpassen</string>
+    <string name="youtube_collection">Meine YouTube-Playlists</string>
     <string name="home_customize_sections">Startseiten-Bereiche</string>
     <string name="home_customize_tabs">Untere Leiste</string>
     <string name="home_customize_sections_note">Schalte aus, was du nicht sehen möchtest, und zieh, um die Reihenfolge zu ändern.</string>

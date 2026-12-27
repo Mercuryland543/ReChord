@@ -1281,6 +1281,8 @@ fun DetailScreen(
                         onArtistClick = onArtistClick.takeIf { folder == null },
                         onToggleLibrary = onToggleLibrary,
                         onDownloadAll = folder?.onDownload?.let { download -> { download(songs) } },
+                        libraryTab = folder?.library?.takeIf { it.isTab },
+                        libraryLinks = !isLocalHub && !searching,
                     )
                     val listContent: @Composable () -> Unit = {
                         val trackedOnlineIds by com.music.bitchord.data.PlaylistMembershipIndex.trackedOnlineIds.collectAsStateWithLifecycle()

@@ -79,7 +79,7 @@ import com.music.bitchord.ui.app.AppSongMenuBody
 import com.music.bitchord.ui.app.AppTopChromeBar
 import com.music.bitchord.ui.app.PageBackdropCaptureEffect
 import com.music.bitchord.ui.app.TAB_HOME
-import com.music.bitchord.ui.app.TAB_LOCAL
+import com.music.bitchord.ui.app.TAB_LIBRARY
 import com.music.bitchord.ui.app.explainedDownloadExclusions
 import com.music.bitchord.ui.app.isDeviceFolder
 import com.music.bitchord.ui.app.localPlaylistShelfItems
@@ -274,7 +274,7 @@ private fun BitChordApp(
     val selectedMoodGenre by viewModel.selectedMoodGenre.collectAsStateWithLifecycle()
     val localRootPage by viewModel.localRootPage.collectAsStateWithLifecycle()
     val activeLocalPage = detail ?: localRootPage.takeIf {
-        route == null && selectedMoodGenre == null && shell.selectedTab == TAB_LOCAL
+        route == null && selectedMoodGenre == null && shell.selectedTab == TAB_LIBRARY
     }
     val isLocalDetail = activeLocalPage?.browseId.isDeviceFolder()
     val isLocalArtistDetail = detail != null && LocalGroups.isArtist(detail.browseId)
@@ -284,7 +284,7 @@ private fun BitChordApp(
         topDetail != null && detailActiveShelf != null -> "${topDetail.browseId}|shelf:${detailActiveShelf.title}"
         route is AppRoute.LibraryShowAll -> "library|shelf:${route.shelf.title}"
         topDetail != null -> topDetail.browseId
-        shell.selectedTab == TAB_LOCAL -> "local:all"
+        shell.selectedTab == TAB_LIBRARY -> "local:all"
         else -> null
     }
     shell.detailSearchingBacking = rememberSaveable(searchScopeKey) { mutableStateOf(false) }
@@ -371,7 +371,6 @@ private fun BitChordApp(
     val replayBundle = rememberAppReplayBundle(
         shell = shell,
         route = route,
-        detail = detail,
         replayEntryId = chrome.replayEntryId,
     )
     val listPadding = PaddingValues(
@@ -481,7 +480,6 @@ private fun BitChordApp(
                     listPadding = listPadding,
                     replay = replayBundle.replay,
                     setReplayPeriod = replayBundle.setReplayPeriod,
-                    replayCards = replayBundle.replayCards,
                     replayYearBadge = replayBundle.replayYearBadge,
                     replayListState = chrome.replayListState,
                     detailSongSorts = chrome.detailSongSorts,
