@@ -9,6 +9,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import com.music.bitchord.data.AppDiagnostics
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.AutomixLiveStatus
@@ -29,6 +30,7 @@ import com.music.bitchord.playback.loopmix.LoopMixPort
 import com.music.bitchord.playback.loopmix.LoopMixRenderer
 import com.music.bitchord.playback.loopmix.LoopMixSession
 import com.music.bitchord.playback.loopmix.LoopRegion
+import com.music.bitchord.playback.output.BackgroundFocusGate
 import com.music.bitchord.playback.smart.AutomixOptions
 import com.music.bitchord.playback.smart.CrossfadeMode
 import com.music.bitchord.playback.smart.LoopMix
@@ -242,6 +244,8 @@ class CrossfadeController(
     private val loudnessGain: (String) -> Float = { 1f },
     /** The session's playhead moved on purpose during a loop mix: a loop wrap (true) or a re-anchor (false). */
     private val onMixPositionJump: (wrapped: Boolean) -> Unit = {},
+    /** Whether Android would give the audio to a second player now; see [BackgroundFocusGate]. */
+    private val mayMoveFocus: () -> Boolean = { true },
 ) {
 
     private enum class Phase {
@@ -844,7 +848,7 @@ class CrossfadeController(
             val held = heldAtEnd ?: return
             if (held !== listeningTo) return
             val into = incoming
-            if (phase == Phase.FADING && !handedOff && into != null) {
+            if (phase == Phase.FADING && !handedOff && into != null && mayMoveFocus()) {
                 // The blend is running and the incoming track is already
                 // playing under it: this is just the handoff, a little late.
                 handOff(held, into)
@@ -852,7 +856,7 @@ class CrossfadeController(
             }
             // No blend to hand to. Let the queue move on as it would have.
             releaseHold()
-            if (phase == Phase.ARMING) bail()
+            if (phase == Phase.ARMING || (phase == Phase.FADING && !handedOff)) bail("ended before the handoff")
             held.play()
         }
     }
@@ -875,6 +879,8 @@ class CrossfadeController(
         when (phase) {
             Phase.ARMING, Phase.LOOP_ARMING, Phase.LOOP_RUNNING -> bail()
             Phase.FADING -> {
+                // Already on the next track with the focus it had: only the second copy has to go.
+                if (!mayMoveFocus()) return bail("audio focus could not move")
                 val out = outgoing ?: return bail()
                 val into = incoming ?: return bail()
                 Log.d(TAG, "outgoing ran on into the next track before the handoff")
@@ -1004,6 +1010,7 @@ class CrossfadeController(
         expireMixPreview()
 
         if (easing != null && phase == Phase.IDLE) driveEase()
+        dropBlendWithoutFocus()
 
         when (phase) {
             Phase.IDLE -> considerAutoTransition()
@@ -1014,6 +1021,37 @@ class CrossfadeController(
             Phase.LOOP_ARMING -> driveLoopArming()
             Phase.LOOP_RUNNING -> driveLoopMix()
         }
+    }
+
+    /**
+     * The app left the screen before the handoff, and the player fading in would be refused the
+     * audio there: the playing one goes on alone, as with crossfade off.
+     */
+    private fun dropBlendWithoutFocus() {
+        if (handedOff) return
+        when (phase) {
+            Phase.ARMING, Phase.FADING -> if (!mayMoveFocus()) bail("audio focus could not move")
+            Phase.LOOP_ARMING, Phase.LOOP_RUNNING -> if (!mayMoveFocus()) loopBail("audio focus could not move")
+            else -> Unit
+        }
+    }
+
+    /** The last track [blendWouldLoseFocus] was logged for. */
+    private var focusNotedFor: String? = null
+
+    /** A blend is set up for the end of this track, and Android would refuse its second player the audio. */
+    private fun blendWouldLoseFocus(player: ExoPlayer): Boolean {
+        if (!AppSettings.smartFadeEnabled.value && configuredFadeMs() <= 0L) return false
+        val item = player.currentMediaItem
+        // The sleep timer's fade needs no second player.
+        if (SleepTimer.shouldStopAfter(item?.mediaId, item?.queueEntryId) || mayMoveFocus()) return false
+        if (item != null && focusNotedFor != item.mediaId) {
+            focusNotedFor = item.mediaId
+            AppDiagnostics.recordPlayback(
+                "no crossfade for now: Android would refuse the audio to a second player in the background",
+            )
+        }
+        return true
     }
 
     /**
@@ -1117,6 +1155,10 @@ class CrossfadeController(
         // Bit-perfect output carries one stream to the DAC, unchanged. A blend
         // needs two, with gain on both, so the queue plays gapless instead.
         if (BitPerfectOutput.ready.value || BitPerfectOutput.status.value.active) {
+            AppSettings.smartTransitionWindow.value = null
+            return
+        }
+        if (blendWouldLoseFocus(player)) {
             AppSettings.smartTransitionWindow.value = null
             return
         }

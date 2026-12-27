@@ -47,6 +47,7 @@ import com.music.bitchord.playback.cast.CastController
 import com.music.bitchord.playback.cast.CastPlayback
 import com.music.bitchord.playback.diagnostics.NerdStatsPublisher
 import com.music.bitchord.playback.library.AutoBrowseCatalog
+import com.music.bitchord.playback.output.BackgroundFocusGate
 import com.music.bitchord.playback.output.PlayerRebuilder
 import com.music.bitchord.playback.queue.SessionQueue
 import com.music.bitchord.playback.queue.savePlaybackState
@@ -847,10 +848,11 @@ internal class QualityUpgradeController(host: QualityUpgradeControllerHost) : Qu
     /**
      * The blended hand-over to the better copy: the "seamless quality upgrade"
      * setting, never in a Listen Together party, where BitChord's plain swap is
-     * what runs.
+     * what runs. Nor where the second player would be refused the audio.
      */
     private fun smoothSwapAllowed(): Boolean =
-        AppSettings.seamlessQualityUpgrade.value && !ListenTogether.state.value.inParty
+        AppSettings.seamlessQualityUpgrade.value && !ListenTogether.state.value.inParty &&
+            BackgroundFocusGate.mayMoveFocus(context)
 
     /**
      * A direct USB stream is not flushed and re-opened mid-track for an upgrade:

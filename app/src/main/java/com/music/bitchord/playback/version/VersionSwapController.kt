@@ -25,6 +25,7 @@ import com.music.bitchord.playback.audio.SessionDsp
 import com.music.bitchord.playback.audio.bitperfect.BitPerfectOutput
 import com.music.bitchord.playback.hasYouTubeOriginal
 import com.music.bitchord.playback.isVideoOrigin
+import com.music.bitchord.playback.output.BackgroundFocusGate
 import com.music.bitchord.playback.output.PlayerRebuilder
 import com.music.bitchord.playback.progress.ProgressReporter
 import com.music.bitchord.playback.session.SessionPlayer
@@ -226,6 +227,7 @@ internal class VersionSwapController(host: VersionSwapControllerHost) : VersionS
                 val exclusiveOutputReady =
                     BitPerfectOutput.ready.value || BitPerfectOutput.status.value.active
                 val canCrossfade = standbyPlayer != null && !exclusiveOutputReady &&
+                    BackgroundFocusGate.mayMoveFocus(context) &&
                     (activePlayer.isPlaying || activePlayer.playbackState == Player.STATE_READY)
 
                 if (!canCrossfade || standbyPlayer == null) {
@@ -281,6 +283,8 @@ internal class VersionSwapController(host: VersionSwapControllerHost) : VersionS
                     return@launch
                 }
 
+                // Left the screen meanwhile: see the check above.
+                if (!BackgroundFocusGate.mayMoveFocus(context)) break
                 if (standbyPlayer.playbackState == Player.STATE_READY) {
                     isReady = true
                     break
@@ -291,11 +295,13 @@ internal class VersionSwapController(host: VersionSwapControllerHost) : VersionS
                 delay(20)
             }
 
-            if (!isReady) {
-                TrackLog.w("BitChord", "version swap standby player failed to prepare, applying directly", about = mediaId)
+            // The same player takes the other version, without a blend.
+            fun applyDirectly(why: String) {
+                TrackLog.w("BitChord", "version swap $why, applying directly", about = mediaId)
                 standbyPlayer.stop()
                 standbyPlayer.clearMediaItems()
                 standbyPlayer.volume = 1f
+                activePlayer.volume = 1f
                 swappingMediaId = null
                 val pos = alignedPosition(activePlayer.currentPosition)
                 activePlayer.replaceMediaItem(currentIndex, targetMediaItem)
@@ -309,6 +315,10 @@ internal class VersionSwapController(host: VersionSwapControllerHost) : VersionS
                     alreadyAudible = true,
                 )
                 refreshCustomLayouts()
+            }
+
+            if (!isReady) {
+                applyDirectly("standby player not ready")
                 return@launch
             }
 
@@ -368,6 +378,11 @@ internal class VersionSwapController(host: VersionSwapControllerHost) : VersionS
                         standbyPlayer.volume = 1f
                         activePlayer.volume = 1f
                         swappingMediaId = null
+                        return@launch
+                    }
+
+                    if (!BackgroundFocusGate.mayMoveFocus(context)) {
+                        applyDirectly("would lose the audio in the background")
                         return@launch
                     }
 
