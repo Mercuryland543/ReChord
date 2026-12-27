@@ -129,7 +129,6 @@ import com.music.bitchord.download.Downloads
 import com.music.bitchord.ui.components.CoverPlaceholder
 import com.music.bitchord.ui.components.ExplicitSongTitle
 import com.music.bitchord.ui.components.GLASS_EDGE_WIDTH
-import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.ROW_DIVIDER_INSET
@@ -891,18 +890,20 @@ internal fun LazyListScope.localFolderItems(
     }
 
     // Downloads redefines the hold as "select", so the ⋮ has to carry the
-    // actions sheet itself or the page loses it.
+    // actions sheet itself or the page loses it. Covers too small for a ⋮ give
+    // the hold back to the sheet; selecting starts from any wider view.
+    val holdSelects = folder.selectable && !grid.coverOnly
     val songClick: (Int) -> Unit = { index ->
         if (state.selecting) state.toggle(songs[index]) else onSongClick(songs, index)
     }
     val songHold: (Song) -> Unit = { song ->
-        if (folder.selectable) state.select(song) else onSongLongPress(song)
+        if (holdSelects || state.selecting) state.select(song) else onSongLongPress(song)
     }
     val groupClick: (LocalGroup) -> Unit = { group ->
         if (state.selecting) state.toggle(group) else folder.onOpenGroup(group)
     }
     val groupHold: (LocalGroup) -> Unit = { group ->
-        if (folder.selectable) state.select(group) else folder.onGroupLongPress(group)
+        if (holdSelects || state.selecting) state.select(group) else folder.onGroupLongPress(group)
     }
 
     val isCurrentRow = isCurrentSong ?: playingRowMatcher(songs, currentSong)
@@ -923,7 +924,7 @@ internal fun LazyListScope.localFolderItems(
                     onClick = { songClick(index) },
                     onLongPress = { songHold(song) },
                     onMore = { onSongLongPress(song) },
-                    holdSelects = folder.selectable,
+                    holdSelects = holdSelects,
                     modifier = itemTransitionModifier,
                 )
             }
@@ -971,7 +972,7 @@ internal fun LazyListScope.localFolderItems(
                     onClick = { groupClick(group) },
                     onLongPress = { groupHold(group) },
                     onMore = { folder.onGroupLongPress(group) },
-                    holdSelects = folder.selectable,
+                    holdSelects = holdSelects,
                     modifier = itemTransitionModifier,
                 )
             }
@@ -1005,7 +1006,7 @@ internal fun LazyListScope.localFolderItems(
                     onClick = groupClick,
                     onLongPress = { groupHold(group) },
                     onMore = { folder.onGroupLongPress(group) },
-                    holdSelects = folder.selectable,
+                    holdSelects = holdSelects,
                     modifier = itemTransitionModifier,
                 )
             }
@@ -1070,7 +1071,7 @@ internal fun LazyListScope.gridRowsIndexed(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = PAGE_GUTTER, end = PAGE_GUTTER + indexGutter, bottom = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
+                horizontalArrangement = Arrangement.spacedBy(grid.spacing),
             ) {
                 for (idx in start until end) {
                     androidx.compose.runtime.key(key(idx)) {

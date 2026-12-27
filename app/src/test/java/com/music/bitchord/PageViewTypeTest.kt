@@ -48,6 +48,9 @@ class PageViewTypeTest {
         assertFalse(libraryGrid(380.dp, LibraryViewType.GRID_3).dense)
         assertTrue(libraryGrid(380.dp, LibraryViewType.GRID_4).dense)
         assertFalse(libraryGrid(900.dp, LibraryViewType.GRID_6).dense)
+        assertFalse(libraryGrid(340.dp, LibraryViewType.LIST).coverOnly)
+        assertFalse(libraryGrid(340.dp, LibraryViewType.GRID_4).coverOnly)
+        assertTrue(libraryGrid(340.dp, LibraryViewType.GRID_6).coverOnly)
     }
 
     @Test

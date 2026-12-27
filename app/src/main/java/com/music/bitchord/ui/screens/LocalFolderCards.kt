@@ -149,7 +149,7 @@ internal fun SongGridCard(
             .clip(CARD_SHAPE)
             .background(selectionFill(selected))
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
-            .padding(4.dp),
+            .padding(if (LocalDenseGrid.current) 2.dp else 4.dp),
     ) {
         Box(
             modifier = Modifier
@@ -278,7 +278,7 @@ internal fun ArtistGridCard(
             .clip(CARD_SHAPE)
             .background(selectionFill(selected))
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
-            .padding(4.dp),
+            .padding(if (LocalDenseGrid.current) 2.dp else 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -385,7 +385,7 @@ internal fun AlbumGridCard(
             .clip(CARD_SHAPE)
             .background(selectionFill(selected))
             .longPressMenuClickable(onClick = { onClick(group.copy(thumbnailUrl = art)) }, onLongClick = onLongPress)
-            .padding(4.dp),
+            .padding(if (LocalDenseGrid.current) 2.dp else 4.dp),
     ) {
         Box(
             Modifier

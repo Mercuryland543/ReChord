@@ -229,7 +229,6 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.components.DownloadedBadge
 import com.music.bitchord.ui.components.InPlaylistBadge
 import com.music.bitchord.ui.components.ExplicitSongTitle
-import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.NUMBERED_ROW_DIVIDER_INSET
@@ -995,7 +994,7 @@ internal fun ArtistShelfGridPage(
                     top = topInset + if (searching) SEARCH_BAR_HEIGHT else 0.dp,
                     bottom = contentPadding.calculateBottomPadding() + 16.dp,
                 ),
-                horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
+                horizontalArrangement = Arrangement.spacedBy(grid.spacing),
                 verticalArrangement = Arrangement.spacedBy(if (grid.isGrid) 20.dp else 0.dp),
                 modifier = Modifier
                     .fillMaxSize()

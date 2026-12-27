@@ -517,7 +517,7 @@ fun LibraryGridPage(
                 columns = GridCells.Fixed(grid.columns),
                 state = gridState,
                 contentPadding = effectivePadding,
-                horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
+                horizontalArrangement = Arrangement.spacedBy(grid.spacing),
                 verticalArrangement = Arrangement.spacedBy(if (grid.isGrid) 20.dp else 0.dp),
                 modifier = Modifier.padding(horizontal = PAGE_GUTTER),
             ) {
