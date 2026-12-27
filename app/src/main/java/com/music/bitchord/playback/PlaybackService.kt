@@ -1186,7 +1186,6 @@ class PlaybackService : MediaLibraryService() {
         // Nothing follows the last track, so there is no transition to
         // pause on — the queue simply runs out and the timer is spent.
         override fun onPlaybackStateChanged(state: Int) {
-            BitPerfectOutput.focus.onPlaybackState(state)
             if (state == Player.STATE_IDLE) crossfade?.cancelAutoMixVisual()
             if (state == Player.STATE_READY || state == Player.STATE_ENDED) recoveryWake.release()
             // The player this fired on, which is by definition the one the
