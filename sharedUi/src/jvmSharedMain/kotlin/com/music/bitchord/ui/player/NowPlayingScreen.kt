@@ -1369,6 +1369,7 @@ private class NowPlayingModals {
     var showCast by mutableStateOf(false)
     var showAudioOutput by mutableStateOf(false)
     var showVideoQuality by mutableStateOf(false)
+    var showQueueCleanup by mutableStateOf(false)
     var showLyricsProviders by mutableStateOf(false)
     var showListenTogetherMembers by mutableStateOf(false)
 }
@@ -1926,7 +1927,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
     val overlayOpen = remember {
         derivedStateOf {
             currentMenuOpen() || showAudioPipeline || showCast || showAudioOutput || showVideoQuality ||
-                showLyricsProviders || showListenTogetherMembers || lyricsShare != null || currentLyricsOffsetOpen
+                showQueueCleanup || showLyricsProviders || showListenTogetherMembers || lyricsShare != null || currentLyricsOffsetOpen
         }
     }
     // Available on any platform that supports turning picked lyrics into a card or video.
@@ -2677,8 +2678,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
             onCycleRepeat = onCycleRepeat,
             onToggleAutoplay = onToggleAutoplay,
             onOpenOutput = openAudioOutput,
-            queue = queue,
-            queueIndex = queueIndex,
+            onOpenCleanup = { showQueueCleanup = true },
             compactToFit = compactToFit,
         )
         if (!(sideways && !fullscreenInPlace)) {
@@ -2705,6 +2705,14 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
             VideoQualitySheet(
                 hazeState = playerHaze,
                 onDismiss = { showVideoQuality = false },
+            )
+        }
+        if (showQueueCleanup) {
+            QueueCleanupSheet(
+                timeline = queue,
+                currentIndex = queueIndex,
+                hazeState = playerHaze,
+                onDismiss = { showQueueCleanup = false },
             )
         }
         if (showAudioOutput) {

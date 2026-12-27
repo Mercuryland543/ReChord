@@ -789,8 +789,7 @@ internal fun PlayerActionRow(
     onCycleRepeat: () -> Unit,
     onToggleAutoplay: () -> Unit,
     onOpenOutput: () -> Unit,
-    queue: List<Song>,
-    queueIndex: Int,
+    onOpenCleanup: () -> Unit,
     showModesInActionRow: Boolean = true,
     compactToFit: Boolean = false,
 ) {
@@ -882,7 +881,7 @@ internal fun PlayerActionRow(
                         onToggleShuffle, onCycleRepeat, onToggleAutoplay,
                         segmentWidth = segmentWidth,
                         trailing = {
-                            if (tools != null) QueueCleanupSegment(tools, queue, queueIndex, segmentWidth)
+                            if (tools != null) QueueCleanupSegment(segmentWidth, onOpenCleanup)
                         },
                     )
                 } else {
@@ -973,22 +972,18 @@ internal fun PlayerQueueModes(
     }
 }
 
-/** The broom at the end of the queue's capsule, and the menu it opens. */
+/** The broom at the end of the queue's capsule; opens [QueueCleanupSheet]. */
 @Composable
-private fun QueueCleanupSegment(tools: QueueToolsHost, queue: List<Song>, queueIndex: Int, width: Dp) {
-    var open by remember { mutableStateOf(false) }
+private fun QueueCleanupSegment(width: Dp, onClick: () -> Unit) {
     Row {
         PillDivider()
-        Box {
-            PillSegment(
-                width = width,
-                icon = Icons.Rounded.CleaningServices,
-                iconSize = 22.dp,
-                contentDescription = stringResource(Res.string.queue_clean_up),
-                onClick = { open = true },
-            )
-            QueueCleanupMenu(tools, queue, queueIndex, expanded = open, onDismiss = { open = false })
-        }
+        PillSegment(
+            width = width,
+            icon = Icons.Rounded.CleaningServices,
+            iconSize = 22.dp,
+            contentDescription = stringResource(Res.string.queue_clean_up),
+            onClick = onClick,
+        )
     }
 }
 

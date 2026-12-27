@@ -4,11 +4,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -144,44 +141,5 @@ internal fun QueueTotals(timeline: List<Song>, currentIndex: Int, modifier: Modi
             tint = Color.White.copy(alpha = 0.6f),
             modifier = Modifier.size(14.dp),
         )
-    }
-}
-
-/** What the broom sweeps, opened from the queue's capsule in the player's bottom row. */
-@Composable
-internal fun QueueCleanupMenu(
-    tools: QueueToolsHost,
-    timeline: List<Song>,
-    currentIndex: Int,
-    expanded: Boolean,
-    onDismiss: () -> Unit,
-) {
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(16.dp),
-        containerColor = Color(0xFF282828),
-    ) {
-        listOf(
-            QueueCleanup.DUPLICATES to Res.string.queue_clean_duplicates,
-            QueueCleanup.PREVIOUS to Res.string.queue_clean_previous,
-            QueueCleanup.NEXT to Res.string.queue_clean_next,
-            QueueCleanup.ALL to Res.string.queue_clean_all,
-        ).forEach { (cleanup, label) ->
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        stringResource(label),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Color.White,
-                    )
-                },
-                onClick = {
-                    onDismiss()
-                    val indices = queueCleanupIndices(timeline, currentIndex, cleanup)
-                    tools.cleanUp(cleanup, queueEntryIdentities(timeline, indices))
-                },
-            )
-        }
     }
 }
