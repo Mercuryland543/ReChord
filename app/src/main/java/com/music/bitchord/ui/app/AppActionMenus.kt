@@ -321,6 +321,14 @@ internal fun AppSongMenuBody(
         onChangeArtwork = if (song.localUri != null) {
             { modals.songActions = null; LocalMusicDialogRequests.openSongArtwork(LocalLibraryIndex.libraryRowOf(song)) }
         } else null,
+        onFindSpotifyCover = if (fromPlayer && !localOnly && song.videoId.isNotBlank()) {
+            {
+                modals.songActions = null
+                LocalMusicDialogRequests.openSpotifyCover(
+                    if (song.localUri != null) LocalLibraryIndex.libraryRowOf(song) else song,
+                )
+            }
+        } else null,
         onSaveLyrics = if (song.localUri != null) {
             { modals.songActions = null; LocalMusicDialogRequests.saveLyricsTarget.value = song }
         } else null,

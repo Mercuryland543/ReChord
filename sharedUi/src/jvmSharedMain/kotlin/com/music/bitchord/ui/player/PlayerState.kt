@@ -68,6 +68,8 @@ internal fun rememberCanvasArtwork(song: Song): CanvasArtwork? {
     // The switch turns the feature off outright; this is the narrower "not
     // over cellular" case — see [PlayerSettings.canvasOverCellular] for why a
     // clip's own loop makes that worth guarding separately from a still image.
+    val chosenCovers by PlayerPlatform.host.chosenCoverIds.collectAsStateWithLifecycle()
+    val coverChosen = song.videoId in chosenCovers
     val canvasAllowedNow = canvasEnabled && (meteredConnection != true || canvasOverCellular)
     // Keyed on the song's identity rather than its videoId: a version switch
     // swaps the videoId for another cut of the *same* song, and a canvas is
@@ -79,7 +81,12 @@ internal fun rememberCanvasArtwork(song: Song): CanvasArtwork? {
     var canvas by remember(song.title, song.artist) { mutableStateOf<CanvasArtwork?>(null) }
     LaunchedEffect(
         song.videoId, song.albumName, canvasEnabled, canvasAllowedNow, prioritizeSpotifyCanvas, disableSpotifyCanvas,
+        coverChosen,
     ) {
+        if (coverChosen) {
+            canvas = null
+            return@LaunchedEffect
+        }
         if (!canvasAllowedNow) {
             // A clip kept on the device costs the connection nothing.
             canvas = if (canvasEnabled) PlayerPlatform.host.savedCanvasFor(song) else null
@@ -112,7 +119,7 @@ internal fun rememberCanvasArtwork(song: Song): CanvasArtwork? {
     }
 
     return canvas?.takeIf {
-        canvasEnabled && (canvasAllowedNow || it.url.startsWith("file:")) &&
+        !coverChosen && canvasEnabled && (canvasAllowedNow || it.url.startsWith("file:")) &&
             (!disableSpotifyCanvas || it.source != CanvasSource.SPOTIFY)
     }
 }

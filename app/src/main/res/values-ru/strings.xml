@@ -1983,6 +1983,8 @@
     <string name="playback_fade">Плавное затухание при воспроизведении, паузе и переключении</string>
     <string name="playback_fade_subtitle">Плавно изменяет громкость при запуске, паузе или переключении треков</string>
     <string name="change_artwork">Изменить обложку</string>
+    <string name="find_spotify_cover">Найти обложку в Spotify</string>
+    <string name="spotify_covers_unreachable">Не удалось подключиться к Spotify. Проверьте соединение и повторите попытку.</string>
     <string name="change_album_art">Изменить обложку альбома</string>
     <string name="change_cover">Изменить обложку</string>
     <string name="reset_cover">Сбросить обложку</string>

@@ -59,6 +59,9 @@ interface PlayerHost {
 
     val supportsAutoMixCanvas: Boolean get() = false
 
+    /** Songs whose cover the listener picked by hand, which no animated cover may hide. */
+    val chosenCoverIds: StateFlow<Set<String>> get() = NoChosenCovers
+
     /** A Canvas already settled for [song], without a lookup. */
     fun cachedCanvas(song: Song): CanvasArtwork?
 
@@ -240,6 +243,8 @@ interface PlayerHost {
     @Composable
     fun LyricsShareSheet(hazeState: HazeState, request: LyricsShareRequest, onDismiss: () -> Unit) = Unit
 }
+
+private val NoChosenCovers = MutableStateFlow(emptySet<String>())
 
 private val NoCast = MutableStateFlow(CastUi())
 

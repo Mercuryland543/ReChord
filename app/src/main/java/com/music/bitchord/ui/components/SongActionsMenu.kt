@@ -147,6 +147,8 @@ internal fun SongActionsMenu(
     onRemoveFromLibrary: (() -> Unit)? = null,
     onEditTags: (() -> Unit)? = null,
     onChangeArtwork: (() -> Unit)? = null,
+    /** Picks a cover from Spotify for this song alone. */
+    onFindSpotifyCover: (() -> Unit)? = null,
     onSaveLyrics: (() -> Unit)? = null,
     onOpenFolder: (() -> Unit)? = null,
     onDeleteFromDevice: (() -> Unit)? = null,
@@ -487,6 +489,14 @@ internal fun SongActionsMenu(
                 ActionRow(
                     icon = Icons.Rounded.Image,
                     label = stringResource(R.string.change_artwork),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
+            onFindSpotifyCover?.let {
+                ActionRow(
+                    icon = Icons.Rounded.Image,
+                    label = stringResource(R.string.find_spotify_cover),
                     accent = palette.accent,
                     onClick = it,
                 )

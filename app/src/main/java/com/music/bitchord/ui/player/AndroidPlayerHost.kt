@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.music.bitchord.R
 import com.music.bitchord.data.NerdStats
+import com.music.bitchord.data.SongCovers
 import com.music.bitchord.ui.icons.SfIcons
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -206,9 +207,16 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         }
     }
 
-    override fun cachedCanvas(song: Song): CanvasArtwork? = CanvasRepository.cached(song)
+    override val chosenCoverIds: StateFlow<Set<String>> by lazy {
+        AppSettings.songCovers.map { it.keys }
+            .stateIn(scope, SharingStarted.Eagerly, AppSettings.songCovers.value.keys)
+    }
 
-    override suspend fun canvasFor(song: Song): CanvasArtwork? = CanvasRepository.canvasFor(song)
+    override fun cachedCanvas(song: Song): CanvasArtwork? =
+        if (SongCovers.isChosen(song)) null else CanvasRepository.cached(song)
+
+    override suspend fun canvasFor(song: Song): CanvasArtwork? =
+        if (SongCovers.isChosen(song)) null else CanvasRepository.canvasFor(song)
 
     override suspend fun savedCanvasFor(song: Song): CanvasArtwork? = CanvasRepository.savedFor(song)
 

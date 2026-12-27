@@ -1931,6 +1931,8 @@
     <string name="playback_fade">प्ले, पॉज़ और स्किप पर फ़ेड</string>
     <string name="playback_fade_subtitle">ट्रैक शुरू, पॉज़ या बदलने पर वॉल्यूम को धीरे से फ़ेड करता है</string>
     <string name="change_artwork">कवर बदलें</string>
+    <string name="find_spotify_cover">Spotify पर कवर खोजें</string>
+    <string name="spotify_covers_unreachable">Spotify से कनेक्ट नहीं हो सका। अपना कनेक्शन जांचें और फिर कोशिश करें।</string>
     <string name="change_album_art">एल्बम कवर बदलें</string>
     <string name="change_cover">कवर बदलें</string>
     <string name="reset_cover">कवर रीसेट करें</string>

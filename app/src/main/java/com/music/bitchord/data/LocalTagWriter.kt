@@ -479,12 +479,14 @@ object LocalTagWriter {
         songs: List<Song>,
         jpeg: NormalizedJpeg,
         afterSystemGrant: Boolean = false,
+        /** Keeps the picture beside the library and leaves the audio files as they are. */
+        appOnly: Boolean = false,
         onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
     ): BatchArtworkResult = withContext(Dispatchers.IO) {
         if (songs.isEmpty()) return@withContext BatchArtworkResult.Saved(emptyList(), 0, 0)
         val appContext = context.applicationContext
 
-        if (!afterSystemGrant && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R &&
+        if (!appOnly && !afterSystemGrant && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R &&
             !LocalFileOps.hasAllFilesAccess()
         ) {
             val needUris = songs.mapNotNull { song ->
@@ -526,7 +528,7 @@ object LocalTagWriter {
 
             val ext = songExtension(song)
             val file = song.localPath?.let(::File)?.takeIf { it.exists() && it.isFile }
-            val directSupported = song.clipStartMs == null && ext in ARTWORK_EMBED_EXTS
+            val directSupported = !appOnly && song.clipStartMs == null && ext in ARTWORK_EMBED_EXTS
             val key = if (song.clipStartMs != null) song.videoId else (song.localUri ?: song.videoId)
             val existingOverride = AppSettings.localMusicTagOverrides.value[key]
                 ?: AppSettings.localMusicTagOverrides.value[song.videoId]
@@ -591,7 +593,8 @@ object LocalTagWriter {
                 appOnlyCount++
                 val mergedOverride = (existingOverride ?: LocalTagOverride()).copy(
                     customArtworkPath = customPath,
-                    preferEmbeddedCover = false,
+                    // Kept for an app-only cover, so resetting it goes back to the one in the file.
+                    preferEmbeddedCover = appOnly && existingOverride?.preferEmbeddedCover == true,
                 )
                 AppSettings.setLocalTagOverride(key, mergedOverride)
                 if (existingOverride?.customArtworkPath != customPath) {

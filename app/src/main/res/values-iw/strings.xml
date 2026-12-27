@@ -1936,6 +1936,8 @@
     <string name="playback_fade">עמעום בהפעלה, השהיה ודילוג</string>
     <string name="playback_fade_subtitle">מעמעם את עוצמת הקול בעדינות בהפעלה, השהיה או דילוג בין רצועות</string>
     <string name="change_artwork">שנה עטיפה</string>
+    <string name="find_spotify_cover">חיפוש עטיפה ב-Spotify</string>
+    <string name="spotify_covers_unreachable">לא ניתן להתחבר ל-Spotify. בדקו את החיבור ונסו שוב.</string>
     <string name="change_album_art">שנה עטיפת אלבום</string>
     <string name="change_cover">שנה עטיפה</string>
     <string name="reset_cover">אפס עטיפה</string>

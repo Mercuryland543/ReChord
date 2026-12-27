@@ -76,6 +76,10 @@ internal class TrackChangeDispatcher(host: TrackChangeDispatcherHost) : TrackCha
     private var lastCurrentMediaId: String? = null
     private var lastCurrentQueueEntryId: String? = null
 
+    init {
+        ChosenCoverSync(host).start()
+    }
+
     fun registerCurrentPlay() {
         player?.currentMediaItem?.mediaId?.let(PlaybackTracker::onPlaying)
     }

@@ -1870,6 +1870,8 @@
     <string name="playback_fade">Dissolvenza su riproduci, pausa e salta</string>
     <string name="playback_fade_subtitle">Sfuma dolcemente il volume all\'avvio, in pausa o al cambio brano</string>
     <string name="change_artwork">Cambia copertina</string>
+    <string name="find_spotify_cover">Cerca copertina su Spotify</string>
+    <string name="spotify_covers_unreachable">Impossibile raggiungere Spotify. Controlla la connessione e riprova.</string>
     <string name="change_album_art">Cambia copertina dell\'album</string>
     <string name="change_cover">Cambia copertina</string>
     <string name="reset_cover">Ripristina copertina</string>

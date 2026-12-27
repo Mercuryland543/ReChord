@@ -1124,6 +1124,8 @@ object AppSettings {
     val localMusicIgnoredUris = MutableStateFlow<Set<String>>(emptySet())
     /** App-only tag overrides keyed by song localUri (survives rescans, never modifies file). */
     val localMusicTagOverrides = MutableStateFlow<Map<String, LocalTagOverride>>(emptyMap())
+    /** Covers picked by hand for single songs; see [com.music.bitchord.data.SongCovers]. */
+    val songCovers = MutableStateFlow<Map<String, com.music.bitchord.data.SongCover>>(emptyMap())
     /** Genres corrected in the app alone, by [com.music.bitchord.data.genres.LibraryGenresModel.keyOf]. */
     internal val localGenreFixes = MutableStateFlow<Map<String, GenreFix>>(emptyMap())
     /** List local songs under the short list of [com.music.bitchord.data.genres.MainGenre]. */
@@ -1866,6 +1868,9 @@ object AppSettings {
         localMusicIgnoredUris.value = prefs.getStringSet(KEY_LOCAL_MUSIC_IGNORED_URIS, emptySet())
             ?.filter { it.isNotBlank() }?.toSet().orEmpty()
         localMusicTagOverrides.value = readTagOverrides()
+        songCovers.value = prefs.getString(KEY_SONG_COVERS, null)?.let {
+            runCatching { localFoldersJson.decodeFromString(songCoversSerializer, it) }.getOrNull()
+        }.orEmpty()
         localGenreFixes.value = prefs.getString(KEY_LOCAL_GENRE_FIXES, null)?.let {
             runCatching { localFoldersJson.decodeFromString(genreFixesSerializer, it) }.getOrNull()
         }.orEmpty()
@@ -3766,6 +3771,18 @@ object AppSettings {
     }
 
     @Synchronized
+    internal fun updateSongCovers(
+        edit: (Map<String, com.music.bitchord.data.SongCover>) -> Map<String, com.music.bitchord.data.SongCover>,
+    ) {
+        val next = edit(songCovers.value)
+        if (next == songCovers.value) return
+        songCovers.value = next
+        if (this::prefs.isInitialized) {
+            prefs.edit().putString(KEY_SONG_COVERS, localFoldersJson.encodeToString(songCoversSerializer, next)).apply()
+        }
+    }
+
+    @Synchronized
     internal fun updateLocalGenreFixes(edit: (Map<String, GenreFix>) -> Map<String, GenreFix>) {
         val next = edit(localGenreFixes.value)
         if (next == localGenreFixes.value) return
@@ -4499,6 +4516,8 @@ object AppSettings {
     private const val KEY_LOCAL_MUSIC_IGNORED_URIS = "local_music_ignored_uris"
     private const val KEY_LOCAL_MUSIC_TAG_OVERRIDES = "local_music_tag_overrides"
     private const val KEY_LOCAL_GENRE_FIXES = "local_genre_fixes"
+    private const val KEY_SONG_COVERS = "song_covers"
+    private val songCoversSerializer = MapSerializer(String.serializer(), com.music.bitchord.data.SongCover.serializer())
     private const val KEY_GROUP_LOCAL_GENRES = "group_local_genres"
     private val genreFixesSerializer = MapSerializer(String.serializer(), GenreFix.serializer())
     private const val KEY_LOCAL_ALL_FILES_PROMPT_SHOWN = "local_all_files_prompt_shown"

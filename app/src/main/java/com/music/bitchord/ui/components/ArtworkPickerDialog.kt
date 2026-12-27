@@ -76,6 +76,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -85,13 +86,17 @@ import com.music.bitchord.R
 import com.music.bitchord.data.ArtworkCandidate
 import com.music.bitchord.data.ArtworkSearchRepository
 import com.music.bitchord.data.ArtworkSource
+import com.music.bitchord.data.DebugLog
 import com.music.bitchord.data.LocalFileOps
 import com.music.bitchord.data.LocalTagWriter
 import com.music.bitchord.data.NormalizedJpeg
+import com.music.bitchord.data.SongCovers
 import com.music.bitchord.data.SquareCropSpec
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UserPlaylist
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.spotify.SpotifyCoverSearch
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** Target payload for [ArtworkPickerDialog] — a local song, local album, or owned online playlist. */
@@ -104,6 +109,8 @@ data class ArtworkEditRequest(
     val albumMode: Boolean,
     val onlinePlaylist: UserPlaylist? = null,
     val centerCropSquare: Boolean = false,
+    /** One song's cover from Spotify, kept in the app: audio files are never rewritten. */
+    val spotifyOnly: Boolean = false,
 )
 
 private sealed class SelectedCoverPreview {
@@ -134,6 +141,7 @@ internal fun ArtworkPickerDialog(
     var results by remember(request) { mutableStateOf<List<ArtworkCandidate>>(emptyList()) }
     var searching by remember(request) { mutableStateOf(false) }
     var hasSearched by remember(request) { mutableStateOf(false) }
+    var searchFailed by remember(request) { mutableStateOf(false) }
 
     var preview by remember(request) { mutableStateOf<SelectedCoverPreview?>(null) }
     var cropSpec by remember(preview) { mutableStateOf(SquareCropSpec()) }
@@ -144,8 +152,10 @@ internal fun ArtworkPickerDialog(
     var searchJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
 
     val onlinePlaylist = request.onlinePlaylist
-    val hasCustomOverride = remember(request.songs, onlinePlaylist) {
-        onlinePlaylist == null && request.songs.any { LocalTagWriter.hasCustomArtworkOverride(it) }
+    val hasCustomOverride = remember(request) {
+        onlinePlaylist == null && request.songs.any {
+            LocalTagWriter.hasCustomArtworkOverride(it) || (request.spotifyOnly && SongCovers.isChosen(it))
+        }
     }
 
     fun runSearch(term: String) {
@@ -155,7 +165,20 @@ internal fun ArtworkPickerDialog(
         searchJob?.cancel()
         searching = true
         searchJob = scope.launch {
-            results = ArtworkSearchRepository.search(trimmed, albumMode = request.albumMode)
+            searchFailed = false
+            results = if (request.spotifyOnly) {
+                try {
+                    ArtworkSearchRepository.searchSpotify(trimmed)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    DebugLog.w("SpotifyCovers", "search failed: ${e.message}")
+                    searchFailed = true
+                    emptyList()
+                }
+            } else {
+                ArtworkSearchRepository.search(trimmed, albumMode = request.albumMode)
+            }
             searching = false
             hasSearched = true
         }
@@ -170,6 +193,7 @@ internal fun ArtworkPickerDialog(
     fun executeBatchSave(
         jpeg: NormalizedJpeg,
         afterGrant: Boolean,
+        spotifyUrl: String? = null,
         launchPermission: (IntentSenderRequest) -> Unit,
     ) {
         saving = true
@@ -181,6 +205,7 @@ internal fun ArtworkPickerDialog(
                 songs = request.songs,
                 jpeg = jpeg,
                 afterSystemGrant = afterGrant,
+                appOnly = request.spotifyOnly,
                 onProgress = { done, total ->
                     progressDone = done
                     progressTotal = total
@@ -189,6 +214,10 @@ internal fun ArtworkPickerDialog(
             when (res) {
                 is LocalTagWriter.BatchArtworkResult.Saved -> {
                     saving = false
+                    // Any other picture replaces the Spotify one, and no longer holds off the animated cover.
+                    request.songs.forEach { song ->
+                        if (spotifyUrl != null) SongCovers.choose(song, spotifyUrl) else SongCovers.clear(song)
+                    }
                     val msg = if (res.embeddedCount > 0) {
                         context.getString(R.string.artwork_updated)
                     } else {
@@ -217,7 +246,33 @@ internal fun ArtworkPickerDialog(
         }
     }
 
+    /** Applies a Spotify cover to the one song: a link for a stream, a saved file for a device track. */
+    suspend fun applySpotifyCover(song: Song, url: String) {
+        val best = SpotifyCoverSearch.sharpest(url)
+        if (song.localUri == null) {
+            SongCovers.choose(song, best)
+            saving = false
+            Toast.makeText(context, R.string.artwork_updated, Toast.LENGTH_SHORT).show()
+            onDismiss()
+            return
+        }
+        val jpeg = ArtworkSearchRepository.fetchAndNormalizeJpeg(best)
+        if (jpeg == null) {
+            saving = false
+            Toast.makeText(context, R.string.artwork_update_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
+        executeBatchSave(jpeg, afterGrant = true, spotifyUrl = best) {}
+    }
+
     fun executeResetAppOnly() {
+        // A cover picked here for a stream has no file behind it to undo.
+        request.songs.forEach(SongCovers::clear)
+        if (request.spotifyOnly && request.songs.all { it.localUri == null }) {
+            Toast.makeText(context, R.string.artwork_reset_done, Toast.LENGTH_SHORT).show()
+            onDismiss()
+            return
+        }
         saving = true
         scope.launch {
             when (val res = LocalTagWriter.clearCustomArtworkOverrides(context, request.songs)) {
@@ -347,6 +402,7 @@ internal fun ArtworkPickerDialog(
                                 text = stringResource(
                                     when {
                                         onlinePlaylist != null -> R.string.change_cover
+                                        request.spotifyOnly -> R.string.find_spotify_cover
                                         request.albumMode -> R.string.change_album_art
                                         else -> R.string.change_artwork
                                     },
@@ -476,6 +532,10 @@ internal fun ArtworkPickerDialog(
                                     saving = true
                                     val crop = if (request.centerCropSquare) cropSpec else null
                                     scope.launch {
+                                        if (request.spotifyOnly && activePreview is SelectedCoverPreview.Remote) {
+                                            applySpotifyCover(request.songs.first(), activePreview.candidate.fullUrl)
+                                            return@launch
+                                        }
                                         val normalized = when (activePreview) {
                                             is SelectedCoverPreview.Remote ->
                                                 ArtworkSearchRepository.fetchAndNormalizeJpeg(
@@ -525,7 +585,7 @@ internal fun ArtworkPickerDialog(
                             onValueChange = { query = it },
                             placeholder = {
                                 Text(
-                                    stringResource(R.string.search_artwork_hint),
+                                    if (request.spotifyOnly) "Spotify" else stringResource(R.string.search_artwork_hint),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -552,47 +612,49 @@ internal fun ArtworkPickerDialog(
 
                         Spacer(Modifier.height(10.dp))
 
-                        // Source filter pills (ReChord monochrome / Liquid Glass style)
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            contentPadding = PaddingValues(end = 4.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            item("all") {
-                                ArtworkSourcePill(
-                                    label = stringResource(R.string.artwork_source_all),
-                                    selected = selectedSource == null,
-                                    useGlass = useGlass,
-                                    onClick = { selectedSource = null },
-                                )
+                        if (!request.spotifyOnly) {
+                            // Source filter pills (ReChord monochrome / Liquid Glass style)
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                contentPadding = PaddingValues(end = 4.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                item("all") {
+                                    ArtworkSourcePill(
+                                        label = stringResource(R.string.artwork_source_all),
+                                        selected = selectedSource == null,
+                                        useGlass = useGlass,
+                                        onClick = { selectedSource = null },
+                                    )
+                                }
+                                item("itunes") {
+                                    ArtworkSourcePill(
+                                        label = stringResource(R.string.artwork_source_itunes),
+                                        selected = selectedSource == ArtworkSource.ITUNES,
+                                        useGlass = useGlass,
+                                        onClick = { selectedSource = ArtworkSource.ITUNES },
+                                    )
+                                }
+                                item("deezer") {
+                                    ArtworkSourcePill(
+                                        label = stringResource(R.string.artwork_source_deezer),
+                                        selected = selectedSource == ArtworkSource.DEEZER,
+                                        useGlass = useGlass,
+                                        onClick = { selectedSource = ArtworkSource.DEEZER },
+                                    )
+                                }
+                                item("ytm") {
+                                    ArtworkSourcePill(
+                                        label = stringResource(R.string.artwork_source_ytm),
+                                        selected = selectedSource == ArtworkSource.YOUTUBE_MUSIC,
+                                        useGlass = useGlass,
+                                        onClick = { selectedSource = ArtworkSource.YOUTUBE_MUSIC },
+                                    )
+                                }
                             }
-                            item("itunes") {
-                                ArtworkSourcePill(
-                                    label = stringResource(R.string.artwork_source_itunes),
-                                    selected = selectedSource == ArtworkSource.ITUNES,
-                                    useGlass = useGlass,
-                                    onClick = { selectedSource = ArtworkSource.ITUNES },
-                                )
-                            }
-                            item("deezer") {
-                                ArtworkSourcePill(
-                                    label = stringResource(R.string.artwork_source_deezer),
-                                    selected = selectedSource == ArtworkSource.DEEZER,
-                                    useGlass = useGlass,
-                                    onClick = { selectedSource = ArtworkSource.DEEZER },
-                                )
-                            }
-                            item("ytm") {
-                                ArtworkSourcePill(
-                                    label = stringResource(R.string.artwork_source_ytm),
-                                    selected = selectedSource == ArtworkSource.YOUTUBE_MUSIC,
-                                    useGlass = useGlass,
-                                    onClick = { selectedSource = ArtworkSource.YOUTUBE_MUSIC },
-                                )
-                            }
-                        }
 
-                        Spacer(Modifier.height(10.dp))
+                            Spacer(Modifier.height(10.dp))
+                        }
 
                         // Manual device upload + optional Reset cover row
                         Row(
@@ -600,35 +662,37 @@ internal fun ArtworkPickerDialog(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            val pillBg = if (useGlass) glassIndicatorColor() else scheme.onSurface.copy(alpha = 0.09f)
-                            val pillBorder = if (useGlass) GLASS_EDGE_COLOR else scheme.outline
-                            Row(
-                                modifier = Modifier
-                                    .heightIn(min = 40.dp)
-                                    .clip(CircleShape)
-                                    .background(pillBg)
-                                    .then(if (useGlass) Modifier.liquidGlassRim(CircleShape) else Modifier)
-                                    .border(if (useGlass) GLASS_EDGE_WIDTH else 1.dp, pillBorder, CircleShape)
-                                    .clickable(enabled = !saving, onClick = ::launchPhotoPicker)
-                                    .padding(horizontal = 14.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    Icons.Rounded.Image,
-                                    contentDescription = null,
-                                    tint = scheme.onSurface,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    stringResource(R.string.choose_from_device),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Medium,
-                                    color = scheme.onSurface,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                            if (!request.spotifyOnly) {
+                                val pillBg = if (useGlass) glassIndicatorColor() else scheme.onSurface.copy(alpha = 0.09f)
+                                val pillBorder = if (useGlass) GLASS_EDGE_COLOR else scheme.outline
+                                Row(
+                                    modifier = Modifier
+                                        .heightIn(min = 40.dp)
+                                        .clip(CircleShape)
+                                        .background(pillBg)
+                                        .then(if (useGlass) Modifier.liquidGlassRim(CircleShape) else Modifier)
+                                        .border(if (useGlass) GLASS_EDGE_WIDTH else 1.dp, pillBorder, CircleShape)
+                                        .clickable(enabled = !saving, onClick = ::launchPhotoPicker)
+                                        .padding(horizontal = 14.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Image,
+                                        contentDescription = null,
+                                        tint = scheme.onSurface,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        stringResource(R.string.choose_from_device),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Medium,
+                                        color = scheme.onSurface,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                             if (hasCustomOverride) {
                                 TextButton(
@@ -672,7 +736,12 @@ internal fun ArtworkPickerDialog(
                                 }
                                 filteredResults.isEmpty() -> {
                                     Text(
-                                        text = if (hasSearched) stringResource(R.string.artwork_no_results) else "",
+                                        text = when {
+                                            searchFailed -> stringResource(R.string.spotify_covers_unreachable)
+                                            hasSearched -> stringResource(R.string.artwork_no_results)
+                                            else -> ""
+                                        },
+                                        textAlign = TextAlign.Center,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = scheme.onSurfaceVariant,
                                     )
@@ -813,10 +882,12 @@ private fun sourceLabel(source: ArtworkSource): String = when (source) {
     ArtworkSource.ITUNES -> stringResource(R.string.artwork_source_itunes)
     ArtworkSource.DEEZER -> stringResource(R.string.artwork_source_deezer)
     ArtworkSource.YOUTUBE_MUSIC -> stringResource(R.string.artwork_source_ytm)
+    ArtworkSource.SPOTIFY -> "Spotify"
 }
 
 private fun sourceBadge(source: ArtworkSource): String = when (source) {
     ArtworkSource.ITUNES -> "iTunes"
     ArtworkSource.DEEZER -> "Deezer"
     ArtworkSource.YOUTUBE_MUSIC -> "YTM"
+    ArtworkSource.SPOTIFY -> "Spotify"
 }

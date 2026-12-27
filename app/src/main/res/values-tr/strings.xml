@@ -1888,6 +1888,8 @@
     <string name="playback_fade">Oynat, duraklat ve atla geçişi</string>
     <string name="playback_fade_subtitle">Parça başlatırken, duraklatırken veya değiştirirken sesi yumuşakça açıp kısar</string>
     <string name="change_artwork">Kapağı değiştir</string>
+    <string name="find_spotify_cover">Spotify\'da kapak bul</string>
+    <string name="spotify_covers_unreachable">Spotify\'a ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="change_album_art">Albüm kapağını değiştir</string>
     <string name="change_cover">Kapağı değiştir</string>
     <string name="reset_cover">Kapağı sıfırla</string>

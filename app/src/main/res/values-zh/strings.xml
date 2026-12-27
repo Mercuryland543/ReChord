@@ -1898,6 +1898,8 @@
     <string name="playback_fade">播放、暂停与切歌淡入淡出</string>
     <string name="playback_fade_subtitle">在开始播放、暂停或切换曲目时平滑过渡音量</string>
     <string name="change_artwork">更换封面</string>
+    <string name="find_spotify_cover">在 Spotify 上查找封面</string>
+    <string name="spotify_covers_unreachable">无法连接到 Spotify。请检查网络连接后重试。</string>
     <string name="change_album_art">更换专辑封面</string>
     <string name="change_cover">更换封面</string>
     <string name="reset_cover">重置封面</string>

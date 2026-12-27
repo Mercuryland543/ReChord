@@ -30,6 +30,7 @@ import com.music.bitchord.data.LocalLibraryIndex
 import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.LocalStorageVolumes
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.SongCovers
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UserPlaylist
 import com.music.bitchord.data.settings.AppSettings
@@ -86,6 +87,21 @@ internal object LocalMusicDialogRequests {
             initialQuery = query,
             currentCoverUrl = song.thumbnailUrl,
             albumMode = false,
+        )
+    }
+
+    /** Covers from Spotify for [song] alone, whether it streams or is on the device. */
+    fun openSpotifyCover(song: Song) {
+        artworkTarget.value = ArtworkEditRequest(
+            songs = listOf(song),
+            title = song.title,
+            subtitle = song.artist,
+            initialQuery = listOf(song.title, song.artist)
+                .filter { it.isNotBlank() && !it.equals("Unknown Artist", ignoreCase = true) }
+                .joinToString(" "),
+            currentCoverUrl = SongCovers.urlFor(song) ?: song.thumbnailUrl,
+            albumMode = false,
+            spotifyOnly = true,
         )
     }
 
