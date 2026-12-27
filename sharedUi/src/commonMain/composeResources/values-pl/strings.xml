@@ -313,5 +313,4 @@
     <string name="queue_clean_all">Wszystkie</string>
     <string name="queue_add_tracks">Dodaj utwory</string>
     <string name="queue_go_to_current">Przejdź do aktualnego utworu</string>
-    <string name="queue_shuffle">Losowo</string>
 </resources>

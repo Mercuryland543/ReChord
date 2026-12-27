@@ -313,5 +313,4 @@
     <string name="queue_clean_all">सभी</string>
     <string name="queue_add_tracks">गाने जोड़ें</string>
     <string name="queue_go_to_current">मौजूदा गाने पर जाएं</string>
-    <string name="queue_shuffle">शफ़ल</string>
 </resources>

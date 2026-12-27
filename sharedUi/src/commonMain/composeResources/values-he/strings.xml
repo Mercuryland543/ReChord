@@ -313,5 +313,4 @@
     <string name="queue_clean_all">הכול</string>
     <string name="queue_add_tracks">הוסף שירים</string>
     <string name="queue_go_to_current">עבור לשיר הנוכחי</string>
-    <string name="queue_shuffle">ערבוב</string>
 </resources>

@@ -313,5 +313,4 @@
     <string name="queue_clean_all">Все</string>
     <string name="queue_add_tracks">Добавить треки</string>
     <string name="queue_go_to_current">Перейти к текущей песне</string>
-    <string name="queue_shuffle">Перемешать</string>
 </resources>

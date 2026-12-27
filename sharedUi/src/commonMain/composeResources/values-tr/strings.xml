@@ -313,5 +313,4 @@
     <string name="queue_clean_all">Tümü</string>
     <string name="queue_add_tracks">Parça ekle</string>
     <string name="queue_go_to_current">Geçerli şarkıya git</string>
-    <string name="queue_shuffle">Karışık</string>
 </resources>

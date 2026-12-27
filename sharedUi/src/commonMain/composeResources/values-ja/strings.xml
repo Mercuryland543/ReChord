@@ -313,5 +313,4 @@
     <string name="queue_clean_all">すべて</string>
     <string name="queue_add_tracks">曲を追加</string>
     <string name="queue_go_to_current">再生中の曲に移動</string>
-    <string name="queue_shuffle">シャッフル</string>
 </resources>

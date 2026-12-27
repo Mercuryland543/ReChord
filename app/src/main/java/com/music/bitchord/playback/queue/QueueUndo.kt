@@ -134,13 +134,20 @@ internal fun SessionQueue.queueEntryIdentities(args: Bundle): List<QueueEntryIde
     }
 }
 
-internal fun SessionQueue.resolveQueueEntryIndices(
-    before: QueueUndoFingerprint,
+/**
+ * Where [identities] sit in [items]. An upcoming song of the playing album or
+ * playlist is also excluded from [window], or the window would bring it back.
+ * A queue restored without its window has nothing to refill from, so its songs
+ * need no such exclusion.
+ */
+internal fun resolveQueueEntryIndices(
+    items: List<MediaItem>,
+    currentIndex: Int,
     identities: List<QueueEntryIdentity>,
     window: QueueWindow?,
 ): List<Int> {
     val candidates = HashMap<Pair<String, String?>, MutableList<Int>>()
-    before.items.forEachIndexed { index, item ->
+    items.forEachIndexed { index, item ->
         candidates.getOrPut(item.mediaId to item.queueEntryId) { mutableListOf() } += index
     }
     val requested = HashSet<QueueEntryIdentity>()
@@ -150,11 +157,11 @@ internal fun SessionQueue.resolveQueueEntryIndices(
         // Keyed by both ids, so the row found is that entry's occurrence.
         val index = candidates[identity.mediaId to identity.queueEntryId]
             ?.getOrNull(identity.occurrence) ?: return@forEach
-        val item = before.items[index]
-        if (index > before.currentIndex && item.queueTier == QueueTier.CONTEXT) {
+        val item = items[index]
+        if (window != null && index > currentIndex && item.queueTier == QueueTier.CONTEXT) {
             val canonicalIndex = item.canonicalIndex
             val cycleId = item.contextCycleId
-            if (window == null || canonicalIndex == null || cycleId == null ||
+            if (canonicalIndex == null || cycleId == null ||
                 !window.exclude(QueueWindowEntry(canonicalIndex, cycleId))
             ) return@forEach
         }
@@ -235,7 +242,7 @@ internal suspend fun SessionQueue.removeQueueEntriesWithUndo(args: Bundle): Bool
     ) return false
 
     val contextWindow = before.window?.let { QueueWindow.restore(it) }
-    val indices = resolveQueueEntryIndices(before, identities, contextWindow)
+    val indices = resolveQueueEntryIndices(before.items, before.currentIndex, identities, contextWindow)
     if (indices.isEmpty()) return false
     val sweeping = args.getBoolean(com.music.bitchord.playback.EXTRA_QUEUE_DROP_WAITING, false)
     if (sweeping) contextWindow?.excludeRemainingThisCycle()
