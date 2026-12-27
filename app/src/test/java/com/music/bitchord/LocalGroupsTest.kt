@@ -757,4 +757,16 @@ class LocalGroupsTest {
         assertEquals(expectedAlbums, LocalGroups.albumCountOf(library))
         assertEquals(expectedAlbumArtists, LocalGroups.albumArtistCountOf(library))
     }
+
+    @Test
+    fun artistCountOf_matchesTheSplitArtistsList() {
+        val library = listOf(
+            song("1", "A", artist = "Marea Alta | Sol Díaz"),
+            song("2", "B", artist = "Ana、Beto"),
+            song("3", "C", artist = "sol díaz"),
+            song("4", "D", artist = ""),
+        )
+        assertEquals(4, LocalGroups.artistCountOf(library))
+        assertEquals(LocalGroups.artistsOf("local:all", library).size, LocalGroups.artistCountOf(library))
+    }
 }

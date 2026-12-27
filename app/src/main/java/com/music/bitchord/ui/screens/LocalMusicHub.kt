@@ -164,14 +164,12 @@ internal fun computeStaticHubCounts(
     playlistsCount: Int,
 ): LocalHubCounts {
     var hiRes = 0
-    val artists = HashSet<String>(minOf(songs.size, 256))
     val genres = HashSet<String>(64)
     val years = HashSet<Int>(64)
     var hasUnknownGenre = false
     var hasUnknownYear = false
     for (s in songs) {
         if (s.sourceHiRes) hiRes++
-        if (s.artist.isNotBlank()) artists += s.artist
         val splitGenres = s.listedGenres()
         if (splitGenres.isEmpty()) {
             hasUnknownGenre = true
@@ -186,7 +184,7 @@ internal fun computeStaticHubCounts(
         songs = songs.size,
         hiRes = hiRes,
         albums = albumsCount,
-        artists = artists.size,
+        artists = LocalGroups.artistCountOf(songs),
         albumArtists = albumArtistsCount,
         genres = genres.size + if (hasUnknownGenre) 1 else 0,
         years = years.size + if (hasUnknownYear) 1 else 0,

@@ -379,6 +379,17 @@ object LocalGroups {
         return albums.size to albumArtists.size
     }
 
+    /** How many rows [artistsOf] lists, without building the groups. */
+    fun artistCountOf(songs: List<Song>): Int {
+        val protectedNames = LocalArtistSplitter.protectedNamesFromLibrary(songs)
+        val credits = songs.mapTo(HashSet(minOf(songs.size, 256))) { it.artist }
+        val names = HashSet<String>(credits.size)
+        for (credit in credits) {
+            for (name in LocalArtistSplitter.split(credit, protectedNames)) names += name.lowercase(Locale.ROOT)
+        }
+        return names.size
+    }
+
     fun albumCountOf(songs: List<Song>): Int = hubAlbumCountsOf(songs).first
 
     fun albumArtistCountOf(songs: List<Song>): Int = hubAlbumCountsOf(songs).second
