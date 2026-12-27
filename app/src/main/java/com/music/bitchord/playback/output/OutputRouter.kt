@@ -10,6 +10,7 @@ import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.playback.AudioOutputStatus
 import com.music.bitchord.playback.AudioRouting
+import com.music.bitchord.playback.SoundProfiles
 import com.music.bitchord.playback.audio.AudioPathPlanner
 import com.music.bitchord.playback.audio.DirectAudioProbe
 import com.music.bitchord.playback.audio.OutputNegotiator
@@ -233,10 +234,9 @@ internal class OutputRouter(
             // silently re-converted, costing an extra quantization and leaving
             // this readout naming a bit depth that was never written.
             delegateSupportsPcm24 = false,
-            processingEnabled = AppSettings.equalizerEnabled.value ||
+            processingEnabled = SoundProfiles.mayProcess() ||
                 AppSettings.loudnessNormalization.value ||
-                AppSettings.replayGainMode.value != com.music.bitchord.data.settings.ReplayGainMode.OFF ||
-                AppSettings.spatialAudio.value,
+                AppSettings.replayGainMode.value != com.music.bitchord.data.settings.ReplayGainMode.OFF,
         )
 
         if (publishTelemetry) AudioOutputStatus.publishNegotiation(negotiation)

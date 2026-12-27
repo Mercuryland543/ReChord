@@ -48,6 +48,7 @@ object AudioFidelity {
         val loudnessActive: Boolean = false,
         val equalizerActive: Boolean = false,
         val spatialActive: Boolean = false,
+        val effectsActive: Boolean = false,
         val vocalCutActive: Boolean = false,
         val jamesDspActive: Boolean = false,
         val simAtmosActive: Boolean = false,
@@ -221,6 +222,9 @@ object AudioFidelity {
                 }
                 if (inputs.spatialActive) {
                     add("Spatial audio" to SPATIAL_POINTS)
+                }
+                if (inputs.effectsActive) {
+                    add("Sound effects" to SPATIAL_POINTS)
                 }
                 if (inputs.vocalCutActive) {
                     add("Vocal cut" to VOCAL_CUT_POINTS)

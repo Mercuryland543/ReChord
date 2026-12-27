@@ -714,6 +714,15 @@ object AppSettings {
     val equalizerActivePeqId = MutableStateFlow<String?>(null)
 
     /**
+     * The sound effects for every song. [com.music.bitchord.playback.SoundEffect.SURROUND] is never
+     * marked on in here: [spatialAudio] is its switch, and this only keeps its strength.
+     */
+    val soundEffects = MutableStateFlow(com.music.bitchord.playback.SoundEffects())
+
+    /** Songs with an equaliser and effects of their own, by media id. See [com.music.bitchord.playback.SoundProfiles]. */
+    val songSounds = MutableStateFlow<Map<String, com.music.bitchord.playback.SoundProfile>>(emptyMap())
+
+    /**
      * Which preset the bands currently are, or [EqualizerPreset.CUSTOM].
      *
      * Derived from [equalizerBands] rather than independent of it — see
@@ -1627,6 +1636,12 @@ object AppSettings {
         equalizerActivePeqId.value = savedPeqId?.takeIf { id -> equalizerPeqProfiles.value.any { it.id == id } }
             ?: equalizerPeqProfiles.value.firstOrNull()?.id
         equalizerPreset.value = EqualizerPreset.matching(equalizerBands.value)
+        soundEffects.value = prefs.getString(KEY_SOUND_EFFECTS, null)?.let {
+            runCatching { localFoldersJson.decodeFromString(com.music.bitchord.playback.SoundEffects.serializer(), it) }.getOrNull()
+        } ?: com.music.bitchord.playback.SoundEffects()
+        songSounds.value = prefs.getString(KEY_SONG_SOUNDS, null)?.let {
+            runCatching { localFoldersJson.decodeFromString(songSoundsSerializer, it) }.getOrNull()
+        }.orEmpty()
         playbackSpeed.value = com.music.bitchord.playback.PlaybackTuning.clampSpeed(prefs.getFloat(KEY_SPEED, 1.0f))
         playbackPitchSemitones.value = com.music.bitchord.playback.PlaybackTuning.clampSemitones(
             prefs.getFloat(KEY_PITCH_SEMITONES, 0f),
@@ -2252,6 +2267,26 @@ object AppSettings {
     fun setSpatialAudio(value: Boolean) {
         spatialAudio.value = value
         prefs.edit().putBoolean(KEY_SPATIAL_AUDIO, value).apply()
+    }
+
+    internal fun setSoundEffects(value: com.music.bitchord.playback.SoundEffects) {
+        soundEffects.value = value
+        prefs.edit().putString(
+            KEY_SOUND_EFFECTS,
+            localFoldersJson.encodeToString(com.music.bitchord.playback.SoundEffects.serializer(), value),
+        ).apply()
+    }
+
+    @Synchronized
+    internal fun updateSongSounds(
+        edit: (Map<String, com.music.bitchord.playback.SoundProfile>) -> Map<String, com.music.bitchord.playback.SoundProfile>,
+    ) {
+        val next = edit(songSounds.value)
+        if (next == songSounds.value) return
+        songSounds.value = next
+        if (this::prefs.isInitialized) {
+            prefs.edit().putString(KEY_SONG_SOUNDS, localFoldersJson.encodeToString(songSoundsSerializer, next)).apply()
+        }
     }
 
     fun setEqualizerEnabled(value: Boolean) {
@@ -4396,6 +4431,9 @@ object AppSettings {
     private const val KEY_DIRECT_SOURCE_STREAM = "direct_source_stream"
     private const val KEY_SEAMLESS_QUALITY_UPGRADE = "seamless_quality_upgrade"
     private const val KEY_SPATIAL_AUDIO = "spatial_audio"
+    private const val KEY_SOUND_EFFECTS = "sound_effects"
+    private const val KEY_SONG_SOUNDS = "song_sounds"
+    private val songSoundsSerializer = MapSerializer(String.serializer(), com.music.bitchord.playback.SoundProfile.serializer())
     private const val KEY_EQ_ENABLED = "equalizer_enabled"
     private const val KEY_EQ_MODE = "equalizer_mode"
     private const val KEY_EQ_TONE_X = "equalizer_tone_x"

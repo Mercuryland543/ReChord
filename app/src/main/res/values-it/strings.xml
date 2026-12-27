@@ -2322,4 +2322,32 @@
         <item quantity="other">%1$s giorni con musica</item>
     </plurals>
     <string name="find_on_youtube_music">Cerca su YouTube Music</string>
+    <string name="sound_effects">Effetti sonori</string>
+    <string name="sound_effects_footer">Tocca un effetto per attivarlo e trascina di lato per regolarne l\'intensità. L\'audio 8D richiede le cuffie. Strumentale rimuove ciò che è mixato al centro, quindi può restare parte della voce.</string>
+    <string name="sound_effects_reset">Disattiva tutti gli effetti</string>
+    <string name="sound_effect_bass">Potenziamento bassi</string>
+    <string name="sound_effect_reverb">Riverbero</string>
+    <string name="sound_effect_surround">Audio surround</string>
+    <string name="sound_effect_orbit">Audio 8D</string>
+    <string name="sound_effect_instrumental">Strumentale</string>
+    <string name="sound_effect_compressor">Compressore</string>
+    <string name="sound_effect_crossfeed">Miscela canali</string>
+    <string name="sound_effect_echo">Eco</string>
+    <string name="sound_effect_tube">Calore valvolare</string>
+    <string name="sound_effect_chorus">Chorus</string>
+    <string name="sound_effect_orbit_speed">%1$d s per giro</string>
+    <string name="sound_mono">Audio mono</string>
+    <string name="sound_mono_subtitle">Entrambe le orecchie sentono lo stesso suono</string>
+    <string name="sound_scope_all">Tutti i brani</string>
+    <string name="sound_scope_song">Questo brano</string>
+    <string name="sound_scope_song_unset">Usa le impostazioni generali finché non cambi qualcosa</string>
+    <string name="sound_scope_song_set">Ha impostazioni proprie</string>
+    <string name="sound_scope_song_clear">Rimuovi le impostazioni di questo brano</string>
+    <string name="sound_scope_all_note">Questo brano ha impostazioni proprie, quindi le modifiche fatte qui non si sentiranno.</string>
+    <string name="sound_bit_perfect">L\'uscita Bit-Perfect è attiva e ignora equalizzatore ed effetti</string>
+    <string name="equalizer_export">Esporta equalizzatore</string>
+    <string name="equalizer_export_footer">Salva un file .txt in formato Equalizer APO, importabile da ReChord, altri equalizzatori e molte app per DAC.</string>
+    <string name="equalizer_exported">Equalizzatore esportato</string>
+    <string name="equalizer_export_failed">Impossibile salvare il file</string>
+    <string name="equalizer_export_flat">L\'equalizzatore è piatto, non c\'è nulla da esportare</string>
 </resources>

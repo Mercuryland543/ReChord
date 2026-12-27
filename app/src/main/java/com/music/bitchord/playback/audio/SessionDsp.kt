@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.music.bitchord.data.AudioFileFormats
 import com.music.bitchord.data.FastAudioTagReader
@@ -12,7 +13,6 @@ import com.music.bitchord.data.LocalLibraryIndex
 import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.settings.AppSettings
-import com.music.bitchord.data.settings.EqualizerMode
 import com.music.bitchord.data.settings.ReplayGainMode
 import com.music.bitchord.download.Downloads
 import com.music.bitchord.playback.AudioOutputStatus
@@ -22,8 +22,12 @@ import com.music.bitchord.playback.EXTRA_LOCAL_PATH
 import com.music.bitchord.playback.EXTRA_LOCAL_URI
 import com.music.bitchord.playback.EqualizerProcessor
 import com.music.bitchord.playback.LoudnessProcessor
+import com.music.bitchord.playback.SoundEffect
+import com.music.bitchord.playback.SoundProfile
+import com.music.bitchord.playback.SoundProfiles
 import com.music.bitchord.playback.SpatialAudioProcessor
 import com.music.bitchord.playback.TransitionFilterProcessor
+import com.music.bitchord.playback.effects.SoundEffectsProcessor
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.pow
@@ -40,9 +44,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.music.bitchord.playback.toneCurve
-import com.music.bitchord.playback.manualCurve
-import com.music.bitchord.playback.parametricCurve
 
 /**
  * The effects both players carry, one set each, and which set belongs to the
@@ -63,13 +64,53 @@ internal class SessionDsp(
         val equalizer: EqualizerProcessor,
         val filter: TransitionFilterProcessor,
         val loudness: LoudnessProcessor,
-    )
+        val effects: SoundEffectsProcessor,
+    ) {
+        /** The sound of the song queued after the one this player is on. */
+        @Volatile
+        var next: Sound? = null
+
+        @Volatile
+        private var surroundWanted = false
+
+        @Volatile
+        private var surroundBlocked = false
+
+        fun apply(sound: Sound) {
+            equalizer.limiterEnabled = sound.limiter
+            equalizer.setTuning(sound.equalizerOn, sound.curve, sound.balance)
+            effects.setEffects(sound.effects)
+            spatial.strength = sound.effects.percentOf(SoundEffect.SURROUND) / 100f
+            surroundWanted = sound.effects.isOn(SoundEffect.SURROUND)
+            spatial.enabled = surroundWanted && !surroundBlocked
+        }
+
+        /** Called on the audio thread as the next song's first sample arrives. */
+        fun enterNextTrack() {
+            next?.let(::apply)
+        }
+
+        fun blockSurround(blocked: Boolean) {
+            surroundBlocked = blocked
+            spatial.enabled = surroundWanted && !blocked
+        }
+    }
+
+    /** A [SoundProfile] with its filters worked out, ready for the audio thread to pick up. */
+    class Sound(profile: SoundProfile) {
+        val equalizerOn = profile.equalizerOn
+        val curve = profile.curve()
+        val balance = profile.balance
+        val limiter = profile.limiter
+        val effects = profile.effects
+    }
 
     private fun chain() = Chain(
         SpatialAudioProcessor(),
         EqualizerProcessor(),
         TransitionFilterProcessor(),
         LoudnessProcessor().apply { gainFor = ::loudnessGainFor },
+        SoundEffectsProcessor(),
     )
 
     val first = chain()
@@ -110,20 +151,25 @@ internal class SessionDsp(
      * The loudness stage on the session player. Read off [activeFilter]'s role,
      * so the two can never disagree about which sink is which.
      */
-    private fun activeLoudness(): LoudnessProcessor =
-        if (activeFilter === first.filter) first.loudness else second.loudness
+    private fun activeLoudness(): LoudnessProcessor = activeChain().loudness
 
-    private fun spareLoudness(): LoudnessProcessor =
-        if (activeFilter === first.filter) second.loudness else first.loudness
+    private fun activeChain(): Chain = if (activeFilter === first.filter) first else second
+
+    private fun spareChain(): Chain = if (activeFilter === first.filter) second else first
 
     /** Points the session player's loudness at the track now queued after it. */
     fun followQueue(exoPlayer: ExoPlayer) {
         updateAlbumContexts(exoPlayer)
         activeLoudness().nextMediaId = nextMediaIdOf(exoPlayer)
+        applySound(activeChain())
     }
 
-    /** Points the spare player's loudness at the track it is being armed with. */
-    fun armSpare(mediaId: String, nextMediaId: String?) = spareLoudness().track(mediaId, nextMediaId)
+    /** Points the spare player's loudness and sound at the track it is being armed with. */
+    fun armSpare(mediaId: String, nextMediaId: String?) {
+        val spare = spareChain()
+        spare.loudness.track(mediaId, nextMediaId)
+        applySound(spare)
+    }
 
     fun armSpare(mediaId: String, standby: ExoPlayer) {
         updateAlbumContexts(standby)
@@ -195,66 +241,42 @@ internal class SessionDsp(
                 .collect { setupLoudness(player()?.currentMediaItem?.mediaId) }
         }
         scope.launch {
-            // Explicit <Any, _>: these flows have mixed element types, and
-            // letting the reified vararg combine() infer T lands on an
-            // intersection type. Nothing is read out of the array — the
-            // equaliser reads the settings it wants directly — because seven
-            // sources of one curve is seven chances to destructure them in the
-            // wrong order.
-            combine<Any?, Unit>(
-                AppSettings.equalizerEnabled,
-                AppSettings.equalizerMode,
-                AppSettings.equalizerToneX,
-                AppSettings.equalizerToneY,
-                AppSettings.equalizerFocused,
-                AppSettings.equalizerBalance,
-                AppSettings.equalizerBands,
-                AppSettings.equalizerPreampDb,
-                AppSettings.equalizerAutoPreamp,
-                AppSettings.equalizerLimiter,
+            // The profile list is watched too: a song's profile only names the parametric curve it uses.
+            combine(
+                SoundProfiles.general,
+                AppSettings.songSounds,
                 AppSettings.equalizerPeqProfiles,
-                AppSettings.equalizerActivePeqId,
-            ) { }.collect { applyEqualizer() }
+            ) { _, _, _ -> }.collect { applySounds() }
         }
-    }
-
-    fun applyEqualizer() {
-        val enabled = AppSettings.equalizerEnabled.value
-        val curve = when (AppSettings.equalizerMode.value) {
-            EqualizerMode.DYNAMIC -> toneCurve(
-                x = AppSettings.equalizerToneX.value,
-                y = AppSettings.equalizerToneY.value,
-                focused = AppSettings.equalizerFocused.value,
-            )
-            EqualizerMode.MANUAL -> manualCurve(
-                bandsDb = AppSettings.equalizerBands.value,
-                manualPreampDb = AppSettings.equalizerPreampDb.value,
-                autoPreamp = AppSettings.equalizerAutoPreamp.value,
-            )
-            EqualizerMode.PARAMETRIC -> parametricCurve(
-                profile = AppSettings.activePeqProfile(),
-                autoPreamp = AppSettings.equalizerAutoPreamp.value,
-            )
-        }
-        val balance = AppSettings.equalizerBalance.value
-        val limiter = AppSettings.equalizerLimiter.value
-        first.equalizer.limiterEnabled = limiter
-        second.equalizer.limiterEnabled = limiter
-        first.equalizer.setTuning(enabled, curve, balance)
-        second.equalizer.setTuning(enabled, curve, balance)
     }
 
     /**
-     * The effective spatial-audio state: the user's toggle, unless the
-     * active player's decoder is currently on a Dolby Atmos (E-AC-3 JOC)
-     * stream, in which case it's forced off. [activeTrackIsDolbyAtmos] only
-     * ever describes the active player — see [formatListener] — so both
-     * processors are kept in lockstep rather than tracking a role swap.
+     * Gives each player the sound of the song it is on, and has that of the one after it ready for a
+     * gapless change. Per player for the reason [LoudnessProcessor] is: during a crossfade two songs
+     * are heard at once, and each may have its own.
+     */
+    fun applySounds() {
+        applySound(first)
+        applySound(second)
+    }
+
+    private fun applySound(chain: Chain) {
+        val now = SoundProfiles.profileFor(chain.loudness.mediaId)
+        val next = SoundProfiles.profileFor(chain.loudness.nextMediaId)
+        val sound = Sound(now)
+        chain.next = if (next == now) sound else Sound(next)
+        chain.apply(sound)
+    }
+
+    /**
+     * The stereo widening each player's song asks for, unless the active player's decoder is
+     * currently on a Dolby Atmos (E-AC-3 JOC) stream, in which case it's forced off.
+     * [activeTrackIsDolbyAtmos] only ever describes the active player — see [formatListener] — so
+     * both processors are kept in lockstep rather than tracking a role swap.
      */
     fun applySpatialAudioEnabled() {
-        val enabled = AppSettings.spatialAudio.value && !activeTrackIsDolbyAtmos
-        first.spatial.enabled = enabled
-        second.spatial.enabled = enabled
+        first.blockSurround(activeTrackIsDolbyAtmos)
+        second.blockSurround(activeTrackIsDolbyAtmos)
     }
 
     /**
@@ -334,6 +356,8 @@ internal class SessionDsp(
         val exoPlayer = player() ?: return
         updateAlbumContexts(exoPlayer)
         activeLoudness().track(mediaId, nextMediaIdOf(exoPlayer))
+        SoundProfiles.onPlaying(mediaId)
+        applySound(activeChain())
         publishLoudnessFor(mediaId)
         maybeHydrateReplayGain(exoPlayer.currentMediaItem)
     }
@@ -487,6 +511,8 @@ internal class SessionDsp(
 
     /** The track [exoPlayer] will move onto gaplessly, if any. */
     private fun nextMediaIdOf(exoPlayer: ExoPlayer): String? {
+        // `nextMediaItemIndex` answers what a skip would play, which ignores repeat-one.
+        if (exoPlayer.repeatMode == Player.REPEAT_MODE_ONE) return exoPlayer.currentMediaItem?.mediaId
         val next = exoPlayer.nextMediaItemIndex
         if (next == C.INDEX_UNSET || next !in 0 until exoPlayer.mediaItemCount) return null
         return exoPlayer.getMediaItemAt(next).mediaId

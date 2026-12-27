@@ -344,7 +344,7 @@
     <string name="smart_version_alignment">Smart audio alignment</string>
     <string name="smart_version_alignment_subtitle">Analyze audio waveforms to match the exact corresponding playback moment</string>
     <string name="equalizer">Equalizer</string>
-    <string name="equalizer_subtitle">Tone, 12 bands and balance</string>
+    <string name="equalizer_subtitle">Tone, 12 bands, effects and settings per song</string>
     <string name="equalizer_footer">Shapes the sound inside ReChord, before it reaches the system.</string>
     <string name="equalizer_dynamic">Dynamic</string>
     <string name="equalizer_manual">Manual</string>
@@ -2259,4 +2259,32 @@
         <item quantity="other">%1$s days with music</item>
     </plurals>
     <string name="find_on_youtube_music">Find on YouTube Music</string>
+    <string name="sound_effects">Sound effects</string>
+    <string name="sound_effects_footer">Tap an effect to turn it on and drag sideways to set its strength. 8D audio needs headphones. Instrumental removes what is mixed in the centre, so part of the voice may remain.</string>
+    <string name="sound_effects_reset">Turn off all effects</string>
+    <string name="sound_effect_bass">Bass booster</string>
+    <string name="sound_effect_reverb">Reverb</string>
+    <string name="sound_effect_surround">Surround sound</string>
+    <string name="sound_effect_orbit">8D audio</string>
+    <string name="sound_effect_instrumental">Instrumental</string>
+    <string name="sound_effect_compressor">Compressor</string>
+    <string name="sound_effect_crossfeed">Crossfeed</string>
+    <string name="sound_effect_echo">Echo</string>
+    <string name="sound_effect_tube">Tube warmth</string>
+    <string name="sound_effect_chorus">Chorus</string>
+    <string name="sound_effect_orbit_speed">%1$d s per turn</string>
+    <string name="sound_mono">Mono audio</string>
+    <string name="sound_mono_subtitle">Both ears hear the same sound</string>
+    <string name="sound_scope_all">All songs</string>
+    <string name="sound_scope_song">This song</string>
+    <string name="sound_scope_song_unset">Uses the general settings until you change something</string>
+    <string name="sound_scope_song_set">Has its own settings</string>
+    <string name="sound_scope_song_clear">Remove this song\'s settings</string>
+    <string name="sound_scope_all_note">This song has its own settings, so changes made here won\'t be heard on it.</string>
+    <string name="sound_bit_perfect">Bit-Perfect output is on and skips the equalizer and the effects</string>
+    <string name="equalizer_export">Export equalizer</string>
+    <string name="equalizer_export_footer">Saves a .txt file in Equalizer APO format, which ReChord, other equalizers and many DAC apps can import.</string>
+    <string name="equalizer_exported">Equalizer exported</string>
+    <string name="equalizer_export_failed">Could not save the file</string>
+    <string name="equalizer_export_flat">The equalizer is flat, so there is nothing to export</string>
 </resources>
