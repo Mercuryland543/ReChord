@@ -448,7 +448,7 @@ private fun rememberEqualizerMenuStatus(): Pair<String, String?> {
     // A song with a sound of its own says so first: it is why this one may differ from the rest.
     val note = if (playingId in sounds) stringResource(R.string.sound_scope_song) else null
     if (!sound.equalizerOn) {
-        return stringResource(if (sound.effects.isActive) R.string.sound_effects else R.string.off) to note
+        return stringResource(if (sound.effects.isActive) R.string.enabled else R.string.off) to note
     }
     val mode = sound.mode
     if (mode == EqualizerMode.DYNAMIC) return mode.localizedLabel() to note
