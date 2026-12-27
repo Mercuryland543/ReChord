@@ -176,6 +176,9 @@ Fonts, Lyrics Animation & Community Providers
 ================================================================================
   - Vazirmatn Font — SIL Open Font License 1.1
     (sharedUi/src/commonMain/composeResources/files/OFL-Vazirmatn.txt)
+  - AI music filter blocklist: AiSList (Override92/AiSList), CC BY-NC 4.0,
+    downloaded when the filter is switched on
+    https://github.com/Override92/AiSList
   - Lyrics animation reference: binimum/am-lyrics
     https://github.com/binimum/am-lyrics
   - Community lyrics providers supported by BitChord / ReChord:

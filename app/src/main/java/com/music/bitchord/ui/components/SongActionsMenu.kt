@@ -253,24 +253,25 @@ internal fun SongActionsMenu(
         val aiFilterEnabled by com.music.bitchord.data.aifilter.AiMusicFilter.enabled.collectAsStateWithLifecycle()
         val flaggedAi by com.music.bitchord.data.aifilter.AiMusicFilter.flaggedVideoIds.collectAsStateWithLifecycle()
         if (aiFilterEnabled && song.videoId in flaggedAi) {
-            if (startsGroup()) IosMenuSeparator()
-            ActionRow(
-                icon = SfIcons.Check,
-                label = stringResource(R.string.ai_filter_mark_not_ai),
-                accent = palette.accent,
-                onClick = {
-                    val channels = buildList {
-                        song.artistId?.let { add(it) }
-                        song.artists.forEach { ref -> ref.browseId?.let { add(it) } }
-                    }
-                    val artistNames = buildList {
-                        if (song.artist.isNotBlank()) add(song.artist)
-                        song.artists.forEach { ref -> if (ref.name.isNotBlank()) add(ref.name) }
-                    }
-                    val keys = com.music.bitchord.data.aifilter.AiMusicFilter.allowKeysFor(song.videoId, channels, artistNames)
-                    com.music.bitchord.data.settings.AppSettings.allowAiKeys(keys)
-                },
-            )
+            MenuGroup(leads = !startsGroup()) {
+                ActionRow(
+                    icon = SfIcons.Check,
+                    label = stringResource(R.string.ai_filter_mark_not_ai),
+                    accent = palette.accent,
+                    onClick = {
+                        val channels = buildList {
+                            song.artistId?.let { add(it) }
+                            song.artists.forEach { ref -> ref.browseId?.let { add(it) } }
+                        }
+                        val artistNames = buildList {
+                            if (song.artist.isNotBlank()) add(song.artist)
+                            song.artists.forEach { ref -> if (ref.name.isNotBlank()) add(ref.name) }
+                        }
+                        val keys = com.music.bitchord.data.aifilter.AiMusicFilter.allowKeysFor(song.videoId, channels, artistNames)
+                        com.music.bitchord.data.settings.AppSettings.allowAiKeys(keys)
+                    },
+                )
+            }
         }
 
         if (fromQueue && (onToggleStopAfterTrack != null || onSelectSongs != null || onRemoveFromQueue != null)) {
