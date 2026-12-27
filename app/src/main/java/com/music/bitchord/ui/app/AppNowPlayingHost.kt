@@ -102,13 +102,15 @@ import com.music.bitchord.playback.toggleShuffle
 import com.music.bitchord.playback.undoQueueEdit
 import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.components.DacVolumeKeys
+import com.music.bitchord.ui.components.GlassMenuSheet
 import com.music.bitchord.ui.components.HeldContextMenu
-import com.music.bitchord.ui.components.IosMenuPopover
 import com.music.bitchord.ui.components.LocalOpenAudioSettings
 import com.music.bitchord.ui.components.LongPressOrigin
 import com.music.bitchord.ui.components.MenuAnchor
 import com.music.bitchord.ui.components.QueueActionNoticeHost
+import com.music.bitchord.ui.components.SheetTrackHeader
 import com.music.bitchord.ui.components.horizontalSafeInsets
+import com.music.bitchord.ui.components.iosMenuColors
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.player.LocalPlayerDock
 import com.music.bitchord.ui.player.MusicVideoEngine
@@ -271,11 +273,11 @@ internal fun AppPortraitNowPlayingSheet(
                     )
                 }
             }
-            IosMenuPopover(
+            GlassMenuSheet(
                 item = shell.chromeModals.songActions?.takeIf { shell.songMenuOrigin == null && shell.menuFromPlayer },
-                anchor = shell.songMenuAnchor,
                 onDismiss = { shell.chromeModals.songActions = null },
                 hazeState = playerMenuHaze,
+                header = { song -> SheetTrackHeader(song, subtitleColor = iosMenuColors().secondaryLabel) },
             ) { song ->
                 songMenuBody(song)
             }
