@@ -258,7 +258,7 @@
     <string name="hide_status_bar_in_player">הסתרת שורת המצב בנגן</string>
     <string name="hide_status_bar_in_player_subtitle">מסתיר את השעון, הסוללה וסמלי ההתראות כשהנגן הראשי פתוח</string>
     <string name="hide_song_status">הסתרת סטטוס השיר</string>
-    <string name="hide_song_status_subtitle">מסתיר את הטקסט „מושמע מתוך” או „הושמע על ידי” בנגן הראשי</string>
+    <string name="hide_song_status_subtitle">מסתיר את הטקסט „Source: YouTube Music” או „הושמע על ידי” בנגן הראשי</string>
     <string name="off">כבוי</string>
     <string name="low">נמוך</string>
     <string name="medium">בינוני</string>

@@ -81,8 +81,7 @@
     <string name="pause">Pause</string>
     <string name="play">Play</string>
     <string name="played_by">Played by %1$s</string>
-    <string name="playing_from">Playing from %1$s</string>
-    <string name="playing_radio">Playing %1$s Radio</string>
+    <string name="source_youtube_music">Source: YouTube Music</string>
     <string name="queue">Queue</string>
     <string name="remove_from_liked">Remove from Liked Music</string>
     <string name="remove_from_queue">Remove from queue</string>

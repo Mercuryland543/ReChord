@@ -1417,7 +1417,7 @@ internal fun SettingsMiscSection(
                 )
             }
             val hideSongStatusTitle = stringResource(R.string.hide_song_status)
-            row(hideSongStatusTitle, "player", "playing from", "played by") {
+            row(hideSongStatusTitle, "player", "source", "played by") {
                 SettingsRow(
                     icon = SfIcons.VisibilityOff,
                     title = hideSongStatusTitle,
