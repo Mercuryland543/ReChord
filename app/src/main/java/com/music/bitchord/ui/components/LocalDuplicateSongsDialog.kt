@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -19,22 +20,31 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -101,6 +111,8 @@ internal fun LocalDuplicateSongsDialog(
     val context = LocalContext.current
     val appContext = context.applicationContext
     val scheme = MaterialTheme.colorScheme
+    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported() && !reduceDynamicBlur
 
     var deleting by remember { mutableStateOf(false) }
     var showAllFilesPrompt by remember { mutableStateOf(false) }
@@ -316,67 +328,97 @@ internal fun LocalDuplicateSongsDialog(
 
     Dialog(
         onDismissRequest = { if (!deleting) onDismiss() },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
     ) {
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
+            val isLandscape = maxWidth >= 560.dp && maxHeight < maxWidth
+            val dialogWidth = if (isLandscape) (maxWidth * 0.92f).coerceAtMost(640.dp) else maxWidth.coerceAtMost(480.dp)
+            val dialogMaxHeight = (maxHeight * 0.94f).coerceAtMost(if (isLandscape) 520.dp else 700.dp)
+            val dialogShape = RoundedCornerShape(24.dp)
+
             Surface(
                 modifier = Modifier
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                color = scheme.surface,
-                border = BorderStroke(0.5.dp, scheme.outline.copy(alpha = 0.25f)),
+                    .width(dialogWidth)
+                    .heightIn(max = dialogMaxHeight)
+                    .then(if (useGlass) Modifier.liquidGlassRim(dialogShape) else Modifier),
+                shape = dialogShape,
+                color = if (useGlass) scheme.surface.copy(alpha = 0.86f) else scheme.surface,
+                contentColor = scheme.onSurface,
+                border = if (useGlass) {
+                    BorderStroke(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR)
+                } else {
+                    BorderStroke(1.dp, scheme.outline)
+                },
                 tonalElevation = 0.dp,
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp),
+                Column(modifier = Modifier.padding(if (isLandscape) 12.dp else 16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = stringResource(R.string.local_duplicates_found_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = scheme.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        val subtitleText = if (selectedBytes > 0L) {
-                            stringResource(
-                                R.string.local_duplicates_found_subtitle_with_size,
-                                selectedSongs.size,
-                                affectedSongCount,
-                                selectedSizeText,
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.local_duplicates_found_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = scheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
-                        } else {
-                            stringResource(
-                                R.string.local_duplicates_found_subtitle,
-                                selectedSongs.size,
-                                affectedSongCount,
+                            Spacer(Modifier.height(2.dp))
+                            val subtitleText = if (selectedBytes > 0L) {
+                                stringResource(
+                                    R.string.local_duplicates_found_subtitle_with_size,
+                                    selectedSongs.size,
+                                    affectedSongCount,
+                                    selectedSizeText,
+                                )
+                            } else {
+                                stringResource(
+                                    R.string.local_duplicates_found_subtitle,
+                                    selectedSongs.size,
+                                    affectedSongCount,
+                                )
+                            }
+                            Text(
+                                text = subtitleText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        Text(
-                            text = subtitleText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
-                        )
+                        Spacer(Modifier.width(8.dp))
+                        IconButton(
+                            onClick = { if (!deleting) onDismiss() },
+                            enabled = !deleting,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.cancel),
+                                tint = scheme.onSurface,
+                            )
+                        }
                     }
 
-                    HorizontalDivider(color = scheme.outline.copy(alpha = 0.16f))
+                    Spacer(Modifier.height(8.dp))
+                    HorizontalDivider(color = scheme.outline.copy(alpha = 0.6f))
+                    Spacer(Modifier.height(8.dp))
 
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f, fill = false),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                        contentPadding = PaddingValues(vertical = 2.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         items(uiGroups, key = { it.signature }) { group ->
@@ -517,13 +559,11 @@ internal fun LocalDuplicateSongsDialog(
                         }
                     }
 
-                    HorizontalDivider(color = scheme.outline.copy(alpha = 0.16f))
+                    Spacer(Modifier.height(if (isLandscape) 8.dp else 12.dp))
 
                     FlowRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                         verticalArrangement = Arrangement.Center,
                     ) {
                         TextButton(
@@ -533,6 +573,7 @@ internal fun LocalDuplicateSongsDialog(
                             },
                             enabled = !deleting,
                             colors = ButtonDefaults.textButtonColors(contentColor = scheme.onSurfaceVariant),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             Text(
                                 text = stringResource(R.string.local_duplicates_ignore),
@@ -546,6 +587,7 @@ internal fun LocalDuplicateSongsDialog(
                             onClick = onDismiss,
                             enabled = !deleting,
                             colors = ButtonDefaults.textButtonColors(contentColor = scheme.onSurface),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             Text(
                                 text = stringResource(R.string.local_duplicates_later),
@@ -555,9 +597,9 @@ internal fun LocalDuplicateSongsDialog(
                             )
                         }
 
-                        TextButton(
+                        Button(
                             onClick = {
-                                if (selectedSongs.isEmpty()) return@TextButton
+                                if (selectedSongs.isEmpty()) return@Button
                                 val hasAllFiles = LocalFileOps.hasAllFilesAccess()
                                 val hasDirectSafDelete = selectedSongs.any { LocalSafSupport.isSafDocumentUri(it.localUri) }
                                 val needsInAppConfirmTap = hasAllFiles || hasDirectSafDelete
@@ -584,20 +626,33 @@ internal fun LocalDuplicateSongsDialog(
                                 }
                             },
                             enabled = !deleting && selectedSongs.isNotEmpty(),
-                            colors = ButtonDefaults.textButtonColors(contentColor = AccentRed),
+                            shape = CircleShape,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AccentRed,
+                                contentColor = Color.White,
+                            ),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) {
-                            val buttonLabel = if (confirmDirectDeleteArmed) {
-                                stringResource(R.string.local_duplicates_confirm_delete_count, selectedSongs.size)
+                            if (deleting) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = Color.White,
+                                )
                             } else {
-                                stringResource(R.string.local_duplicates_delete_count, selectedSongs.size)
+                                val buttonLabel = if (confirmDirectDeleteArmed) {
+                                    stringResource(R.string.local_duplicates_confirm_delete_count, selectedSongs.size)
+                                } else {
+                                    stringResource(R.string.local_duplicates_delete_count, selectedSongs.size)
+                                }
+                                Text(
+                                    text = buttonLabel,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
-                            Text(
-                                text = buttonLabel,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                            )
                         }
                     }
                 }
