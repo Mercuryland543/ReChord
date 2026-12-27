@@ -1,5 +1,10 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.theme.rememberArtworkPalette
+import androidx.compose.foundation.layout.calculateStartPadding
+import com.music.bitchord.ui.components.libraryGrid
+import com.music.bitchord.ui.components.PAGE_GUTTER
+import com.music.bitchord.data.settings.LibraryViewType
 import com.music.bitchord.ui.components.uniqueKeys
 
 import com.music.bitchord.R
@@ -74,6 +79,8 @@ fun HistoryScreen(
     val rows = (state as? UiState.Success)?.data.orEmpty()
     val keys = remember(rows) { uniqueKeys(rows) { it.videoId } }
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+    val views by AppSettings.pageViewTypes.collectAsStateWithLifecycle()
+    val palette = rememberArtworkPalette(null)
     var scrollPreview by remember { mutableStateOf<String?>(null) }
     val canScroll by remember(listState, rows.size) {
         derivedStateOf { rows.size >= 12 || listState.canScrollForward || listState.canScrollBackward }
@@ -92,6 +99,11 @@ fun HistoryScreen(
     val gutter = if (rows.size >= 12) 32.dp else 0.dp
     com.music.bitchord.ui.components.ProvideShimmerClock(active = state is UiState.Loading) {
         BoxWithConstraints(modifier.fillMaxSize()) {
+            val grid = libraryGrid(
+                maxWidth - PAGE_GUTTER * 2 - gutter -
+                    contentPadding.calculateStartPadding(layoutDirection) - contentPadding.calculateEndPadding(layoutDirection),
+                views[SONG_LISTS_VIEW] ?: LibraryViewType.LIST,
+            )
             val endMargin = safeEndInset + if (maxWidth > maxHeight) 8.dp else 6.dp
             LazyColumn(
                 state = listState,
@@ -115,7 +127,22 @@ fun HistoryScreen(
                         val songs = state.data
                         header?.let { content -> item(key = "history:header") { content() } }
                         val isCurrentRow = playingRowMatcher(songs, currentSong)
-                        itemsIndexed(songs, keys) { index, song ->
+                        if (grid.isGrid) {
+                            gridRowsIndexed(songs.size, grid, 0.dp, key = { keys[it] }) { index ->
+                                val song = songs[index]
+                                SongGridCard(
+                                    song = song,
+                                    selected = false,
+                                    selecting = false,
+                                    isCurrent = isCurrentRow(song),
+                                    isPlaying = isCurrentRow(song) && isPlaying,
+                                    palette = palette,
+                                    onClick = { onSongClick(songs, index) },
+                                    onLongPress = { onSongLongPress(song) },
+                                    onMore = { onSongLongPress(song) },
+                                )
+                            }
+                        } else itemsIndexed(songs, keys) { index, song ->
                             SongRow(
                                 song = song,
                                 onClick = { onSongClick(songs, index) },
@@ -139,7 +166,7 @@ fun HistoryScreen(
             if (canScroll && rows.isNotEmpty()) {
                 LocalFastScrollBar(
                     itemCount = rows.size,
-                    columns = 1,
+                    columns = grid.columns,
                     list = listState,
                     firstRowIndex = if (header != null) 1 else 0,
                     topInset = topInset,

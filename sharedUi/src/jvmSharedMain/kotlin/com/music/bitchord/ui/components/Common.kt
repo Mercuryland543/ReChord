@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.components
 
+import com.music.bitchord.data.settings.LibraryViewType
 import androidx.compose.ui.layout.ContentScale
 import com.music.bitchord.ui.LocalPullToRefreshEnabled
 import com.music.bitchord.ui.AppUiHost
@@ -217,7 +218,24 @@ fun trackColumnWidth(available: Dp): Dp =
     minOf(available * TRACK_COLUMN_FRACTION, TRACK_COLUMN_MAX_WIDTH)
 
 /** How many cards sit across a library grid row, and how wide each lands. */
-data class LibraryGridSpec(val columns: Int, val cardWidth: Dp)
+data class LibraryGridSpec(
+    val columns: Int,
+    val cardWidth: Dp,
+    /** Cards too narrow for full-size text and gaps — see [GridDensity]. */
+    val dense: Boolean = false,
+) {
+    val isGrid: Boolean get() = columns > 1
+
+    /** Gap between the cards of a row; narrow cards give it to the covers instead. */
+    val spacing: Dp get() = if (dense) DENSE_GRID_SPACING else LIBRARY_GRID_SPACING
+
+    /** Covers too small to carry any button without hiding the artwork. */
+    val coverOnly: Boolean get() = isGrid && cardWidth < COVER_ONLY_CARD_WIDTH
+}
+
+private val DENSE_CARD_WIDTH = 100.dp
+private val COVER_ONLY_CARD_WIDTH = 72.dp
+private val DENSE_GRID_SPACING = 4.dp
 
 /**
  * The narrowest a library grid card is let get before another column gives way.
@@ -255,8 +273,16 @@ private const val LIBRARY_GRID_MAX_COLUMNS = 5
  * keeps the fixed [SHELF_CARD_WIDTH] every other shelf uses and a flat
  * five-card cap rather than a width-derived one, so a card is the same size
  * whether the row it's in scrolls or not. See `LibraryGridShelf`.
+ *
+ * [viewType] is the listener's own choice: a set number of columns is taken as
+ * asked at any width, and a list is one column as wide as the row.
  */
-fun libraryGrid(available: Dp): LibraryGridSpec {
+fun libraryGrid(available: Dp, viewType: LibraryViewType = LibraryViewType.GRID): LibraryGridSpec {
+    viewType.columns?.let { chosen ->
+        val roomy = (available - LIBRARY_GRID_SPACING * (chosen - 1)) / chosen
+        if (chosen == 1 || roomy >= DENSE_CARD_WIDTH) return LibraryGridSpec(chosen, roomy)
+        return LibraryGridSpec(chosen, (available - DENSE_GRID_SPACING * (chosen - 1)) / chosen, dense = true)
+    }
     val raw = ((available + LIBRARY_GRID_SPACING) / (LIBRARY_GRID_MIN_CARD_WIDTH + LIBRARY_GRID_SPACING))
         .toInt()
     val columns = raw.coerceIn(LIBRARY_GRID_MIN_COLUMNS, LIBRARY_GRID_MAX_COLUMNS)
