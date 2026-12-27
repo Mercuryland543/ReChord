@@ -6,11 +6,13 @@ import com.music.bitchord.playback.EqualizerProcessor
 import com.music.bitchord.playback.LoudnessProcessor
 import com.music.bitchord.playback.SpatialAudioProcessor
 import com.music.bitchord.playback.TransitionFilterProcessor
+import com.music.bitchord.playback.effects.SoundEffectsProcessor
 
 /**
  * Composite DSP chain executing BitChord's custom audio processors in their canonical sequence:
  *
- * AudioBlock(Float32) -> SpatialAudioProcessor -> EqualizerProcessor
+ * AudioBlock(Float32) -> SpatialAudioProcessor -> SoundEffectsProcessor (mono, voice removal)
+ *   -> EqualizerProcessor -> SoundEffectsProcessor (the rest)
  *   -> TransitionFilterProcessor -> LoudnessProcessor -> AudioBlock(Float32)
  *
  * Operates purely on in-place Float32 audio blocks without intermediate fixed-point quantization,
@@ -26,8 +28,8 @@ import com.music.bitchord.playback.TransitionFilterProcessor
  * ## Staying out of the way
  *
  * Every stage here self-bypasses when its own setting is off, returning before
- * it reads a single sample rather than multiplying through by unity. With all
- * three idle the block leaves this class byte-identical to how it arrived,
+ * it reads a single sample rather than multiplying through by unity. With all of
+ * them idle the block leaves this class byte-identical to how it arrived,
  * which is what lets [PcmBoundary]'s power-of-two scaling round-trip 16- and
  * 24-bit integers unchanged — see `PrecisionAudioSink.publishOutputExactness`.
  */
@@ -36,6 +38,9 @@ class DspChain(
     val equalizer: EqualizerProcessor = EqualizerProcessor(),
     val transition: TransitionFilterProcessor = TransitionFilterProcessor(),
     val loudness: LoudnessProcessor = LoudnessProcessor(),
+    val effects: SoundEffectsProcessor = SoundEffectsProcessor(),
+    /** Told on the audio thread, at the exact sample, that the next track has begun gaplessly. */
+    private val onNextTrack: () -> Unit = {},
 ) : FloatAudioProcessor {
 
     private var currentSampleRate: Int = 0
@@ -45,6 +50,7 @@ class DspChain(
         this.currentSampleRate = sampleRate
         spatial.configure(sampleRate, channelCount)
         equalizer.configure(sampleRate, channelCount)
+        effects.configure(sampleRate, channelCount)
         transition.configure(sampleRate, channelCount)
         loudness.configure(sampleRate, channelCount)
     }
@@ -52,6 +58,7 @@ class DspChain(
     /** A new track has begun gaplessly on this sink; see [LoudnessProcessor.onStreamBoundary]. */
     fun onStreamBoundary() {
         loudness.onStreamBoundary()
+        onNextTrack()
     }
 
     override fun process(block: AudioBlock) {
@@ -78,7 +85,9 @@ class DspChain(
         }
 
         spatial.process(block)
+        effects.processSource(block)
         equalizer.process(block)
+        effects.processEffects(block)
         transition.process(block)
         // The equaliser leaves its overs in place for the stages after it to
         // see; the loudness stage's limiter is what catches whatever survives.
@@ -89,6 +98,7 @@ class DspChain(
             spatialEnabled = spatial.enabled,
             transitionFiltering = transition.isFiltering,
             echoEngaged = transition.isEchoing,
+            effectsShaping = effects.isShaping,
         )
         loudness.process(block)
     }
@@ -97,6 +107,7 @@ class DspChain(
     override fun flush() {
         spatial.flush()
         equalizer.flush()
+        effects.flush()
         transition.flush()
         loudness.flush()
     }
@@ -105,6 +116,7 @@ class DspChain(
         processCounter = 0L
         spatial.reset()
         equalizer.reset()
+        effects.reset()
         transition.reset()
         loudness.reset()
     }
@@ -120,4 +132,5 @@ internal fun dspNeedsLimiter(
     spatialEnabled: Boolean,
     transitionFiltering: Boolean,
     echoEngaged: Boolean,
-): Boolean = equalizerShaping || spatialEnabled || transitionFiltering || echoEngaged
+    effectsShaping: Boolean = false,
+): Boolean = equalizerShaping || spatialEnabled || transitionFiltering || echoEngaged || effectsShaping

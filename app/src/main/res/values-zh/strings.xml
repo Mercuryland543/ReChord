@@ -2343,4 +2343,32 @@
         <item quantity="other">%1$s 天有音乐</item>
     </plurals>
     <string name="find_on_youtube_music">在 YouTube Music 中搜索</string>
+    <string name="sound_effects">音效</string>
+    <string name="sound_effects_footer">点按即可开启音效，左右拖动可调整强度。8D 音频需要耳机。伴奏会去除混在中央的声音，因此可能残留部分人声。</string>
+    <string name="sound_effects_reset">关闭所有音效</string>
+    <string name="sound_effect_bass">低音增强</string>
+    <string name="sound_effect_reverb">混响</string>
+    <string name="sound_effect_surround">环绕声</string>
+    <string name="sound_effect_orbit">8D 音频</string>
+    <string name="sound_effect_instrumental">伴奏</string>
+    <string name="sound_effect_compressor">压缩器</string>
+    <string name="sound_effect_crossfeed">声道混合</string>
+    <string name="sound_effect_echo">回声</string>
+    <string name="sound_effect_tube">电子管暖声</string>
+    <string name="sound_effect_chorus">合唱</string>
+    <string name="sound_effect_orbit_speed">每圈 %1$d 秒</string>
+    <string name="sound_mono">单声道音频</string>
+    <string name="sound_mono_subtitle">双耳听到相同的声音</string>
+    <string name="sound_scope_all">所有歌曲</string>
+    <string name="sound_scope_song">这首歌曲</string>
+    <string name="sound_scope_song_unset">在你做出更改前使用通用设置</string>
+    <string name="sound_scope_song_set">有自己的设置</string>
+    <string name="sound_scope_song_clear">移除这首歌曲的设置</string>
+    <string name="sound_scope_all_note">这首歌曲有自己的设置，因此在此处的更改不会作用于它。</string>
+    <string name="sound_bit_perfect">Bit-Perfect 输出已开启，会跳过均衡器和音效</string>
+    <string name="equalizer_export">导出均衡器</string>
+    <string name="equalizer_export_footer">保存 Equalizer APO 格式的 .txt 文件，ReChord、其他均衡器和许多 DAC 应用均可导入。</string>
+    <string name="equalizer_exported">均衡器已导出</string>
+    <string name="equalizer_export_failed">无法保存文件</string>
+    <string name="equalizer_export_flat">均衡器为平直状态，没有可导出的内容</string>
 </resources>

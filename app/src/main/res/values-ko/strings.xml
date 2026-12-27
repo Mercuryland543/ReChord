@@ -2228,4 +2228,32 @@
         <item quantity="other">음악을 들은 %1$s일</item>
     </plurals>
     <string name="find_on_youtube_music">YouTube Music에서 검색</string>
+    <string name="sound_effects">음향 효과</string>
+    <string name="sound_effects_footer">효과를 탭하면 켜지고 좌우로 드래그하면 세기를 조절합니다. 8D 오디오는 헤드폰이 필요합니다. 반주는 가운데에 믹스된 소리를 제거하므로 목소리가 일부 남을 수 있습니다.</string>
+    <string name="sound_effects_reset">모든 효과 끄기</string>
+    <string name="sound_effect_bass">저음 강화</string>
+    <string name="sound_effect_reverb">리버브</string>
+    <string name="sound_effect_surround">서라운드 사운드</string>
+    <string name="sound_effect_orbit">8D 오디오</string>
+    <string name="sound_effect_instrumental">반주</string>
+    <string name="sound_effect_compressor">컴프레서</string>
+    <string name="sound_effect_crossfeed">크로스피드</string>
+    <string name="sound_effect_echo">에코</string>
+    <string name="sound_effect_tube">진공관 따뜻함</string>
+    <string name="sound_effect_chorus">코러스</string>
+    <string name="sound_effect_orbit_speed">한 바퀴 %1$d초</string>
+    <string name="sound_mono">모노 오디오</string>
+    <string name="sound_mono_subtitle">양쪽 귀에 같은 소리가 들립니다</string>
+    <string name="sound_scope_all">모든 노래</string>
+    <string name="sound_scope_song">이 노래</string>
+    <string name="sound_scope_song_unset">변경하기 전까지 일반 설정을 사용합니다</string>
+    <string name="sound_scope_song_set">자체 설정이 있습니다</string>
+    <string name="sound_scope_song_clear">이 노래의 설정 삭제</string>
+    <string name="sound_scope_all_note">이 노래에는 자체 설정이 있어 여기서 변경한 내용이 적용되지 않습니다.</string>
+    <string name="sound_bit_perfect">Bit-Perfect 출력이 켜져 있어 이퀄라이저와 효과를 건너뜁니다</string>
+    <string name="equalizer_export">이퀄라이저 내보내기</string>
+    <string name="equalizer_export_footer">ReChord, 다른 이퀄라이저, 여러 DAC 앱에서 가져올 수 있는 Equalizer APO 형식의 .txt 파일을 저장합니다.</string>
+    <string name="equalizer_exported">이퀄라이저를 내보냈습니다</string>
+    <string name="equalizer_export_failed">파일을 저장할 수 없습니다</string>
+    <string name="equalizer_export_flat">이퀄라이저가 평탄하여 내보낼 내용이 없습니다</string>
 </resources>

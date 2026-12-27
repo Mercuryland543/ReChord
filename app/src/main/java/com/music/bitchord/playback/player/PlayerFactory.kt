@@ -20,13 +20,9 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.playback.AudioCache
 import com.music.bitchord.playback.AudioOutputPolicy
 import com.music.bitchord.playback.BACK_RESTARTS_AFTER_MS
-import com.music.bitchord.playback.EqualizerProcessor
-import com.music.bitchord.playback.LoudnessProcessor
 import com.music.bitchord.playback.PlaybackBufferControl
 import com.music.bitchord.playback.PlaybackBufferRole
 import com.music.bitchord.playback.PlaybackMemoryBudget
-import com.music.bitchord.playback.SpatialAudioProcessor
-import com.music.bitchord.playback.TransitionFilterProcessor
 import com.music.bitchord.playback.audio.DspChain
 import com.music.bitchord.playback.audio.HeardSpectrum
 import com.music.bitchord.playback.audio.PrecisionAudioSink
@@ -74,7 +70,7 @@ internal class PlayerFactory(host: PlayerFactoryHost) : PlayerFactoryHost by hos
         val role = if (ownsSession) PlaybackBufferRole.ACTIVE else PlaybackBufferRole.STANDBY
         val loadControl = playbackLoadControl(role)
         return ExoPlayer.Builder(context)
-            .setRenderersFactory(silenceSkippingRenderers(stages.spatial, stages.equalizer, stages.filter, stages.loudness, playerToken))
+            .setRenderersFactory(silenceSkippingRenderers(stages, playerToken))
             .setMediaSourceFactory(requireNotNull(mediaSourceFactory))
             .setLoadControl(loadControl)
             .setAudioAttributes(
@@ -105,10 +101,7 @@ internal class PlayerFactory(host: PlayerFactoryHost) : PlayerFactoryHost by hos
      * `skipSilenceEnabled` keeps driving it as before.
      */
     private fun silenceSkippingRenderers(
-        spatial: SpatialAudioProcessor,
-        equalizer: EqualizerProcessor,
-        transition: TransitionFilterProcessor,
-        loudness: LoudnessProcessor,
+        stages: SessionDsp.Chain,
         playerToken: Any,
     ) = object : FfmpegFallbackRenderersFactory(context) {
         private var rendererSourceFormat: Format? = null
@@ -218,7 +211,15 @@ internal class PlayerFactory(host: PlayerFactoryHost) : PlayerFactoryHost by hos
             // them for the same reason: it belongs to the listener and
             // the whole session, while the transition filter belongs to
             // one handoff and has to have the last word on it.
-            val dspChain = DspChain(spatial, equalizer, transition, loudness)
+            val transition = stages.filter
+            val dspChain = DspChain(
+                spatial = stages.spatial,
+                equalizer = stages.equalizer,
+                transition = transition,
+                loudness = stages.loudness,
+                effects = stages.effects,
+                onNextTrack = stages::enterNextTrack,
+            )
             val heard = HeardSpectrum()
             val precision = PrecisionAudioSink(
                 delegate = defaultSink,

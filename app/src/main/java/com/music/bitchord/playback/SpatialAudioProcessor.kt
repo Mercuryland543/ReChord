@@ -28,14 +28,18 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
     @Volatile
     var enabled: Boolean = false
 
+    /** How strong the effect is, 0 to 1. Everything below is its value at full strength. */
+    @Volatile
+    var strength: Float = 1f
+
     /** How much wider the stereo image gets. 1.0 = untouched. */
-    private val widthGain = 2.5f
+    private val fullWidthGain = 2.5f
 
     /** Makeup attenuation after widening, so the wider side energy doesn't clip. */
-    private val outputGain = 0.82f
+    private val fullOutputGain = 0.82f
 
     /** How much of the delayed, low-passed opposite channel gets mixed back in. */
-    private val crossfeedGain = 0.2f
+    private val fullCrossfeedGain = 0.2f
 
     /** One-pole lowpass factor applied to the cross-fed signal — dulls it, like a far ear would. */
     private val lowpassCoeff = 0.3f
@@ -87,6 +91,11 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
         if (delaySize == 0) return
 
         val totalSamples = block.frameCount * 2
+        val amount = strength
+        val widthGain = 1f + (fullWidthGain - 1f) * amount
+        val outputGain = 1f + (fullOutputGain - 1f) * amount
+        val crossfeedGain = fullCrossfeedGain * amount
+
         var idx = 0
         var dIdx = delayIndex
         var lpL = lowpassLeft
@@ -192,6 +201,10 @@ class SpatialAudioProcessor : BaseAudioProcessor() {
             return
         }
 
+        val amount = strength
+        val widthGain = 1f + (fullWidthGain - 1f) * amount
+        val outputGain = 1f + (fullOutputGain - 1f) * amount
+        val crossfeedGain = fullCrossfeedGain * amount
         var dIdx = delayIndex
         var lpL = lowpassLeft
         var lpR = lowpassRight
