@@ -381,6 +381,8 @@ internal data class DetailTopBarFlags(
     val showUpdate: Boolean = false,
     /** Library: which of its categories are shown. */
     val showCategories: Boolean = false,
+    /** List or grid, and how many across. */
+    val showView: Boolean = false,
 ) {
     val nonProfileActionCount: Int
         get() = (if (showSearch) 1 else 0) +
@@ -389,7 +391,8 @@ internal data class DetailTopBarFlags(
             (if (showShare) 1 else 0) +
             (if (showHistory) 1 else 0) +
             (if (showUpdate) 1 else 0) +
-            (if (showCategories) 1 else 0)
+            (if (showCategories) 1 else 0) +
+            (if (showView) 1 else 0)
 
     val showProfile: Boolean
         get() = nonProfileActionCount < 3
@@ -410,17 +413,20 @@ internal fun resolveDetailTopBarFlags(
     showHomeUpdate: Boolean,
     isPlaylistDetail: Boolean = false,
     showCategories: Boolean = false,
+    hasViewChoice: Boolean = false,
 ): DetailTopBarFlags {
     if (isLibraryShowAll) {
         return DetailTopBarFlags(
             showSearch = libraryShowAllHasItems,
             showSort = libraryShowAllHasItems,
+            showView = hasViewChoice && libraryShowAllHasItems,
         )
     }
     if (hasActiveArtistShelf) {
         return DetailTopBarFlags(
             showSearch = activeArtistShelfHasItems,
             showSort = activeArtistShelfHasItems || isLocalArtistDetail,
+            showView = hasViewChoice && activeArtistShelfHasItems,
         )
     }
     val showDetailActions = (isReleaseDetail || isLocalDetail || isLocalArtistDetail) && hasActiveLocalPage
@@ -433,6 +439,7 @@ internal fun resolveDetailTopBarFlags(
         showHistory = showLibraryHistory,
         showUpdate = showHomeUpdate,
         showCategories = showCategories,
+        showView = hasViewChoice && (!showDetailActions || isLocalDetail || releaseHasSongs),
     )
 }
 
@@ -474,6 +481,13 @@ private fun AppTopBarActions(
     } else {
         emptyList()
     }
+    val viewChoice = viewChoiceFor(
+        shell = shell,
+        route = route.takeUnless { it is AppRoute.ArtistShelf },
+        activeShelf = detailActiveShelf,
+        detail = detail,
+        folder = activeLocalPage,
+    )
     val releaseSongs = (activeLocalPage?.songs as? UiState.Success)?.data.orEmpty()
     val flags = resolveDetailTopBarFlags(
         isLibraryShowAll = libraryShelfRoute != null,
@@ -490,6 +504,7 @@ private fun AppTopBarActions(
             detailActiveShelf == null && detail.browseId.startsWith("UC"),
         showLibraryHistory = !localOnly && route == AppRoute.YouTubeLibrary,
         showCategories = activeLocalPage?.browseId == "local:all",
+        hasViewChoice = viewChoice != null,
         showHomeUpdate = route == null && detail == null && shell.selectedTab == TAB_HOME && updateNotice != null,
         isPlaylistDetail = detail != null && detail.type == BrowseType.PLAYLIST && detail.songs !is UiState.Loading,
     )
@@ -526,6 +541,15 @@ private fun AppTopBarActions(
                     contentDescription = stringResource(
                         if (shell.detailSearching) R.string.close_search else R.string.search_this_list,
                     ),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+        if (flags.showView && viewChoice != null) {
+            IconButton(onClick = { shell.viewMenuOpen = true }) {
+                Icon(
+                    viewChoice.selected.icon(),
+                    contentDescription = stringResource(R.string.view_mode),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }

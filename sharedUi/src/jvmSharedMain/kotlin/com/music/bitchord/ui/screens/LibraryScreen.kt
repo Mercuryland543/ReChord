@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.GridDensity
+import com.music.bitchord.data.settings.LibraryViewType
 import com.music.bitchord.ui.components.uniqueKeys
 
 import com.music.bitchord.sharedui.resources.*
@@ -462,6 +464,7 @@ fun LibraryGridPage(
     modifier: Modifier = Modifier,
     onNewPlaylist: (() -> Unit)? = null,
     sortOverride: LibrarySort? = null,
+    viewType: LibraryViewType = LibraryViewType.GRID,
     searching: Boolean = false,
     query: String = "",
     onQueryChange: (String) -> Unit = {},
@@ -508,35 +511,54 @@ fun LibraryGridPage(
         bottom = contentPadding.calculateBottomPadding(),
     )
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2)
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(grid.columns),
-            state = gridState,
-            contentPadding = effectivePadding,
-            horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            modifier = Modifier.padding(horizontal = PAGE_GUTTER),
-        ) {
-            if (onNewPlaylist != null && (!searching || query.isBlank())) {
-                item(key = "leading") {
-                    NewShelfCard(
-                        icon = BitChordIcons.Plus,
-                        label = stringResource(Res.string.new_playlist),
-                        subtitle = stringResource(Res.string.saved_to_youtube_music),
-                        onClick = onNewPlaylist,
+        val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2, viewType)
+        GridDensity(grid.dense) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(grid.columns),
+                state = gridState,
+                contentPadding = effectivePadding,
+                horizontalArrangement = Arrangement.spacedBy(grid.spacing),
+                verticalArrangement = Arrangement.spacedBy(if (grid.isGrid) 20.dp else 0.dp),
+                modifier = Modifier.padding(horizontal = PAGE_GUTTER),
+            ) {
+                if (onNewPlaylist != null && (!searching || query.isBlank())) {
+                    item(key = "leading") {
+                        val label = stringResource(Res.string.new_playlist)
+                        val subtitle = stringResource(Res.string.saved_to_youtube_music)
+                        if (grid.isGrid) NewShelfCard(
+                            icon = BitChordIcons.Plus,
+                            label = label,
+                            subtitle = subtitle,
+                            onClick = onNewPlaylist,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) else ShelfListRow(
+                            title = label,
+                            subtitle = subtitle,
+                            thumbnailUrl = null,
+                            onClick = onNewPlaylist,
+                            onLongPress = null,
+                            placeholder = BitChordIcons.Plus,
+                        )
+                    }
+                }
+                items(displayedItems.size, key = { keys[it] }, contentType = { "card" }) { index ->
+                    val item = displayedItems[index]
+                    val isPinned = item.browseId != null && item.browseId in pinnedPlaylists
+                    if (grid.isGrid) ShelfCard(
+                        item = item,
+                        onClick = { onItemClick(item) },
+                        onLongPress = { onItemLongPress(item) },
                         modifier = Modifier.fillMaxWidth(),
+                        isPinned = isPinned,
+                    ) else ShelfListRow(
+                        title = item.title,
+                        subtitle = item.subtitle,
+                        thumbnailUrl = item.thumbnailUrl,
+                        onClick = { onItemClick(item) },
+                        onLongPress = { onItemLongPress(item) },
+                        isPinned = isPinned,
                     )
                 }
-            }
-            items(displayedItems.size, key = { keys[it] }, contentType = { "card" }) { index ->
-                val item = displayedItems[index]
-                ShelfCard(
-                    item = item,
-                    onClick = { onItemClick(item) },
-                    onLongPress = { onItemLongPress(item) },
-                    modifier = Modifier.fillMaxWidth(),
-                    isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
-                )
             }
         }
         if (searching) {
