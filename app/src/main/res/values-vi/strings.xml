@@ -2280,4 +2280,5 @@
     <plurals name="insights_days_with_music">
         <item quantity="other">%1$s ngày có nhạc</item>
     </plurals>
+    <string name="find_on_youtube_music">Tìm trên YouTube Music</string>
 </resources>

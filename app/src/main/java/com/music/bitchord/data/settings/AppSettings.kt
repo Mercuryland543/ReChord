@@ -981,11 +981,10 @@ object AppSettings {
     /**
      * The album and playlist page's answer to [fullBleedArtwork]: the sleeve
      * runs edge to edge off the top of the screen and dissolves into the page
-     * colour, instead of sitting framed in the middle. Everything under it —
-     * the page colour, title, credit and buttons — stays as it is. Off by
-     * default, the framed sleeve being the page's own look.
+     * colour under its title, instead of sitting framed in the middle. An
+     * artist's photo follows it too. On by default.
      */
-    val fullBleedDetailArtwork = MutableStateFlow(false)
+    val fullBleedDetailArtwork = MutableStateFlow(true)
     /** Use Now Playing's spatial multi-color artwork mesh behind album and artist pages. */
     val detailMeshBackground = MutableStateFlow(true)
 
@@ -1751,7 +1750,7 @@ object AppSettings {
         signatureApiUrl.value = normalizeSignatureApiUrl(prefs.getString(KEY_SIGNATURE_API_URL, "").orEmpty())
         fullBleedArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_ARTWORK, true)
         nativeAspectArtwork.value = prefs.getBoolean(KEY_NATIVE_ASPECT_ARTWORK, false)
-        fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, false)
+        fullBleedDetailArtwork.value = prefs.getBoolean(KEY_FULL_BLEED_DETAIL_ARTWORK, true)
         detailMeshBackground.value = prefs.getBoolean(KEY_DETAIL_MESH_BACKGROUND, true)
         showTotalDuration.value = prefs.getBoolean(KEY_SHOW_TOTAL_DURATION, false)
         // The old legacy mesh switch answers until a theme has been picked.

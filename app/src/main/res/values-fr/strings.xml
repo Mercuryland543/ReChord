@@ -2381,4 +2381,5 @@
         <item quantity="many">%1$s jours avec musique</item>
         <item quantity="other">%1$s jours avec musique</item>
     </plurals>
+    <string name="find_on_youtube_music">Rechercher sur YouTube Music</string>
 </resources>

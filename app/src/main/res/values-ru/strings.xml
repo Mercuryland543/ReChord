@@ -2440,4 +2440,5 @@
         <item quantity="many">%1$s дней с музыкой</item>
         <item quantity="other">%1$s дня с музыкой</item>
     </plurals>
+    <string name="find_on_youtube_music">Найти в YouTube Music</string>
 </resources>
