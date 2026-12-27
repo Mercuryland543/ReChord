@@ -2341,4 +2341,9 @@
     <string name="sort_release_date">發行日期</string>
     <string name="sort_release_date_newest">發行日期（最新）</string>
     <string name="sort_release_date_oldest">發行日期（最舊）</string>
+    <string name="filter_ai_music">Filter AI music</string>
+    <string name="filter_ai_music_subtitle">Hide AI-generated YouTube songs from Home, Search, and Radio</string>
+    <string name="ai_filter_clear_allowlist">Reset AI filter allowlist</string>
+    <string name="ai_filter_allowlist_count">%1$d allowed</string>
+    <string name="ai_filter_mark_not_ai">Not AI (Allow artist)</string>
 </resources>

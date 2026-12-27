@@ -2391,4 +2391,9 @@
     <string name="sort_release_date">Data de lançamento</string>
     <string name="sort_release_date_newest">Data de lançamento (mais recente)</string>
     <string name="sort_release_date_oldest">Data de lançamento (mais antiga)</string>
+    <string name="filter_ai_music">Filtrar música de IA</string>
+    <string name="filter_ai_music_subtitle">Ocultar músicas do YouTube geradas por IA do Início, Busca e Rádio</string>
+    <string name="ai_filter_clear_allowlist">Redefinir lista de permissões de IA</string>
+    <string name="ai_filter_allowlist_count">%1$d permitidos</string>
+    <string name="ai_filter_mark_not_ai">Não é IA (Permitir artista)</string>
 </resources>

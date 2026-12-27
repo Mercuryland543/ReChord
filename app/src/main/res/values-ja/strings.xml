@@ -2347,4 +2347,9 @@
     <string name="sort_release_date">リリース日</string>
     <string name="sort_release_date_newest">リリース日（新しい順）</string>
     <string name="sort_release_date_oldest">リリース日（古い順）</string>
+    <string name="filter_ai_music">AI音楽をフィルター</string>
+    <string name="filter_ai_music_subtitle">ホーム・検索・ラジオからAI生成のYouTube楽曲を非表示にする</string>
+    <string name="ai_filter_clear_allowlist">AIフィルターの許可リストをリセット</string>
+    <string name="ai_filter_allowlist_count">%1$d件許可済み</string>
+    <string name="ai_filter_mark_not_ai">AIではない（アーティストを許可）</string>
 </resources>

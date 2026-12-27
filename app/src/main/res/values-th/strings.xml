@@ -2352,4 +2352,9 @@
     <string name="sort_release_date">วันที่วางจำหน่าย</string>
     <string name="sort_release_date_newest">วันที่วางจำหน่าย (ใหม่สุด)</string>
     <string name="sort_release_date_oldest">วันที่วางจำหน่าย (เก่าสุด)</string>
+    <string name="filter_ai_music">กรองเพลง AI</string>
+    <string name="filter_ai_music_subtitle">ซ่อนเพลง YouTube ที่สร้างโดย AI จากหน้าแรก ค้นหา และวิทยุ</string>
+    <string name="ai_filter_clear_allowlist">รีเซ็ตรายการอนุญาตตัวกรอง AI</string>
+    <string name="ai_filter_allowlist_count">อนุญาตแล้ว %1$d รายการ</string>
+    <string name="ai_filter_mark_not_ai">ไม่ใช่ AI (อนุญาตศิลปิน)</string>
 </resources>

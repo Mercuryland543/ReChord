@@ -2384,4 +2384,9 @@
     <string name="sort_release_date">रिलीज़ की तारीख</string>
     <string name="sort_release_date_newest">रिलीज़ की तारीख (नवीनतम)</string>
     <string name="sort_release_date_oldest">रिलीज़ की तारीख (सबसे पुरानी)</string>
+    <string name="filter_ai_music">AI संगीत फ़िल्टर करें</string>
+    <string name="filter_ai_music_subtitle">होम, खोज और रेडियो से AI-जनित YouTube गाने छिपाएं</string>
+    <string name="ai_filter_clear_allowlist">AI फ़िल्टर अनुमति सूची रीसेट करें</string>
+    <string name="ai_filter_allowlist_count">%1$d अनुमत</string>
+    <string name="ai_filter_mark_not_ai">AI नहीं है (कलाकार को अनुमति दें)</string>
 </resources>

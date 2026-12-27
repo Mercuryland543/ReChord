@@ -2446,4 +2446,9 @@
     <string name="sort_release_date">Дата выхода</string>
     <string name="sort_release_date_newest">Дата выхода (сначала новые)</string>
     <string name="sort_release_date_oldest">Дата выхода (сначала старые)</string>
+    <string name="filter_ai_music">Фильтр ИИ-музыки</string>
+    <string name="filter_ai_music_subtitle">Скрывать ИИ-треки YouTube из Главной, Поиска и Радио</string>
+    <string name="ai_filter_clear_allowlist">Сбросить список исключений ИИ-фильтра</string>
+    <string name="ai_filter_allowlist_count">Разрешено: %1$d</string>
+    <string name="ai_filter_mark_not_ai">Не ИИ (Разрешить исполнителя)</string>
 </resources>

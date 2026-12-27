@@ -2346,4 +2346,9 @@
     <string name="sort_release_date">发行日期</string>
     <string name="sort_release_date_newest">发行日期（最新）</string>
     <string name="sort_release_date_oldest">发行日期（最旧）</string>
+    <string name="filter_ai_music">过滤 AI 音乐</string>
+    <string name="filter_ai_music_subtitle">在首页、搜索和电台中隐藏 AI 生成的 YouTube 歌曲</string>
+    <string name="ai_filter_clear_allowlist">重置 AI 过滤白名单</string>
+    <string name="ai_filter_allowlist_count">已允许 %1$d 项</string>
+    <string name="ai_filter_mark_not_ai">非 AI（允许此艺人）</string>
 </resources>

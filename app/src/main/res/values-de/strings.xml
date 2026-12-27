@@ -2384,4 +2384,9 @@
     <string name="sort_release_date">Veröffentlichungsdatum</string>
     <string name="sort_release_date_newest">Veröffentlichungsdatum (neueste)</string>
     <string name="sort_release_date_oldest">Veröffentlichungsdatum (älteste)</string>
+    <string name="filter_ai_music">KI-Musik filtern</string>
+    <string name="filter_ai_music_subtitle">KI-generierte YouTube-Songs aus Start, Suche und Radio ausblenden</string>
+    <string name="ai_filter_clear_allowlist">KI-Filter-Ausnahmen zurücksetzen</string>
+    <string name="ai_filter_allowlist_count">%1$d erlaubt</string>
+    <string name="ai_filter_mark_not_ai">Keine KI (Künstler erlauben)</string>
 </resources>

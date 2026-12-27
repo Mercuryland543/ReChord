@@ -2286,4 +2286,9 @@
     <string name="sort_release_date">Ngày phát hành</string>
     <string name="sort_release_date_newest">Ngày phát hành (mới nhất)</string>
     <string name="sort_release_date_oldest">Ngày phát hành (cũ nhất)</string>
+    <string name="filter_ai_music">Lọc nhạc AI</string>
+    <string name="filter_ai_music_subtitle">Ẩn bài hát YouTube do AI tạo khỏi Trang chủ, Tìm kiếm và Radio</string>
+    <string name="ai_filter_clear_allowlist">Đặt lại danh sách cho phép bộ lọc AI</string>
+    <string name="ai_filter_allowlist_count">Đã cho phép %1$d</string>
+    <string name="ai_filter_mark_not_ai">Không phải AI (Cho phép nghệ sĩ)</string>
 </resources>
