@@ -97,6 +97,7 @@ import com.music.bitchord.ui.components.NAV_BAR_LIFT
 import com.music.bitchord.ui.components.QueueActionNoticeHost
 import com.music.bitchord.ui.components.SearchField
 import com.music.bitchord.ui.components.TopBarAccountButton
+import com.music.bitchord.ui.components.TopBarSettingsButton
 import com.music.bitchord.ui.components.TopBarDownloadButton
 import com.music.bitchord.ui.components.TopFadeBlur
 import com.music.bitchord.ui.components.floatingBarInsets
@@ -105,11 +106,9 @@ import com.music.bitchord.ui.components.menuAnchor
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import com.music.bitchord.ui.icons.BitChordIcons
-import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.player.PlayerDock
 import com.music.bitchord.ui.player.rememberMiniAutoMixArtwork
-import com.music.bitchord.ui.screens.LocalMusicDialogRequests
 import com.music.bitchord.ui.screens.sortedForDetail
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -253,6 +252,7 @@ internal fun BoxScope.AppTopChromeBar(
                     isLocalDetail = isLocalDetail,
                     isLocalArtistDetail = isLocalArtistDetail,
                     isReleaseDetail = isReleaseDetail,
+                    isRootTab = route == null && detail == null && selectedMoodGenre == null,
                     localOnly = localOnly,
                     signedIn = signedIn,
                     account = account,
@@ -269,8 +269,6 @@ internal fun BoxScope.AppTopChromeBar(
 private fun LibraryBarTitle(title: String, scrolled: Boolean) {
     // Leaves with the top of the page, as an in-page heading would, so no tile is read through it.
     val alpha by animateFloatAsState(if (scrolled) 0f else 1f, tween(180), label = "libraryBarTitle")
-    // Clear of the three buttons and the download ring that share the bar.
-    val room = LocalConfiguration.current.screenWidthDp.dp - LIBRARY_BAR_ACTIONS_WIDTH
     BasicText(
         text = title,
         style = MaterialTheme.typography.headlineMedium.copy(
@@ -285,11 +283,9 @@ private fun LibraryBarTitle(title: String, scrolled: Boolean) {
             maxFontSize = MaterialTheme.typography.headlineMedium.fontSize,
             stepSize = 1.sp,
         ),
-        modifier = Modifier.widthIn(max = room.coerceAtLeast(96.dp)).graphicsLayer { this.alpha = alpha }.semantics { heading() },
+        modifier = Modifier.graphicsLayer { this.alpha = alpha }.semantics { heading() },
     )
 }
-
-private val LIBRARY_BAR_ACTIONS_WIDTH = 232.dp
 
 @Composable
 private fun resolveTopBarTitle(
@@ -369,8 +365,9 @@ private fun TopBarSearchAccessory(
 }
 
 /**
- * Single source of truth for top-bar button visibility. Profile stays visible
- * whenever fewer than 3 other action buttons occupy the pill.
+ * Single source of truth for top-bar button visibility. The root tabs always end
+ * in Profile and Settings; on every other page Profile stays visible whenever
+ * fewer than 3 other action buttons occupy the pill.
  */
 internal data class DetailTopBarFlags(
     val showSearch: Boolean = false,
@@ -379,10 +376,11 @@ internal data class DetailTopBarFlags(
     val showShare: Boolean = false,
     val showHistory: Boolean = false,
     val showUpdate: Boolean = false,
-    /** Library: which of its categories are shown. */
-    val showCategories: Boolean = false,
     /** List or grid, and how many across. */
     val showView: Boolean = false,
+    /** Home, Library and Search: Settings, always the last button of the pill. */
+    val showSettings: Boolean = false,
+    val signedIn: Boolean = true,
 ) {
     val nonProfileActionCount: Int
         get() = (if (showSearch) 1 else 0) +
@@ -391,11 +389,11 @@ internal data class DetailTopBarFlags(
             (if (showShare) 1 else 0) +
             (if (showHistory) 1 else 0) +
             (if (showUpdate) 1 else 0) +
-            (if (showCategories) 1 else 0) +
             (if (showView) 1 else 0)
 
+    /** Beside Settings the photo is only for switching accounts, so without one it has nothing to offer. */
     val showProfile: Boolean
-        get() = nonProfileActionCount < 3
+        get() = if (showSettings) signedIn else nonProfileActionCount < 3
 }
 
 internal fun resolveDetailTopBarFlags(
@@ -412,8 +410,9 @@ internal fun resolveDetailTopBarFlags(
     showLibraryHistory: Boolean,
     showHomeUpdate: Boolean,
     isPlaylistDetail: Boolean = false,
-    showCategories: Boolean = false,
     hasViewChoice: Boolean = false,
+    isRootTab: Boolean = false,
+    signedIn: Boolean = true,
 ): DetailTopBarFlags {
     if (isLibraryShowAll) {
         return DetailTopBarFlags(
@@ -438,8 +437,9 @@ internal fun resolveDetailTopBarFlags(
         showShare = isOnlineArtistChannel,
         showHistory = showLibraryHistory,
         showUpdate = showHomeUpdate,
-        showCategories = showCategories,
         showView = hasViewChoice && (!showDetailActions || isLocalDetail || releaseHasSongs),
+        showSettings = isRootTab,
+        signedIn = signedIn,
     )
 }
 
@@ -455,6 +455,7 @@ private fun AppTopBarActions(
     isLocalDetail: Boolean,
     isLocalArtistDetail: Boolean,
     isReleaseDetail: Boolean,
+    isRootTab: Boolean,
     localOnly: Boolean,
     signedIn: Boolean,
     account: Account?,
@@ -503,8 +504,9 @@ private fun AppTopBarActions(
         isOnlineArtistChannel = detail != null && !isLocalDetail && detail.type == BrowseType.ARTIST &&
             detailActiveShelf == null && detail.browseId.startsWith("UC"),
         showLibraryHistory = !localOnly && route == AppRoute.YouTubeLibrary,
-        showCategories = activeLocalPage?.browseId == "local:all",
         hasViewChoice = viewChoice != null,
+        isRootTab = isRootTab,
+        signedIn = signedIn,
         showHomeUpdate = route == null && detail == null && shell.selectedTab == TAB_HOME && updateNotice != null,
         isPlaylistDetail = detail != null && detail.type == BrowseType.PLAYLIST && detail.songs !is UiState.Loading,
     )
@@ -550,15 +552,6 @@ private fun AppTopBarActions(
                 Icon(
                     viewChoice.selected.icon(),
                     contentDescription = stringResource(R.string.view_mode),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
-        if (flags.showCategories) {
-            IconButton(onClick = { LocalMusicDialogRequests.customizeHubCategories.value = true }) {
-                Icon(
-                    SfIcons.Sliders,
-                    contentDescription = stringResource(R.string.local_customize_categories),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -682,6 +675,9 @@ private fun AppTopBarActions(
                 },
                 onSwipeProfile = { forward -> viewModel.stepProfile(forward) },
             )
+        }
+        if (flags.showSettings) {
+            TopBarSettingsButton(onClick = { navigator.push(AppRoute.Settings) })
         }
     }
 }

@@ -315,22 +315,19 @@ fun FrostedTopBar(
                     }
                 }
             }
-            if (leading != null && onBack == null) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(start = BAR_GUTTER),
-                    contentAlignment = Alignment.Center,
-                ) { leading() }
-            }
             // The Home wordmark uses this same bar's vertical center as the account avatar.
-            // The accessory takes everything from the leading gutter up to the
-            // actions, which keep their own width at the trailing end.
+            // The accessory or the leading title takes everything from the leading
+            // gutter up to the actions, which keep their own width at the trailing end.
             val edge = if (useFloatingChrome) BAR_GUTTER else 4.dp
+            val start = when {
+                accessory != null -> edge
+                leading != null && onBack == null -> BAR_GUTTER
+                else -> null
+            }
             Row(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .then(if (accessory != null) Modifier.fillMaxWidth().padding(start = edge) else Modifier)
+                    .then(if (start != null) Modifier.fillMaxWidth().padding(start = start) else Modifier)
                     // The page's gutter (the navbar keeps Apple's wider one);
                     // the pill's inset below is internal padding around the
                     // icons, not extra margin.
@@ -341,6 +338,9 @@ fun FrostedTopBar(
                     Box(Modifier.weight(1f)) {
                         AccessoryPill(content = accessory)
                     }
+                    Spacer(Modifier.width(ACCESSORY_GAP))
+                } else if (leading != null && onBack == null) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { leading() }
                     Spacer(Modifier.width(ACCESSORY_GAP))
                 }
                 if (useFloatingChrome) {
@@ -523,12 +523,27 @@ private fun artworkPageSurface(
 }
 
 /**
- * The account affordance at the right end of the bar.
+ * The way into Settings, last in the pill on Home, Library and Search so it is
+ * in the same corner on all three.
+ */
+@Composable
+fun TopBarSettingsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(
+            SfIcons.Settings,
+            contentDescription = stringResource(R.string.settings),
+            tint = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+/**
+ * The account affordance toward the right end of the bar.
  *
  * It is the signed-in Google account's own photo — the same one YouTube Music
- * shows there — and tapping it opens Settings, where the account lives. Signed
- * out, or before the account menu has come back, it falls back to a person
- * glyph on a filled circle so the tap target never disappears.
+ * shows there — and tapping it opens the account switcher. Signed out, or
+ * before the account menu has come back, it falls back to a person glyph on a
+ * filled circle so the tap target never disappears.
  *
  * The hairline ring is what keeps a photo with light edges from dissolving into
  * the bar's glass; it is the same one thumbnails elsewhere carry.
