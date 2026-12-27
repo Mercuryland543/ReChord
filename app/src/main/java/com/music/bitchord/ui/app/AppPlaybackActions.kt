@@ -76,6 +76,7 @@ import com.music.bitchord.ui.replay.ReplayStoryPage
 import com.music.bitchord.ui.screens.REPLAY_BROWSE_ID
 import com.music.bitchord.ui.screens.SPOTIFY_BROWSE_ID
 import com.music.bitchord.ui.screens.YOUTUBE_LIBRARY_BROWSE_ID
+import com.music.bitchord.ui.screens.primaryArtistForArtworkLookup
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -419,6 +420,38 @@ internal class AppPlaybackActions(
                     context.getString(R.string.radio_started, song.title),
                     Toast.LENGTH_SHORT,
                 ).show()
+            }
+        }
+    }
+
+    /**
+     * The YouTube Music page of the artist a local page is about. A tag that
+     * credits several is looked up whole first, as some names read like a list.
+     * A name YouTube has no exact match for lands on its search instead.
+     */
+    fun openArtistOnYouTube(page: DetailPage) {
+        scope.launch {
+            val names = listOf(page.title, primaryArtistForArtworkLookup(page.title))
+                .filter { it.isNotBlank() }.distinct()
+            if (names.isEmpty()) return@launch
+            var found: String? = null
+            for (name in names) {
+                val answer = YtMusicRepository.findArtistPageId(name)
+                if (viewModel.detailStack.value.lastOrNull()?.browseId != page.browseId) return@launch
+                answer.exceptionOrNull()?.let { failure ->
+                    val message = if (failure is java.io.IOException) R.string.no_internet_connection else R.string.something_went_wrong
+                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
+                found = answer.getOrNull()?.also { id ->
+                    viewModel.openDetail(id, name, context.getString(R.string.artist), null, BrowseType.ARTIST)
+                }
+                if (found != null) break
+            }
+            if (found == null) {
+                viewModel.navigator.clear()
+                shell.selectedTab = TAB_SEARCH
+                viewModel.searchFor(names.last())
             }
         }
     }

@@ -213,7 +213,6 @@ import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.settings.SongSort
 import com.music.bitchord.data.model.Song
-import com.music.bitchord.data.model.SubscriptionState
 import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.data.model.durationMillis
@@ -280,6 +279,7 @@ fun DetailScreen(
     onShuffle: (List<Song>) -> Unit,
     /** The Play button: the songs from the top, in order. */
     onPlay: (List<Song>) -> Unit,
+    onPlayNext: (List<Song>) -> Unit,
     onSectionItemClick: (ShelfItem) -> Unit,
     onArtistClick: (String, String) -> Unit,
     onAddSuggested: (Song) -> Unit,
@@ -318,6 +318,8 @@ fun DetailScreen(
     onToggleSubscription: (() -> Unit)? = null,
     /** Plays this YouTube artist's radio; null on a page that offers none. */
     onArtistRadio: (() -> Unit)? = null,
+    /** Opens this local artist's page on YouTube Music; null where that isn't offered. */
+    onFindOnYouTube: (() -> Unit)? = null,
     /** Library state of releases shown as cards on this page, by browse id. */
     releaseLibrary: Map<String, LibraryState> = emptyMap(),
     onLoadReleaseLibrary: ((String) -> Unit)? = null,
@@ -1277,6 +1279,7 @@ fun DetailScreen(
                         songs = headerSongs,
                         onPlay = { onPlay(headerSongs) },
                         onShuffle = { onShuffle(headerSongs) },
+                        onPlayNext = { onPlayNext(headerSongs) },
                         showActions = !(localPage && searching),
                         onArtistClick = onArtistClick.takeIf { folder == null },
                         onToggleLibrary = onToggleLibrary,
@@ -1333,28 +1336,24 @@ fun DetailScreen(
 
             val description = page.description
 
-            val effectiveSubscription = when {
-                isArtist -> page.subscription?.takeIf { onToggleSubscription != null }
-                localArtistPage && onToggleSubscription != null ->
-                    com.music.bitchord.data.model.SubscriptionState(page.browseId, localArtistFavorited)
-                else -> null
-            }
-
             if (songs.isNotEmpty() && isArtistLayout && !(localPage && searching)) {
                 item(key = "actions") {
                     if (isArtist) ArtistActionRow(
                         subscriberCountText = page.subscriberCountText,
-                        subscription = effectiveSubscription,
+                        subscription = page.subscription?.takeIf { onToggleSubscription != null },
                         onToggleSubscription = onToggleSubscription,
                         onRadio = onArtistRadio,
                         onPlay = { onPlay(songs) },
                         palette = palette,
-                    ) else ActionRow(
+                    ) else LocalArtistActions(
+                        songCount = rawSongs.size,
+                        albumCount = localArtistAlbums.size,
+                        favorited = localArtistFavorited,
+                        onToggleFavorite = onToggleSubscription,
+                        onFindOnYouTube = onFindOnYouTube.takeUnless { isGenericArtistName },
                         onPlay = { onPlay(songs) },
                         onShuffle = { onShuffle(songs) },
-                        subscription = effectiveSubscription,
-                        onToggleSubscription = if (localArtistPage) onToggleSubscription else null,
-                        bottomSpace = 22.dp,
+                        palette = palette,
                     )
                 }
             }

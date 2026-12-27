@@ -2256,4 +2256,5 @@
         <item quantity="one">%1$s day with music</item>
         <item quantity="other">%1$s days with music</item>
     </plurals>
+    <string name="find_on_youtube_music">Find on YouTube Music</string>
 </resources>

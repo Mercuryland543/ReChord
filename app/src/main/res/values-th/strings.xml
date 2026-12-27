@@ -2346,4 +2346,5 @@
     <plurals name="insights_days_with_music">
         <item quantity="other">%1$s วันที่มีเพลง</item>
     </plurals>
+    <string name="find_on_youtube_music">ค้นหาใน YouTube Music</string>
 </resources>

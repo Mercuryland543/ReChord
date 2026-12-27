@@ -5,17 +5,23 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,16 +32,20 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.music.bitchord.R
 import com.music.bitchord.data.model.SubscriptionState
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
+import com.music.bitchord.ui.icons.BitChordIcons
 import com.music.bitchord.ui.theme.ArtworkPalette
 
 /**
@@ -73,6 +83,98 @@ internal fun ArtistActionRow(
             )
         }
         PlayCircle(onClick = onPlay, size = 64.dp, iconScale = 0.5f, containerColor = palette.onBackground)
+    }
+}
+
+/**
+ * A local artist's counterpart to [ArtistActionRow]: what the library holds of
+ * them and the favourite star, over the way to their YouTube Music page, Shuffle
+ * and Play. With no way there ([onFindOnYouTube] null) Shuffle takes the pill.
+ */
+@Composable
+internal fun LocalArtistActions(
+    songCount: Int,
+    albumCount: Int,
+    favorited: Boolean,
+    onToggleFavorite: (() -> Unit)?,
+    onFindOnYouTube: (() -> Unit)?,
+    onPlay: () -> Unit,
+    onShuffle: () -> Unit,
+    palette: ArtworkPalette,
+) {
+    Column(Modifier.fillMaxWidth().padding(start = HEADER_GUTTER, end = HEADER_GUTTER, bottom = 18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = listOfNotNull(
+                    pluralStringResource(R.plurals.song_count_plural, songCount, songCount),
+                    albumCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.album_count, it, it) },
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodyLarge,
+                color = palette.onBackgroundVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (onToggleFavorite != null) {
+                CircleIconButton(
+                    icon = if (favorited) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                    contentDescription = stringResource(if (favorited) R.string.unsubscribe else R.string.subscribe),
+                    onClick = onToggleFavorite,
+                    haptic = if (favorited) Haptic.ToggleOff else Haptic.ToggleOn,
+                    size = 48.dp,
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                if (onFindOnYouTube != null) {
+                    LabelPill(stringResource(R.string.find_on_youtube_music), Haptic.Tap, onFindOnYouTube, palette)
+                } else {
+                    LabelPill(stringResource(R.string.shuffle), Haptic.Resume, onShuffle, palette)
+                }
+            }
+            if (onFindOnYouTube != null) {
+                CircleIconButton(
+                    icon = BitChordIcons.Shuffle,
+                    contentDescription = stringResource(R.string.shuffle),
+                    onClick = onShuffle,
+                    haptic = Haptic.Resume,
+                    size = 48.dp,
+                )
+            }
+            PlayCircle(onClick = onPlay, size = 64.dp, iconScale = 0.5f, containerColor = palette.onBackground)
+        }
+    }
+}
+
+/** Subscribe's filled pill with any label, which takes a second line on a narrow phone. */
+@Composable
+private fun LabelPill(label: String, haptic: Haptic, onClick: () -> Unit, palette: ArtworkPalette) {
+    val haptics = rememberHaptics()
+    val style = MaterialTheme.typography.titleSmall
+    Box(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clip(CircleShape)
+            .background(palette.onBackground)
+            .clickable(role = Role.Button) {
+                haptics.play(haptic)
+                onClick()
+            }
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = label,
+            style = style.copy(
+                color = if (palette.onBackground.luminance() > 0.5f) Color.Black else Color.White,
+                textAlign = TextAlign.Center,
+            ),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+        )
     }
 }
 

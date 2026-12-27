@@ -2335,4 +2335,5 @@
         <item quantity="one">%1$s müzikli gün</item>
         <item quantity="other">%1$s müzikli gün</item>
     </plurals>
+    <string name="find_on_youtube_music">YouTube Music\'te ara</string>
 </resources>

@@ -2341,4 +2341,5 @@
     <plurals name="insights_days_with_music">
         <item quantity="other">音楽を聴いた%1$s日</item>
     </plurals>
+    <string name="find_on_youtube_music">YouTube Musicで検索</string>
 </resources>

@@ -89,8 +89,6 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.animation.AnimatedVisibility
@@ -136,6 +134,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -220,7 +221,6 @@ import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.settings.SongSort
 import com.music.bitchord.data.model.Song
-import com.music.bitchord.data.model.SubscriptionState
 import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.data.model.durationMillis
@@ -283,11 +283,14 @@ internal const val FULL_BLEED_MAX_HEIGHT = 0.62f
 /** Tighter hero height cap on compact phone landscape screens (< 480dp tall). */
 internal const val FULL_BLEED_COMPACT_MAX_HEIGHT = 0.48f
 
-/** How much of a full-bleed sleeve's foot dissolves into the page — the player's banner's share. */
-private const val FULL_BLEED_FADE_FRACTION = 0.42f
+/** How much of a full-bleed sleeve's foot dissolves into the page — deep enough to carry the title. */
+private const val FULL_BLEED_FADE_FRACTION = 0.55f
 
 /** How far the title rides up into that dissolve, where the sleeve has all but gone. */
-private val FULL_BLEED_TITLE_OVERLAP = 44.dp
+private val FULL_BLEED_TITLE_OVERLAP = 76.dp
+
+/** ...and the most of a short window's sleeve it may take. */
+private const val FULL_BLEED_MAX_OVERLAP = 0.25f
 
 /** Shuffle and Add to Library either side of the release page's Play pill. */
 private val RELEASE_SIDE_BUTTON = 50.dp
@@ -304,7 +307,7 @@ internal val SEARCH_FIELD_GAP = 10.dp
 internal val SEARCH_BAR_HEIGHT = SEARCH_FIELD_HEIGHT + SEARCH_FIELD_GAP
 
 /** Past this the Play pill stops growing, so a tablet doesn't get a bar. */
-private val RELEASE_ACTIONS_MAX_WIDTH = 420.dp
+internal val RELEASE_ACTIONS_MAX_WIDTH = 420.dp
 internal val PILL_SHAPE = RoundedCornerShape(12.dp)
 
 /**
@@ -338,14 +341,6 @@ private val HEADER_DROP = 44.dp
 
 /** How far the artist name/logo and everything under it sit above the usual [HEADER_DROP]. */
 private val ARTIST_HEADER_LIFT = 64.dp
-
-/** The artist action row: a large Play flanked by two smaller glass circles. */
-private val ARTIST_PLAY_BUTTON = 70.dp
-
-/** A larger share of a smaller circle than the release headers' 0.44. */
-private const val ARTIST_PLAY_ICON_SCALE = 0.56f
-private val ARTIST_SIDE_BUTTON = 52.dp
-private val ARTIST_ACTION_GAP = 24.dp
 
 /** The title logo's widest share of the page, and tallest share of the photo. */
 private const val ARTIST_LOGO_WIDTH = 0.82f
@@ -402,6 +397,7 @@ internal class DetailHeaderBundle(
     val songs: List<Song>,
     val onPlay: () -> Unit,
     val onShuffle: () -> Unit,
+    val onPlayNext: () -> Unit,
     val showActions: Boolean,
     val onArtistClick: ((String, String) -> Unit)?,
     val onToggleLibrary: (() -> Unit)?,
@@ -449,6 +445,7 @@ internal fun DetailHeaderSlot(bundle: DetailHeaderBundle) {
             songs = bundle.songs,
             onPlay = bundle.onPlay,
             onShuffle = bundle.onShuffle,
+            onPlayNext = bundle.onPlayNext,
             showActions = bundle.showActions,
             onArtistClick = bundle.onArtistClick,
             onToggleLibrary = bundle.onToggleLibrary,
@@ -501,8 +498,8 @@ private fun ReleaseHeader(
     sleeveSize: Dp,
     /**
      * Runs the sleeve the page's width off the top of the screen, dissolving
-     * into the page colour like the player's banner, in place of the framed
-     * one. Everything under it is unchanged.
+     * into the page colour, in place of the framed one. The title starts the
+     * line over that dissolve, with [ReleaseHeroActions] under it.
      */
     fullBleed: Boolean,
     fullBleedMaxHeight: Dp = Dp.Unspecified,
@@ -516,6 +513,7 @@ private fun ReleaseHeader(
     songs: List<Song>,
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
+    onPlayNext: () -> Unit,
     onArtistClick: ((String, String) -> Unit)?,
     onToggleLibrary: (() -> Unit)?,
     /** The Cached songs folder's: saves every track on it to Downloads. Null hides it. */
@@ -784,6 +782,7 @@ private fun ReleaseHeader(
     }
 
     val actionButtonSize = if (compactLandscape) 42.dp else RELEASE_SIDE_BUTTON
+    val headerAlign = if (bleed) TextAlign.Start else TextAlign.Center
 
     Column(
         modifier = Modifier
@@ -793,7 +792,7 @@ private fun ReleaseHeader(
                 top = if (bleed) 0.dp else topBarContentPadding(),
                 bottom = if (compactLandscape) 10.dp else 18.dp,
             ),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = if (bleed) Alignment.Start else Alignment.CenterHorizontally,
     ) {
         if (bleed) {
             Box(
@@ -814,7 +813,10 @@ private fun ReleaseHeader(
                         val placeable = measurable.measure(
                             constraints.copy(minHeight = boxHeight, maxHeight = boxHeight),
                         )
-                        val height = (placeable.height - FULL_BLEED_TITLE_OVERLAP.roundToPx()).coerceAtLeast(0)
+                        val height = placeable.height - minOf(
+                            FULL_BLEED_TITLE_OVERLAP.roundToPx(),
+                            (placeable.height * FULL_BLEED_MAX_OVERLAP).roundToInt(),
+                        )
                         layout(placeable.width, height) { placeable.place(0, 0) }
                     },
             ) {
@@ -831,7 +833,7 @@ private fun ReleaseHeader(
                             alpha = 1f - canvasCover
                         }
                         .drawWithContent {
-                            drawContent()
+                            drawContentAboveFoot()
                             // The player banner's dissolve, along smootherstep so
                             // neither end of it shows as a line.
                             drawRect(
@@ -984,12 +986,16 @@ private fun ReleaseHeader(
                 modifier = Modifier.size(if (compactLandscape) 48.dp else 64.dp).clip(CircleShape),
             )
         }
-        Spacer(Modifier.height(if (showSleeve) 20.dp else if (compactLandscape) 4.dp else 8.dp))
+        Spacer(Modifier.height(if (bleed) 0.dp else if (showSleeve) 20.dp else if (compactLandscape) 4.dp else 8.dp))
         Text(
             text = page.title,
-            style = if (compactLandscape) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+            style = when {
+                compactLandscape -> MaterialTheme.typography.titleLarge
+                bleed -> MaterialTheme.typography.headlineLarge
+                else -> MaterialTheme.typography.headlineMedium
+            },
             color = palette.onBackground,
-            textAlign = TextAlign.Center,
+            textAlign = headerAlign,
             maxLines = if (compactLandscape) 1 else 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = HEADER_GUTTER),
@@ -1003,7 +1009,7 @@ private fun ReleaseHeader(
                     fontSize = if (compactLandscape) 15.sp else 19.sp,
                 ),
                 color = palette.onBackgroundVariant,
-                textAlign = TextAlign.Center,
+                textAlign = headerAlign,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
@@ -1030,7 +1036,7 @@ private fun ReleaseHeader(
                         text = meta,
                         style = MaterialTheme.typography.labelMedium,
                         color = palette.onBackgroundVariant,
-                        textAlign = TextAlign.Center,
+                        textAlign = headerAlign,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
@@ -1068,7 +1074,7 @@ private fun ReleaseHeader(
         ) {
             val emptySaveableLibrary = if (songs.isEmpty()) page.library?.takeIf { onToggleLibrary != null } else null
             if (songs.isEmpty() && emptySaveableLibrary != null) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(horizontal = if (bleed) HEADER_GUTTER else 0.dp)) {
                     Spacer(Modifier.height(if (compactLandscape) 10.dp else 18.dp))
                     CircleIconButton(
                         icon = if (emptySaveableLibrary.saved) BitChordIcons.Check else BitChordIcons.Plus,
@@ -1087,6 +1093,18 @@ private fun ReleaseHeader(
                 // is willing to take the write — see [onToggleLibrary].
                 val library = page.library?.takeIf { onToggleLibrary != null }
                 Spacer(Modifier.height(if (compactLandscape) 10.dp else 18.dp))
+                if (bleed) {
+                    ReleaseHeroActions(
+                        height = if (compactLandscape) 42.dp else 48.dp,
+                        onPlay = onPlay,
+                        onShuffle = onShuffle,
+                        onPlayNext = onPlayNext,
+                        library = library,
+                        onToggleLibrary = onToggleLibrary,
+                        onDownloadAll = onDownloadAll,
+                    )
+                    return@Column
+                }
                 Row(
                     modifier = Modifier
                         .widthIn(max = RELEASE_ACTIONS_MAX_WIDTH)
@@ -1204,21 +1222,21 @@ private fun ArtistHeader(
     heroUrl: String? = null,
     canvas: CanvasArtwork? = null,
 ) {
-    // A YouTube artist is billed in plain words at the start of the line, over
-    // how many listen; a local one keeps their logo or signature in the middle.
+    // Every artist is billed at the start of the line, as YouTube Music does: a
+    // YouTube one in plain words over how many listen, a local one by their logo
+    // or signature where there is one.
     val online = page.type == BrowseType.ARTIST
     val logoUrl = appleArt?.logoUrl
     val imageUrl = if (online) null else artistHeaderArtUrl(appleArt, signature, appleChecked)
     val isSignature = logoUrl == null && signature != null
     val tint = when {
-        isSignature && !fullBleed -> ColorFilter.tint(palette.onBackground)
-        isSignature && signature?.format == "svg" -> ColorFilter.tint(Color.White)
+        isSignature && (!fullBleed || signature?.format == "svg") -> ColorFilter.tint(palette.onBackground)
         else -> null
     }
     var logoShown by remember(imageUrl) { mutableStateOf(false) }
 
     val titlePlate: @Composable (Modifier) -> Unit = { plateModifier ->
-        Box(plateModifier, contentAlignment = Alignment.BottomCenter) {
+        Box(plateModifier, contentAlignment = Alignment.BottomStart) {
             if (online) {
                 OnlineArtistTitle(page, palette, fullBleed)
                 return@Box
@@ -1253,7 +1271,7 @@ private fun ArtistHeader(
                 val isSignature = logoUrl == null && signature != null
                 val sizeFactor = if (isSignature) SIGNATURE_SCALE else 1f
                 val maxLogoHeight = (if (fullBleed) artHeight else sleeveSize) * ARTIST_LOGO_MAX_HEIGHT * sizeFactor
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column {
                     AsyncImage(
                         model = request,
                         contentDescription = page.title,
@@ -1272,7 +1290,12 @@ private fun ArtistHeader(
                             }
                         },
                         modifier = Modifier
-                            .padding(top = if (fullBleed) 14.dp else 4.dp, bottom = if (isSignature) 6.dp else 14.dp)
+                            .padding(
+                                start = HEADER_GUTTER,
+                                end = HEADER_GUTTER,
+                                top = if (fullBleed) 14.dp else 4.dp,
+                                bottom = if (isSignature) 6.dp else 14.dp,
+                            )
                             .layout { measurable, constraints ->
                                 val widest = constraints.maxWidth * ARTIST_LOGO_WIDTH * sizeFactor
                                 val height = minOf(widest / aspect, maxLogoHeight.toPx()).roundToInt()
@@ -1294,7 +1317,6 @@ private fun ArtistHeader(
                 text = page.title,
                 style = if (fullBleed) MaterialTheme.typography.displayLarge else MaterialTheme.typography.headlineMedium,
                 color = palette.onBackground,
-                textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(
@@ -1508,7 +1530,7 @@ internal fun PageBackground(
                                     alpha = 1f - canvasCover
                                 }
                                 .drawWithContent {
-                                    drawContent()
+                                    drawContentAboveFoot()
                                     drawRect(
                                         Brush.verticalGradient(
                                             0.00f to Color.Black,
@@ -1541,6 +1563,15 @@ internal fun PageBackground(
                     modifier = Modifier.matchParentSize(),
                 )
             }
+
+            // Keeps the clock and battery readable over a white photograph, as the
+            // top bar's own fade does over a release.
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(topBarContentPadding())
+                    .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent))),
+            )
 
             // The same sleeve, blurred and faded in over the lower half, so the
             // picture loses its detail before it loses its colour — a merge
@@ -1601,6 +1632,14 @@ internal fun PageBackground(
 private fun LazyListState.headerTop(artHeightPx: Float): Float =
     if (firstVisibleItemIndex == 0) -firstVisibleItemScrollOffset.toFloat() else -artHeightPx * 2f
 
+/**
+ * The picture less its last rows, which a dissolve has faded to nothing anyway:
+ * the very last can escape the mask and show as a line across the page.
+ */
+private fun ContentDrawScope.drawContentAboveFoot() {
+    clipRect(bottom = size.height - 2f) { this@drawContentAboveFoot.drawContent() }
+}
+
 /** Where the blurred copy starts to show and where it has fully taken over. */
 private val SOFT_FOOT_MASK = Brush.verticalGradient(
     0.55f to Color.Transparent,
@@ -1615,74 +1654,13 @@ private val SOFT_FOOT_MASK = Brush.verticalGradient(
 private val SOFT_FOOT_BLUR = 48.dp
 
 /**
- * Shuffle • Play • Star — the artist page's action row, as Apple Music lays
- * it out: a large Play circle with a small glass circle either side.
- *
- * The star is the page's existing subscribe toggle. Where the page offers none
- * (a guest) it stays, greyed out and untappable, so Play keeps the middle.
- */
-@Composable
-internal fun ActionRow(
-    onPlay: () -> Unit,
-    onShuffle: () -> Unit,
-    bottomSpace: Dp = 22.dp,
-    /** The artist header's subscribe state, or null where it isn't offered. */
-    subscription: SubscriptionState? = null,
-    onToggleSubscription: (() -> Unit)? = null,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = HEADER_GUTTER),
-        horizontalArrangement = Arrangement.spacedBy(ARTIST_ACTION_GAP, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CircleIconButton(
-            icon = BitChordIcons.Shuffle,
-            contentDescription = stringResource(R.string.shuffle),
-            onClick = onShuffle,
-            haptic = Haptic.Resume,
-            size = ARTIST_SIDE_BUTTON,
-        )
-
-        PlayCircle(
-            onClick = onPlay,
-            size = ARTIST_PLAY_BUTTON,
-            iconScale = ARTIST_PLAY_ICON_SCALE,
-            containerColor = Color.White,
-        )
-
-        if (subscription != null) {
-            CircleIconButton(
-                icon = if (subscription.subscribed) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                contentDescription = stringResource(
-                    if (subscription.subscribed) R.string.unsubscribe else R.string.subscribe,
-                ),
-                onClick = { onToggleSubscription?.invoke() },
-                haptic = if (subscription.subscribed) Haptic.ToggleOff else Haptic.ToggleOn,
-                size = ARTIST_SIDE_BUTTON,
-            )
-        } else {
-            CircleIconButton(
-                icon = Icons.Rounded.StarBorder,
-                contentDescription = stringResource(R.string.subscribe),
-                onClick = {},
-                size = ARTIST_SIDE_BUTTON,
-                enabled = false,
-            )
-        }
-    }
-    Spacer(Modifier.height(bottomSpace))
-}
-
-/**
  * A labelled pill in the release page's action row. [filled] is Play: white
  * with black content, so the primary action survives every palette, filling
  * whatever width the row leaves it. Otherwise it wears the light veil and glass
  * rim of the circles beside it — Shuffle, on a page with no Add to sit opposite.
  */
 @Composable
-private fun ActionPill(
+internal fun ActionPill(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,

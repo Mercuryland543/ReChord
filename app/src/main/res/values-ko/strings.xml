@@ -2225,4 +2225,5 @@
         <item quantity="one">음악을 들은 %1$s일</item>
         <item quantity="other">음악을 들은 %1$s일</item>
     </plurals>
+    <string name="find_on_youtube_music">YouTube Music에서 검색</string>
 </resources>

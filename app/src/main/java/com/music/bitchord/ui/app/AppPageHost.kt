@@ -695,6 +695,12 @@ private fun AppReleaseDetailPage(
                 playDetailSongs(songs, songs.indices.random())
             }
         },
+        onPlayNext = actions::playSongsNext,
+        onFindOnYouTube = if (LocalGroups.isArtist(page.browseId) &&
+            AppSettings.appMode.value != com.music.bitchord.data.settings.AppMode.LOCAL_ONLY
+        ) {
+            { actions.openArtistOnYouTube(page) }
+        } else null,
         onArtistRadio = if (page.radio != null) { { actions.startArtistRadio(page) } } else null,
         onSectionItemClick = { item ->
             val video = actions.shelfSong(item)?.takeIf { item.browseId == null }
