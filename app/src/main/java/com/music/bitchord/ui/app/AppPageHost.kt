@@ -929,7 +929,10 @@ private fun HomeTabContent(
     replayYearBadge: ReplayYearBadge?,
     exploreLabel: String,
 ) {
-    val homeState by viewModel.home.collectAsStateWithLifecycle()
+    val filter = viewModel.homeFilter
+    val activeFilter by filter.selected.collectAsStateWithLifecycle()
+    val filtered = activeFilter != null
+    val homeState by (if (filtered) filter.shelves else viewModel.home).collectAsStateWithLifecycle()
     val hideHomeVideos by AppSettings.hideHomeVideos.collectAsStateWithLifecycle()
     val homeSections by AppSettings.homeSectionOverrides.collectAsStateWithLifecycle()
     val visibleHomeState = remember(homeState, hideHomeVideos, homeSections) {
@@ -938,13 +941,19 @@ private fun HomeTabContent(
             homeState
         } else {
             val source = if (hideHomeVideos) loaded.data.withoutVideos() else loaded.data
-            UiState.Success(HomeSections.arrange(source, homeSections))
+            UiState.Success(HomeSections.asServed(source, homeSections))
         }
     }
-    val homeLoadingMore by viewModel.homeLoadingMore.collectAsStateWithLifecycle()
+    val homeLoadingMore by (if (filtered) filter.loadingMore else viewModel.homeLoadingMore)
+        .collectAsStateWithLifecycle()
     val homeRecentlyPlayedLoading by viewModel.homeRecentlyPlayedLoading.collectAsStateWithLifecycle()
     val topPicksLoading by viewModel.topPicksLoading.collectAsStateWithLifecycle()
     val navigator = viewModel.navigator
+    val openExplore = {
+        viewModel.closeMoodGenre()
+        navigator.push(AppRoute.Explore)
+        viewModel.onExploreShown()
+    }
 
     HomeScreen(
         state = visibleHomeState,
@@ -968,14 +977,14 @@ private fun HomeTabContent(
             }
         },
         onItemLongPress = actions::onShelfLongPress,
-        onRetry = viewModel::loadHome,
+        onRetry = if (filtered) filter::retry else viewModel::loadHome,
         refreshing = refreshing,
         onRefresh = { viewModel.refresh(MainViewModel.Feed.HOME) },
         pullState = homePull,
         contentPadding = listPadding,
-        onLoadMore = viewModel::loadMoreHome,
+        onLoadMore = if (filtered) filter::loadMore else viewModel::loadMoreHome,
         loadingMore = homeLoadingMore,
-        recentlyPlayedLoading = homeRecentlyPlayedLoading && HomeSections.visible(HomeSections.RECENTS, homeSections),
+        recentlyPlayedLoading = !filtered && homeRecentlyPlayedLoading && HomeSections.visible(HomeSections.RECENTS, homeSections),
         topPicks = topPicks,
         topPicksLoading = topPicksLoading,
         listenerName = account?.name,
@@ -995,11 +1004,7 @@ private fun HomeTabContent(
         onMoodClick = if (HomeSections.visible(HomeSections.MOODS, homeSections)) actions::playMood else null,
         onMoodsShowAll = { navigator.push(AppRoute.Moods) },
         exploreTitle = exploreLabel,
-        onExploreClick = {
-            viewModel.closeMoodGenre()
-            navigator.push(AppRoute.Explore)
-            viewModel.onExploreShown()
-        },
+        onExploreClick = openExplore,
         radioTitle = stringResource(R.string.radio),
         onRadioClick = {
             navigator.push(AppRoute.Radio)
@@ -1013,7 +1018,12 @@ private fun HomeTabContent(
                 onShowLibrary = { shell.homeShowsLibrary = it },
                 onCustomize = { navigator.push(AppRoute.CustomizeHome) },
             )
-            YouTubeLibraryLink(onClick = { navigator.push(AppRoute.YouTubeLibrary) })
+            HomeFilterChips(filter)
+            YouTubeLibraryLink(
+                onClick = { navigator.push(AppRoute.YouTubeLibrary) },
+                exploreLabel = exploreLabel,
+                onExplore = openExplore.takeUnless { HomeSections.visible(HomeSections.EXPLORE, homeSections) },
+            )
         },
         onTopPickLongPress = { pick ->
             handleTopPickLongPress(pick, player.song, shell::openSongMenu, shell::openBrowseMenu)

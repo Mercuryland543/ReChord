@@ -680,7 +680,12 @@ private fun HomeShelf.browseKeys(): Set<String> = items.mapNotNullTo(HashSet()) 
 data class HomeFeed(
     val shelves: List<HomeShelf>,
     val continuation: String?,
+    /** The filters YouTube Music offers over this page; only its first page carries them. */
+    val filters: List<HomeFilter> = emptyList(),
 )
+
+/** One of the filters over the Home feed (Relax, Sleep, …) and the request that applies it. */
+data class HomeFilter(val title: String, val params: String)
 
 /** One server-defined group of the buttons shown on Explore. */
 data class MoodGenreSection(

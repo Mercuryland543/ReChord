@@ -15,7 +15,7 @@ class HomeSectionsTest {
         val feed = titles.map { HomeShelf(it, items) }
         assertEquals(
             listOf("Recents", "Quick picks", "Albums", "Trending community playlists"),
-            HomeSections.arrange(feed, emptyMap()).map { it.title },
+            HomeSections.arrange(feed, mapOf(HomeSections.RECENTS to true)).map { it.title },
         )
         val overrides = mapOf(HomeSections.RECENTS to false, HomeSections.TRENDING to true)
         assertEquals(
@@ -69,11 +69,40 @@ class HomeSectionsTest {
     }
 
     @Test
+    fun theFeedAsServedKeepsItsOrderAndItsArtistAndSingleCardShelves() {
+        val card = ShelfItem("Don't Forget", "", null, null, "MPREb_x")
+        val songs = listOf(ShelfItem("One", "", null, "1", null), ShelfItem("Two", "", null, "2", null))
+        val feed = listOf(
+            HomeShelf("Mixes de canciones", songs),
+            HomeShelf("Novedad de Imagine Dragons", listOf(card)),
+            HomeShelf("mgk", songs, subjectBrowseId = "UCmgk"),
+            HomeShelf("Quick picks", songs),
+            HomeShelf("Empty", emptyList()),
+            HomeShelf("Recents", songs),
+        )
+        val served = listOf("Mixes de canciones", "Novedad de Imagine Dragons", "mgk", "Quick picks")
+        assertEquals(served, HomeSections.asServed(feed, emptyMap()).map { it.title })
+        assertEquals(
+            listOf("Recents") + served.drop(1),
+            HomeSections.asServed(
+                feed,
+                mapOf(HomeSections.RECENTS to true, "feed:mixes de canciones" to false),
+            ).map { it.title },
+        )
+    }
+
+    @Test
+    fun theAppsOwnBlocksStartOff() {
+        HomeSections.offByDefault.forEach { assertFalse(HomeSections.visible(it, emptyMap()), it) }
+        assertEquals(true, HomeSections.visible(HomeSections.QUICK_PICKS, emptyMap()))
+    }
+
+    @Test
     fun radioShortcutSitsBelowExploreAndHonorsVisibilityOverrides() {
         val exploreIdx = HomeSections.shelves.indexOf(HomeSections.EXPLORE)
         val radioIdx = HomeSections.shelves.indexOf(HomeSections.RADIO)
         assertEquals(exploreIdx + 1, radioIdx)
-        assertEquals(true, HomeSections.visible(HomeSections.RADIO, emptyMap()))
+        assertEquals(true, HomeSections.visible(HomeSections.RADIO, mapOf(HomeSections.RADIO to true)))
         assertFalse(HomeSections.visible(HomeSections.RADIO, mapOf(HomeSections.RADIO to false)))
     }
 }

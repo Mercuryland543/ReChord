@@ -1694,11 +1694,20 @@ object AppSettings {
         hideHomeMoods.value = prefs.getBoolean(KEY_HIDE_HOME_MOODS, false)
         homeArrangement.value = prefs.getString(KEY_HOME_ARRANGEMENT, "").orEmpty()
         tabArrangement.value = prefs.getString(KEY_TAB_ARRANGEMENT, "").orEmpty()
-        homeSectionOverrides.value = mapOf(
-            "carousel" to !hideTopPicks.value,
-            "recents" to !hideRecents.value,
-            "moods" to !hideHomeMoods.value,
-        ) + prefs.getStringSet("home_section_overrides", emptySet()).orEmpty()
+        // These three used to start on, and changing any section wrote them all down as switched on. Now
+        // that they start off, a stored "on" from then is that old default rather than a choice.
+        if (!prefs.getBoolean(KEY_HOME_AS_SERVED, false)) {
+            val stored = prefs.getStringSet("home_section_overrides", emptySet()).orEmpty()
+            prefs.edit()
+                .putStringSet("home_section_overrides", stored - setOf("+carousel", "+recents", "+moods"))
+                .putBoolean(KEY_HOME_AS_SERVED, true)
+                .apply()
+        }
+        homeSectionOverrides.value = buildMap {
+            if (hideTopPicks.value) put("carousel", false)
+            if (hideRecents.value) put("recents", false)
+            if (hideHomeMoods.value) put("moods", false)
+        } + prefs.getStringSet("home_section_overrides", emptySet()).orEmpty()
             .associate { it.drop(1) to it.startsWith("+") }
         homeShelfCatalog.value = runCatching {
             val catalogKey = "home_shelf_category_catalog"
@@ -4430,6 +4439,7 @@ object AppSettings {
     private const val KEY_PREFER_MUSIC_ONLY = "prefer_music_only"
     private const val KEY_HIDE_RECENTS = "hide_recents"
     private const val KEY_HIDE_HOME_VIDEOS = "hide_home_videos"
+    private const val KEY_HOME_AS_SERVED = "home_youtube_as_served"
     private const val KEY_HIDE_TOP_PICKS = "hide_top_picks"
     private const val KEY_HOME_ARRANGEMENT = "home_arrangement"
     private const val KEY_TAB_ARRANGEMENT = "tab_arrangement"

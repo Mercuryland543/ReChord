@@ -203,7 +203,9 @@ private fun youTubeShelf(viewModel: MainViewModel): HomeShelf? {
     val overrides by AppSettings.homeSectionOverrides.collectAsStateWithLifecycle()
     return remember(feed, hideVideos, overrides) {
         val shelves = (feed as? UiState.Success)?.data.orEmpty()
-        HomeSections.arrange(if (hideVideos) shelves.withoutVideos() else shelves, overrides)
+        // Recents leads here unless it was switched off by hand; on the feed's own page it starts off.
+        val choices = mapOf(HomeSections.RECENTS to true) + overrides
+        HomeSections.arrange(if (hideVideos) shelves.withoutVideos() else shelves, choices)
             .firstOrNull { it.items.isNotEmpty() }
     }
 }

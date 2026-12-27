@@ -71,6 +71,13 @@ internal class FeedViewModelDelegate(
     private val _home = MutableStateFlow<UiState<List<HomeShelf>>>(UiState.Loading)
     val home: StateFlow<UiState<List<HomeShelf>>> = _home.asStateFlow()
 
+    /** The filters over YouTube Music's page, and what the chosen one shows. */
+    val homeFilter = HomeFilterFeed(
+        scope = scope,
+        nothingFound = { text(R.string.nothing_to_explore) },
+        friendlyError = friendlyError,
+    )
+
     private var homeContinuation: String? = null
     private val homeSeenTitles = mutableSetOf<String>()
 
@@ -312,18 +319,21 @@ internal class FeedViewModelDelegate(
         _home.value = UiState.Loading
         homeContinuation = null
         homeSeenTitles.clear()
+        homeFilter.reset()
         _homeLoadingMore.value = false
         _homeRecentlyPlayedLoading.value = signedIn.value
-        _homePendingShelves.value = 1 + YtMusicRepository.HOME_SUPPLEMENT_BROWSE_IDS.size
+        val supplements = if (signedIn.value) emptyList() else YtMusicRepository.HOME_SUPPLEMENT_BROWSE_IDS
+        _homePendingShelves.value = 1 + supplements.size
         _topPicksLoading.value = _topPicks.value == null
         loadTopPicks(identity, rebuild = false)
         scope.launch {
-            launch {
+            val feedRequest = launch {
                 try {
                     YtMusicRepository.home()
                         .onSuccess { feed ->
                             if (!isCurrentHomeLoad(identity, generation)) return@onSuccess
                             homeContinuation = feed.continuation
+                            homeFilter.offer(feed.filters)
                             publishHomeShelves(feed.shelves)
                         }
                         .onFailure { failure ->
@@ -349,11 +359,16 @@ internal class FeedViewModelDelegate(
                         }
                 }
             }
-            YtMusicRepository.HOME_SUPPLEMENT_BROWSE_IDS.forEach { browseId ->
+            supplements.forEach { browseId ->
                 launch {
                     try {
                         YtMusicRepository.homeSupplement(browseId).onSuccess { shelves ->
-                            if (isCurrentHomeLoad(identity, generation)) publishHomeShelves(shelves)
+                            // Below the feed itself, whichever of the two answers first.
+                            feedRequest.join()
+                            if (isCurrentHomeLoad(identity, generation)) {
+                                val feed = (_home.value as? UiState.Success)?.data.orEmpty()
+                                publishHomeShelves(shelves.withoutRepeatsOf(feed))
+                            }
                         }
                     } finally {
                         homeShelfRequestSettled(identity, generation)
@@ -535,20 +550,20 @@ internal class FeedViewModelDelegate(
             })
             return
         }
-        val added = shelves.withoutRepeatsOf(existing)
-            .filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
+        val added = shelves.filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
         if (added.isNotEmpty()) _home.value = UiState.Success(existing + added.map(TopPicks::diversifyQuickPicks))
     }
 
     private suspend fun refreshHome(identity: String?) = coroutineScope {
         val recent = if (signedIn.value) async { YtMusicRepository.homeRecentlyPlayed() } else null
         if (topPicksJob?.isActive != true) loadTopPicks(identity, rebuild = true)
+        launch { homeFilter.refresh() }
         YtMusicRepository.home().onSuccess { feed ->
             if (identity != listenerKey()) return@onSuccess
             homeContinuation = feed.continuation
+            homeFilter.offer(feed.filters)
             homeSeenTitles.clear()
-            val shelves = feed.shelves.withoutRepeatsOf(emptyList())
-                .filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
+            val shelves = feed.shelves.filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
             if (shelves.isNotEmpty()) _home.value = UiState.Success(shelves.map(TopPicks::diversifyQuickPicks))
         }
         recent?.await()?.onSuccess { shelf ->
@@ -565,8 +580,7 @@ internal class FeedViewModelDelegate(
             YtMusicRepository.moreHome(token).onSuccess { feed ->
                 if (identity == listenerKey()) {
                     val existing = (_home.value as? UiState.Success)?.data ?: emptyList()
-                    val added = feed.shelves.withoutRepeatsOf(existing)
-                        .filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
+                    val added = feed.shelves.filter { homeSeenTitles.add(it.title.lowercase(Locale.ROOT)) }
                     homeContinuation = feed.continuation.takeIf { added.isNotEmpty() }
                     if (added.isNotEmpty()) _home.value = UiState.Success(existing + added.map(TopPicks::diversifyQuickPicks))
                 }

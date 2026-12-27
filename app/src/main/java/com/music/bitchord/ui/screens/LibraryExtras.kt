@@ -89,7 +89,12 @@ private fun ExtraShelf(title: String, items: List<ShelfItem>, extras: LibraryExt
 
 /** One of the pages Library opens: its icon, its name, and what is in it. */
 @Composable
-internal fun LibraryLinkCard(link: LibraryLink, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun LibraryLinkCard(
+    link: LibraryLink,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    titleMaxLines: Int = 1,
+) {
     val scheme = MaterialTheme.colorScheme
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -107,7 +112,7 @@ internal fun LibraryLinkCard(link: LibraryLink, onClick: () -> Unit, modifier: M
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = scheme.onBackground,
-                maxLines = 1,
+                maxLines = titleMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
             if (link.item.subtitle.isNotBlank()) {
