@@ -22,6 +22,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -271,7 +272,9 @@ fun IosMenuQuickActions(content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(66.dp)
+            // Grows with the system's font size, so the labels are never cut.
+            .heightIn(min = 66.dp)
+            .height(IntrinsicSize.Min)
             .padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         content = content,

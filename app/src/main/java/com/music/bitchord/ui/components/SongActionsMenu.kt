@@ -104,8 +104,8 @@ import java.util.Locale
  * an Activity can ask for.
  *
  * Only the rows, in the iOS panel's own colours: the frame is the host's —
- * [IosMenuPopover] hung off the ⋮ or the player's ⋯ that opened it, or
- * [HeldContextMenu] under the row a hold lifted.
+ * [IosMenuPopover] hung off the ⋮ that opened it, [GlassMenuSheet] for one
+ * opened in the player, or [HeldContextMenu] under the row a hold lifted.
  */
 @Composable
 internal fun SongActionsMenu(
@@ -250,92 +250,111 @@ internal fun SongActionsMenu(
         val shareAction = onShare?.takeIf { song.hasYouTubeIdentity() && song.localUri == null }
 
         if (fromQueue && (onToggleStopAfterTrack != null || onSelectSongs != null || onRemoveFromQueue != null)) {
-            if (startsGroup()) IosMenuSeparator()
-            onToggleStopAfterTrack?.let {
-                ActionRow(
-                    icon = SfIcons.SleepTimer,
-                    label = stringResource(
-                        if (isStopAfterTarget) R.string.cancel_stop_after_track else R.string.stop_after_this_track,
-                    ),
-                    tint = if (isStopAfterTarget) palette.accent else null,
-                    accent = palette.accent,
-                    onClick = it,
-                )
-            }
-            onSelectSongs?.let {
-                ActionRow(
-                    SfIcons.Downloaded,
-                    stringResource(R.string.select_songs),
-                    accent = palette.accent,
-                    onClick = it,
-                )
-            }
-            onRemoveFromQueue?.let {
-                ActionRow(
-                    SfIcons.Trash,
-                    stringResource(R.string.remove_from_queue),
-                    accent = palette.accent,
-                    onClick = it,
-                )
+            MenuGroup(leads = !startsGroup()) {
+                onToggleStopAfterTrack?.let {
+                    ActionRow(
+                        icon = SfIcons.SleepTimer,
+                        label = stringResource(
+                            if (isStopAfterTarget) R.string.cancel_stop_after_track else R.string.stop_after_this_track,
+                        ),
+                        tint = if (isStopAfterTarget) palette.accent else null,
+                        accent = palette.accent,
+                        onClick = it,
+                    )
+                }
+                onSelectSongs?.let {
+                    ActionRow(
+                        SfIcons.Downloaded,
+                        stringResource(R.string.select_songs),
+                        accent = palette.accent,
+                        onClick = it,
+                    )
+                }
+                onRemoveFromQueue?.let {
+                    ActionRow(
+                        SfIcons.Trash,
+                        stringResource(R.string.remove_from_queue),
+                        accent = palette.accent,
+                        onClick = it,
+                    )
+                }
             }
         }
 
-        if (onNowPlayingLayout != null || onVideoMode != null || onEqualizer != null || onSpeedPitch != null) {
-            if (startsGroup()) IosMenuSeparator()
-            onNowPlayingLayout?.let {
-                ActionRow(SfIcons.Appearance, stringResource(R.string.now_playing_layout), accent = palette.accent, onClick = it)
-            }
-            onVideoMode?.let {
-                ActionRow(SfIcons.Video, stringResource(R.string.video_mode), accent = palette.accent, onClick = it)
-            }
-            onEqualizer?.let {
-                ActionRow(
-                    SfIcons.Tune,
-                    stringResource(R.string.equalizer),
-                    value = equalizerValue,
-                    description = equalizerDescription,
-                    accent = palette.accent,
-                    onClick = it,
-                )
-            }
-            onSpeedPitch?.let {
-                ActionRow(
-                    Icons.Rounded.Speed,
-                    stringResource(R.string.speed_pitch_title),
-                    value = speedPitchValue,
-                    accent = palette.accent,
-                    onClick = it,
-                )
+        val glass = LocalGlassMenu.current
+        if (!glass && (onNowPlayingLayout != null || onVideoMode != null || onEqualizer != null || onSpeedPitch != null)) {
+            MenuGroup(leads = !startsGroup()) {
+                onNowPlayingLayout?.let {
+                    ActionRow(SfIcons.Appearance, stringResource(R.string.now_playing_layout), accent = palette.accent, onClick = it)
+                }
+                onVideoMode?.let {
+                    ActionRow(SfIcons.Video, stringResource(R.string.video_mode), accent = palette.accent, onClick = it)
+                }
+                onEqualizer?.let {
+                    ActionRow(
+                        SfIcons.Tune,
+                        stringResource(R.string.equalizer),
+                        value = equalizerValue,
+                        description = equalizerDescription,
+                        accent = palette.accent,
+                        onClick = it,
+                    )
+                }
+                onSpeedPitch?.let {
+                    ActionRow(
+                        Icons.Rounded.Speed,
+                        stringResource(R.string.speed_pitch_title),
+                        value = speedPitchValue,
+                        accent = palette.accent,
+                        onClick = it,
+                    )
+                }
             }
         }
 
         // Leads with the actions it is opened for most, as tiles: the rating
         // — kept up after a tap, so the new state shows in place — and Share.
         if (canRate || shareAction != null) {
-            if (startsGroup()) IosMenuSeparator()
-            IosMenuQuickActions {
-                if (canRate) {
-                    IosMenuQuickAction(
-                        icon = if (liked) SfIcons.StarFill else SfIcons.Star,
-                        label = stringResource(R.string.like),
-                        tint = if (liked) palette.accent else null,
-                        onClick = onToggleLike,
-                    )
-                }
-                // No dislike for a device file: there is no recommendation
-                // feed on the device for one to steer.
-                if (mutationTarget == TrackMutationTarget.YOUTUBE) {
-                    IosMenuQuickAction(
-                        icon = if (disliked) BrokenHeart.Fill else BrokenHeart.Outline,
-                        label = stringResource(R.string.dislike),
-                        tint = if (disliked) palette.accent else null,
-                        onClick = onToggleDislike,
-                    )
-                }
-                shareAction?.let {
-                    IosMenuQuickAction(icon = SfIcons.Share, label = stringResource(R.string.share), onClick = it)
+            MenuGroup(leads = !startsGroup()) {
+                IosMenuQuickActions {
+                    if (canRate) {
+                        IosMenuQuickAction(
+                            icon = if (liked) SfIcons.StarFill else SfIcons.Star,
+                            label = stringResource(R.string.like),
+                            tint = if (liked) palette.accent else null,
+                            onClick = onToggleLike,
+                        )
+                    }
+                    // No dislike for a device file: there is no recommendation
+                    // feed on the device for one to steer.
+                    if (mutationTarget == TrackMutationTarget.YOUTUBE) {
+                        IosMenuQuickAction(
+                            icon = if (disliked) BrokenHeart.Fill else BrokenHeart.Outline,
+                            label = stringResource(R.string.dislike),
+                            tint = if (disliked) palette.accent else null,
+                            onClick = onToggleDislike,
+                        )
+                    }
+                    shareAction?.let {
+                        IosMenuQuickAction(icon = SfIcons.Share, label = stringResource(R.string.share), onClick = it)
+                    }
                 }
             }
+        }
+
+        // On the wide sheet the player's tools sit side by side, under the actions reached for most.
+        if (glass) {
+            val tools = listOfNotNull(
+                onNowPlayingLayout?.let { GlassMenuTool(SfIcons.Appearance, stringResource(R.string.now_playing_layout), onClick = it) },
+                onVideoMode?.let { GlassMenuTool(SfIcons.Video, stringResource(R.string.video_mode), onClick = it) },
+                onEqualizer?.let {
+                    GlassMenuTool(SfIcons.Tune, stringResource(R.string.equalizer), equalizerValue, equalizerDescription, it)
+                },
+                onSpeedPitch?.let {
+                    GlassMenuTool(Icons.Rounded.Speed, stringResource(R.string.speed_pitch_title), speedPitchValue, onClick = it)
+                },
+            )
+            if (tools.isNotEmpty()) GlassMenuTiles(tools)
         }
 
         // Leads the list whenever it's available: which recording is playing
@@ -348,40 +367,41 @@ internal fun SongActionsMenu(
         // and between them they are the whole of the choice, which is why they
         // sit in the same group.
         if (onRollbackToOriginal != null || onUpgradeQuality != null || onToggleAudioVersion != null) {
-            if (startsGroup()) IosMenuSeparator()
-            (onRollbackToOriginal ?: onUpgradeQuality)?.let {
-                ActionRow(
-                    icon = if (onRollbackToOriginal != null) SfIcons.Revert else SfIcons.Upgrade,
-                    label = stringResource(
-                        if (onRollbackToOriginal != null) {
-                            R.string.revert_to_original
-                        } else {
-                            R.string.upgrade_quality
-                        },
-                    ),
-                    accent = palette.accent,
-                    enabled = onRollbackToOriginal != null || !upgradeQualityInProgress,
-                    onClick = it,
-                )
-            }
-            // Which recording, not which quality — a different question from
-            // the row above, so it sits right under it rather than merged
-            // into it.
-            onToggleAudioVersion?.let {
-                ActionRow(
-                    icon = if (isAudioVersion) SfIcons.Video else SfIcons.MusicNote,
-                    label = stringResource(
-                        when {
-                            audioVersionMissing && isAudioVersion -> R.string.no_video_version
-                            audioVersionMissing -> R.string.no_audio_version
-                            isAudioVersion -> R.string.convert_to_video
-                            else -> R.string.convert_to_audio
-                        },
-                    ),
-                    accent = palette.accent,
-                    enabled = toggleAudioVersionEnabled && !audioVersionMissing,
-                    onClick = it,
-                )
+            MenuGroup(leads = !startsGroup()) {
+                (onRollbackToOriginal ?: onUpgradeQuality)?.let {
+                    ActionRow(
+                        icon = if (onRollbackToOriginal != null) SfIcons.Revert else SfIcons.Upgrade,
+                        label = stringResource(
+                            if (onRollbackToOriginal != null) {
+                                R.string.revert_to_original
+                            } else {
+                                R.string.upgrade_quality
+                            },
+                        ),
+                        accent = palette.accent,
+                        enabled = onRollbackToOriginal != null || !upgradeQualityInProgress,
+                        onClick = it,
+                    )
+                }
+                // Which recording, not which quality — a different question from
+                // the row above, so it sits right under it rather than merged
+                // into it.
+                onToggleAudioVersion?.let {
+                    ActionRow(
+                        icon = if (isAudioVersion) SfIcons.Video else SfIcons.MusicNote,
+                        label = stringResource(
+                            when {
+                                audioVersionMissing && isAudioVersion -> R.string.no_video_version
+                                audioVersionMissing -> R.string.no_audio_version
+                                isAudioVersion -> R.string.convert_to_video
+                                else -> R.string.convert_to_audio
+                            },
+                        ),
+                        accent = palette.accent,
+                        enabled = toggleAudioVersionEnabled && !audioVersionMissing,
+                        onClick = it,
+                    )
+                }
             }
         }
 
@@ -392,213 +412,217 @@ internal fun SongActionsMenu(
         // Remove stands without an account too: a playlist imported onto
         // this device is the user's to edit while signed out.
         if (canRate || onRemoveFromPlaylist != null) {
-            if (startsGroup()) IosMenuSeparator()
-            if (canRate) {
-                ActionRow(
-                    icon = SfIcons.AddToPlaylist,
-                    label = stringResource(R.string.add_to_playlist),
-                    accent = palette.accent,
-                    onClick = onAddToPlaylist,
-                )
-            }
-            onRemoveFromPlaylist?.let {
-                ActionRow(
-                    icon = SfIcons.RemoveFromPlaylist,
-                    label = stringResource(R.string.remove_from_playlist),
-                    accent = palette.accent,
-                    onClick = it,
-                )
+            MenuGroup(leads = !startsGroup()) {
+                if (canRate) {
+                    ActionRow(
+                        icon = SfIcons.AddToPlaylist,
+                        label = stringResource(R.string.add_to_playlist),
+                        accent = palette.accent,
+                        onClick = onAddToPlaylist,
+                    )
+                }
+                onRemoveFromPlaylist?.let {
+                    ActionRow(
+                        icon = SfIcons.RemoveFromPlaylist,
+                        label = stringResource(R.string.remove_from_playlist),
+                        accent = palette.accent,
+                        onClick = it,
+                    )
+                }
             }
         }
 
         // Where the track goes next, and what is kept of it. The file rows
         // ride in this group rather than one of their own because for a
         // device file they can all be absent, and a group may not be empty.
-        if (startsGroup()) IosMenuSeparator()
-        ActionRow(
-            icon = SfIcons.Radio,
-            label = stringResource(R.string.start_radio),
-            accent = palette.accent,
-            onClick = onStartRadio,
-        )
-        if (!fromQueue) {
+        MenuGroup(leads = !startsGroup()) {
             ActionRow(
-                icon = SfIcons.PlayNext,
-                label = stringResource(R.string.play_next),
+                icon = SfIcons.Radio,
+                label = stringResource(R.string.start_radio),
                 accent = palette.accent,
-                onClick = onPlayNext,
+                onClick = onStartRadio,
             )
-            ActionRow(
-                icon = SfIcons.PlayLast,
-                label = stringResource(R.string.add_to_queue),
-                accent = palette.accent,
-                onClick = onAddToQueue,
-            )
-        }
-        queueActions?.let { SongQueueActionRows(song, it) }
-        DownloadRow(song, palette, isOffline, onDownload)
-        onRemoveFromCache?.let {
-            ActionRow(
-                icon = SfIcons.Trash,
-                label = stringResource(R.string.remove_from_cache),
-                accent = palette.accent,
-                onClick = it,
-            )
-        }
-        WebDavUploadRow(song, palette, isOffline, onUploadToWebDav)
-        onRemoveFromHistory?.let {
-            ActionRow(
-                icon = SfIcons.History,
-                label = stringResource(R.string.remove_from_history),
-                accent = palette.accent,
-                onClick = it,
-            )
-        }
-        onEditTags?.let {
-            ActionRow(
-                icon = SfIcons.Pencil,
-                label = stringResource(R.string.local_edit_tags),
-                accent = palette.accent,
-                onClick = it,
-            )
-        }
-        onChangeArtwork?.let {
-            ActionRow(
-                icon = Icons.Rounded.Image,
-                label = stringResource(R.string.change_artwork),
-                accent = palette.accent,
-                onClick = it,
-            )
-        }
-        onSaveLyrics?.let {
-            ActionRow(
-                icon = Icons.AutoMirrored.Rounded.Notes,
-                label = stringResource(R.string.local_save_lyrics),
-                accent = palette.accent,
-                onClick = it,
-            )
-        }
-        onRemoveFromLibrary?.let {
-            ActionRow(
-                icon = SfIcons.Trash,
-                label = stringResource(R.string.local_remove_from_library),
-                accent = palette.accent,
-                onClick = it,
-            )
-        }
-        onDeleteFromDevice?.let {
-            ActionRow(
-                icon = SfIcons.DeleteSweep,
-                label = stringResource(R.string.local_delete_from_device),
-                accent = com.music.bitchord.ui.theme.AccentRed,
-                onClick = it,
-            )
+            if (!fromQueue) {
+                ActionRow(
+                    icon = SfIcons.PlayNext,
+                    label = stringResource(R.string.play_next),
+                    accent = palette.accent,
+                    onClick = onPlayNext,
+                )
+                ActionRow(
+                    icon = SfIcons.PlayLast,
+                    label = stringResource(R.string.add_to_queue),
+                    accent = palette.accent,
+                    onClick = onAddToQueue,
+                )
+            }
+            queueActions?.let { SongQueueActionRows(song, it) }
+            DownloadRow(song, palette, isOffline, onDownload)
+            onRemoveFromCache?.let {
+                ActionRow(
+                    icon = SfIcons.Trash,
+                    label = stringResource(R.string.remove_from_cache),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
+            WebDavUploadRow(song, palette, isOffline, onUploadToWebDav)
+            onRemoveFromHistory?.let {
+                ActionRow(
+                    icon = SfIcons.History,
+                    label = stringResource(R.string.remove_from_history),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
+            onEditTags?.let {
+                ActionRow(
+                    icon = SfIcons.Pencil,
+                    label = stringResource(R.string.local_edit_tags),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
+            onChangeArtwork?.let {
+                ActionRow(
+                    icon = Icons.Rounded.Image,
+                    label = stringResource(R.string.change_artwork),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
+            onSaveLyrics?.let {
+                ActionRow(
+                    icon = Icons.AutoMirrored.Rounded.Notes,
+                    label = stringResource(R.string.local_save_lyrics),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
+            onRemoveFromLibrary?.let {
+                ActionRow(
+                    icon = SfIcons.Trash,
+                    label = stringResource(R.string.local_remove_from_library),
+                    accent = palette.accent,
+                    onClick = it,
+                )
+            }
+            onDeleteFromDevice?.let {
+                ActionRow(
+                    icon = SfIcons.DeleteSweep,
+                    label = stringResource(R.string.local_delete_from_device),
+                    accent = com.music.bitchord.ui.theme.AccentRed,
+                    onClick = it,
+                )
+            }
         }
 
-        if (startsGroup()) IosMenuSeparator()
-        val isLocalFile = song.localUri != null &&
-            (song.videoId.startsWith("content://") || song.videoId.startsWith("file://"))
-        val resolvedAlbumId = if (isLocalFile) {
-            song.albumName?.takeIf { it.isNotBlank() }?.let { album ->
-                com.music.bitchord.data.LocalGroups.albumPageId("local:all", album)
+        MenuGroup(leads = !startsGroup()) {
+            val isLocalFile = song.localUri != null &&
+                (song.videoId.startsWith("content://") || song.videoId.startsWith("file://"))
+            val resolvedAlbumId = if (isLocalFile) {
+                song.albumName?.takeIf { it.isNotBlank() }?.let { album ->
+                    com.music.bitchord.data.LocalGroups.albumPageId("local:all", album)
+                }
+            } else {
+                song.albumId
             }
-        } else {
-            song.albumId
-        }
-        val resolvedArtistId = if (isLocalFile) {
-            song.artist.takeIf { it.isNotBlank() && !it.equals("Unknown Artist", ignoreCase = true) }?.let { artist ->
-                com.music.bitchord.data.LocalGroups.artistPageId("local:all", artist)
+            val resolvedArtistId = if (isLocalFile) {
+                song.artist.takeIf { it.isNotBlank() && !it.equals("Unknown Artist", ignoreCase = true) }?.let { artist ->
+                    com.music.bitchord.data.LocalGroups.artistPageId("local:all", artist)
+                }
+            } else {
+                song.artistId
             }
-        } else {
-            song.artistId
-        }
-        // Names where each one leads under it, as a menu's "Go to" does.
-        when (val id = resolvedAlbumId) {
-            null -> if (resolvingLinks) {
-                LoadingActionRow(SfIcons.Album, stringResource(R.string.open_album))
+            // Names where each one leads under it, as a menu's "Go to" does.
+            when (val id = resolvedAlbumId) {
+                null -> if (resolvingLinks) {
+                    LoadingActionRow(SfIcons.Album, stringResource(R.string.open_album))
+                }
+                else -> ActionRow(
+                    SfIcons.Album,
+                    stringResource(R.string.open_album),
+                    accent = palette.accent,
+                    description = song.albumName,
+                    trailing = queueActions?.let { { QueueAllButton { it.onQueueAlbum(id) } } },
+                ) { onOpenAlbum(id) }
             }
-            else -> ActionRow(
-                SfIcons.Album,
-                stringResource(R.string.open_album),
-                accent = palette.accent,
-                description = song.albumName,
-                trailing = queueActions?.let { { QueueAllButton { it.onQueueAlbum(id) } } },
-            ) { onOpenAlbum(id) }
-        }
-        when (val id = resolvedArtistId) {
-            null -> if (resolvingLinks) {
-                LoadingActionRow(SfIcons.Artist, stringResource(R.string.open_artist))
+            when (val id = resolvedArtistId) {
+                null -> if (resolvingLinks) {
+                    LoadingActionRow(SfIcons.Artist, stringResource(R.string.open_artist))
+                }
+                else -> ActionRow(
+                    SfIcons.Artist,
+                    stringResource(R.string.open_artist),
+                    accent = palette.accent,
+                    description = song.artist.takeIf { it.isNotBlank() },
+                    trailing = queueActions?.let { { QueueAllButton { it.onQueueArtist(id) } } },
+                ) { onOpenArtist(id) }
             }
-            else -> ActionRow(
-                SfIcons.Artist,
-                stringResource(R.string.open_artist),
-                accent = palette.accent,
-                description = song.artist.takeIf { it.isNotBlank() },
-                trailing = queueActions?.let { { QueueAllButton { it.onQueueArtist(id) } } },
-            ) { onOpenArtist(id) }
-        }
-        onOpenFolder?.let { openDir ->
-            val folderLabel = song.localPath?.replace('\\', '/')?.substringBeforeLast('/', "")
-                ?.substringAfterLast('/')?.takeIf { it.isNotEmpty() }
-            ActionRow(
-                icon = androidx.compose.material.icons.Icons.Rounded.Folder,
-                label = stringResource(R.string.local_open_folder),
-                accent = palette.accent,
-                description = folderLabel,
-                trailing = queueActions?.onQueueFolder?.let { { QueueAllButton(it) } },
-                onClick = openDir,
-            )
-        }
-        ActionRow(SfIcons.Info, stringResource(R.string.song_info), accent = palette.accent) {
-            showingSongInfo = true
+            onOpenFolder?.let { openDir ->
+                val folderLabel = song.localPath?.replace('\\', '/')?.substringBeforeLast('/', "")
+                    ?.substringAfterLast('/')?.takeIf { it.isNotEmpty() }
+                ActionRow(
+                    icon = androidx.compose.material.icons.Icons.Rounded.Folder,
+                    label = stringResource(R.string.local_open_folder),
+                    accent = palette.accent,
+                    description = folderLabel,
+                    trailing = queueActions?.onQueueFolder?.let { { QueueAllButton(it) } },
+                    onClick = openDir,
+                )
+            }
+            ActionRow(SfIcons.Info, stringResource(R.string.song_info), accent = palette.accent) {
+                showingSongInfo = true
+            }
         }
 
         // The player's own: about the track playing right now rather than
         // about the song as a thing in a library.
         if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null || onOpenSettings != null || onCopyLog != null) {
-            if (startsGroup()) IosMenuSeparator()
-            if (showSleepTimer) {
-                val stopAfterTrack by SleepTimer.stopAfterTrack.collectAsStateWithLifecycle()
-                ActionRow(
-                    icon = SfIcons.SleepTimer,
-                    label = stringResource(R.string.sleep_timer),
-                    value = sleepTimerStatus(),
-                    description = stopAfterTrack?.let { stringResource(R.string.after_selected_track, it.title) },
-                    accent = palette.accent,
-                ) { pickingSleepTimer = true }
-            }
-            // The same popup "Mixing" opens mid-blend, on the transition
-            // still to come.
-            onAutomixOverview?.let {
-                ActionRow(
-                    icon = SfIcons.GraphicEq,
-                    label = stringResource(R.string.automix_overview),
-                    accent = palette.accent,
-                    onClick = it,
-                )
-            }
-            // Local files and completed downloads use the same player lyric
-            // clock (including embedded synced lyrics), so they need this
-            // control just as much as streamed songs do.
-            onLyricsOffset?.let {
-                ActionRow(
-                    icon = SfIcons.Sliders,
-                    label = stringResource(R.string.lyrics_offset),
-                    accent = palette.accent,
-                    onClick = it,
-                )
-            }
-            onOpenSettings?.let {
-                ActionRow(
-                    icon = SfIcons.Settings,
-                    label = stringResource(R.string.settings),
-                    accent = palette.accent,
-                    onClick = it,
-                )
-            }
-            // Last: the one row here nobody reaches for by accident.
-            onCopyLog?.let {
-                ActionRow(SfIcons.Bug, stringResource(R.string.copy_log), accent = palette.accent, onClick = it)
+            MenuGroup(leads = !startsGroup()) {
+                if (showSleepTimer) {
+                    val stopAfterTrack by SleepTimer.stopAfterTrack.collectAsStateWithLifecycle()
+                    ActionRow(
+                        icon = SfIcons.SleepTimer,
+                        label = stringResource(R.string.sleep_timer),
+                        value = sleepTimerStatus(),
+                        description = stopAfterTrack?.let { stringResource(R.string.after_selected_track, it.title) },
+                        accent = palette.accent,
+                    ) { pickingSleepTimer = true }
+                }
+                // The same popup "Mixing" opens mid-blend, on the transition
+                // still to come.
+                onAutomixOverview?.let {
+                    ActionRow(
+                        icon = SfIcons.GraphicEq,
+                        label = stringResource(R.string.automix_overview),
+                        accent = palette.accent,
+                        onClick = it,
+                    )
+                }
+                // Local files and completed downloads use the same player lyric
+                // clock (including embedded synced lyrics), so they need this
+                // control just as much as streamed songs do.
+                onLyricsOffset?.let {
+                    ActionRow(
+                        icon = SfIcons.Sliders,
+                        label = stringResource(R.string.lyrics_offset),
+                        accent = palette.accent,
+                        onClick = it,
+                    )
+                }
+                onOpenSettings?.let {
+                    ActionRow(
+                        icon = SfIcons.Settings,
+                        label = stringResource(R.string.settings),
+                        accent = palette.accent,
+                        onClick = it,
+                    )
+                }
+                // Last: the one row here nobody reaches for by accident.
+                onCopyLog?.let {
+                    ActionRow(SfIcons.Bug, stringResource(R.string.copy_log), accent = palette.accent, onClick = it)
+                }
             }
         }
     }
@@ -607,11 +631,18 @@ internal fun SongActionsMenu(
         LocalActionRowStyle provides ActionRowStyle.Menu,
         LocalIosMenuColors provides iosMenuColors(),
     ) {
-        Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        Column(
+            modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = if (LocalGlassMenu.current) 10.dp else 0.dp),
+        ) {
             // The player's menu has the sleep timer, and swaps its rows for
             // the picker in place.
             if (pickingSleepTimer) {
-                SleepTimerPicker(palette = palette, onBack = { pickingSleepTimer = false })
+                MenuGroup(leads = true) {
+                    SleepTimerPicker(palette = palette, onBack = { pickingSleepTimer = false })
+                }
             } else {
                 rows()
             }
