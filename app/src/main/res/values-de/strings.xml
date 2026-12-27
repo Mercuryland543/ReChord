@@ -2341,4 +2341,36 @@
     <string name="home_customize_tabs">Untere Leiste</string>
     <string name="home_customize_sections_note">Schalte aus, was du nicht sehen möchtest, und zieh, um die Reihenfolge zu ändern.</string>
     <string name="home_customize_tabs_note">Start und Suche werden immer angezeigt, die Suche bleibt am Ende.</string>
+
+    <!-- Listening insights -->
+    <string name="insights_calendar">Hörkalender</string>
+    <string name="insights_previous_month">Vorheriger Monat</string>
+    <string name="insights_next_month">Nächster Monat</string>
+    <string name="insights_tap_day">Auf einen Tag tippen, um zu sehen, was gehört wurde</string>
+    <string name="insights_nothing_that_day">Nichts gehört</string>
+    <string name="insights_less">Weniger</string>
+    <string name="insights_more">Mehr</string>
+    <string name="insights_hours">Die Woche nach Stunden</string>
+    <string name="insights_hours_subtitle">Wann gehört wird, nach Wochentag und Uhrzeit</string>
+    <string name="insights_habits">Gewohnheiten</string>
+    <string name="insights_repeat_rate">Wiederholungsrate</string>
+    <string name="insights_played_once">Einmal gehörte Songs</string>
+    <string name="insights_played_often">Songs mit 10 oder mehr Wiedergaben</string>
+    <string name="insights_library_reach">Von der Bibliothek gehört</string>
+    <string name="insights_never_played">Nicht gehörte Songs</string>
+    <string name="insights_first_listen">Übliche erste Wiedergabe am Tag</string>
+    <string name="insights_last_listen">Übliche letzte Wiedergabe am Tag</string>
+    <string name="insights_streak_now">Aktuelle Serie</string>
+    <string name="insights_streak_best">Beste Serie</string>
+    <string name="insights_song_streak">Serie mit einem Song</string>
+    <string name="insights_obsession">Obsession</string>
+    <string name="insights_obsession_subtitle">Am häufigsten an einem Tag gespielt</string>
+    <plurals name="insights_day_count">
+        <item quantity="one">%1$s Tag</item>
+        <item quantity="other">%1$s Tage</item>
+    </plurals>
+    <plurals name="insights_days_with_music">
+        <item quantity="one">%1$s Tag mit Musik</item>
+        <item quantity="other">%1$s Tage mit Musik</item>
+    </plurals>
 </resources>

@@ -118,6 +118,7 @@ fun ReplayScreen(
     val summary = state.summary
     val leadArtwork = summary?.songs?.firstOrNull()?.song?.thumbnailUrl
     val palette = rememberArtworkColors(leadArtwork)
+    val insights = rememberListeningInsights(summary)
     val topSongs = stringResource(R.string.top_songs)
     val topArtists = stringResource(R.string.top_artists)
     val topAlbums = stringResource(R.string.top_albums)
@@ -199,6 +200,9 @@ fun ReplayScreen(
                             onOpenStory(ReplayStoryPage.INTRO)
                         }
                     }
+
+                    insightCards(insights, dark, onPlaySong)
+                    item("insights-gap") { Spacer(Modifier.height(18.dp)) }
 
                     chart(
                         key = "songs",
@@ -381,7 +385,8 @@ internal fun ReplayCardRow(
 }
 
 /**
- * Lazy-list index of a chart title after the heading, card row and Replay action.
+ * Lazy-list index of a chart title after the heading, card row, Replay action,
+ * insight cards and the gap under them.
  * Each preceding chart contributes its title, visible rows and trailing gap.
  */
 private fun replayChartIndex(summary: ReplaySummary, page: ReplayStoryPage): Int {
@@ -389,10 +394,11 @@ private fun replayChartIndex(summary: ReplaySummary, page: ReplayStoryPage): Int
     val artists = summary.artistRows(CHART_LENGTH)
     fun span(rows: List<ReplayRow>): Int = if (rows.isEmpty()) 0 else rows.size + 2
 
+    val first = 3 + INSIGHT_ITEMS + 1
     return when (page) {
-        ReplayStoryPage.SONGS -> 3
-        ReplayStoryPage.ARTISTS -> 3 + span(songs)
-        ReplayStoryPage.ALBUMS -> 3 + span(songs) + span(artists)
+        ReplayStoryPage.SONGS -> first
+        ReplayStoryPage.ARTISTS -> first + span(songs)
+        ReplayStoryPage.ALBUMS -> first + span(songs) + span(artists)
         else -> 0
     }
 }

@@ -2245,4 +2245,34 @@
     <string name="home_customize_tabs">Thanh dưới cùng</string>
     <string name="home_customize_sections_note">Tắt những mục bạn không muốn thấy và kéo để thay đổi thứ tự.</string>
     <string name="home_customize_tabs_note">Trang chủ và Tìm kiếm luôn hiển thị, Tìm kiếm luôn ở cuối.</string>
+
+    <!-- Listening insights -->
+    <string name="insights_calendar">Lịch nghe</string>
+    <string name="insights_previous_month">Tháng trước</string>
+    <string name="insights_next_month">Tháng sau</string>
+    <string name="insights_tap_day">Chạm vào một ngày để xem bạn đã nghe gì</string>
+    <string name="insights_nothing_that_day">Chưa nghe bài nào</string>
+    <string name="insights_less">Ít</string>
+    <string name="insights_more">Nhiều</string>
+    <string name="insights_hours">Tuần của bạn theo giờ</string>
+    <string name="insights_hours_subtitle">Khi nghe, theo thứ trong tuần và giờ</string>
+    <string name="insights_habits">Thói quen</string>
+    <string name="insights_repeat_rate">Tỷ lệ lặp lại</string>
+    <string name="insights_played_once">Bài hát nghe một lần</string>
+    <string name="insights_played_often">Bài hát nghe 10 lần trở lên</string>
+    <string name="insights_library_reach">Thư viện của bạn đã nghe</string>
+    <string name="insights_never_played">Bài hát chưa nghe</string>
+    <string name="insights_first_listen">Lần nghe đầu tiên thường thấy trong ngày</string>
+    <string name="insights_last_listen">Lần nghe cuối cùng thường thấy trong ngày</string>
+    <string name="insights_streak_now">Chuỗi hiện tại</string>
+    <string name="insights_streak_best">Chuỗi dài nhất</string>
+    <string name="insights_song_streak">Chuỗi của một bài hát</string>
+    <string name="insights_obsession">Ám ảnh</string>
+    <string name="insights_obsession_subtitle">Nghe nhiều nhất trong một ngày</string>
+    <plurals name="insights_day_count">
+        <item quantity="other">%1$s ngày</item>
+    </plurals>
+    <plurals name="insights_days_with_music">
+        <item quantity="other">%1$s ngày có nhạc</item>
+    </plurals>
 </resources>

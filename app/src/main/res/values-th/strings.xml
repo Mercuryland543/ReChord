@@ -2311,4 +2311,34 @@
     <string name="home_customize_tabs">แถบล่าง</string>
     <string name="home_customize_sections_note">ปิดส่วนที่ไม่ต้องการดู แล้วลากเพื่อเปลี่ยนลำดับ</string>
     <string name="home_customize_tabs_note">หน้าแรกและค้นหาจะแสดงเสมอ และค้นหาจะอยู่ท้ายสุด</string>
+
+    <!-- Listening insights -->
+    <string name="insights_calendar">ปฏิทินการฟัง</string>
+    <string name="insights_previous_month">เดือนก่อนหน้า</string>
+    <string name="insights_next_month">เดือนถัดไป</string>
+    <string name="insights_tap_day">แตะวันเพื่อดูเพลงที่เล่น</string>
+    <string name="insights_nothing_that_day">ยังไม่มีการเล่น</string>
+    <string name="insights_less">น้อย</string>
+    <string name="insights_more">มาก</string>
+    <string name="insights_hours">สัปดาห์ของคุณตามชั่วโมง</string>
+    <string name="insights_hours_subtitle">ช่วงเวลาที่ฟัง แยกตามวันและชั่วโมง</string>
+    <string name="insights_habits">นิสัย</string>
+    <string name="insights_repeat_rate">อัตราการเล่นซ้ำ</string>
+    <string name="insights_played_once">เพลงที่เล่นครั้งเดียว</string>
+    <string name="insights_played_often">เพลงที่เล่น 10 ครั้งขึ้นไป</string>
+    <string name="insights_library_reach">จากคลังเพลงของคุณ ที่เล่นแล้ว</string>
+    <string name="insights_never_played">เพลงที่ยังไม่เคยเล่น</string>
+    <string name="insights_first_listen">เวลาฟังครั้งแรกที่มักเกิดขึ้นในแต่ละวัน</string>
+    <string name="insights_last_listen">เวลาฟังครั้งสุดท้ายที่มักเกิดขึ้นในแต่ละวัน</string>
+    <string name="insights_streak_now">ต่อเนื่องปัจจุบัน</string>
+    <string name="insights_streak_best">ต่อเนื่องสูงสุด</string>
+    <string name="insights_song_streak">ต่อเนื่องของเพลงเดียว</string>
+    <string name="insights_obsession">ความหลงใหล</string>
+    <string name="insights_obsession_subtitle">เล่นมากที่สุดในหนึ่งวัน</string>
+    <plurals name="insights_day_count">
+        <item quantity="other">%1$s วัน</item>
+    </plurals>
+    <plurals name="insights_days_with_music">
+        <item quantity="other">%1$s วันที่มีเพลง</item>
+    </plurals>
 </resources>

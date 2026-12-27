@@ -2306,4 +2306,34 @@
     <string name="home_customize_tabs">下部バー</string>
     <string name="home_customize_sections_note">見たくないものはオフにし、ドラッグして順番を変更できます。</string>
     <string name="home_customize_tabs_note">ホームと検索は常に表示され、検索は最後に表示されます。</string>
+
+    <!-- Listening insights -->
+    <string name="insights_calendar">再生カレンダー</string>
+    <string name="insights_previous_month">前の月</string>
+    <string name="insights_next_month">次の月</string>
+    <string name="insights_tap_day">日付をタップすると、その日の再生内容を表示</string>
+    <string name="insights_nothing_that_day">再生なし</string>
+    <string name="insights_less">少</string>
+    <string name="insights_more">多</string>
+    <string name="insights_hours">時間帯別の1週間</string>
+    <string name="insights_hours_subtitle">曜日と時刻ごとの再生タイミング</string>
+    <string name="insights_habits">習慣</string>
+    <string name="insights_repeat_rate">リピート率</string>
+    <string name="insights_played_once">1回だけ再生した曲</string>
+    <string name="insights_played_often">10回以上再生した曲</string>
+    <string name="insights_library_reach">ライブラリのうち再生済み</string>
+    <string name="insights_never_played">未再生の曲</string>
+    <string name="insights_first_listen">1日の最初の再生（通常）</string>
+    <string name="insights_last_listen">1日の最後の再生（通常）</string>
+    <string name="insights_streak_now">現在の連続記録</string>
+    <string name="insights_streak_best">最長の連続記録</string>
+    <string name="insights_song_streak">1曲の連続再生記録</string>
+    <string name="insights_obsession">夢中</string>
+    <string name="insights_obsession_subtitle">1日で最も多く再生</string>
+    <plurals name="insights_day_count">
+        <item quantity="other">%1$s日</item>
+    </plurals>
+    <plurals name="insights_days_with_music">
+        <item quantity="other">音楽を聴いた%1$s日</item>
+    </plurals>
 </resources>

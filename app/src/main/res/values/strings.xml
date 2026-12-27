@@ -2219,4 +2219,36 @@
     <string name="home_customize_tabs">Bottom bar</string>
     <string name="home_customize_sections_note">Turn off what you don\'t want to see, and drag to change the order.</string>
     <string name="home_customize_tabs_note">Home and Search are always shown, and Search stays at the end.</string>
+
+    <!-- Listening insights -->
+    <string name="insights_calendar">Listening calendar</string>
+    <string name="insights_previous_month">Previous month</string>
+    <string name="insights_next_month">Next month</string>
+    <string name="insights_tap_day">Tap a day to see what you played</string>
+    <string name="insights_nothing_that_day">Nothing played</string>
+    <string name="insights_less">Less</string>
+    <string name="insights_more">More</string>
+    <string name="insights_hours">Your week by the hour</string>
+    <string name="insights_hours_subtitle">When you listen, by weekday and hour</string>
+    <string name="insights_habits">Habits</string>
+    <string name="insights_repeat_rate">Repeat rate</string>
+    <string name="insights_played_once">Songs played once</string>
+    <string name="insights_played_often">Songs played 10 times or more</string>
+    <string name="insights_library_reach">Of your library played</string>
+    <string name="insights_never_played">Songs not played</string>
+    <string name="insights_first_listen">Usual first listen of the day</string>
+    <string name="insights_last_listen">Usual last listen of the day</string>
+    <string name="insights_streak_now">Current streak</string>
+    <string name="insights_streak_best">Best streak</string>
+    <string name="insights_song_streak">Song streak</string>
+    <string name="insights_obsession">Obsession</string>
+    <string name="insights_obsession_subtitle">Most played in a single day</string>
+    <plurals name="insights_day_count">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <plurals name="insights_days_with_music">
+        <item quantity="one">%1$s day with music</item>
+        <item quantity="other">%1$s days with music</item>
+    </plurals>
 </resources>

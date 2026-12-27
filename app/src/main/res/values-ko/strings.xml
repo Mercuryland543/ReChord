@@ -2188,4 +2188,36 @@
     <string name="home_customize_tabs">하단 바</string>
     <string name="home_customize_sections_note">보고 싶지 않은 항목은 끄고, 끌어서 순서를 바꾸세요.</string>
     <string name="home_customize_tabs_note">홈과 검색은 항상 표시되며, 검색은 맨 끝에 있습니다.</string>
+
+    <!-- Listening insights -->
+    <string name="insights_calendar">청취 달력</string>
+    <string name="insights_previous_month">이전 달</string>
+    <string name="insights_next_month">다음 달</string>
+    <string name="insights_tap_day">날짜를 누르면 재생한 곡을 볼 수 있어요</string>
+    <string name="insights_nothing_that_day">들은 곡 없음</string>
+    <string name="insights_less">적음</string>
+    <string name="insights_more">많음</string>
+    <string name="insights_hours">시간대별 주간 청취</string>
+    <string name="insights_hours_subtitle">요일과 시간대별 청취 시점</string>
+    <string name="insights_habits">습관</string>
+    <string name="insights_repeat_rate">반복 재생률</string>
+    <string name="insights_played_once">한 번만 들은 곡</string>
+    <string name="insights_played_often">10번 이상 들은 곡</string>
+    <string name="insights_library_reach">내 라이브러리 중 들은 곡</string>
+    <string name="insights_never_played">듣지 않은 곡</string>
+    <string name="insights_first_listen">하루 중 보통 처음 듣는 시간</string>
+    <string name="insights_last_listen">하루 중 보통 마지막으로 듣는 시간</string>
+    <string name="insights_streak_now">현재 연속 기록</string>
+    <string name="insights_streak_best">최고 연속 기록</string>
+    <string name="insights_song_streak">한 곡 연속 청취</string>
+    <string name="insights_obsession">몰입</string>
+    <string name="insights_obsession_subtitle">하루에 가장 많이 들은 곡</string>
+    <plurals name="insights_day_count">
+        <item quantity="one">%1$s일</item>
+        <item quantity="other">%1$s일</item>
+    </plurals>
+    <plurals name="insights_days_with_music">
+        <item quantity="one">음악을 들은 %1$s일</item>
+        <item quantity="other">음악을 들은 %1$s일</item>
+    </plurals>
 </resources>
