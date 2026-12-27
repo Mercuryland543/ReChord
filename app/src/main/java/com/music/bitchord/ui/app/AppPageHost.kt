@@ -891,6 +891,7 @@ private fun AppTabPage(
             listPadding = listPadding,
             replayYearBadge = replayYearBadge,
             localPlaylistItems = localPlaylistItems,
+            artworkMotion = artworkMotion,
         ) else HomeTabContent(
             shell = shell,
             viewModel = viewModel,

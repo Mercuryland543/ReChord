@@ -2,9 +2,11 @@ package com.music.bitchord
 
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.SongMark
+import com.music.bitchord.data.home.HomeMix
 import com.music.bitchord.data.home.HomeMixKind
 import com.music.bitchord.data.home.LibraryHome
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.ui.app.mixCards
 import com.music.bitchord.ui.app.queueCovers
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -112,5 +114,22 @@ class LibraryHomeTest {
         assertEquals("cover6", queueCovers(library, 5).first())
         assertEquals(1, queueCovers(library.take(3), 0).size)
         assertFalse(queueCovers(library, 0).contains(null))
+    }
+
+    @Test
+    fun `each mix card carries the song its cover is from`() {
+        val bare = song(1).copy(thumbnailUrl = null)
+        val cards = mixCards(
+            listOf(
+                HomeMix(HomeMixKind.RECOMMENDED, listOf(bare, library[1], library[2])),
+                HomeMix(HomeMixKind.RANDOM, listOf(library[1], library[2])),
+                HomeMix(HomeMixKind.UNPLAYED, listOf(library[1])),
+                HomeMix(HomeMixKind.FAVORITES, listOf(bare)),
+            ),
+            listOf("a", "b", "c", "d"),
+        )
+        // The second passes over the cover the first took; the third has no other to use.
+        assertEquals(listOf(library[1], library[2], library[1], null), cards.map { it.coverSong })
+        cards.forEach { assertEquals(listOf(it.coverSong?.thumbnailUrl), it.artwork) }
     }
 }

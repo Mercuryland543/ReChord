@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -40,6 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -56,6 +58,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.music.bitchord.data.model.CARD_ART_PX
+import com.music.bitchord.data.model.HEADER_ART_PX
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.ui.components.PAGE_GUTTER
@@ -66,6 +69,7 @@ import com.music.bitchord.ui.components.longPressMenuClickable
 import com.music.bitchord.ui.components.uniqueKeys
 import com.music.bitchord.ui.graphics.rememberBrowseArtworkRequest
 import com.music.bitchord.ui.icons.BitChordIcons
+import com.music.bitchord.ui.player.rememberCanvasArtwork
 
 /** One card on the library Home. What it stands for is the caller's to look up by its place in the row. */
 @Immutable
@@ -79,6 +83,8 @@ data class LibraryHomeCard(
     val badge: String? = null,
     /** Set on a single track's card, for the now-playing mark. */
     val songId: String? = null,
+    /** On a mix's card, the song its cover is from, whose animated cover plays over it. */
+    val coverSong: Song? = null,
 )
 
 /** In the order they are shown until the listener chooses another. Saved by name, so a name is for good. */
@@ -134,6 +140,28 @@ fun LibraryHomeScreen(
     header: (@Composable () -> Unit)? = null,
     /** Shown above the shelves while the device has no music to fill them. */
     empty: (@Composable () -> Unit)? = null,
+    /** Whether the mixes' animated covers may play — see [LocalArtworkMotion]. */
+    artworkMotion: Boolean = true,
+) {
+    CompositionLocalProvider(LocalArtworkMotion provides artworkMotion) {
+        PausedWhileScrolling(listState) {
+            LibraryHomeList(rows, labels, actions, listState, contentPadding, modifier, currentSong, isPlaying, header, empty)
+        }
+    }
+}
+
+@Composable
+private fun LibraryHomeList(
+    rows: List<LibraryHomeRow>?,
+    labels: LibraryHomeLabels,
+    actions: LibraryHomeActions,
+    listState: LazyListState,
+    contentPadding: PaddingValues,
+    modifier: Modifier,
+    currentSong: Song?,
+    isPlaying: Boolean,
+    header: (@Composable () -> Unit)?,
+    empty: (@Composable () -> Unit)?,
 ) {
     LazyColumn(state = listState, modifier = modifier.fillMaxSize(), contentPadding = contentPadding) {
         // Always there, so the top bar's fade has a first item to measure.
@@ -142,6 +170,8 @@ fun LibraryHomeScreen(
         rows.orEmpty().forEach { row ->
             if (row.section == LibraryHomeSection.YEAR) {
                 item(key = "library-home-year") { YearCard(labels, actions::onYear) }
+            } else if (row.section == LibraryHomeSection.MIXES && row.cards.isNotEmpty()) {
+                item(key = "library-home-${row.section}", contentType = row.section) { MixesRow(row, labels, actions) }
             } else if (row.cards.isNotEmpty()) {
                 libraryHomeRow(row, labels, actions, currentSong, isPlaying)
             }
@@ -168,14 +198,13 @@ private fun LazyListScope.libraryHomeRow(
             val keys = remember(row.cards) { uniqueKeys(row.cards) { it.id } }
             ShelfRow(
                 contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-                horizontalArrangement = Arrangement.spacedBy(if (section == LibraryHomeSection.MIXES) 14.dp else 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 itemsIndexed(row.cards, key = { index, _ -> keys[index] }) { index, card ->
                     val open = { actions.onOpen(section, index) }
                     val hold = { actions.onHold(section, index) }
                     val quick = { actions.onQuick(section, index) }
                     when (section) {
-                        LibraryHomeSection.MIXES -> MixCard(card, labels.play, open, hold, quick)
                         LibraryHomeSection.RECENT_ARTISTS -> ArtistCard(card, open, hold)
                         else -> CoverCard(
                             card = card,
@@ -186,6 +215,37 @@ private fun LazyListScope.libraryHomeRow(
                             onClick = open,
                             onLongClick = hold,
                             onQuick = quick,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The mixes, one of which at a time plays the animated cover of the song it is under. */
+@Composable
+private fun MixesRow(row: LibraryHomeRow, labels: LibraryHomeLabels, actions: LibraryHomeActions) {
+    val section = row.section
+    val rowState = rememberLazyListState()
+    val clips = rememberRowClips(rowState)
+    Column(Modifier.padding(top = 10.dp, bottom = 12.dp)) {
+        HomeRowHeader(icon = section.icon, title = row.title, showAllLabel = labels.showAll, onShowAll = null)
+        val keys = remember(row.cards) { uniqueKeys(row.cards) { it.id } }
+        PausedWhileScrolling(rowState) {
+            ShelfRow(
+                contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                state = rowState,
+            ) {
+                itemsIndexed(row.cards, key = { index, _ -> keys[index] }) { index, card ->
+                    clips.Slot(keys[index]) {
+                        MixCard(
+                            card = card,
+                            playLabel = labels.play,
+                            onClick = { actions.onOpen(section, index) },
+                            onLongClick = { actions.onHold(section, index) },
+                            onPlay = { actions.onQuick(section, index) },
                         )
                     }
                 }
@@ -310,7 +370,9 @@ private fun MixCard(card: LibraryHomeCard, playLabel: String, onClick: () -> Uni
         Box(Modifier.fillMaxWidth(0.84f).height(4.dp).clip(top).background(cardFill(0.14f)))
         Box(Modifier.fillMaxWidth(0.92f).height(4.dp).clip(top).background(cardFill(0.26f)))
         Box(Modifier.fillMaxWidth().aspectRatio(MIX_ASPECT).clip(RoundedCornerShape(14.dp))) {
-            Cover(card.artwork.firstOrNull(), Icons.Rounded.MusicNote, Modifier.fillMaxSize())
+            // Twice the width of the other cards, so the thumbnail they use would be stretched to a blur.
+            Cover(card.artwork.firstOrNull(), Icons.Rounded.MusicNote, Modifier.fillMaxSize(), artPx = HEADER_ART_PX)
+            card.coverSong?.let { CardClip(rememberCanvasArtwork(it), Modifier.fillMaxSize()) }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -453,7 +515,7 @@ private fun Collage(covers: List<String?>) {
 }
 
 @Composable
-private fun Cover(url: String?, placeholder: ImageVector, modifier: Modifier, placeholderSize: Dp = 34.dp) {
+private fun Cover(url: String?, placeholder: ImageVector, modifier: Modifier, placeholderSize: Dp = 34.dp, artPx: Int = CARD_ART_PX) {
     Box(modifier.background(cardFill(0.10f)), contentAlignment = Alignment.Center) {
         Icon(
             imageVector = placeholder,
@@ -462,7 +524,7 @@ private fun Cover(url: String?, placeholder: ImageVector, modifier: Modifier, pl
             modifier = Modifier.size(placeholderSize),
         )
         AsyncImage(
-            model = rememberBrowseArtworkRequest(url.artworkAt(CARD_ART_PX), CARD_ART_PX),
+            model = rememberBrowseArtworkRequest(url.artworkAt(artPx), artPx),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
