@@ -30,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -163,15 +164,7 @@ internal fun TopPicksShelf(
                 if (last >= visibleLimit - 2 && visibleLimit < picks.size) visibleLimit += 8
             }
     }
-    // Which cards turned out to have a clip, by index, and which one plays.
-    val hasClip = remember(picks) { mutableStateMapOf<Int, Boolean>() }
-    var owner by remember(picks) { mutableIntStateOf(-1) }
-    // Handed on only once a swipe has come to rest: passing it card to card
-    // mid-swipe would start a decoder for every card the row slid past.
-    LaunchedEffect(rowState, hasClip) {
-        snapshotFlow { rowState.isScrollInProgress to clipOwner(rowState.layoutInfo, hasClip) }
-            .collect { (scrolling, next) -> if (!scrolling) owner = next }
-    }
+    val clips = rememberRowClips(rowState)
     Column(Modifier.padding(bottom = 26.dp)) {
         SectionHeader(stringResource(Res.string.home_featured))
         val renderShelf: @Composable (Dp) -> Unit = { availableWidth ->
@@ -183,13 +176,8 @@ internal fun TopPicksShelf(
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     state = rowState,
                 ) {
-                    itemsIndexed(picks.take(visibleLimit), key = { _, pick -> pick.carouselKey }) { index, pick ->
-                        CompositionLocalProvider(
-                            LocalClipSlot provides ClipSlot(
-                                mayPlay = index == owner,
-                                onClipFound = { found -> hasClip[index] = found },
-                            ),
-                        ) {
+                    itemsIndexed(picks.take(visibleLimit), key = { _, pick -> pick.carouselKey }) { _, pick ->
+                        clips.Slot(pick.carouselKey) {
                             TopPickCard(
                                 pick = pick,
                                 isPlaying = isPlaying,
@@ -585,7 +573,17 @@ private fun CardMotion(
         if (disableSpotifyCanvas && value?.source == CanvasSource.SPOTIFY) value = null
         value = source.lookup()
     }
-    val clip = resolvedClip?.takeIf { !disableSpotifyCanvas || it.source != CanvasSource.SPOTIFY }
+    CardClip(resolvedClip?.takeIf { !disableSpotifyCanvas || it.source != CanvasSource.SPOTIFY }, modifier, bottomFade, onCover)
+}
+
+/** [CardMotion] once its clip is known, or known to be missing: when it may play, and the player itself. */
+@Composable
+internal fun CardClip(
+    clip: CanvasArtwork?,
+    modifier: Modifier,
+    bottomFade: Float = 0f,
+    onCover: (Float) -> Unit = {},
+) {
     val slot = LocalClipSlot.current
     val reportFound by rememberUpdatedState(slot?.onClipFound)
     val found = clip != null
@@ -690,16 +688,46 @@ private class ClipSlot(val mayPlay: Boolean, val onClipFound: (Boolean) -> Unit)
 private val LocalClipSlot = compositionLocalOf<ClipSlot?> { null }
 
 /**
- * Which of the cards with a clip the row's slot goes to: the one most fully
- * in view, the earlier one on a tie. -1 when none in view has a clip.
+ * A row's clips, by its items' keys: which cards turned out to have one, and
+ * which card plays.
  */
-private fun clipOwner(layout: LazyListLayoutInfo, hasClip: Map<Int, Boolean>): Int {
+internal class RowClips {
+    val found = mutableStateMapOf<Any, Boolean>()
+    var owner by mutableStateOf<Any?>(null)
+
+    /** The card under [key], given its share of the row's one playing clip. */
+    @Composable
+    fun Slot(key: Any, content: @Composable () -> Unit) {
+        CompositionLocalProvider(
+            LocalClipSlot provides ClipSlot(mayPlay = key == owner, onClipFound = { found[key] = it }),
+            content = content,
+        )
+    }
+}
+
+@Composable
+internal fun rememberRowClips(rowState: LazyListState): RowClips {
+    val clips = remember(rowState) { RowClips() }
+    // Handed on only once a swipe has come to rest: passing it card to card
+    // mid-swipe would start a decoder for every card the row slid past.
+    LaunchedEffect(rowState, clips) {
+        snapshotFlow { rowState.isScrollInProgress to clipOwner(rowState.layoutInfo, clips.found) }
+            .collect { (scrolling, next) -> if (!scrolling) clips.owner = next }
+    }
+    return clips
+}
+
+/**
+ * Which of the cards with a clip the row's slot goes to: the one most fully
+ * in view, the earlier one on a tie. Null when none in view has a clip.
+ */
+private fun clipOwner(layout: LazyListLayoutInfo, hasClip: Map<Any, Boolean>): Any? {
     val start = layout.viewportStartOffset
     val end = layout.viewportEndOffset
     return layout.visibleItemsInfo
-        .filter { hasClip[it.index] == true && it.size > 0 }
+        .filter { hasClip[it.key] == true && it.size > 0 }
         .maxByOrNull { (minOf(it.offset + it.size, end) - maxOf(it.offset, start)).toFloat() / it.size }
-        ?.index ?: -1
+        ?.key
 }
 
 /**
