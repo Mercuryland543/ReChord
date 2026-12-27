@@ -1648,7 +1648,7 @@
     <string name="local_setup_subtitle">เลือกสแกนทุกโฟลเดอร์เสียงหรือเลือกเฉพาะโฟลเดอร์ที่ต้องการ</string>
     <string name="local_search_all_folders">ค้นหาทุกโฟลเดอร์</string>
     <string name="local_search_specific_folders">ค้นหาเฉพาะโฟลเดอร์</string>
-    <string name="local_not_scanned_yet">ยังไม่ได้สแกนเพลงในเครื่อง เปิดเพลงในเครื่องเพื่อสแกน</string>
+    <string name="local_not_scanned_yet">ยังไม่ได้สแกนเพลงของคุณ เปิดคลังเพลงเพื่อสแกน</string>
     <string name="local_scan_discovering">กำลังสแกนโฟลเดอร์… (พบ %1$d)</string>
     <string name="local_scan_adding_progress">กำลังเพิ่มเพลง %1$d จาก %2$d</string>
     <string name="local_scan_cancel">ยกเลิก</string>
@@ -1877,12 +1877,12 @@
     <string name="import_playlist_success">นำเข้า %1$s แล้ว (%2$d จาก %3$d เพลง)</string>
     <string name="import_playlist_empty">ไม่พบเพลงในเครื่องที่ตรงกันใน %1$s</string>
     <string name="import_playlist_failed">ไม่สามารถอ่านไฟล์เพลย์ลิสต์ได้</string>
-    <string name="local_music_layout">เลย์เอาต์เพลงในเครื่อง</string>
+    <string name="local_music_layout">เลย์เอาต์คลังเพลง</string>
     <string name="local_music_layout_subtitle">เลือกระหว่างกริดเมนูหมวดหมู่หรือแท็บแนวนอนแบบเดิม</string>
     <string name="local_music_layout_hub">เมนู</string>
     <string name="local_music_layout_tabs">แท็บ</string>
     <string name="local_customize_categories">ปรับแต่งหมวดหมู่</string>
-    <string name="local_customize_categories_subtitle">เลือกหมวดหมู่ที่จะแสดงในเพลงในเครื่อง</string>
+    <string name="local_customize_categories_subtitle">เลือกหมวดหมู่ที่จะแสดงในคลังเพลง</string>
     <string name="local_recently_played_empty">ยังไม่มีเพลงที่เล่นล่าสุด</string>
     <string name="local_most_played_empty">ยังไม่มีประวัติการเล่น</string>
     <string name="local_scan_up_to_date">คลังเพลงเป็นปัจจุบันแล้ว (%1$d เพลง)</string>
@@ -2307,6 +2307,7 @@
     <string name="home_queue_untitled">คิว</string>
     <string name="home_resume_queue">เล่นคิวต่อ</string>
     <string name="home_customize">ปรับแต่งหน้าแรก</string>
+    <string name="youtube_collection">เพลย์ลิสต์ YouTube ของฉัน</string>
     <string name="home_customize_sections">ส่วนของหน้าแรก</string>
     <string name="home_customize_tabs">แถบล่าง</string>
     <string name="home_customize_sections_note">ปิดส่วนที่ไม่ต้องการดู แล้วลากเพื่อเปลี่ยนลำดับ</string>

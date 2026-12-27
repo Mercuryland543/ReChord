@@ -1727,7 +1727,7 @@
     <string name="local_setup_subtitle">Выберите сканирование всех папок или укажите конкретные папки.</string>
     <string name="local_search_all_folders">Искать во всех папках</string>
     <string name="local_search_specific_folders">Искать в выбранных папках</string>
-    <string name="local_not_scanned_yet">Локальная музыка ещё не просканирована.</string>
+    <string name="local_not_scanned_yet">Ваша музыка ещё не просканирована. Откройте Библиотеку, чтобы начать.</string>
     <string name="local_scan_discovering">Сканирование папок… (найдено %1$d)</string>
     <string name="local_scan_adding_progress">Добавление музыки %1$d из %2$d</string>
     <string name="local_scan_cancel">Отмена</string>
@@ -1956,12 +1956,12 @@
     <string name="import_playlist_success">Импортировано %1$s (%2$d из %3$d треков)</string>
     <string name="import_playlist_empty">Подходящие локальные треки в %1$s не найдены</string>
     <string name="import_playlist_failed">Не удалось прочитать файл плейлиста</string>
-    <string name="local_music_layout">Вид «Локальной музыки»</string>
+    <string name="local_music_layout">Вид Библиотеки</string>
     <string name="local_music_layout_subtitle">Выберите сетку меню категорий или классические горизонтальные вкладки</string>
     <string name="local_music_layout_hub">Меню</string>
     <string name="local_music_layout_tabs">Вкладки</string>
     <string name="local_customize_categories">Настроить категории</string>
-    <string name="local_customize_categories_subtitle">Выберите, какие категории показывать в «Локальной музыке»</string>
+    <string name="local_customize_categories_subtitle">Выберите, какие категории показывать в Библиотеке</string>
     <string name="local_recently_played_empty">Нет недавно прослушанных треков</string>
     <string name="local_most_played_empty">История воспроизведения пока пуста</string>
     <string name="local_scan_up_to_date">Медиатека актуальна (%1$d треков)</string>
@@ -2395,6 +2395,7 @@
     <string name="home_queue_untitled">Очередь</string>
     <string name="home_resume_queue">Продолжить очередь</string>
     <string name="home_customize">Настроить главную</string>
+    <string name="youtube_collection">Мои плейлисты YouTube</string>
     <string name="home_customize_sections">Разделы главной</string>
     <string name="home_customize_tabs">Нижняя панель</string>
     <string name="home_customize_sections_note">Отключите то, что не хотите видеть, и перетащите, чтобы изменить порядок.</string>

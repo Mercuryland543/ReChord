@@ -1522,7 +1522,7 @@
     <string name="local_setup_subtitle">모든 오디오 폴더를 스캔하거나 특정 폴더를 선택하세요.</string>
     <string name="local_search_all_folders">모든 폴더 검색</string>
     <string name="local_search_specific_folders">특정 폴더 검색</string>
-    <string name="local_not_scanned_yet">로컬 음악이 아직 스캔되지 않았습니다.</string>
+    <string name="local_not_scanned_yet">음악이 아직 스캔되지 않았습니다. 라이브러리를 열어 스캔하세요.</string>
     <string name="local_scan_discovering">폴더 스캔 중… (%1$d개 발견)</string>
     <string name="local_scan_adding_progress">음악 추가 중 %1$d / %2$d</string>
     <string name="local_scan_cancel">취소</string>
@@ -1751,12 +1751,12 @@
     <string name="import_playlist_success">%1$s 가져옴 (%3$d곡 중 %2$d곡)</string>
     <string name="import_playlist_empty">%1$s에서 일치하는 로컬 트랙을 찾지 못했습니다</string>
     <string name="import_playlist_failed">재생목록 파일을 읽을 수 없습니다</string>
-    <string name="local_music_layout">로컬 음악 레이아웃</string>
+    <string name="local_music_layout">라이브러리 레이아웃</string>
     <string name="local_music_layout_subtitle">카테고리 메뉴 그리드 또는 기본 가로 탭 중에서 선택하세요</string>
     <string name="local_music_layout_hub">메뉴</string>
     <string name="local_music_layout_tabs">탭</string>
     <string name="local_customize_categories">카테고리 사용자 지정</string>
-    <string name="local_customize_categories_subtitle">로컬 음악에 표시할 카테고리를 선택하세요</string>
+    <string name="local_customize_categories_subtitle">라이브러리에 표시할 카테고리를 선택하세요</string>
     <string name="local_recently_played_empty">최근 재생한 노래가 아직 없습니다</string>
     <string name="local_most_played_empty">재생 기록이 아직 없습니다</string>
     <string name="local_scan_up_to_date">라이브러리가 최신 상태입니다 (%1$d곡)</string>
@@ -2184,6 +2184,7 @@
     <string name="home_queue_untitled">큐</string>
     <string name="home_resume_queue">큐 이어서 재생</string>
     <string name="home_customize">홈 맞춤설정</string>
+    <string name="youtube_collection">내 YouTube 재생목록</string>
     <string name="home_customize_sections">홈 섹션</string>
     <string name="home_customize_tabs">하단 바</string>
     <string name="home_customize_sections_note">보고 싶지 않은 항목은 끄고, 끌어서 순서를 바꾸세요.</string>

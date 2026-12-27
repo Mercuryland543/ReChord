@@ -64,9 +64,7 @@ import com.music.bitchord.ui.components.VolumeHud
 import com.music.bitchord.ui.navigation.AppDestination
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.player.MusicVideoEngine
-import com.music.bitchord.ui.replay.ReplayHeroCard
 import com.music.bitchord.ui.replay.ReplayState
-import com.music.bitchord.ui.replay.cards
 import com.music.bitchord.ui.replay.rememberReplayState
 import com.music.bitchord.ui.replay.year.ReplayYear
 import com.music.bitchord.ui.replay.year.rememberReplayYear
@@ -82,7 +80,6 @@ internal class AppShellLabels(
     val home: String,
     val explore: String,
     val library: String,
-    val localMusic: String,
     val search: String,
     val history: String,
     val replay: String,
@@ -104,7 +101,6 @@ internal fun rememberAppShellLabels(
     val home = stringResource(R.string.home)
     val explore = stringResource(R.string.explore)
     val library = stringResource(R.string.library)
-    val localMusic = stringResource(R.string.local_music)
     val search = stringResource(R.string.search)
     val history = stringResource(R.string.history)
     val replay = stringResource(R.string.replay)
@@ -114,16 +110,15 @@ internal fun rememberAppShellLabels(
     val hostOnlyMessage = stringResource(R.string.listen_together_host_only_notice)
     val removedFromCacheMessage = stringResource(R.string.removed_from_cache)
     val arrangement by AppSettings.tabArrangement.collectAsStateWithLifecycle()
-    val visibleTabIds = remember(localOnly, arrangement, selectedTab) { bottomTabIds(arrangement, localOnly, selectedTab) }
+    val visibleTabIds = remember(arrangement, selectedTab) { bottomTabIds(arrangement, selectedTab) }
     val selectedBarIndex = visibleTabIds.indexOf(selectedTab).coerceAtLeast(0)
-    val tabs = remember(visibleTabIds, home, library, localMusic, search) {
-        buildBottomTabs(visibleTabIds, home, library, localMusic, search)
+    val tabs = remember(visibleTabIds, home, library, search) {
+        buildBottomTabs(visibleTabIds, home, library, search)
     }
     return AppShellLabels(
         home = home,
         explore = explore,
         library = library,
-        localMusic = localMusic,
         search = search,
         history = history,
         replay = replay,
@@ -195,9 +190,9 @@ internal fun rememberAppChromeScrollBundle(
         route == AppRoute.Explore && detail == null ->
             if (selectedMoodGenre == null) shell.exploreListState else shell.moodGenreListState
         route == AppRoute.Radio && detail == null -> shell.chromeModals.radioListState
+        route == AppRoute.YouTubeLibrary && detail == null -> shell.libraryListState
         shell.selectedTab == TAB_HOME -> shell.homeListState
-        shell.selectedTab == TAB_LIBRARY -> shell.libraryListState
-        shell.selectedTab == TAB_LOCAL -> shell.localTabListState
+        shell.selectedTab == TAB_LIBRARY -> shell.localTabListState
         else -> shell.searchListState
     }
     val homePull = rememberPullToRefreshState()
@@ -207,9 +202,9 @@ internal fun rememberAppChromeScrollBundle(
     val currentFeed = when {
         route == AppRoute.Explore && detail == null && selectedMoodGenre == null -> MainViewModel.Feed.EXPLORE
         route == AppRoute.Radio && detail == null -> MainViewModel.Feed.MIXES
+        route == AppRoute.YouTubeLibrary && detail == null -> MainViewModel.Feed.LIBRARY
         route != null || detail != null -> null
         shell.selectedTab == TAB_HOME -> MainViewModel.Feed.HOME.takeUnless { shell.homeShowsLibrary }
-        shell.selectedTab == TAB_LIBRARY -> MainViewModel.Feed.LIBRARY
         else -> null
     }
     val currentPull = when (currentFeed) {
@@ -222,7 +217,7 @@ internal fun rememberAppChromeScrollBundle(
     val detailTitleDrop = with(LocalDensity.current) { DETAIL_TITLE_DROP.toPx() }
     val scrolled by remember(currentListState, shell.selectedTab, route, detailTitleDrop) {
         derivedStateOf {
-            val threshold = if (route == null && shell.selectedTab == TAB_LOCAL) detailTitleDrop else 24f
+            val threshold = if (route == null && shell.selectedTab == TAB_LIBRARY) detailTitleDrop else 24f
             currentListState.firstVisibleItemIndex > 0 ||
                 currentListState.firstVisibleItemScrollOffset > threshold
         }
@@ -283,19 +278,15 @@ internal class AppReplayBundle(
     val setReplayPeriod: (ReplayPeriod) -> Unit,
     val replayYear: ReplayYear?,
     val replayYearBadge: ReplayYearBadge?,
-    val replayCards: List<ReplayHeroCard>,
 )
 
 @Composable
 internal fun rememberAppReplayBundle(
     shell: AppShellState,
     route: AppRoute?,
-    detail: DetailPage?,
     replayEntryId: Long?,
 ): AppReplayBundle {
-    val context = LocalContext.current
-    val replayOpen = route == AppRoute.Replay || shell.replayStory != null || shell.showReplayShare ||
-        (shell.selectedTab == TAB_LIBRARY && detail == null && route == null)
+    val replayOpen = route == AppRoute.Replay || shell.replayStory != null || shell.showReplayShare
     val replayPageOpen = replayEntryId != null || shell.replayStory != null || shell.showReplayShare
     val (replay, setReplayPeriod) = rememberReplayState(replayOpen, replayPageOpen)
     val replayYear = rememberReplayYear(active = shell.selectedTab == TAB_HOME || shell.yearStoryOpen)
@@ -310,15 +301,11 @@ internal fun rememberAppReplayBundle(
             )
         }
     }
-    val replayCards = remember(replay.summary) {
-        replay.summary?.takeUnless { it.isEmpty }?.cards(context).orEmpty()
-    }
     return AppReplayBundle(
         replay = replay,
         setReplayPeriod = setReplayPeriod,
         replayYear = replayYear,
         replayYearBadge = replayYearBadge,
-        replayCards = replayCards,
     )
 }
 
@@ -448,8 +435,8 @@ internal fun AppShellLifecycleEffects(
     SideEffect { VolumeHud.suppressed = shell.showNowPlaying }
 
     LaunchedEffect(shell.selectedTab) {
-        // Home lists what was just added too, so it looks for it as Local Music does.
-        if (shell.selectedTab == TAB_LOCAL || (shell.selectedTab == TAB_HOME && shell.homeShowsLibrary)) viewModel.refreshLocalLibraryIfConfigured()
+        // Home lists what was just added too, so it looks for it as Library does.
+        if (shell.selectedTab == TAB_LIBRARY || (shell.selectedTab == TAB_HOME && shell.homeShowsLibrary)) viewModel.refreshLocalLibraryIfConfigured()
     }
     LaunchedEffect(appForeground) {
         if (appForeground) viewModel.refreshTopPicksIfStale()
@@ -475,7 +462,7 @@ internal fun AppShellLifecycleEffects(
             shell.leftForeground = false
             viewModel.onAppForegroundReturn(
                 openBrowseId = detail?.browseId,
-                onLibraryTab = detail == null && !visibleEntryPresent && shell.selectedTab == TAB_LIBRARY,
+                onLibraryTab = detail == null && route == AppRoute.YouTubeLibrary,
             )
         }
     }
@@ -509,7 +496,7 @@ internal fun AppShellLifecycleEffects(
         }
     }
     LaunchedEffect(localOnly, route) {
-        if (localOnly && (route == AppRoute.Explore || route == AppRoute.Radio)) {
+        if (localOnly && (route == AppRoute.Explore || route == AppRoute.Radio || route == AppRoute.YouTubeLibrary)) {
             navigator.pop()
         }
     }
