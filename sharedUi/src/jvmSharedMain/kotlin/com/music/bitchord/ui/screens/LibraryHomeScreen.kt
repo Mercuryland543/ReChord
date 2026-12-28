@@ -47,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -268,6 +269,14 @@ private fun MixesRow(row: LibraryHomeRow, labels: LibraryHomeLabels, actions: Li
         }
         val keys = remember(row.cards) { uniqueKeys(row.cards) { it.id } }
         key(rowState) {
+            // A card added in front would otherwise land out of sight, before the one the row holds on to.
+            val lead = row.cards.first().id
+            val shown = remember { arrayOf(lead) }
+            SideEffect {
+                val atStart = rowState.firstVisibleItemIndex == 0 && rowState.firstVisibleItemScrollOffset == 0
+                if (shown[0] != lead && atStart) rowState.requestScrollToItem(0)
+                shown[0] = lead
+            }
             val clips = rememberRowClips(rowState)
             PausedWhileScrolling(rowState) {
                 ShelfRow(
