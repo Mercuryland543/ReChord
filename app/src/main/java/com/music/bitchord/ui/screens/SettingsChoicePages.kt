@@ -1,37 +1,12 @@
 package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.icons.SfIcons
-import com.music.bitchord.wear.WatchInstaller
-import android.content.Context
-import androidx.annotation.StringRes
-import android.content.Intent
-import android.media.AudioFormat
-import android.media.audiofx.AudioEffect
-import android.net.Uri
-import android.os.Build
-import android.provider.Settings
-import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -39,75 +14,13 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.ScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.LightMode
-import com.music.bitchord.data.settings.KeepScreenOnMode
-import androidx.compose.material.icons.automirrored.rounded.Notes
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BlurOff
-import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.Brightness4
-import androidx.compose.material.icons.rounded.Cached
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FileDownload
-import androidx.compose.material.icons.rounded.FileUpload
-import androidx.compose.material.icons.rounded.FilterAlt
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Fullscreen
-import androidx.compose.material.icons.rounded.Gradient
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.LocalOffer
-import androidx.compose.material.icons.rounded.MusicOff
-import androidx.compose.material.icons.rounded.MotionPhotosOff
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Draw
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.SignalCellularAlt
-import androidx.compose.material.icons.rounded.Storage
-import androidx.compose.material.icons.rounded.SurroundSound
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Usb
-import androidx.compose.material.icons.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.WebAssetOff
-import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Waves
-import androidx.compose.material.icons.rounded.Wifi
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatDelegate
-import com.music.bitchord.data.lyrics.translationLanguageName
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Button
@@ -118,112 +31,40 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.music.bitchord.data.SecureDns
 import com.music.bitchord.data.SecureDnsMode
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import com.music.bitchord.ui.components.IosSwitch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import com.music.bitchord.data.model.HomeSections
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.input.pointer.positionChanged
-import kotlin.math.abs
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.SingletonImageLoader
-import coil3.compose.AsyncImage
-import com.music.bitchord.ui.components.PillSegmentedControl
-import com.music.bitchord.ui.components.isGlassSupported
-import com.music.bitchord.ui.components.languageDisplayNameRes
-import com.music.bitchord.ui.components.MessageState
-import com.music.bitchord.ui.components.SearchField
-import com.music.bitchord.ui.components.thumbnailBorder
-import com.music.bitchord.ui.performance.resolvePerformanceRefreshRate
-import com.music.bitchord.ui.performance.supportedPerformanceRefreshRates
-import com.music.bitchord.data.model.Account
-import com.music.bitchord.data.LocalMediaRepository
-import com.music.bitchord.data.NerdStats
-import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.settings.AppSettings
-import com.music.bitchord.data.settings.OutputPcmMode
-import com.music.bitchord.data.settings.BitPerfectMode
-import com.music.bitchord.playback.AudioOutputStatus
-import com.music.bitchord.playback.audio.bitperfect.BitPerfectDriver
 import com.music.bitchord.playback.audio.bitperfect.BitPerfectOutput
-import com.music.bitchord.playback.audio.bitperfect.DacMemory
 import com.music.bitchord.data.settings.AutomixPerformanceMode
 import com.music.bitchord.data.settings.AutomixStylePreset
 import com.music.bitchord.R
-import com.music.bitchord.data.sources.DeviceCodecs
 import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.settings.DownloadQuality
-import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.data.settings.AppFont
 import com.music.bitchord.data.settings.LyricsStyle
 import com.music.bitchord.data.settings.NowPlayingLayout
 import com.music.bitchord.data.settings.PlayerTheme
-import com.music.bitchord.data.stats.Backup
-import com.music.bitchord.playback.AudioCache
 import com.music.bitchord.ui.player.LyricsStyleSample
 import com.music.bitchord.ui.player.NowPlayingLayoutPicker
 import com.music.bitchord.ui.player.lyricsStyleLabel
-import com.music.bitchord.ui.player.nowPlayingLayoutLabel
 import com.music.bitchord.ui.player.VinylAppearanceEditor
 import com.music.bitchord.ui.player.SpeakerAppearanceEditor
 import com.music.bitchord.ui.player.TapeDeckAppearanceEditor
 import com.music.bitchord.ui.player.fullBleedArtworkAvailable
-import com.music.bitchord.data.AppDiagnostics
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
 import java.util.Locale
-
 
 @Composable
 private fun HomeSectionSettings() {
@@ -276,170 +117,9 @@ private fun HomeSectionSwitches(title: String, sections: Map<String, String>, ov
             SettingsRow(
                 icon = sectionIcon,
                 title = label,
-                titleMaxLines = Int.MAX_VALUE,
+                checked = checked,
                 trailing = { IosSwitch(checked = checked, onCheckedChange = { AppSettings.setHomeSectionVisible(key, it) }) },
                 onClick = { AppSettings.setHomeSectionVisible(key, !checked) },
-            )
-        }
-    }
-}
-
-/** The main page's list of categories: a glyph and a name each, and a chevron into it. */
-@Composable
-internal fun SettingsCategoryList(localOnly: Boolean = false, onOpen: (SettingsCategory) -> Unit) {
-    val visibleCategories = SettingsCategory.entries.filterNot { category ->
-        category == SettingsCategory.USB_DAC_AUDIO ||
-            (localOnly && (category == SettingsCategory.DOWNLOADS || category == SettingsCategory.CONTENT_PREFERENCES ||
-                category == SettingsCategory.ANIMATED_COVERS))
-    }
-    SettingsGroup {
-        visibleCategories.forEachIndexed { index, category ->
-            if (index > 0) RowDivider()
-            SettingsRow(
-                icon = category.icon,
-                title = stringResource(category.title),
-                onClick = { onOpen(category) },
-            )
-        }
-    }
-}
-
-private const val REPO_URL = "https://github.com/dabestakoh/ReChord"
-private const val LICENSE_URL = "$REPO_URL/blob/main/LICENSE"
-private const val NOTICE_URL = "$REPO_URL/blob/main/NOTICE"
-
-@Composable
-internal fun SettingsColophon(version: String, onOpenCredits: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
-    val creditsLabel = stringResource(R.string.credits)
-    val appName = stringResource(R.string.app_name)
-    val linkStyles = TextLinkStyles(
-        style = SpanStyle(
-            color = MaterialTheme.colorScheme.primary,
-            textDecoration = TextDecoration.Underline,
-        ),
-    )
-    val safeOpen: (LinkAnnotation) -> Unit = { link ->
-        (link as? LinkAnnotation.Url)?.url?.let { url ->
-            runCatching { uriHandler.openUri(url) }
-        }
-    }
-    Text(
-        text = buildAnnotatedString {
-            val build = com.music.bitchord.BuildConfig.BUILD_NUMBER
-            append("$appName $version${if (build.isEmpty()) "" else " (b$build)"}  ·  ")
-            withLink(LinkAnnotation.Url(REPO_URL, linkStyles, safeOpen)) { append("GitHub") }
-            append("  ·  ")
-            withLink(LinkAnnotation.Url(LICENSE_URL, linkStyles, safeOpen)) { append("GPL-3.0") }
-            append("  ·  ")
-            withLink(LinkAnnotation.Clickable("credits", linkStyles) { onOpenCredits() }) { append(creditsLabel) }
-        },
-        style = MaterialTheme.typography.labelSmall.copy(lineHeight = 20.sp),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = GROUP_INSET, end = GROUP_INSET, top = 24.dp, bottom = 8.dp),
-    )
-}
-
-@Composable
-internal fun CreditsSearchGroup(search: SettingsSearch, onOpenSection: (SettingsCategory) -> Unit) {
-    SearchableSettingsGroup(search) {
-        val creditsTitle = stringResource(R.string.credits)
-        row(creditsTitle, "license", "gpl", "open source", "notice", "attribution", "bitchord", "mochy", "auris") {
-            SettingsRow(
-                icon = SfIcons.Groups,
-                title = creditsTitle,
-                onClick = { onOpenSection(SettingsCategory.CREDITS) },
-            )
-        }
-    }
-}
-
-@Composable
-internal fun StorageSettingsSection(
-    search: SettingsSearch,
-    localOnly: Boolean,
-    cacheLimitBytes: Long,
-    showCacheFolder: Boolean,
-    onRequestClearSongCache: () -> Unit,
-) {
-    val context = LocalContext.current
-    val cacheRevision by AudioCache.contentsChanged.collectAsStateWithLifecycle()
-    val hasCachedSongs by produceState(initialValue = false, localOnly, cacheRevision) {
-        value = if (localOnly) {
-            withContext(Dispatchers.IO) { AudioCache.hasCachedData() }
-        } else {
-            true
-        }
-    }
-    val cacheUnlimited = cacheLimitBytes == AppSettings.UNLIMITED_CACHE_LIMIT_BYTES
-    val cacheLimitMb = if (cacheUnlimited) CACHE_UNLIMITED_STOP_MB else (cacheLimitBytes / (1024 * 1024)).toInt()
-    val unlimitedLabel = stringResource(R.string.song_cache_unlimited)
-    val cacheLimitLabel = if (cacheUnlimited) unlimitedLabel else formatCacheSize(cacheLimitMb)
-    SearchableSettingsGroup(search, header = stringResource(R.string.storage)) {
-        if (!localOnly) {
-            val showCacheFolderTitle = stringResource(R.string.show_cache_folder)
-            row(showCacheFolderTitle, "cache", "cached songs", "library", "folder") {
-                SettingsRow(
-                    icon = SfIcons.Cached,
-                    title = showCacheFolderTitle,
-                    subtitle = stringResource(R.string.show_cache_folder_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = showCacheFolder,
-                            onCheckedChange = AppSettings::setShowCacheFolder,
-                        )
-                    },
-                    onClick = { AppSettings.setShowCacheFolder(!showCacheFolder) },
-                )
-            }
-            val songCacheLimitTitle = stringResource(R.string.song_cache_limit)
-            row(songCacheLimitTitle, "cache", "space", "unlimited") {
-                SliderRow(
-                    icon = SfIcons.Storage,
-                    title = songCacheLimitTitle,
-                    subtitle = when {
-                        cacheUnlimited -> stringResource(R.string.song_cache_unlimited_subtitle)
-                        cacheLimitMb > CACHE_WARNING_MB ->
-                            stringResource(R.string.song_cache_large_subtitle, cacheLimitLabel)
-                        else -> stringResource(R.string.song_cache_limit_subtitle)
-                    },
-                    value = cacheLimitLabel,
-                    sliderValue = cacheLimitMb.toFloat(),
-                    onSliderValue = {
-                        AppSettings.setAudioCacheLimitBytes(it.roundToInt().toLong() * 1024 * 1024)
-                    },
-                    valueRange = (AppSettings.DEFAULT_CACHE_LIMIT_BYTES / (1024 * 1024)).toFloat()..
-                        CACHE_UNLIMITED_STOP_MB.toFloat(),
-                    steps = 19,
-                )
-            }
-        }
-        if (!localOnly || hasCachedSongs) {
-            val clearSongCacheTitle = stringResource(R.string.clear_song_cache)
-            row(clearSongCacheTitle, "cache", "free space") {
-                SettingsRow(
-                    icon = SfIcons.DeleteSweep,
-                    title = clearSongCacheTitle,
-                    subtitle = stringResource(R.string.clear_song_cache_subtitle),
-                    onClick = onRequestClearSongCache,
-                )
-            }
-        }
-        val clearImageCacheTitle = stringResource(R.string.clear_image_cache)
-        row(clearImageCacheTitle, "cache", "artwork", "free space") {
-            SettingsRow(
-                icon = SfIcons.DeleteSweep,
-                title = clearImageCacheTitle,
-                subtitle = stringResource(R.string.clear_image_cache_subtitle),
-                onClick = {
-                    val loader = SingletonImageLoader.get(context)
-                    loader.memoryCache?.clear()
-                    loader.diskCache?.clear()
-                    Toast.makeText(context, context.getString(R.string.image_cache_cleared), Toast.LENGTH_SHORT).show()
-                },
             )
         }
     }
@@ -507,8 +187,6 @@ fun SettingsChoicePage(
             .then(if (fixedPage) Modifier.fillMaxHeight() else Modifier.verticalScroll(pageScroll))
             .padding(pagePadding),
     ) {
-        // A short fixed page gives its title's room to the preview.
-        if (!fixedPage || windowHeight >= 480.dp) SettingsPageTitle(stringResource(choice.title))
         when (choice) {
             SettingsChoiceKind.AUDIO_QUALITY_WIFI, SettingsChoiceKind.AUDIO_QUALITY_CELLULAR -> {
                 val wifi = choice == SettingsChoiceKind.AUDIO_QUALITY_WIFI
@@ -560,10 +238,6 @@ fun SettingsChoicePage(
 
             SettingsChoiceKind.DOWNLOAD_PLAYLIST_TEMPLATE -> {
                 DownloadTemplateEditorPage(isPlaylist = true, onSaved = onChosen)
-            }
-
-            SettingsChoiceKind.AUTOMIX -> {
-                AutomixSettingsPage(onOpenChoice = onOpenChoice)
             }
 
             SettingsChoiceKind.AUTOMIX_PERFORMANCE -> {
@@ -623,25 +297,6 @@ fun SettingsChoicePage(
                 ) { preset ->
                     AppSettings.setAutomixStylePreset(preset)
                     onChosen()
-                }
-            }
-
-            SettingsChoiceKind.BIT_PERFECT -> {
-                val context = LocalContext.current
-                val selected by AppSettings.bitPerfectMode.collectAsStateWithLifecycle()
-                ChoiceGroup(
-                    options = listOf(BitPerfectMode.OFF, BitPerfectMode.USB_ANDROID, BitPerfectMode.USB_DIRECT),
-                    selected = selected,
-                    label = { it.localizedLabel() },
-                    detail = { it.description() },
-                    footer = stringResource(R.string.bit_perfect_sheet_warning),
-                    enabled = { it.isSupported },
-                ) { mode ->
-                    onChosen()
-                    if (mode == BitPerfectMode.USB_DIRECT || mode == BitPerfectMode.USB_ANDROID) {
-                        BitPerfectOutput.chooseUsbDriver(context, mode)
-                    }
-                    AppSettings.setBitPerfectMode(mode)
                 }
             }
 
@@ -706,6 +361,8 @@ fun SettingsChoicePage(
             SettingsChoiceKind.SECURE_DNS -> {
                 SecureDnsChoiceSection(onChosen = onChosen)
             }
+
+            else -> SettingsSimpleChoice(choice, onChosen)
         }
         if (!fixedPage) Spacer(Modifier.height(32.dp))
     }
@@ -940,7 +597,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.NowPlayingLayoutChoic
                         icon = SfIcons.AutoAwesome,
                         title = stringResource(R.string.poster_interactive_lyrics),
                         subtitle = stringResource(R.string.poster_interactive_lyrics_subtitle),
-                        titleMaxLines = 2,
                         trailing = { IosSwitch(checked = posterInteractiveLyrics, onCheckedChange = AppSettings::setPosterInteractiveLyrics) },
                         onClick = { AppSettings.setPosterInteractiveLyrics(!posterInteractiveLyrics) },
                     )
@@ -949,7 +605,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.NowPlayingLayoutChoic
                             icon = SfIcons.AutoAwesome,
                             title = stringResource(R.string.poster_animated_artwork),
                             subtitle = stringResource(R.string.poster_animated_artwork_subtitle),
-                            titleMaxLines = 2,
                             trailing = { IosSwitch(checked = posterAnimatedArtwork, onCheckedChange = AppSettings::setPosterAnimatedArtwork) },
                             onClick = { AppSettings.setPosterAnimatedArtwork(!posterAnimatedArtwork) },
                         )

@@ -1,221 +1,86 @@
 package com.music.bitchord.ui.screens
 
-import com.music.bitchord.ui.icons.SfIcons
-import com.music.bitchord.wear.WatchInstaller
 import android.content.Context
-import androidx.annotation.StringRes
-import android.content.Intent
-import android.media.AudioFormat
-import android.media.audiofx.AudioEffect
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
-import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.annotation.StringRes
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.ScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.LightMode
-import com.music.bitchord.data.settings.KeepScreenOnMode
-import androidx.compose.material.icons.automirrored.rounded.Notes
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BlurOff
-import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.Brightness4
-import androidx.compose.material.icons.rounded.Cached
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FileDownload
-import androidx.compose.material.icons.rounded.FileUpload
-import androidx.compose.material.icons.rounded.FilterAlt
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Fullscreen
-import androidx.compose.material.icons.rounded.Gradient
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.LocalOffer
-import androidx.compose.material.icons.rounded.MusicOff
-import androidx.compose.material.icons.rounded.MotionPhotosOff
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Draw
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.SignalCellularAlt
-import androidx.compose.material.icons.rounded.Storage
-import androidx.compose.material.icons.rounded.SurroundSound
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Usb
-import androidx.compose.material.icons.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.WebAssetOff
-import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Waves
-import androidx.compose.material.icons.rounded.Wifi
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatDelegate
-import com.music.bitchord.data.lyrics.translationLanguageName
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import com.music.bitchord.ui.components.IosSwitch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import com.music.bitchord.data.model.HomeSections
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.key
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.input.pointer.positionChanged
-import kotlin.math.abs
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
-import com.music.bitchord.ui.components.PillSegmentedControl
-import com.music.bitchord.ui.components.isGlassSupported
-import com.music.bitchord.ui.components.languageDisplayNameRes
-import com.music.bitchord.ui.components.MessageState
-import com.music.bitchord.ui.components.SearchField
-import com.music.bitchord.ui.components.thumbnailBorder
-import com.music.bitchord.ui.performance.resolvePerformanceRefreshRate
-import com.music.bitchord.ui.performance.supportedPerformanceRefreshRates
-import com.music.bitchord.data.model.Account
-import com.music.bitchord.data.LocalMediaRepository
+import com.music.bitchord.R
 import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.listentogether.ListenTogether
+import com.music.bitchord.data.model.Account
+import com.music.bitchord.data.settings.AppFont
 import com.music.bitchord.data.settings.AppSettings
-import com.music.bitchord.data.settings.OutputPcmMode
-import com.music.bitchord.data.settings.BitPerfectMode
-import com.music.bitchord.playback.AudioOutputStatus
-import com.music.bitchord.playback.audio.bitperfect.BitPerfectDriver
-import com.music.bitchord.playback.audio.bitperfect.BitPerfectOutput
-import com.music.bitchord.playback.audio.bitperfect.DacMemory
+import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.settings.AutomixPerformanceMode
 import com.music.bitchord.data.settings.AutomixStylePreset
-import com.music.bitchord.R
-import com.music.bitchord.data.sources.DeviceCodecs
-import com.music.bitchord.data.settings.AudioQuality
+import com.music.bitchord.data.settings.BitPerfectMode
 import com.music.bitchord.data.settings.DownloadQuality
-import com.music.bitchord.data.settings.ThemeMode
-import com.music.bitchord.data.settings.AppFont
-import com.music.bitchord.data.settings.LyricsStyle
-import com.music.bitchord.data.settings.NowPlayingLayout
 import com.music.bitchord.data.settings.PlayerTheme
-import com.music.bitchord.data.stats.Backup
-import com.music.bitchord.playback.AudioCache
-import com.music.bitchord.ui.player.LyricsStyleSample
-import com.music.bitchord.ui.player.NowPlayingLayoutPicker
-import com.music.bitchord.ui.player.lyricsStyleLabel
-import com.music.bitchord.ui.player.nowPlayingLayoutLabel
-import com.music.bitchord.ui.player.VinylAppearanceEditor
-import com.music.bitchord.ui.player.fullBleedArtworkAvailable
-import com.music.bitchord.data.AppDiagnostics
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
+import com.music.bitchord.data.settings.ThemeMode
+import com.music.bitchord.playback.AudioOutputStatus
+import com.music.bitchord.playback.audio.bitperfect.BitPerfectOutput
+import com.music.bitchord.ui.components.IosSwitch
+import com.music.bitchord.ui.components.PillSegmentedControl
+import com.music.bitchord.ui.components.thumbnailBorder
+import com.music.bitchord.ui.icons.SfIcons
 import java.util.Locale
-
 
 internal class SettingsPrefs(
     val wifiQuality: AudioQuality,
@@ -754,10 +619,10 @@ internal fun BitPerfectMode.description(): String = stringResource(
 
 // ---- Building blocks --------------------------------------------------------
 
-internal val GroupShape = RoundedCornerShape(14.dp)
+internal val GroupShape = RoundedCornerShape(20.dp)
 internal val GROUP_INSET = 16.dp
 internal val ROW_INSET = 16.dp
-internal val ICON_SIZE = 22.dp
+internal val ICON_SIZE = 24.dp
 internal val ICON_GAP = 14.dp
 
 /** Where a row's text starts — dividers are inset to match, as on iOS. */
@@ -806,15 +671,22 @@ internal class SettingsSearch(
 internal class SettingsGroupScope(
     private val search: SettingsSearch,
     private val header: String?,
-    private val searchAlias: String? = null,
+    private val page: String? = null,
 ) {
     class Entry(
         val key: Any,
         val divided: Boolean,
+        /** Which card of the group it is drawn in: the same one as the row it belongs to. */
+        val card: Int,
         val content: @Composable () -> Unit,
     )
 
     val entries = mutableListOf<Entry>()
+
+    /** [entries], one list per card. */
+    val cards: List<List<Entry>> get() = entries.groupBy(Entry::card).values.toList()
+
+    private var card = 0
     private val usedKeys = HashMap<Any, Int>()
 
     /**
@@ -840,6 +712,9 @@ internal class SettingsGroupScope(
         searchOnly: Boolean = false,
         content: @Composable () -> Unit,
     ) {
+        // Counted for the rows the search leaves out too, or one that belongs to
+        // a row left out would join the card before it.
+        if (divided) card++
         val baseKey: Any = key ?: keywords.filterNotNull().joinToString("\u0000")
         val seen = usedKeys[baseKey] ?: 0
         usedKeys[baseKey] = seen + 1
@@ -848,131 +723,129 @@ internal class SettingsGroupScope(
         val matched = if (searchOnly) {
             search.matchesKeywordsOnly(*keywords)
         } else {
-            // The header (and optional parent category alias) counts for every row
-            // beneath it: searching "playback" should turn up every Playback subgroup.
-            search.matches(header, searchAlias, *keywords)
+            // The page and the header count for every row beneath them:
+            // searching "lyrics" should turn up everything about lyrics.
+            search.matches(header, page, *keywords)
         }
-        if (matched) entries += Entry(uniqueKey, divided, content)
+        if (matched) entries += Entry(uniqueKey, divided, card, content)
     }
 }
 
 /**
- * A [SettingsGroup] whose rows are filtered by the search field, and which
- * takes itself off the screen when none of them are left. Dividers fall
- * between the rows that survived rather than around the gaps left by the ones
- * that didn't, so a filtered card is indistinguishable from a hand-written one.
+ * Settings filtered by the search field, each in a card of its own under the
+ * group's [header]. It takes itself off the screen when no row is left.
+ *
+ * On its own page a group is headed by [header] alone, or by nothing: the top
+ * bar already names the [page]. In a search, where rows of every page are
+ * together, both are named.
  *
  * Inline so [content] is not a restartable lambda of its own. It only collects
  * rows into [SettingsGroupScope.entries], and drawing them happens here: as its
- * own recompose scope, a setting it reads — Automix hiding the crossfade
+ * own recompose scope, a setting it reads — the DJ mix hiding the crossfade
  * slider, say — re-ran it alone, filling a list nothing redrew, and the row
  * only came or went whenever something else recomposed the screen.
  */
 @Composable
 internal inline fun SearchableSettingsGroup(
     search: SettingsSearch,
+    page: String,
     header: String? = null,
     footer: String? = null,
-    topSpacing: Dp = 26.dp,
-    alwaysShowHeader: Boolean = false,
-    headerTopPadding: Dp = 26.dp,
-    searchAlias: String? = null,
     content: @Composable SettingsGroupScope.() -> Unit,
 ) {
-    val scope = SettingsGroupScope(search, header, searchAlias)
+    val scope = SettingsGroupScope(search, header, page)
     scope.content()
     if (scope.entries.isEmpty()) return
-    // A category's page is titled by its large heading; the header over its
-    // first card would only say the same word again. The card takes the
-    // header's place, straight under the heading, as on Account's page.
-    // Multi-group pages opt in via [alwaysShowHeader] so each subgroup shows its header.
-    val inPageHeader = header != null && search.inPage && !alwaysShowHeader
-    SettingsGroup(
-        header = header.takeUnless { inPageHeader },
-        footer = footer,
-        topSpacing = if (inPageHeader) 0.dp else topSpacing,
-        headerTopPadding = headerTopPadding,
-    ) {
-        scope.entries.forEachIndexed { index, entry ->
-            key(entry.key) {
-                when {
-                    index > 0 && entry.divided -> RowDivider()
-                    // An undivided row is drawn tight to the top because something
-                    // it belongs to is usually above it. Filtered down to itself it
-                    // has nothing to sit under, so it is given that room back.
-                    index == 0 && !entry.divided -> Spacer(Modifier.height(10.dp))
-                }
-                CompositionLocalProvider(LocalSubRowStandalone provides entry.divided) {
-                    entry.content()
+    SettingsHeader(if (search.inPage) header else listOfNotNull(page, header).distinct().joinToString(" · "))
+    scope.cards.forEachIndexed { index, card ->
+        key(card.first().key) {
+            if (index > 0) Spacer(Modifier.height(CARD_GAP))
+            SettingsCard {
+                card.forEachIndexed { row, entry ->
+                    key(entry.key) {
+                        // Drawn tight to the row it belongs to. Filtered down to
+                        // itself it has none, so it is given that room back.
+                        if (row == 0 && !entry.divided) Spacer(Modifier.height(10.dp))
+                        CompositionLocalProvider(LocalSubRowStandalone provides entry.divided) {
+                            entry.content()
+                        }
+                    }
                 }
             }
         }
     }
+    SettingsFooter(footer)
 }
 
-/**
- * The large heading a Settings page leads with, under the bar's own small one —
- * the main page's "Settings", and every page opened from it.
- */
+/** Between two cards of the same group. */
+internal val CARD_GAP = 8.dp
+
+/** The words over a group of cards, or the room between groups without any. */
 @Composable
-internal fun SettingsPageTitle(text: String) {
+internal fun SettingsHeader(text: String?, topPadding: Dp = 22.dp, spacing: Dp = CARD_GAP) {
+    if (text == null) {
+        Spacer(Modifier.height(spacing))
+        return
+    }
     Text(
         text = text,
-        style = MaterialTheme.typography.displayLarge,
-        color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
+        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .padding(start = GROUP_INSET + 12.dp, end = GROUP_INSET, top = topPadding, bottom = 8.dp)
+            .semantics { heading() },
+    )
+}
+
+/** The small print under a group of cards. */
+@Composable
+internal fun SettingsFooter(text: String?) {
+    if (text == null) return
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = GROUP_INSET + 12.dp, end = GROUP_INSET + 12.dp, top = 8.dp),
     )
 }
 
 /**
- * One inset card of rows, with an uppercase header above and an optional
- * plain-language [footer] below. Rows are separated by [RowDivider].
+ * What a card is filled with. Not surfaceVariant: that is black in the AMOLED
+ * theme, and so is the page, which would leave the cards without an edge.
+ */
+@Composable
+internal fun settingsCardColor(): Color = MaterialTheme.colorScheme.tertiaryContainer
+
+/** One inset card. */
+@Composable
+internal fun SettingsCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = GROUP_INSET)
+            .clip(GroupShape)
+            .background(settingsCardColor()),
+        content = content,
+    )
+}
+
+/**
+ * One card holding several rows, separated by [RowDivider], with a header above
+ * and an optional plain-language [footer] below. For lists whose rows belong
+ * together; settings that stand alone use [SearchableSettingsGroup].
  */
 @Composable
 internal fun SettingsGroup(
     header: String? = null,
     footer: String? = null,
     /** Room above the card, where there is no [header] to provide it. */
-    topSpacing: Dp = 26.dp,
-    headerTopPadding: Dp = 26.dp,
+    topSpacing: Dp = 22.dp,
+    headerTopPadding: Dp = 22.dp,
     content: @Composable () -> Unit,
 ) {
-    if (header != null) {
-        Text(
-            text = header.uppercase(Locale.ROOT),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(
-                start = GROUP_INSET + 4.dp,
-                end = GROUP_INSET,
-                top = headerTopPadding,
-                bottom = 8.dp,
-            ),
-        )
-    } else {
-        Spacer(Modifier.height(topSpacing))
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = GROUP_INSET)
-            .clip(GroupShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        content()
-    }
-    if (footer != null) {
-        Text(
-            text = footer,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(
-                start = GROUP_INSET + 4.dp,
-                end = GROUP_INSET + 4.dp,
-                top = 8.dp,
-            ),
-        )
-    }
+    SettingsHeader(header, headerTopPadding, topSpacing)
+    SettingsCard { content() }
+    SettingsFooter(footer)
 }
 
 @Composable
@@ -984,17 +857,23 @@ internal fun RowDivider(startInset: Dp = TEXT_INSET) {
     )
 }
 
+/** The name of a setting. */
+@Composable
+internal fun rowTitleStyle(): TextStyle =
+    MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
+
+/** From this text size on, a row's value goes under its explanation: beside it, neither would fit. */
+private const val LARGE_FONT_SCALE = 1.3f
+
 /**
- * The standard row: glyph, title, optional subtitle, and on the right either
- * [trailing] (a switch, say) or the current [value] followed by a chevron.
+ * The standard row: glyph, title, the explanation under it, always whole, and
+ * on the right either [trailing] (a switch, say) or the current [value]
+ * followed by a chevron.
  *
  * [iconPainter] is for the handful of rows whose glyph is a drawable rather
  * than a Material icon — the Dolby double-D, which is a mark and not something
  * to approximate with the nearest speaker outline. Exactly one of it and [icon]
  * is expected; the painter wins where both are given.
- *
- * [iconContent] takes the glyph's place outright — the account row's avatar —
- * and wins over both.
  */
 @Composable
 internal fun SettingsRow(
@@ -1006,83 +885,97 @@ internal fun SettingsRow(
     badge: String? = null,
     enabled: Boolean = true,
     iconPainter: Painter? = null,
-    iconContent: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
-    titleMaxLines: Int = 1,
+    /** Whether this is on, for a row that is a switch: it is then read out, and pressed, as one. */
+    checked: Boolean? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val hasLeadingIcon = iconContent != null || iconPainter != null || icon != null
+    val glyph = iconPainter ?: icon?.let { rememberVectorPainter(it) }
+    val valueBelow = value != null && trailing == null && LocalDensity.current.fontScale >= LARGE_FONT_SCALE
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(
+                when {
+                    onClick == null -> Modifier
+                    checked != null ->
+                        Modifier.toggleable(checked, enabled = enabled, role = Role.Switch) { onClick() }
+                    enabled -> Modifier.clickable(onClick = onClick)
+                    else -> Modifier
+                },
+            )
             .alpha(if (enabled) 1f else 0.45f)
-            .heightIn(min = 52.dp)
-            .padding(horizontal = ROW_INSET, vertical = 12.dp),
+            .heightIn(min = 56.dp)
+            .padding(horizontal = ROW_INSET, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (iconContent != null) {
-            iconContent()
-        } else if (iconPainter != null) {
+        if (glyph != null) {
             Icon(
-                painter = iconPainter,
+                painter = glyph,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(ICON_SIZE),
             )
-        } else if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(ICON_SIZE),
-            )
-        }
-        if (hasLeadingIcon) {
             Spacer(Modifier.width(ICON_GAP))
         }
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            RowTitle(title, badge)
+            if (subtitleContent != null) subtitleContent() else if (subtitle != null) RowExplanation(subtitle)
+            if (valueBelow) {
                 Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyLarge,
+                    text = value.orEmpty(),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = titleMaxLines,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (badge != null) {
-                    Spacer(Modifier.width(8.dp))
-                    Badge(badge)
-                }
-            }
-            if (subtitleContent != null) {
-                subtitleContent()
-            } else if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 5,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp),
                 )
             }
         }
-        Spacer(Modifier.width(16.dp))
         if (trailing != null) {
-            trailing()
+            Spacer(Modifier.width(14.dp))
+            if (checked != null) Box(Modifier.clearAndSetSemantics {}) { trailing() } else trailing()
         } else if (value != null || onClick != null) {
-            if (value != null) {
+            Spacer(Modifier.width(12.dp))
+            if (value != null && !valueBelow) {
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.widthIn(max = 120.dp),
                 )
                 Spacer(Modifier.width(4.dp))
             }
-            Chevron()
+            if (onClick != null) Chevron()
         }
     }
+}
+
+/** A row's name, never cut: it takes as many lines as it needs. */
+@Composable
+internal fun RowTitle(text: String, badge: String? = null) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = text,
+            style = rowTitleStyle(),
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (badge != null) {
+            Spacer(Modifier.width(8.dp))
+            Badge(badge)
+        }
+    }
+}
+
+/** What a setting does, in plain words under its name. */
+@Composable
+internal fun RowExplanation(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 2.dp),
+    )
 }
 
 /**
@@ -1110,21 +1003,19 @@ internal fun SettingsSubRow(
     enabled: Boolean = true,
     startInset: Dp = TEXT_INSET,
     indent: Dp = 0.dp,
-    titleMaxLines: Int = 1,
-    subtitleEndPadding: Dp = 0.dp,
     icon: ImageVector? = null,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .alpha(if (enabled) 1f else 0.45f)
             .heightIn(min = 48.dp)
             .padding(
                 start = (if (icon != null) ROW_INSET else startInset) + indent,
                 end = ROW_INSET,
-                top = if (LocalSubRowStandalone.current) 10.dp else 6.dp,
-                bottom = 10.dp,
+                top = if (LocalSubRowStandalone.current) 14.dp else 6.dp,
+                bottom = 14.dp,
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1138,35 +1029,15 @@ internal fun SettingsSubRow(
             Spacer(Modifier.width(ICON_GAP))
         }
         Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = titleMaxLines,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (badge != null) {
-                    Spacer(Modifier.width(8.dp))
-                    Badge(badge)
-                }
-            }
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    modifier = Modifier.padding(end = subtitleEndPadding),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 5,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            RowTitle(title, badge)
+            if (subtitle != null) RowExplanation(subtitle)
         }
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(14.dp))
         IosSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
+            modifier = Modifier.clearAndSetSemantics {},
         )
     }
 }
@@ -1213,7 +1084,7 @@ internal fun SliderRow(
         activeTrackColor = MaterialTheme.colorScheme.primary,
         inactiveTrackColor = MaterialTheme.colorScheme.outline,
     )
-    Column(Modifier.padding(start = ROW_INSET, end = ROW_INSET, top = 12.dp, bottom = 4.dp)) {
+    Column(Modifier.padding(start = ROW_INSET, end = ROW_INSET, top = 14.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = icon,
@@ -1223,26 +1094,17 @@ internal fun SliderRow(
             )
             Spacer(Modifier.width(ICON_GAP))
             Column(Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                RowTitle(title)
+                if (subtitle != null) RowExplanation(subtitle)
             }
             Spacer(Modifier.width(12.dp))
             Text(
                 text = value,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        Spacer(Modifier.height(6.dp))
         Slider(
             value = sliderValue,
             onValueChange = onSliderValue,
@@ -1321,47 +1183,26 @@ internal fun SegmentedControl(
 
 // ---- Pages ------------------------------------------------------------------
 
-/**
- * The groups of Settings that are pages of their own, in the order the main
- * page lists them. Account, Listen Together and Audio quality aren't here:
- * they stay on the main page, where they always were.
- */
+/** The pages of Settings: the cards of the main page, in its order, and the pages those open. */
 enum class SettingsCategory(@param:StringRes val title: Int) {
-    DOWNLOADS(R.string.downloads),
-    PLAYBACK(R.string.playback),
-    USB_DAC_AUDIO(R.string.usb_dac_audio),
-    CONTENT_PREFERENCES(R.string.content_preferences),
-    APPEARANCE(R.string.appearance),
-    ANIMATED_COVERS(R.string.animated_covers),
-    GENRES(R.string.local_tab_genres),
-    PERFORMANCE(R.string.performance),
-    LOCAL_MUSIC(R.string.local_music),
-    STORAGE(R.string.storage),
-    YOUR_DATA(R.string.your_data),
-    MISCELLANEOUS(R.string.miscellaneous),
-    DIAGNOSTICS(R.string.diagnostics),
-    LANGUAGE(R.string.language),
-    CREDITS(R.string.credits),
-    ;
+    TRANSITIONS(R.string.settings_transitions),
+    SOUND(R.string.settings_sound),
+    PLAYER(R.string.settings_player),
+    LOOK(R.string.appearance),
+    LYRICS(R.string.settings_lyrics),
+    QUEUE(R.string.queue),
+    MY_MUSIC(R.string.settings_my_music),
+    YOUTUBE(R.string.settings_youtube),
+    STORAGE_BACKUP(R.string.settings_storage_backup),
+    ADVANCED(R.string.settings_advanced),
+    ABOUT(R.string.settings_about),
 
-    val icon: ImageVector
-        get() = when (this) {
-            DOWNLOADS -> SfIcons.Download
-            PLAYBACK -> SfIcons.PlayCircle
-            USB_DAC_AUDIO -> SfIcons.Usb
-            CONTENT_PREFERENCES -> SfIcons.Video
-            APPEARANCE -> SfIcons.Appearance
-            ANIMATED_COVERS -> SfIcons.AutoAwesome
-            GENRES -> Icons.Rounded.Category
-            PERFORMANCE -> SfIcons.Performance
-            LOCAL_MUSIC -> SfIcons.LibraryMusic
-            STORAGE -> SfIcons.Storage
-            YOUR_DATA -> SfIcons.YourData
-            MISCELLANEOUS -> SfIcons.Miscellaneous
-            DIAGNOSTICS -> SfIcons.Miscellaneous
-            LANGUAGE -> SfIcons.Language
-            CREDITS -> SfIcons.Groups
-        }
+    // Opened from one of the pages above rather than from a card.
+    USB_DAC_AUDIO(R.string.usb_dac_audio),
+    DOWNLOADS(R.string.downloads),
+    GENRES(R.string.local_tab_genres),
+    ANIMATED_COVERS(R.string.animated_covers),
+    CREDITS(R.string.credits),
 }
 
 /** The settings whose options are a page of their own — see [SettingsChoicePage]. */
@@ -1372,12 +1213,24 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     DOWNLOAD_SAVE_TO(R.string.download_save_to),
     DOWNLOAD_TEMPLATE(R.string.download_template_title),
     DOWNLOAD_PLAYLIST_TEMPLATE(R.string.download_playlist_template_title),
-    AUTOMIX(R.string.automix),
     AUTOMIX_PERFORMANCE(R.string.automix_performance),
     AUTOMIX_STYLE(R.string.automix_style),
-    BIT_PERFECT(R.string.bit_perfect_output),
+    USB_DRIVER(R.string.usb_dac_driver),
+    WIRED_HIRES(R.string.wired_hires_output),
+    BUILT_IN_DAC(R.string.built_in_dac_mode_title),
+    OUTPUT_PRECISION(R.string.output_precision),
+    LEAD_IN(R.string.lead_in_silence),
+    USB_TUNING(R.string.usb_more_settings),
+    REPLAY_GAIN(R.string.replaygain_title),
+    PLAYER_THEME(R.string.player_theme),
+    APP_ICON(R.string.app_icon),
+    LOCAL_LAYOUT(R.string.local_music_layout),
+    SCROLL_STYLE(R.string.library_scroll_style_title),
+    IGNORE_ARTICLES(R.string.local_ignore_articles_title),
+    LEGACY_SCAN(R.string.local_legacy_scan_title),
+    MIN_DURATION(R.string.local_min_duration_title),
     FONT(R.string.font),
-    HOME(R.string.home),
+    HOME(R.string.home_sections_title),
     NOW_PLAYING_LAYOUT(R.string.now_playing_layout),
     DEFAULT_LAYOUT_SETTINGS(R.string.now_playing_layout),
     VINYL_LAYOUT_SETTINGS(R.string.now_playing_layout),
@@ -1434,9 +1287,7 @@ internal fun <T> ChoiceGroup(
     onSelect: (T) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
-    // Every page it is the body of leads with its large heading — see
-    // [SettingsPageTitle], whose own bottom padding is all the room it needs.
-    SettingsGroup(header = header, footer = footer, topSpacing = 0.dp) {
+    SettingsGroup(header = header, footer = footer, topSpacing = CARD_GAP) {
         options.forEachIndexed { index, option ->
             if (index > 0) {
                 HorizontalDivider(

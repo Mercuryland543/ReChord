@@ -297,11 +297,11 @@ object AudioCache {
             .onFailure { legacy.deleteRecursively() }
     }
 
-    /** True when the on-disk audio cache currently holds any cached bytes. */
-    fun hasCachedData(): Boolean {
+    /** What the songs kept on disk take up. Waits for the cache to open, so off the main thread. */
+    fun usedBytes(): Long {
         awaitReady()
-        if (!::cache.isInitialized) return false
-        return runCatching { cache.cacheSpace > 0L }.getOrDefault(false)
+        if (!::cache.isInitialized) return 0L
+        return runCatching { cache.cacheSpace }.getOrDefault(0L)
     }
 
     /** Drops everything on disk. The listener asked; no grace period. */

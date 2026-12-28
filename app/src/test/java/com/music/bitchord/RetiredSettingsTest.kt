@@ -1,6 +1,5 @@
 package com.music.bitchord
 
-import com.music.bitchord.auth.AuthStore
 import com.music.bitchord.data.settings.AppMode
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.NowPlayingLayout
@@ -66,16 +65,6 @@ class RetiredSettingsTest {
 
         assertEquals(false, prefs.contains("app_mode"))
         assertEquals(false, prefs.contains("now_playing_layout"))
-    }
-
-    /** An [AuthStore] over memory: its constructor needs the device's keystore. */
-    private fun emptyAuthStore(): AuthStore {
-        val unsafeClass = Class.forName("sun.misc.Unsafe")
-        val unsafe = unsafeClass.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
-        val store = unsafeClass.getMethod("allocateInstance", Class::class.java)
-            .invoke(unsafe, AuthStore::class.java) as AuthStore
-        AuthStore::class.java.getDeclaredField("prefs").apply { isAccessible = true }.set(store, MemoryPrefs())
-        return store
     }
 
     private fun assertRetired() {

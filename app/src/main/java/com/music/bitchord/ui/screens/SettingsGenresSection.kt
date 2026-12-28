@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -65,14 +66,14 @@ internal fun SettingsGenresSection(search: SettingsSearch) {
     val overview by LibraryGenres.overview.collectAsStateWithLifecycle()
     val grouped by AppSettings.groupLocalGenres.collectAsStateWithLifecycle()
 
-    SearchableSettingsGroup(search, header = stringResource(R.string.local_tab_genres)) {
+    SearchableSettingsGroup(search, stringResource(SettingsCategory.GENRES.title)) {
         val groupTitle = stringResource(R.string.genres_group_title)
         row(groupTitle, "genre", "library", "local") {
             SettingsRow(
                 icon = Icons.Rounded.Category,
                 title = groupTitle,
-                titleMaxLines = 2,
                 subtitle = stringResource(R.string.genres_group_subtitle),
+                checked = grouped,
                 trailing = { IosSwitch(checked = grouped, onCheckedChange = AppSettings::setGroupLocalGenres) },
                 onClick = { AppSettings.setGroupLocalGenres(!grouped) },
             )
@@ -82,8 +83,8 @@ internal fun SettingsGenresSection(search: SettingsSearch) {
             SettingsRow(
                 icon = SfIcons.LibraryMusic,
                 title = checkTitle,
-                titleMaxLines = 2,
                 subtitle = stringResource(R.string.genres_check_subtitle, LibraryGenresModel.DAILY_LIMIT),
+                checked = overview.enabled,
                 trailing = { IosSwitch(checked = overview.enabled, onCheckedChange = LibraryGenres::setEnabled) },
                 onClick = { LibraryGenres.setEnabled(!overview.enabled) },
             )

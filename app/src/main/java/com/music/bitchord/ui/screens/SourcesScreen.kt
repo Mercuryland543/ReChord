@@ -1,6 +1,5 @@
 package com.music.bitchord.ui.screens
 
-import com.music.bitchord.ui.icons.SfIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Column
@@ -15,32 +14,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Cloud
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.Dns
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FileDownloadOff
-import androidx.compose.material.icons.rounded.DragHandle
-import androidx.compose.material.icons.rounded.Storage
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import com.music.bitchord.ui.components.IosSwitch
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,25 +47,29 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
 import com.music.bitchord.auth.QobuzAuth
+import com.music.bitchord.data.jellyfin.JellyfinRepository
+import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.settings.AppMode
 import com.music.bitchord.data.settings.AppSettings
-import com.music.bitchord.data.settings.permits
-import com.music.bitchord.data.jellyfin.JellyfinRepository
-import com.music.bitchord.data.smb.SmbRepository
-import com.music.bitchord.data.webdav.WebDavRepository
 import com.music.bitchord.data.settings.AudioQuality
+import com.music.bitchord.data.settings.permits
+import com.music.bitchord.data.smb.SmbRepository
 import com.music.bitchord.data.sources.AddonSource
-import com.music.bitchord.data.sources.addon.AddonClient
 import com.music.bitchord.data.sources.SourceConfig
 import com.music.bitchord.data.sources.SourceHealth
 import com.music.bitchord.data.sources.SourceKind
 import com.music.bitchord.data.sources.SourceRegistry
+import com.music.bitchord.data.sources.addon.AddonClient
+import com.music.bitchord.data.webdav.WebDavRepository
 import com.music.bitchord.ui.components.AddonEditorAlert
+import com.music.bitchord.ui.components.IosSwitch
+import com.music.bitchord.ui.icons.SfIcons
 import dev.chrisbanes.haze.HazeState
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
+import androidx.compose.ui.res.painterResource
 
 /**
  * Where the app is allowed to get audio from.
@@ -210,7 +200,6 @@ fun SourcesScreen(
             .verticalScroll(rememberScrollState())
             .padding(contentPadding),
     ) {
-        SettingsPageTitle(stringResource(R.string.source))
 
         if (!localOnly) SettingsGroup(
             header = stringResource(R.string.sources_order_header),
@@ -320,16 +309,19 @@ fun SourcesScreen(
             RowDivider()
             AddSourceRow(
                 onClick = onImportSources,
-                title = "Import addons in bulk",
-                detail = "Paste multiple addon URLs, one per line",
+                title = stringResource(R.string.import_addons),
+                detail = stringResource(R.string.import_addons_detail),
             )
         }
+
+        if (!localOnly) BetterSourceOptions(configs)
 
         // A personal library rather than a catalogue in the order above: it
         // holds the listener's own files instead of answering for YouTube's,
         // so it takes no part in the ranking and gets its own group. The
         // editor is raised to the activity like every other alert.
         RemoteLibrarySection(
+            header = stringResource(R.string.sources_servers_header),
             icon = SfIcons.Cloud,
             title = stringResource(R.string.webdav),
             description = stringResource(R.string.webdav_description),
@@ -433,6 +425,64 @@ fun SourcesScreen(
 
 
 /**
+ * What only an addon or Qobuz can act on. Shown while one is in use, or while
+ * any of it was left on, so that it can always be turned off again.
+ */
+@Composable
+private fun BetterSourceOptions(configs: List<SourceConfig>) {
+    val direct by AppSettings.directSourceStream.collectAsStateWithLifecycle()
+    val seamless by AppSettings.seamlessQualityUpgrade.collectAsStateWithLifecycle()
+    val dolby by AppSettings.dolbyAtmos.collectAsStateWithLifecycle()
+    val party by ListenTogether.state.collectAsStateWithLifecycle()
+    val hasBetterSource = configs.any { it.enabled && it.isComplete && it.kind.isBetterSource }
+    if (!hasBetterSource && !direct && !seamless && !dolby) return
+    SearchableSettingsGroup(
+        search = SettingsSearch("", inPage = true),
+        page = stringResource(R.string.source),
+        header = stringResource(R.string.sources_better_header),
+    ) {
+        // Off for the length of a party: holding every fetch until a track is
+        // about to play would leave this phone behind the others at each sync —
+        // see [DirectSourceGate.isActive].
+        switchRow(
+            key = "direct_source",
+            icon = SfIcons.Cloud,
+            title = stringResource(R.string.direct_source_stream),
+            explanation = explained(
+                stringResource(R.string.direct_source_stream_subtitle),
+                stringResource(R.string.direct_source_stream_in_party).takeIf { party.inParty },
+            ),
+            checked = direct && !party.inParty,
+            onChange = AppSettings::setDirectSourceStream,
+            enabled = !party.inParty,
+        )
+        switchRow(
+            key = "seamless_upgrade",
+            icon = SfIcons.Upgrade,
+            title = stringResource(R.string.seamless_quality_upgrade),
+            explanation = stringResource(R.string.seamless_quality_upgrade_subtitle),
+            checked = seamless,
+            onChange = AppSettings::setSeamlessQualityUpgrade,
+        )
+        val dolbyTitle = stringResource(R.string.dolby_atmos)
+        row(dolbyTitle, key = "dolby_atmos") {
+            SettingsRow(
+                iconPainter = painterResource(R.drawable.ic_dolby_atmos),
+                title = dolbyTitle,
+                subtitle = stringResource(R.string.dolby_atmos_subtitle),
+                checked = dolby,
+                trailing = { IosSwitch(checked = dolby, onCheckedChange = AppSettings::setDolbyAtmos) },
+                onClick = { AppSettings.setDolbyAtmos(!dolby) },
+            )
+        }
+    }
+}
+
+/** Whether this kind can hold a better copy than YouTube's: every one of them but YouTube and JioSaavn. */
+private val SourceKind.isBetterSource: Boolean
+    get() = this != SourceKind.YOUTUBE && this != SourceKind.JIOSAAVN
+
+/**
  * A personal library section: the server row, plus test and disconnect rows
  * once something is configured. Shared by WebDAV and SMB, which differ only
  * in what "configured" means and which repository answers the test — the
@@ -443,6 +493,7 @@ fun SourcesScreen(
 private fun RemoteLibrarySection(
     icon: ImageVector,
     title: String,
+    /** What the server is, shown under its name with where it is. */
     description: String,
     subtitle: String,
     listSubtitle: String,
@@ -452,13 +503,15 @@ private fun RemoteLibrarySection(
     onEdit: () -> Unit,
     onTest: suspend () -> Result<Unit>,
     onDisconnect: () -> Unit,
+    /** Over the first of these sections, for all of them. */
+    header: String? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var testing by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<String?>(null) }
-    SettingsGroup(header = title, footer = description) {
-        SettingsRow(icon = icon, title = title, subtitle = subtitle, onClick = onEdit)
+    SettingsGroup(header = header, topSpacing = CARD_GAP) {
+        SettingsRow(icon = icon, title = title, subtitle = explained(description, subtitle), onClick = onEdit)
         if (configured) {
             RowDivider()
             SettingsRow(
@@ -802,11 +855,16 @@ private fun SourceRow(
         ) {
             Text(
                 text = config.displayName,
-                style = MaterialTheme.typography.bodyLarge,
+                style = rowTitleStyle(),
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            when (config.kind) {
+                SourceKind.QOBUZ -> RowExplanation(stringResource(R.string.source_qobuz_subtitle))
+                SourceKind.YOUTUBE -> RowExplanation(stringResource(R.string.source_youtube_subtitle))
+                else -> Unit
+            }
             // Read off the stored manifest, so it can still be set while the
             // addon is down or waiting on a lossless output. One line whatever
             // the label's length, so it adds the same height to every addon;

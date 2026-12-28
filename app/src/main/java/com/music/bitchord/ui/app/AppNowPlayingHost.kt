@@ -450,7 +450,7 @@ internal fun AppNowPlayingContent(
     CompositionLocalProvider(
         LocalOpenAudioSettings provides {
             actions.dismissPlayer()
-            val target = AppRoute.SettingsSection(SettingsCategory.PLAYBACK)
+            val target = AppRoute.SettingsSection(SettingsCategory.SOUND)
             if (viewModel.navigator.visibleRoute() != target) {
                 viewModel.navigator.push(target)
             }

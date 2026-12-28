@@ -204,7 +204,6 @@ private fun CreditGroup(
             SettingsRow(
                 title = displayTitle,
                 subtitle = entry.description,
-                titleMaxLines = 2,
                 onClick = entry.url?.let { url -> { onOpenUrl(url) } },
             )
         }
