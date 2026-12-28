@@ -2349,6 +2349,14 @@
         <item quantity="other">%1$s วันที่มีเพลง</item>
     </plurals>
     <string name="find_on_youtube_music">ค้นหาใน YouTube Music</string>
+    <string name="sort_release_date">วันที่วางจำหน่าย</string>
+    <string name="sort_release_date_newest">วันที่วางจำหน่าย (ใหม่สุด)</string>
+    <string name="sort_release_date_oldest">วันที่วางจำหน่าย (เก่าสุด)</string>
+    <string name="filter_ai_music">กรองเพลง AI</string>
+    <string name="filter_ai_music_subtitle">ซ่อนเพลง YouTube ที่สร้างโดย AI จากหน้าแรก ค้นหา และวิทยุ</string>
+    <string name="ai_filter_clear_allowlist">รีเซ็ตรายการอนุญาตตัวกรอง AI</string>
+    <string name="ai_filter_allowlist_count">อนุญาตแล้ว %1$d รายการ</string>
+    <string name="ai_filter_mark_not_ai">ไม่ใช่ AI (อนุญาตศิลปิน)</string>
     <string name="sound_effects">เอฟเฟกต์เสียง</string>
     <string name="sound_effects_footer">แตะเพื่อเปิดเอฟเฟกต์ แล้วลากไปด้านข้างเพื่อปรับความแรง เสียง 8D ต้องใช้หูฟัง บรรเลงจะตัดเสียงที่อยู่ตรงกลางออก จึงอาจมีเสียงร้องเหลืออยู่บางส่วน</string>
     <string name="sound_effects_reset">ปิดเอฟเฟกต์ทั้งหมด</string>
@@ -2377,4 +2385,18 @@
     <string name="equalizer_exported">ส่งออกอีควอไลเซอร์แล้ว</string>
     <string name="equalizer_export_failed">บันทึกไฟล์ไม่ได้</string>
     <string name="equalizer_export_flat">อีควอไลเซอร์เรียบอยู่ จึงไม่มีอะไรให้ส่งออก</string>
+    <string name="local_check_duplicates_title">ตรวจสอบเพลงซ้ำเมื่อสแกน</string>
+    <string name="local_check_duplicates_subtitle">แจ้งเตือนเพื่อตรวจสอบและลบไฟล์เสียงที่ซ้ำกันหลังสแกนเสร็จ</string>
+    <string name="local_find_duplicates_now">ค้นหาเพลงที่ซ้ำกัน</string>
+    <string name="local_find_duplicates_now_subtitle">ตรวจสอบคลังเพลงในเครื่องเพื่อหาไฟล์ที่ซ้ำกัน</string>
+    <string name="local_no_duplicates_found">ไม่พบเพลงที่ซ้ำกัน</string>
+    <string name="local_duplicates_found_title">พบเพลงที่ซ้ำกัน</string>
+    <string name="local_duplicates_found_subtitle_with_size">เลือก %1$d ไฟล์ จาก %2$d เพลง · %3$s</string>
+    <string name="local_duplicates_found_subtitle">เลือก %1$d ไฟล์ จาก %2$d เพลง</string>
+    <string name="local_duplicates_best_badge">ดีที่สุด</string>
+    <string name="local_duplicates_all_selected_warning">เลือกทุกสำเนาแล้ว</string>
+    <string name="local_duplicates_ignore">ข้าม</string>
+    <string name="local_duplicates_later">ภายหลัง</string>
+    <string name="local_duplicates_delete_count">ลบ (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">ยืนยันการลบ (%1$d)</string>
 </resources>

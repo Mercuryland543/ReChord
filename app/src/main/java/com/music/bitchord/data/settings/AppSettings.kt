@@ -740,6 +740,12 @@ object AppSettings {
     /** Keep playing similar music once the queue runs out. */
     val autoplay = MutableStateFlow(true)
 
+    /** Hide AI-generated YouTube songs from Home, Search, and Radio/AutoPlay. */
+    val filterAiMusic = MutableStateFlow(false)
+
+    /** Personal "Not AI" allowlist keys (`@handle`, `UC...` channel ID, or `video:<id>`). */
+    val aiFilterAllowlist = MutableStateFlow<Set<String>>(emptySet())
+
     /** Autoplay balance: Familiar (closer to known artists/tracks) vs Discovery (fresh relevant tracks). */
     val autoplayMode = MutableStateFlow(com.music.bitchord.data.model.AutoplayMode.FAMILIAR)
 
@@ -1141,6 +1147,10 @@ object AppSettings {
     val groupLocalGenres = MutableStateFlow(true)
     /** True once the optional All-files access prompt has been shown for tag edit / delete. */
     val localAllFilesPromptShown = MutableStateFlow(false)
+    /** Check for duplicate local songs when a library scan finishes. Off until asked for: it opens a dialog by itself. */
+    val localCheckDuplicatesOnScan = MutableStateFlow(false)
+    /** Device-local duplicate group signatures ignored by the user ("Ignore" in duplicate dialog). */
+    val localDismissedDuplicateSignatures = MutableStateFlow<Set<String>>(emptySet())
 
     // ── WebDAV ────────────────────────────────────────────────────────────
 
@@ -1662,6 +1672,10 @@ object AppSettings {
             AppFont.valueOf(prefs.getString(KEY_APP_FONT, null) ?: AppFont.DEFAULT.name)
         }.getOrDefault(AppFont.DEFAULT)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
+        filterAiMusic.value = prefs.getBoolean(KEY_FILTER_AI_MUSIC, false)
+        aiFilterAllowlist.value = prefs.getStringSet(KEY_AI_FILTER_ALLOWLIST, emptySet()).orEmpty().toSet()
+        com.music.bitchord.data.aifilter.AiMusicFilter.setAllowlist(aiFilterAllowlist.value)
+        com.music.bitchord.data.aifilter.AiMusicFilter.setEnabled(filterAiMusic.value)
         autoplayMode.value = runCatching {
             com.music.bitchord.data.model.AutoplayMode.valueOf(
                 prefs.getString("autoplay_mode", null) ?: com.music.bitchord.data.model.AutoplayMode.FAMILIAR.name,
@@ -1891,6 +1905,9 @@ object AppSettings {
         }.orEmpty()
         groupLocalGenres.value = prefs.getBoolean(KEY_GROUP_LOCAL_GENRES, true)
         localAllFilesPromptShown.value = prefs.getBoolean(KEY_LOCAL_ALL_FILES_PROMPT_SHOWN, false)
+        localCheckDuplicatesOnScan.value = prefs.getBoolean(KEY_LOCAL_CHECK_DUPLICATES_ON_SCAN, false)
+        localDismissedDuplicateSignatures.value = prefs.getStringSet(KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES, emptySet())
+            ?.filter { it.isNotBlank() }?.toSet().orEmpty()
         webdavUrl.value = prefs.getString(KEY_WEBDAV_URL, "").orEmpty()
         webdavUsername.value = prefs.getString(KEY_WEBDAV_USERNAME, "").orEmpty()
         webdavPassword.value = authStore.webdavPassword.orEmpty()
@@ -2092,6 +2109,28 @@ object AppSettings {
     fun setAutoplay(value: Boolean) {
         autoplay.value = value
         prefs.edit().putBoolean(KEY_AUTOPLAY, value).apply()
+    }
+
+    fun setFilterAiMusic(value: Boolean) {
+        // Update engine state before publishing the Flow so synchronous Main.immediate
+        // collectors (Feed/Search delegates) never read the previous toggle state.
+        com.music.bitchord.data.aifilter.AiMusicFilter.setEnabled(value)
+        filterAiMusic.value = value
+        prefs.edit().putBoolean(KEY_FILTER_AI_MUSIC, value).apply()
+    }
+
+    fun allowAiKeys(keys: Collection<String>) {
+        if (keys.isEmpty()) return
+        val updated = (aiFilterAllowlist.value + keys).toSet()
+        com.music.bitchord.data.aifilter.AiMusicFilter.setAllowlist(updated)
+        aiFilterAllowlist.value = updated
+        prefs.edit().putStringSet(KEY_AI_FILTER_ALLOWLIST, updated).apply()
+    }
+
+    fun clearAiAllowlist() {
+        com.music.bitchord.data.aifilter.AiMusicFilter.setAllowlist(emptySet())
+        aiFilterAllowlist.value = emptySet()
+        prefs.edit().remove(KEY_AI_FILTER_ALLOWLIST).apply()
     }
 
     fun setShuffleEnabled(value: Boolean) {
@@ -3832,6 +3871,23 @@ object AppSettings {
         if (this::prefs.isInitialized) prefs.edit().putBoolean(KEY_GROUP_LOCAL_GENRES, value).apply()
     }
 
+    fun setLocalCheckDuplicatesOnScan(value: Boolean) {
+        localCheckDuplicatesOnScan.value = value
+        if (this::prefs.isInitialized) {
+            prefs.edit().putBoolean(KEY_LOCAL_CHECK_DUPLICATES_ON_SCAN, value).apply()
+        }
+    }
+
+    fun dismissLocalDuplicateSignatures(signatures: Collection<String>) {
+        val clean = signatures.filter { it.isNotBlank() }
+        if (clean.isEmpty()) return
+        val next = localDismissedDuplicateSignatures.value + clean
+        localDismissedDuplicateSignatures.value = next
+        if (this::prefs.isInitialized) {
+            prefs.edit().putStringSet(KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES, next).apply()
+        }
+    }
+
     private fun readTagOverrides(): Map<String, LocalTagOverride> {
         val raw = prefs.getString(KEY_LOCAL_MUSIC_TAG_OVERRIDES, null).orEmpty()
         if (raw.isBlank()) return emptyMap()
@@ -3851,6 +3907,7 @@ object AppSettings {
         localMusicFolderUri.value = ""
         localMusicIgnoredUris.value = emptySet()
         localMusicTagOverrides.value = emptyMap()
+        localDismissedDuplicateSignatures.value = emptySet()
         if (this::prefs.isInitialized) {
             prefs.edit()
                 .putString(KEY_LOCAL_MUSIC_SCAN_MODE, LocalMusicScanMode.NOT_CONFIGURED.name)
@@ -3858,6 +3915,7 @@ object AppSettings {
                 .remove(KEY_LOCAL_MUSIC_EXCLUDED_FOLDERS)
                 .remove(KEY_LOCAL_MUSIC_IGNORED_URIS)
                 .remove(KEY_LOCAL_MUSIC_TAG_OVERRIDES)
+                .remove(KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES)
                 .putString(KEY_LOCAL_MUSIC_FOLDER_URI, "")
                 .apply()
         }
@@ -4355,6 +4413,7 @@ object AppSettings {
         KEY_FORCE_DOLBY_ATMOS,
         KEY_BUILT_IN_DAC_MODE,
         KEY_LOCAL_ALL_FILES_PROMPT_SHOWN,
+        KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES,
         KEY_JELLYFIN_DEVICE_ID,
     )
 
@@ -4455,6 +4514,8 @@ object AppSettings {
     private const val KEY_THEME = "theme_mode"
     private const val KEY_APP_FONT = "app_font"
     private const val KEY_AUTOPLAY = "autoplay"
+    private const val KEY_FILTER_AI_MUSIC = "filter_ai_music"
+    private const val KEY_AI_FILTER_ALLOWLIST = "ai_filter_allowlist"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"
     private const val KEY_PLAY_RESETS_SHUFFLE = "play_resets_shuffle"
     private const val KEY_CONTINUE_NEXT_ALBUM = "continue_next_album"
@@ -4602,6 +4663,8 @@ object AppSettings {
     private const val KEY_LOCAL_HUB_HIDDEN_CATEGORIES = "local_hub_hidden_categories"
     private const val KEY_APP_MODE = "app_mode"
     private const val KEY_LOCAL_MUSIC_RESPECT_NOMEDIA = "local_music_respect_nomedia"
+    private const val KEY_LOCAL_CHECK_DUPLICATES_ON_SCAN = "local_check_duplicates_on_scan"
+    private const val KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES = "local_dismissed_duplicate_signatures"
 }
 
 

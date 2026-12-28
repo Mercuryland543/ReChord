@@ -2388,6 +2388,14 @@
         <item quantity="other">%1$s dias com música</item>
     </plurals>
     <string name="find_on_youtube_music">Pesquisar no YouTube Music</string>
+    <string name="sort_release_date">Data de lançamento</string>
+    <string name="sort_release_date_newest">Data de lançamento (mais recente)</string>
+    <string name="sort_release_date_oldest">Data de lançamento (mais antiga)</string>
+    <string name="filter_ai_music">Filtrar música de IA</string>
+    <string name="filter_ai_music_subtitle">Ocultar músicas do YouTube geradas por IA do Início, Busca e Rádio</string>
+    <string name="ai_filter_clear_allowlist">Redefinir lista de permissões de IA</string>
+    <string name="ai_filter_allowlist_count">%1$d permitidos</string>
+    <string name="ai_filter_mark_not_ai">Não é IA (Permitir artista)</string>
     <string name="sound_effects">Efeitos sonoros</string>
     <string name="sound_effects_footer">Toque em um efeito para ativá-lo e deslize para os lados para ajustar a intensidade. O áudio 8D precisa de fones. Instrumental remove o que está mixado no centro, então parte da voz pode permanecer.</string>
     <string name="sound_effects_reset">Desativar todos os efeitos</string>
@@ -2416,4 +2424,18 @@
     <string name="equalizer_exported">Equalizador exportado</string>
     <string name="equalizer_export_failed">Não foi possível salvar o arquivo</string>
     <string name="equalizer_export_flat">O equalizador está plano, não há nada para exportar</string>
+    <string name="local_check_duplicates_title">Verificar duplicadas ao escanear</string>
+    <string name="local_check_duplicates_subtitle">Perguntar para revisar e excluir arquivos de áudio duplicados após o escaneamento</string>
+    <string name="local_find_duplicates_now">Encontrar músicas duplicadas</string>
+    <string name="local_find_duplicates_now_subtitle">Procurar cópias duplicadas na sua biblioteca local</string>
+    <string name="local_no_duplicates_found">Nenhuma música duplicada encontrada</string>
+    <string name="local_duplicates_found_title">Músicas duplicadas encontradas</string>
+    <string name="local_duplicates_found_subtitle_with_size">%1$d arquivos selecionados em %2$d músicas · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%1$d arquivos selecionados em %2$d músicas</string>
+    <string name="local_duplicates_best_badge">Melhor</string>
+    <string name="local_duplicates_all_selected_warning">Todas as cópias selecionadas</string>
+    <string name="local_duplicates_ignore">Ignorar</string>
+    <string name="local_duplicates_later">Depois</string>
+    <string name="local_duplicates_delete_count">Excluir (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Confirmar (%1$d)</string>
 </resources>

@@ -2343,6 +2343,14 @@
         <item quantity="other">%1$s 天有音乐</item>
     </plurals>
     <string name="find_on_youtube_music">在 YouTube Music 中搜索</string>
+    <string name="sort_release_date">发行日期</string>
+    <string name="sort_release_date_newest">发行日期（最新）</string>
+    <string name="sort_release_date_oldest">发行日期（最旧）</string>
+    <string name="filter_ai_music">过滤 AI 音乐</string>
+    <string name="filter_ai_music_subtitle">在首页、搜索和电台中隐藏 AI 生成的 YouTube 歌曲</string>
+    <string name="ai_filter_clear_allowlist">重置 AI 过滤白名单</string>
+    <string name="ai_filter_allowlist_count">已允许 %1$d 项</string>
+    <string name="ai_filter_mark_not_ai">非 AI（允许此艺人）</string>
     <string name="sound_effects">音效</string>
     <string name="sound_effects_footer">点按即可开启音效，左右拖动可调整强度。8D 音频需要耳机。伴奏会去除混在中央的声音，因此可能残留部分人声。</string>
     <string name="sound_effects_reset">关闭所有音效</string>
@@ -2371,4 +2379,18 @@
     <string name="equalizer_exported">均衡器已导出</string>
     <string name="equalizer_export_failed">无法保存文件</string>
     <string name="equalizer_export_flat">均衡器为平直状态，没有可导出的内容</string>
+    <string name="local_check_duplicates_title">扫描时检查重复歌曲</string>
+    <string name="local_check_duplicates_subtitle">扫描完成后提示查看并删除重复的音频文件</string>
+    <string name="local_find_duplicates_now">查找重复歌曲</string>
+    <string name="local_find_duplicates_now_subtitle">检查本地曲库中的重复音频副本</string>
+    <string name="local_no_duplicates_found">未发现重复歌曲</string>
+    <string name="local_duplicates_found_title">发现重复歌曲</string>
+    <string name="local_duplicates_found_subtitle_with_size">已选 %1$d 个文件（共 %2$d 首歌曲）· %3$s</string>
+    <string name="local_duplicates_found_subtitle">已选 %1$d 个文件（共 %2$d 首歌曲）</string>
+    <string name="local_duplicates_best_badge">最佳音质</string>
+    <string name="local_duplicates_all_selected_warning">已全选所有副本</string>
+    <string name="local_duplicates_ignore">忽略</string>
+    <string name="local_duplicates_later">稍后</string>
+    <string name="local_duplicates_delete_count">删除 (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">确认删除 (%1$d)</string>
 </resources>

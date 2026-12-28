@@ -334,6 +334,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         com.music.bitchord.data.LocalGroups.clearCaches()
         com.music.bitchord.data.LocalLibraryIndex.trimMemory()
         com.music.bitchord.data.remote.RemoteArtworkStore.trimMemory()
+        com.music.bitchord.data.aifilter.AiMusicFilter.trimMemory()
         com.music.bitchord.data.smb.SmbTagCache.trimMemory()
         com.music.bitchord.data.webdav.WebDavTagCache.trimMemory()
         com.music.bitchord.data.discord.DiscordArtworkLookup.trimMemory()

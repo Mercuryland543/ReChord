@@ -42,11 +42,13 @@ import com.music.bitchord.playback.cast.Speakers
 import com.music.bitchord.playback.cast.CastStream
 import com.music.bitchord.playback.dsd.DsdExtractorsFactory
 import com.music.bitchord.playback.audio.bitperfect.BitPerfectOutput
-import com.music.bitchord.playback.audio.bitperfect.UsbHandback
-import com.music.bitchord.playback.output.AudioErrorRecovery
+import com.music.bitchord.playback.output.OutputErrorRecoverer
+import com.music.bitchord.playback.output.PlayerOutputErrorHost
+import com.music.bitchord.playback.output.RecoveryWakeLease
 import com.music.bitchord.playback.output.OutputCoordinator
 import com.music.bitchord.playback.output.MeasuredStream
 import com.music.bitchord.playback.output.OutputRouter
+import com.music.bitchord.playback.output.BackgroundFocusGate
 import com.music.bitchord.playback.output.BluetoothLossGuard
 import com.music.bitchord.playback.output.OutputTriggers
 import com.music.bitchord.playback.output.PlayerRebuilder
@@ -290,7 +292,11 @@ class PlaybackService : MediaLibraryService() {
     private var configuredFloatOutput = false
     private var configuredBitPerfectMode = BitPerfectMode.OFF
     private val outputCoordinator: OutputCoordinator by lazy { OutputCoordinator(scope, outputHost) }
-    private val audioErrorRecovery = AudioErrorRecovery(SystemClock::elapsedRealtime)
+    private val recoveryWake by lazy { RecoveryWakeLease(this) }
+    private val outputErrors by lazy {
+        val host = PlayerOutputErrorHost(this, { outputRouter }, { player }, { outputRevision }, ::refreshRoute)
+        OutputErrorRecoverer(host, scope, recoveryWake, SystemClock::elapsedRealtime)
+    }
 
     /** Counts output changes asked for. */
     private var outputRevision = 0
@@ -306,7 +312,7 @@ class PlaybackService : MediaLibraryService() {
 
     private fun forgetOutputFailures() {
         outputRouter.useSystemOutput = false
-        audioErrorRecovery.reset()
+        outputErrors.reset()
     }
 
     private val rebuildFocusBridge = RebuildAudioFocusBridge()
@@ -329,7 +335,7 @@ class PlaybackService : MediaLibraryService() {
         override fun reroute() {
             refreshRoute()
             // A player an earlier output failure stopped gets another go here.
-            player?.takeIf(::stoppedByOutput)?.prepare()
+            player?.takeIf { OutputErrorRecoverer.isStoppedByOutput(it) }?.prepare()
         }
 
         override suspend fun rebuild() = try {
@@ -376,31 +382,6 @@ class PlaybackService : MediaLibraryService() {
                 override fun reroute() = refreshRoute()
             },
         )
-    }
-
-    private fun stoppedByOutput(target: Player): Boolean {
-        val error = target.playerError ?: return false
-        return target.playbackState == Player.STATE_IDLE && AudioErrorRecovery.isOutputError(error)
-    }
-
-    /** The output failed, not the track: no cache, retry budget or skip is spent on it. */
-    private fun recoverFromOutputError(failed: ExoPlayer) {
-        val rawDsd = failed.playerError?.let(AudioErrorRecovery::findRawDsdFallback)
-        if (rawDsd?.disconnected == true) return
-        val step = if (rawDsd != null && audioErrorRecovery.allowRawDsdFallback()) null else audioErrorRecovery.next()
-        TrackLog.w("BitChord", "audio output error ${failed.playerError?.errorCodeName}; recovery step ${step ?: "RAW_DSD_PCM"}")
-        if (step == AudioErrorRecovery.Step.STOP) return
-        val failedOn = outputRevision
-        scope.launch {
-            delay(RECOVERY_DELAY_MS)
-            if (step != null || !BitPerfectOutput.targetsDirectUsb) {
-                withTimeoutOrNull(HANDBACK_WAIT_MS) { while (BitPerfectOutput.normalOutputPending(this@PlaybackService)) delay(50) }
-            }
-            if (failedOn != outputRevision || failed !== player || !stoppedByOutput(failed)) return@launch
-            outputRouter.useSystemOutput = step == AudioErrorRecovery.Step.SYSTEM_DEFAULT
-            refreshRoute()
-            failed.prepare()
-        }
     }
 
     /** Automix's DSP analyzer — see [com.music.bitchord.playback.smart.TrackAnalyzer]. */
@@ -801,8 +782,7 @@ class PlaybackService : MediaLibraryService() {
         override val progress: ProgressReporter
             get() = this@PlaybackService.progress
 
-        override fun recoverFromOutputError(failed: ExoPlayer): Unit =
-            this@PlaybackService.recoverFromOutputError(failed)
+        override fun recoverFromOutputError(failed: ExoPlayer): Unit = outputErrors.recover(failed)
     }
 
     private val playerFactory: PlayerFactory by lazy { PlayerFactory(playerFactoryHost) }
@@ -1091,6 +1071,7 @@ class PlaybackService : MediaLibraryService() {
             // [Player] does not keep the answer around to be asked later.
             partySync?.onPlayWhenReadyChanged(playWhenReady, reason)
             BitPerfectOutput.focus.onPlayWhenReady(playWhenReady, reason)
+            if (!playWhenReady) recoveryWake.release()
         }
 
         override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
@@ -1206,6 +1187,7 @@ class PlaybackService : MediaLibraryService() {
         // pause on — the queue simply runs out and the timer is spent.
         override fun onPlaybackStateChanged(state: Int) {
             if (state == Player.STATE_IDLE) crossfade?.cancelAutoMixVisual()
+            if (state == Player.STATE_READY || state == Player.STATE_ENDED) recoveryWake.release()
             // The player this fired on, which is by definition the one the
             // session is currently pointed at.
             val exoPlayer = player ?: return
@@ -1575,7 +1557,7 @@ class PlaybackService : MediaLibraryService() {
         partySync = PartySync(
             scope,
             player = { player },
-            stoppedByOutput = { stoppedByOutput(it) && !audioErrorRecovery.retryPending },
+            stoppedByOutput = { OutputErrorRecoverer.isStoppedByOutput(it) && !outputErrors.retryPending },
         ).also { it.start() }
         // AutoPlay has one shared supplier in a party. The host supplies it
         // while connected; if they disappear, the lowest stable connected member
@@ -1638,15 +1620,16 @@ class PlaybackService : MediaLibraryService() {
         CastController.ensureStarted(this)
         queue.startInitialRestore(
             exoPlayer = exoPlayer,
-            onCommit = { items, index, positionMs ->
+            awaitPlayerReady = { playerRebuilder.awaitIdle() },
+            onCommit = { activePlayer, items, index, positionMs ->
                 isApplyingInitialRestore = true
-                try { exoPlayer.setMediaItems(items, index, positionMs) } finally { isApplyingInitialRestore = false }
-                dsp.setupLoudness(exoPlayer.currentMediaItem?.mediaId)
-                readAhead.prepareDirectCurrent(exoPlayer)
-                readAhead.convertVideosAround(exoPlayer)
+                try { activePlayer.setMediaItems(items, index, positionMs) } finally { isApplyingInitialRestore = false }
+                dsp.setupLoudness(activePlayer.currentMediaItem?.mediaId)
+                readAhead.prepareDirectCurrent(activePlayer)
+                readAhead.convertVideosAround(activePlayer)
                 publishWidgetState()
                 buttons.refreshCustomLayouts()
-                WearBridge.republish(this, exoPlayer)
+                WearBridge.republish(this, activePlayer)
                 queue.loadAutoplayForCurrentTrack()
             },
             onEmpty = {
@@ -1703,7 +1686,7 @@ class PlaybackService : MediaLibraryService() {
         cast = speakers,
         onShuffleRequest = queue::toggleShuffleFromSession,
         onPlayIntent = { playing -> playerRebuilder.onPlayIntent(playing) },
-        stoppedByOutput = ::stoppedByOutput,
+        stoppedByOutput = { OutputErrorRecoverer.isStoppedByOutput(it) },
         onStationPivot = { queue.clearBoundedContext() },
         onRemoteSpeakerActiveChanged = { outputTriggers.onRemoteSpeakerActiveChanged(it) },
     ) { lyrics.subtitle }
@@ -1804,6 +1787,9 @@ class PlaybackService : MediaLibraryService() {
             active = { requireNotNull(player) },
             standby = { requireNotNull(spare) },
             onHandoff = ::adoptPlayer,
+            mayMoveFocus = { BackgroundFocusGate.mayMoveFocus(this) },
+            mayMoveFocusFresh = { BackgroundFocusGate.mayMoveFocus(this, fresh = true) },
+            usesSonicSpeed = { !configuredFloatOutput },
             analysisFor = { item -> trackAnalyzer.analysisFor(item.mediaId) },
             requestAnalysis = { item, durationMs ->
                 item.localConfiguration?.uri?.takeUnless { memoryUnderPressure() }?.let { uri ->
@@ -2176,10 +2162,12 @@ class PlaybackService : MediaLibraryService() {
         )
 
         override fun detach(player: ExoPlayer) {
-            if (player.playWhenReady) rebuildFocusBridge.acquire(audioManager)
+            val resumes = player.playWhenReady
+            if (resumes) rebuildFocusBridge.acquire(audioManager)
             player.playWhenReady = false
             crossfade?.release()
             player.removeListener(playbackListener)
+            if (resumes) recoveryWake.acquire()
             player.removeAnalyticsListener(formatListener)
         }
 
@@ -2203,7 +2191,7 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override suspend fun awaitNormalOutput() {
-            withTimeoutOrNull(HANDBACK_WAIT_MS) {
+            withTimeoutOrNull(OutputErrorRecoverer.HANDBACK_WAIT_MS) {
                 while (BitPerfectOutput.normalOutputPending(this@PlaybackService)) delay(50)
             }
             BitPerfectOutput.refreshReady(this@PlaybackService)
@@ -2374,6 +2362,7 @@ class PlaybackService : MediaLibraryService() {
      * a foreground-service-backed media session.
      */
     override fun onTaskRemoved(rootIntent: Intent?) {
+        if (!playerRebuilder.isBusy) player?.let { queue.saveQueueSnapshotImmediately(it) }
         super.onTaskRemoved(rootIntent)
         if (AppSettings.stopOnTaskRemoved.value) {
             crossfade?.cancelAutoMixVisual()
@@ -2461,6 +2450,7 @@ class PlaybackService : MediaLibraryService() {
         spare = null
         rebuildHost.releaseOld()
         rebuildFocusBridge.release(audioManager)
+        recoveryWake.release()
         qualityCheckPlayer?.let(::releaseBufferedPlayer)
         AudioOutputStatus.reset()
         NerdStats.forgetLastSession()
@@ -2527,9 +2517,6 @@ class PlaybackService : MediaLibraryService() {
          * before the same track is asked for again.
          */
         const val RECOVERY_DELAY_MS = 350L
-
-        /** The longest a rebuild waits for Android to list a released DAC again. */
-        const val HANDBACK_WAIT_MS = UsbHandback.LIMIT_MS + 500L
     }
 }
 

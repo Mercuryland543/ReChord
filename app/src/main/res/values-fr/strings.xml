@@ -2384,6 +2384,14 @@
         <item quantity="other">%1$s jours avec musique</item>
     </plurals>
     <string name="find_on_youtube_music">Rechercher sur YouTube Music</string>
+    <string name="sort_release_date">Date de sortie</string>
+    <string name="sort_release_date_newest">Date de sortie (plus récente)</string>
+    <string name="sort_release_date_oldest">Date de sortie (plus ancienne)</string>
+    <string name="filter_ai_music">Filtrer la musique IA</string>
+    <string name="filter_ai_music_subtitle">Masquer les titres YouTube générés par IA dans Accueil, Recherche et Radio</string>
+    <string name="ai_filter_clear_allowlist">Réinitialiser la liste d\'exceptions IA</string>
+    <string name="ai_filter_allowlist_count">%1$d autorisés</string>
+    <string name="ai_filter_mark_not_ai">Pas de l\'IA (Autoriser l\'artiste)</string>
     <string name="sound_effects">Effets sonores</string>
     <string name="sound_effects_footer">Touchez un effet pour l\'activer et faites glisser sur le côté pour régler son intensité. L\'audio 8D nécessite un casque. Instrumental retire ce qui est mixé au centre : une partie de la voix peut rester.</string>
     <string name="sound_effects_reset">Désactiver tous les effets</string>
@@ -2412,4 +2420,18 @@
     <string name="equalizer_exported">Égaliseur exporté</string>
     <string name="equalizer_export_failed">Impossible d\'enregistrer le fichier</string>
     <string name="equalizer_export_flat">L\'égaliseur est plat : rien à exporter</string>
+    <string name="local_check_duplicates_title">Vérifier les doublons lors de l\'analyse</string>
+    <string name="local_check_duplicates_subtitle">Proposer de vérifier et supprimer les fichiers audio en double après l\'analyse</string>
+    <string name="local_find_duplicates_now">Rechercher les doublons</string>
+    <string name="local_find_duplicates_now_subtitle">Analyser votre bibliothèque locale pour trouver les copies en double</string>
+    <string name="local_no_duplicates_found">Aucun titre en double trouvé</string>
+    <string name="local_duplicates_found_title">Titres en double détectés</string>
+    <string name="local_duplicates_found_subtitle_with_size">%1$d fichiers sélectionnés sur %2$d titres · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%1$d fichiers sélectionnés sur %2$d titres</string>
+    <string name="local_duplicates_best_badge">Meilleur</string>
+    <string name="local_duplicates_all_selected_warning">Toutes les copies sélectionnées</string>
+    <string name="local_duplicates_ignore">Ignorer</string>
+    <string name="local_duplicates_later">Plus tard</string>
+    <string name="local_duplicates_delete_count">Supprimer (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Confirmer (%1$d)</string>
 </resources>

@@ -2338,6 +2338,14 @@
         <item quantity="other">%1$s 天有音樂</item>
     </plurals>
     <string name="find_on_youtube_music">在 YouTube Music 中搜尋</string>
+    <string name="sort_release_date">發行日期</string>
+    <string name="sort_release_date_newest">發行日期（最新）</string>
+    <string name="sort_release_date_oldest">發行日期（最舊）</string>
+    <string name="filter_ai_music">Filter AI music</string>
+    <string name="filter_ai_music_subtitle">Hide AI-generated YouTube songs from Home, Search, and Radio</string>
+    <string name="ai_filter_clear_allowlist">Reset AI filter allowlist</string>
+    <string name="ai_filter_allowlist_count">%1$d allowed</string>
+    <string name="ai_filter_mark_not_ai">Not AI (Allow artist)</string>
     <string name="sound_effects">音效</string>
     <string name="sound_effects_footer">點一下即可開啟音效，左右拖曳可調整強度。8D 音訊需要耳機。伴奏會去除混在中央的聲音，因此可能殘留部分人聲。</string>
     <string name="sound_effects_reset">關閉所有音效</string>
@@ -2366,4 +2374,18 @@
     <string name="equalizer_exported">等化器已匯出</string>
     <string name="equalizer_export_failed">無法儲存檔案</string>
     <string name="equalizer_export_flat">等化器為平直狀態，沒有可匯出的內容</string>
+    <string name="local_check_duplicates_title">掃描時檢查重複歌曲</string>
+    <string name="local_check_duplicates_subtitle">掃描完成後提示檢視並刪除重複的音訊檔案</string>
+    <string name="local_find_duplicates_now">尋找重複歌曲</string>
+    <string name="local_find_duplicates_now_subtitle">檢查本機音樂庫中的重複檔案副本</string>
+    <string name="local_no_duplicates_found">未發現重複歌曲</string>
+    <string name="local_duplicates_found_title">發現重複歌曲</string>
+    <string name="local_duplicates_found_subtitle_with_size">已選 %1$d 個檔案（共 %2$d 首歌曲）· %3$s</string>
+    <string name="local_duplicates_found_subtitle">已選 %1$d 個檔案（共 %2$d 首歌曲）</string>
+    <string name="local_duplicates_best_badge">最佳音質</string>
+    <string name="local_duplicates_all_selected_warning">已全選所有副本</string>
+    <string name="local_duplicates_ignore">略過</string>
+    <string name="local_duplicates_later">稍後</string>
+    <string name="local_duplicates_delete_count">刪除 (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">確認刪除 (%1$d)</string>
 </resources>

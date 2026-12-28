@@ -269,6 +269,7 @@ internal class LocalLibraryViewModelDelegate(
                             localDiscNumber = updated.localDiscNumber,
                             localGenre = updated.localGenre,
                             localYear = updated.localYear,
+                            releaseDate = updated.releaseDate,
                             localFileSizeBytes = updated.localFileSizeBytes ?: s.localFileSizeBytes,
                             localDateModifiedSeconds = updated.localDateModifiedSeconds ?: s.localDateModifiedSeconds,
                         )
@@ -479,6 +480,7 @@ internal class LocalLibraryViewModelDelegate(
                         localFormat = row.localFormat ?: song.localFormat,
                         localGenre = row.localGenre ?: song.localGenre,
                         localYear = row.localYear ?: song.localYear,
+                        releaseDate = row.releaseDate ?: song.releaseDate,
                         localAlbumArtwork = row.localAlbumArtwork,
                     )
                 } ?: song

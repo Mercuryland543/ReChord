@@ -2344,6 +2344,14 @@
         <item quantity="other">音楽を聴いた%1$s日</item>
     </plurals>
     <string name="find_on_youtube_music">YouTube Musicで検索</string>
+    <string name="sort_release_date">リリース日</string>
+    <string name="sort_release_date_newest">リリース日（新しい順）</string>
+    <string name="sort_release_date_oldest">リリース日（古い順）</string>
+    <string name="filter_ai_music">AI音楽をフィルター</string>
+    <string name="filter_ai_music_subtitle">ホーム・検索・ラジオからAI生成のYouTube楽曲を非表示にする</string>
+    <string name="ai_filter_clear_allowlist">AIフィルターの許可リストをリセット</string>
+    <string name="ai_filter_allowlist_count">%1$d件許可済み</string>
+    <string name="ai_filter_mark_not_ai">AIではない（アーティストを許可）</string>
     <string name="sound_effects">サウンドエフェクト</string>
     <string name="sound_effects_footer">タップでオン、左右にドラッグで強さを調整します。8Dオーディオはヘッドホンが必要です。インストゥルメンタルは中央の音を取り除くため、声が一部残ることがあります。</string>
     <string name="sound_effects_reset">すべてのエフェクトをオフ</string>
@@ -2372,4 +2380,18 @@
     <string name="equalizer_exported">イコライザーを書き出しました</string>
     <string name="equalizer_export_failed">ファイルを保存できませんでした</string>
     <string name="equalizer_export_flat">イコライザーがフラットなため、書き出す内容がありません</string>
+    <string name="local_check_duplicates_title">スキャン時に重複曲を確認</string>
+    <string name="local_check_duplicates_subtitle">スキャン後に重複する音声ファイルの確認と削除を提案します</string>
+    <string name="local_find_duplicates_now">重複曲を検索</string>
+    <string name="local_find_duplicates_now_subtitle">ローカルライブラリ内の重複コピーを検出します</string>
+    <string name="local_no_duplicates_found">重複する曲は見つかりませんでした</string>
+    <string name="local_duplicates_found_title">重複する曲が見つかりました</string>
+    <string name="local_duplicates_found_subtitle_with_size">%2$d曲中 %1$d件のファイルを選択 · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%2$d曲中 %1$d件のファイルを選択</string>
+    <string name="local_duplicates_best_badge">最高音質</string>
+    <string name="local_duplicates_all_selected_warning">すべて選択中</string>
+    <string name="local_duplicates_ignore">無視</string>
+    <string name="local_duplicates_later">後で</string>
+    <string name="local_duplicates_delete_count">削除 (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">削除を確定 (%1$d)</string>
 </resources>

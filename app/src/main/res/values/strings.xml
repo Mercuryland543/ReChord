@@ -2259,6 +2259,14 @@
         <item quantity="other">%1$s days with music</item>
     </plurals>
     <string name="find_on_youtube_music">Find on YouTube Music</string>
+    <string name="sort_release_date">Release date</string>
+    <string name="sort_release_date_newest">Release date (newest)</string>
+    <string name="sort_release_date_oldest">Release date (oldest)</string>
+    <string name="filter_ai_music">Filter AI music</string>
+    <string name="filter_ai_music_subtitle">Hide AI-generated YouTube songs from Home, Search, and Radio</string>
+    <string name="ai_filter_clear_allowlist">Reset AI filter allowlist</string>
+    <string name="ai_filter_allowlist_count">%1$d allowed</string>
+    <string name="ai_filter_mark_not_ai">Not AI (Allow artist)</string>
     <string name="sound_effects">Sound effects</string>
     <string name="sound_effects_footer">Tap an effect to turn it on and drag sideways to set its strength. 8D audio needs headphones. Instrumental removes what is mixed in the centre, so part of the voice may remain.</string>
     <string name="sound_effects_reset">Turn off all effects</string>
@@ -2287,4 +2295,18 @@
     <string name="equalizer_exported">Equalizer exported</string>
     <string name="equalizer_export_failed">Could not save the file</string>
     <string name="equalizer_export_flat">The equalizer is flat, so there is nothing to export</string>
+    <string name="local_check_duplicates_title">Check for duplicates on scan</string>
+    <string name="local_check_duplicates_subtitle">Prompt to review and delete duplicate audio files after scanning</string>
+    <string name="local_find_duplicates_now">Find duplicate songs</string>
+    <string name="local_find_duplicates_now_subtitle">Scan your local library for duplicate copies</string>
+    <string name="local_no_duplicates_found">No duplicate songs found</string>
+    <string name="local_duplicates_found_title">Duplicate songs found</string>
+    <string name="local_duplicates_found_subtitle_with_size">Selected: %1$d · Songs: %2$d · %3$s</string>
+    <string name="local_duplicates_found_subtitle">Selected: %1$d · Songs: %2$d</string>
+    <string name="local_duplicates_best_badge">Best</string>
+    <string name="local_duplicates_all_selected_warning">All copies selected</string>
+    <string name="local_duplicates_ignore">Ignore</string>
+    <string name="local_duplicates_later">Later</string>
+    <string name="local_duplicates_delete_count">Delete (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Confirm delete (%1$d)</string>
 </resources>

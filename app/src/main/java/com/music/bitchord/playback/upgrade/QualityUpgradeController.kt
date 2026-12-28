@@ -47,6 +47,7 @@ import com.music.bitchord.playback.cast.CastController
 import com.music.bitchord.playback.cast.CastPlayback
 import com.music.bitchord.playback.diagnostics.NerdStatsPublisher
 import com.music.bitchord.playback.library.AutoBrowseCatalog
+import com.music.bitchord.playback.output.BackgroundFocusGate
 import com.music.bitchord.playback.output.PlayerRebuilder
 import com.music.bitchord.playback.queue.SessionQueue
 import com.music.bitchord.playback.queue.savePlaybackState
@@ -608,6 +609,9 @@ internal class QualityUpgradeController(host: QualityUpgradeControllerHost) : Qu
             // Keep a quiet copy of the outgoing audio underneath the focus
             // transition. If Android suspends the incoming AudioTrack for a
             // fraction of a second, this is preferable to digital silence.
+            if (!BackgroundFocusGate.mayMoveFocus(context, fresh = true)) {
+                return fail("background_focus")
+            }
             active.volume = 0.20f
             setSessionOwner(active, owns = false)
             setSessionOwner(standby, owns = true)
@@ -847,10 +851,11 @@ internal class QualityUpgradeController(host: QualityUpgradeControllerHost) : Qu
     /**
      * The blended hand-over to the better copy: the "seamless quality upgrade"
      * setting, never in a Listen Together party, where BitChord's plain swap is
-     * what runs.
+     * what runs. Nor where the second player would be refused the audio.
      */
     private fun smoothSwapAllowed(): Boolean =
-        AppSettings.seamlessQualityUpgrade.value && !ListenTogether.state.value.inParty
+        AppSettings.seamlessQualityUpgrade.value && !ListenTogether.state.value.inParty &&
+            BackgroundFocusGate.mayMoveFocus(context)
 
     /**
      * A direct USB stream is not flushed and re-opened mid-track for an upgrade:

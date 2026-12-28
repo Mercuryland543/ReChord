@@ -2391,6 +2391,14 @@
         <item quantity="other">%1$s ימים עם מוזיקה</item>
     </plurals>
     <string name="find_on_youtube_music">חיפוש ב-YouTube Music</string>
+    <string name="sort_release_date">תאריך יציאה</string>
+    <string name="sort_release_date_newest">תאריך יציאה (החדש ביותר)</string>
+    <string name="sort_release_date_oldest">תאריך יציאה (הישן ביותר)</string>
+    <string name="filter_ai_music">סינון מוזיקת AI</string>
+    <string name="filter_ai_music_subtitle">הסתרת שירי YouTube שנוצרו ב-AI מדף הבית, החיפוש והרדיו</string>
+    <string name="ai_filter_clear_allowlist">איפוס רשימת ההיתרים של מסנן ה-AI</string>
+    <string name="ai_filter_allowlist_count">%1$d מותרים</string>
+    <string name="ai_filter_mark_not_ai">לא AI (אפשר אמן)</string>
     <string name="sound_effects">אפקטים</string>
     <string name="sound_effects_footer">הקישו על אפקט כדי להפעיל אותו וגררו לצדדים כדי לכוון את עוצמתו. שמע 8D דורש אוזניות. אינסטרומנטלי מסיר את מה שממוקם במרכז, ולכן חלק מהקול עשוי להישאר.</string>
     <string name="sound_effects_reset">כיבוי כל האפקטים</string>
@@ -2419,4 +2427,18 @@
     <string name="equalizer_exported">האקולייזר יוצא</string>
     <string name="equalizer_export_failed">לא ניתן לשמור את הקובץ</string>
     <string name="equalizer_export_flat">האקולייזר שטוח, אין מה לייצא</string>
+    <string name="local_check_duplicates_title">בדוק שירים כפולים בסריקה</string>
+    <string name="local_check_duplicates_subtitle">הצג חלון לבדיקה ומחיקה של קובצי שמע כפולים לאחר הסריקה</string>
+    <string name="local_find_duplicates_now">חפש שירים כפולים</string>
+    <string name="local_find_duplicates_now_subtitle">סרוק את הספרייה המקומית לאיתור עותקים כפולים</string>
+    <string name="local_no_duplicates_found">לא נמצאו שירים כפולים</string>
+    <string name="local_duplicates_found_title">נמצאו שירים כפולים</string>
+    <string name="local_duplicates_found_subtitle_with_size">%1$d קבצים נבחרו מתוך %2$d שירים · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%1$d קבצים נבחרו מתוך %2$d שירים</string>
+    <string name="local_duplicates_best_badge">הטוב ביותר</string>
+    <string name="local_duplicates_all_selected_warning">כל העותקים נבחרו</string>
+    <string name="local_duplicates_ignore">התעלם</string>
+    <string name="local_duplicates_later">אחר כך</string>
+    <string name="local_duplicates_delete_count">מחק (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">אשר מחיקה (%1$d)</string>
 </resources>

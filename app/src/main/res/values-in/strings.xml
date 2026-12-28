@@ -2343,6 +2343,14 @@
         <item quantity="other">%1$s hari dengan musik</item>
     </plurals>
     <string name="find_on_youtube_music">Cari di YouTube Music</string>
+    <string name="sort_release_date">Tanggal rilis</string>
+    <string name="sort_release_date_newest">Tanggal rilis (terbaru)</string>
+    <string name="sort_release_date_oldest">Tanggal rilis (terlama)</string>
+    <string name="filter_ai_music">Filter musik AI</string>
+    <string name="filter_ai_music_subtitle">Sembunyikan lagu YouTube buatan AI dari Beranda, Pencarian, dan Radio</string>
+    <string name="ai_filter_clear_allowlist">Reset daftar izin filter AI</string>
+    <string name="ai_filter_allowlist_count">%1$d diizinkan</string>
+    <string name="ai_filter_mark_not_ai">Bukan AI (Izinkan artis)</string>
     <string name="sound_effects">Efek suara</string>
     <string name="sound_effects_footer">Ketuk efek untuk menyalakannya dan geser ke samping untuk mengatur kekuatannya. Audio 8D memerlukan headphone. Instrumental menghapus suara yang berada di tengah, jadi sebagian vokal mungkin tersisa.</string>
     <string name="sound_effects_reset">Matikan semua efek</string>
@@ -2371,4 +2379,18 @@
     <string name="equalizer_exported">Ekualizer diekspor</string>
     <string name="equalizer_export_failed">Tidak dapat menyimpan file</string>
     <string name="equalizer_export_flat">Ekualizer datar, jadi tidak ada yang diekspor</string>
+    <string name="local_check_duplicates_title">Periksa lagu duplikat saat memindai</string>
+    <string name="local_check_duplicates_subtitle">Tampilkan opsi untuk meninjau dan menghapus file audio duplikat setelah pemindaian</string>
+    <string name="local_find_duplicates_now">Cari lagu duplikat</string>
+    <string name="local_find_duplicates_now_subtitle">Periksa pustaka lokal Anda untuk mencari salinan ganda</string>
+    <string name="local_no_duplicates_found">Tidak ada lagu duplikat ditemukan</string>
+    <string name="local_duplicates_found_title">Lagu duplikat ditemukan</string>
+    <string name="local_duplicates_found_subtitle_with_size">%1$d file dipilih dari %2$d lagu · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%1$d file dipilih dari %2$d lagu</string>
+    <string name="local_duplicates_best_badge">Terbaik</string>
+    <string name="local_duplicates_all_selected_warning">Semua salinan dipilih</string>
+    <string name="local_duplicates_ignore">Abaikan</string>
+    <string name="local_duplicates_later">Nanti</string>
+    <string name="local_duplicates_delete_count">Hapus (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Konfirmasi hapus (%1$d)</string>
 </resources>

@@ -2338,6 +2338,14 @@
         <item quantity="other">%1$s müzikli gün</item>
     </plurals>
     <string name="find_on_youtube_music">YouTube Music\'te ara</string>
+    <string name="sort_release_date">Çıkış tarihi</string>
+    <string name="sort_release_date_newest">Çıkış tarihi (en yeni)</string>
+    <string name="sort_release_date_oldest">Çıkış tarihi (en eski)</string>
+    <string name="filter_ai_music">Yapay zeka müziğini filtrele</string>
+    <string name="filter_ai_music_subtitle">Yapay zeka üretimi YouTube şarkılarını Ana Sayfa, Arama ve Radyodan gizle</string>
+    <string name="ai_filter_clear_allowlist">Yapay zeka filtresi izin listesini sıfırla</string>
+    <string name="ai_filter_allowlist_count">%1$d izinli</string>
+    <string name="ai_filter_mark_not_ai">Yapay zeka değil (Sanatçıya izin ver)</string>
     <string name="sound_effects">Ses efektleri</string>
     <string name="sound_effects_footer">Açmak için bir efekte dokunun, gücünü ayarlamak için yana sürükleyin. 8D ses kulaklık gerektirir. Enstrümantal, ortaya mikslenen sesleri kaldırır; vokalin bir kısmı kalabilir.</string>
     <string name="sound_effects_reset">Tüm efektleri kapat</string>
@@ -2366,4 +2374,18 @@
     <string name="equalizer_exported">Ekolayzer dışa aktarıldı</string>
     <string name="equalizer_export_failed">Dosya kaydedilemedi</string>
     <string name="equalizer_export_flat">Ekolayzer düz, dışa aktarılacak bir şey yok</string>
+    <string name="local_check_duplicates_title">Taramada yinelenen şarkıları kontrol et</string>
+    <string name="local_check_duplicates_subtitle">Tarama sonrasında yinelenen ses dosyalarını inceleyip silmeyi öner</string>
+    <string name="local_find_duplicates_now">Yinelenen şarkıları bul</string>
+    <string name="local_find_duplicates_now_subtitle">Yerel kitaplığınızda kopya dosyaları arayın</string>
+    <string name="local_no_duplicates_found">Yinelenen şarkı bulunamadı</string>
+    <string name="local_duplicates_found_title">Yinelenen şarkılar bulundu</string>
+    <string name="local_duplicates_found_subtitle_with_size">%2$d şarkıda %1$d dosya seçildi · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%2$d şarkıda %1$d dosya seçildi</string>
+    <string name="local_duplicates_best_badge">En iyi</string>
+    <string name="local_duplicates_all_selected_warning">Tüm kopyalar seçildi</string>
+    <string name="local_duplicates_ignore">Yoksay</string>
+    <string name="local_duplicates_later">Daha sonra</string>
+    <string name="local_duplicates_delete_count">Sil (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Silmeyi onayla (%1$d)</string>
 </resources>

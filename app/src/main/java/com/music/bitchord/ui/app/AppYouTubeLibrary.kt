@@ -53,6 +53,7 @@ import com.music.bitchord.ui.screens.libraryLinks
 /** What Library shows under the music on the device — see [LibraryExtras]. */
 @Composable
 internal fun rememberLibraryExtras(
+    shell: AppShellState,
     actions: AppPlaybackActions,
     viewModel: MainViewModel,
     localOnly: Boolean,
@@ -74,7 +75,10 @@ internal fun rememberLibraryExtras(
         favoriteArtists = libraryFavoriteLocalArtistItems(favorites, localSongs),
         onOpen = actions::onLibraryItemClick,
         onHold = actions::onBrowseLongPress,
-        onShowAll = { viewModel.navigator.push(AppRoute.LibraryShowAll(it)) },
+        onShowAll = {
+            viewModel.navigator.push(AppRoute.LibraryShowAll(it))
+            shell.libraryShowAllGridState.requestScrollToItem(0)
+        },
     )
 }
 
@@ -158,7 +162,10 @@ internal fun YouTubeLibraryPage(
             }
         },
         onImportSpotifyPlaylist = { shell.showSpotifyImportDialog = true },
-        onShowAll = { viewModel.navigator.push(AppRoute.LibraryShowAll(it)) },
+        onShowAll = {
+            viewModel.navigator.push(AppRoute.LibraryShowAll(it))
+            shell.libraryShowAllGridState.requestScrollToItem(0)
+        },
         replay = {},
         onSignIn = { shell.webSession = WebSessionMode.SIGN_IN },
         onRetry = viewModel::loadLibrary,

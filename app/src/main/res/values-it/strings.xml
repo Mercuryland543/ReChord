@@ -2322,6 +2322,14 @@
         <item quantity="other">%1$s giorni con musica</item>
     </plurals>
     <string name="find_on_youtube_music">Cerca su YouTube Music</string>
+    <string name="sort_release_date">Data di uscita</string>
+    <string name="sort_release_date_newest">Data di uscita (più recente)</string>
+    <string name="sort_release_date_oldest">Data di uscita (meno recente)</string>
+    <string name="filter_ai_music">Filtra musica IA</string>
+    <string name="filter_ai_music_subtitle">Nascondi brani YouTube generati da IA da Home, Ricerca e Radio</string>
+    <string name="ai_filter_clear_allowlist">Reimposta eccezioni filtro IA</string>
+    <string name="ai_filter_allowlist_count">%1$d consentiti</string>
+    <string name="ai_filter_mark_not_ai">Non è IA (Consenti artista)</string>
     <string name="sound_effects">Effetti sonori</string>
     <string name="sound_effects_footer">Tocca un effetto per attivarlo e trascina di lato per regolarne l\'intensità. L\'audio 8D richiede le cuffie. Strumentale rimuove ciò che è mixato al centro, quindi può restare parte della voce.</string>
     <string name="sound_effects_reset">Disattiva tutti gli effetti</string>
@@ -2350,4 +2358,18 @@
     <string name="equalizer_exported">Equalizzatore esportato</string>
     <string name="equalizer_export_failed">Impossibile salvare il file</string>
     <string name="equalizer_export_flat">L\'equalizzatore è piatto, non c\'è nulla da esportare</string>
+    <string name="local_check_duplicates_title">Controlla duplicati durante la scansione</string>
+    <string name="local_check_duplicates_subtitle">Chiedi di rivedere ed eliminare i file audio duplicati dopo la scansione</string>
+    <string name="local_find_duplicates_now">Trova brani duplicati</string>
+    <string name="local_find_duplicates_now_subtitle">Cerca copie duplicate nella libreria locale</string>
+    <string name="local_no_duplicates_found">Nessun brano duplicato trovato</string>
+    <string name="local_duplicates_found_title">Brani duplicati trovati</string>
+    <string name="local_duplicates_found_subtitle_with_size">%1$d file selezionati in %2$d brani · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%1$d file selezionati in %2$d brani</string>
+    <string name="local_duplicates_best_badge">Migliore</string>
+    <string name="local_duplicates_all_selected_warning">Tutte le copie selezionate</string>
+    <string name="local_duplicates_ignore">Ignora</string>
+    <string name="local_duplicates_later">Più tardi</string>
+    <string name="local_duplicates_delete_count">Elimina (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">Conferma (%1$d)</string>
 </resources>

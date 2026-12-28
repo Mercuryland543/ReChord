@@ -2228,6 +2228,14 @@
         <item quantity="other">음악을 들은 %1$s일</item>
     </plurals>
     <string name="find_on_youtube_music">YouTube Music에서 검색</string>
+    <string name="sort_release_date">발매일</string>
+    <string name="sort_release_date_newest">발매일(최신순)</string>
+    <string name="sort_release_date_oldest">발매일(오래된순)</string>
+    <string name="filter_ai_music">Filter AI music</string>
+    <string name="filter_ai_music_subtitle">Hide AI-generated YouTube songs from Home, Search, and Radio</string>
+    <string name="ai_filter_clear_allowlist">Reset AI filter allowlist</string>
+    <string name="ai_filter_allowlist_count">%1$d allowed</string>
+    <string name="ai_filter_mark_not_ai">Not AI (Allow artist)</string>
     <string name="sound_effects">음향 효과</string>
     <string name="sound_effects_footer">효과를 탭하면 켜지고 좌우로 드래그하면 세기를 조절합니다. 8D 오디오는 헤드폰이 필요합니다. 반주는 가운데에 믹스된 소리를 제거하므로 목소리가 일부 남을 수 있습니다.</string>
     <string name="sound_effects_reset">모든 효과 끄기</string>
@@ -2256,4 +2264,18 @@
     <string name="equalizer_exported">이퀄라이저를 내보냈습니다</string>
     <string name="equalizer_export_failed">파일을 저장할 수 없습니다</string>
     <string name="equalizer_export_flat">이퀄라이저가 평탄하여 내보낼 내용이 없습니다</string>
+    <string name="local_check_duplicates_title">스캔 시 중복 곡 확인</string>
+    <string name="local_check_duplicates_subtitle">스캔 후 중복된 오디오 파일을 검토하고 삭제할지 묻습니다</string>
+    <string name="local_find_duplicates_now">중복 곡 찾기</string>
+    <string name="local_find_duplicates_now_subtitle">로컬 보관함에서 중복된 복사본을 검사합니다</string>
+    <string name="local_no_duplicates_found">중복된 곡이 없습니다</string>
+    <string name="local_duplicates_found_title">중복된 곡 발견됨</string>
+    <string name="local_duplicates_found_subtitle_with_size">%2$d곡에서 %1$d개 파일 선택됨 · %3$s</string>
+    <string name="local_duplicates_found_subtitle">%2$d곡에서 %1$d개 파일 선택됨</string>
+    <string name="local_duplicates_best_badge">최고 음질</string>
+    <string name="local_duplicates_all_selected_warning">모든 사본 선택됨</string>
+    <string name="local_duplicates_ignore">무시</string>
+    <string name="local_duplicates_later">나중에</string>
+    <string name="local_duplicates_delete_count">삭제 (%1$d)</string>
+    <string name="local_duplicates_confirm_delete_count">삭제 확인 (%1$d)</string>
 </resources>
