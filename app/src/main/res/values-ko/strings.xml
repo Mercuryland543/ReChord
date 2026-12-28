@@ -143,7 +143,6 @@
     <string name="spotify_empty_playlists">이 계정에 재생목록이 없습니다</string>
     <string name="spotify_empty_tracks">이 재생목록에 곡이 없습니다</string>
     <string name="spotify_track_unavailable">YouTube Music에서 해당 곡을 찾을 수 없습니다</string>
-    <string name="account_scrobbling">계정 및 스크로블</string>
     <string name="rich_presence">활동 공유</string>
     <string name="scrobbling">스크로블</string>
     <string name="now_playing">지금 재생</string>
@@ -707,7 +706,7 @@
     <string name="tune_radio_to_this">이 곡으로 라디오 맞추기</string>
     <string name="saved_to_downloads">다운로드에 저장함</string>
     <string name="saved_to_youtube_music_account">YouTube Music 계정에 저장함</string>
-    <string name="scrobbling_footer">Last.fm 및 ListenBrainz에 재생 기록을 스크로블합니다.</string>
+    <string name="scrobbling_footer">ListenBrainz에 재생 기록을 스크로블합니다.</string>
     <string name="scrobbling_paused_footer">이 버전에서는 Last.fm 및 ListenBrainz 연동이 잠시 중단되며 나중에 다시 지원할 예정입니다. 기존 연결은 유지됩니다.</string>
     <string name="search_this_folder">이 폴더 검색</string>
     <string name="search_this_list">이 목록 검색</string>

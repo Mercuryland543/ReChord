@@ -108,7 +108,6 @@
     <string name="testing">Testando…</string>
     <string name="connected">Conectado</string>
     <string name="account_integrations">Conta e integrações</string>
-    <string name="account_scrobbling">Conta e scrobbling</string>
     <string name="rich_presence">Presença avançada</string>
     <string name="scrobbling">Scrobbling</string>
     <string name="now_playing">Tocando agora</string>
@@ -427,7 +426,7 @@
     <string name="save_name">Salvar nome</string>
     <string name="saved_to_downloads">Salvo em Downloads</string>
     <string name="saved_to_youtube_music_account">Salvo na sua conta do YouTube Music</string>
-    <string name="scrobbling_footer">Faça scrobble das suas reproduções para o Last.fm e ListenBrainz.</string>
+    <string name="scrobbling_footer">Faça scrobble das suas reproduções para o ListenBrainz.</string>
     <string name="scrobbling_paused_footer">Last.fm e ListenBrainz estão pausados para esta versão e retornarão mais tarde. As conexões existentes permanecem salvas.</string>
     <string name="search_this_folder">Pesquisar nesta pasta</string>
     <string name="search_this_list">Pesquisar nesta lista</string>

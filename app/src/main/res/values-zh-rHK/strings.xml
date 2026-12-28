@@ -97,7 +97,6 @@
     <string name="testing">測試中…</string>
     <string name="connected">已連線</string>
     <string name="account_integrations">賬號與整合</string>
-    <string name="account_scrobbling">賬號與Scrobbling</string>
     <string name="rich_presence">Rich Presence</string>
     <string name="scrobbling">Scrobbling</string>
     <string name="now_playing">正在播放</string>
@@ -442,7 +441,7 @@
     <string name="save_name">儲存名稱</string>
     <string name="saved_to_downloads">已儲存到 Downloads</string>
     <string name="saved_to_youtube_music_account">已儲存到你的 YouTube Music 賬號</string>
-    <string name="scrobbling_footer">將你的收聽記錄 Scrobble 到 Last.fm 和 ListenBrainz。</string>
+    <string name="scrobbling_footer">將你的收聽記錄 Scrobble 到 ListenBrainz。</string>
     <string name="scrobbling_paused_footer">Last.fm 和 ListenBrainz 在此版本中已暫停，稍後會恢復。已有的連線仍會保留。</string>
     <string name="search_this_folder">搜尋此資料夾</string>
     <string name="search_this_list">搜尋此列表</string>

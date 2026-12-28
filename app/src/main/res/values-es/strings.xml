@@ -107,7 +107,6 @@
     <string name="testing">Probando…</string>
     <string name="connected">Conectado</string>
     <string name="account_integrations">Cuenta e integraciones</string>
-    <string name="account_scrobbling">Cuenta y registro de reproducciones</string>
     <string name="rich_presence">Presencia enriquecida</string>
     <string name="scrobbling">Registro de reproducciones</string>
     <string name="now_playing">Reproduciendo</string>
@@ -369,7 +368,7 @@
     <string name="enabled">Activado</string>
     <string name="enter_token_instead">Ingresar un token</string>
     <string name="enter_token_instead_subtitle">Úsalo si la página de inicio de sesión no carga</string>
-    <string name="enter_token_to_enable">Ingresa un token para activarlo</string>
+    <string name="enter_token_to_enable">Pega la clave (token) de tu cuenta para activarlo.</string>
     <string name="first_button">Primer botón</string>
     <string name="got_it">Entendido</string>
     <string name="pause">Pausar</string>
@@ -495,7 +494,7 @@
     <string name="save_name">Guardar nombre</string>
     <string name="saved_to_downloads">Guardada en Descargas</string>
     <string name="saved_to_youtube_music_account">Guardada en tu cuenta de YouTube Music</string>
-    <string name="scrobbling_footer">Registra tus reproducciones en Last.fm y ListenBrainz.</string>
+    <string name="scrobbling_footer">Opcional. Guarda el historial de lo que escuchas en tu cuenta de ListenBrainz, una página gratuita de estadísticas.</string>
     <string name="scrobbling_paused_footer">Last.fm y ListenBrainz están pausados en esta versión y volverán más adelante. Las conexiones existentes seguirán guardadas.</string>
     <string name="search_this_folder">Buscar en esta carpeta</string>
     <string name="search_this_list">Buscar en esta lista</string>

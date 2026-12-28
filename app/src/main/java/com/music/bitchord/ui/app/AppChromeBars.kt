@@ -368,7 +368,7 @@ private fun resolveTopBarTitle(
     AppRoute.CustomizeHome -> stringResource(R.string.home_customize)
     AppRoute.YouTubeLibrary -> stringResource(R.string.youtube_collection)
     AppRoute.Moods -> stringResource(R.string.find_your_mood)
-    AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
+    AppRoute.AccountScrobbling -> stringResource(R.string.account_integrations)
     AppRoute.Sources -> stringResource(R.string.sources)
     AppRoute.ListenTogether -> stringResource(R.string.listen_together)
     AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
