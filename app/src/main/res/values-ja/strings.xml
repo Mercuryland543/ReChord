@@ -1637,6 +1637,19 @@
     </plurals>
     <string name="select_songs">曲を選択</string>
     <string name="spatial_audio_on_subtitle">空間オーディオはオンです</string>
+    <string name="headphones_noise_cancelling">ノイズキャンセリング</string>
+    <string name="headphones_ambient">周囲の音</string>
+    <string name="headphones_left">左</string>
+    <string name="headphones_right">右</string>
+    <string name="headphones_case">ケース</string>
+    <string name="headphones_connecting">ヘッドホンに接続中…</string>
+    <string name="headphones_busy">ヘッドホンに接続できませんでした。SonyのSound Connectアプリが開いている場合は閉じてから、ここをタップして再試行してください。</string>
+    <string name="headphones_permission">ヘッドホンを操作してバッテリー残量を表示するには、Androidの設定でこのアプリに「付近のデバイス」の権限を許可してください。</string>
+    <string name="headphones_change_failed">ヘッドホンに変更が反映されませんでした。もう一度お試しください。</string>
+    <string name="headphones_battery_description">左イヤホン %1$s、右イヤホン %2$s</string>
+    <string name="output_playing_here">ここで再生中</string>
+    <string name="output_watch">ウォッチ</string>
+    <string name="spatial_menu_hint">エフェクトをタップしてオンにします。横にドラッグして強さを調整します。</string>
     <string name="auto_romanize_lyrics">歌詞を自動的にローマ字表記</string>
     <string name="auto_romanize_lyrics_subtitle">非ラテン文字の歌詞の発音を自動的にローマ字で表示します</string>
     <string name="auto_translate_lyrics">歌詞を自動翻訳</string>

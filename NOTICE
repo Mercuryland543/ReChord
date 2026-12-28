@@ -160,6 +160,38 @@ v0.2.6) integrated via:
   - app/src/main/java/com/music/bitchord/playback/audio/bitperfect/usb/**
 
 ================================================================================
+SonyHeadphonesClient and SonyBridge — MIT License
+================================================================================
+Source:    https://github.com/mos9527/SonyHeadphonesClient
+           https://github.com/AmitRajput-Dev/SonyBridge
+Copyright: Copyright (c) 2026 mos9527, Amr Satrio and other contributors
+           Copyright (c) 2020 Nir Harel, Mor Gal, Sem Visscher, jimzrt,
+           guilhermealbm, and other contributors
+License:   MIT License, as follows.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The WF-1000XM5 command layout and recorded test replies are taken from them in:
+  - app/src/main/java/com/music/bitchord/headphones/**
+  - app/src/test/java/com/music/bitchord/headphones/**
+
+================================================================================
 Native Audio Libraries & Decoders
 ================================================================================
 See native/third_party/README.md and app/src/main/cpp/dsd/dst/NOTICE.md:

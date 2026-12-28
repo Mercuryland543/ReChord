@@ -2731,25 +2731,24 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                 onDismiss = { showQueueCleanup = false },
             )
         }
-        if (showAudioOutput) {
-            AudioOutputSheet(
-                hazeState = playerHaze,
-                accountName = accountName,
-                onDismiss = { showAudioOutput = false },
-                onOpenPipeline = {
-                    showAudioOutput = false
-                    showAudioPipeline = true
-                },
-                onOpenCast = { showCast = true },
-                onListenTogether = {
-                    showAudioOutput = false
-                    onListenTogether()
-                },
-                castAllowed = song.localUri == null &&
-                    !song.videoId.startsWith("content://") &&
-                    !song.videoId.startsWith("file://"),
-            )
-        }
+        PlayerOutputOverlay(
+            open = showAudioOutput,
+            hazeState = playerHaze,
+            accountName = accountName,
+            onDismiss = { showAudioOutput = false },
+            onOpenPipeline = {
+                showAudioOutput = false
+                showAudioPipeline = true
+            },
+            onOpenCast = { showCast = true },
+            onListenTogether = {
+                showAudioOutput = false
+                onListenTogether()
+            },
+            castAllowed = song.localUri == null &&
+                !song.videoId.startsWith("content://") &&
+                !song.videoId.startsWith("file://"),
+        )
         if (showLyricsProviders) {
             LyricsProviderSheet(
                 hazeState = playerHaze,
@@ -5236,14 +5235,15 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                             // there's no account to record it against — except on a
                             // local file or a finished download, whose star is the
                             // device's own Liked playlist and needs no account.
-                            // One frost behind both discs — see [GlassDiscPair].
-                            GlassDiscPair(
+                            PlayerIsland(
                                 hazeState = playerHaze,
                                 overlayOpen = { overlayOpen.value },
+                                // Beside the small sleeve the title has little width to spare.
+                                showSpatial = { !collapseDone },
                             ) {
                                 if (canLike) {
                                     val liked = likeStatus == LikeStatus.LIKE
-                                    CircleGlyph(
+                                    IslandGlyph(
                                         icon = if (liked) BitChordIcons.StarFilled else BitChordIcons.Star,
                                         contentDescription = stringResource(
                                             if (liked) Res.string.remove_from_liked else Res.string.like,
@@ -5253,7 +5253,6 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                         active = liked,
                                         haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
                                     )
-                                    Spacer(Modifier.width(8.dp))
                                 }
                                 // While the lyrics are up the menu glyph becomes the share
                                 // entry: the same pick mode a long-press on a line opens,
@@ -5268,7 +5267,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                 // whichever way the controls are.
                                 val lyricsShareGlyphVisible = lyricsOpen && collapseDone && lyricsShareEnabled &&
                                     !lyrics.isNullOrEmpty() && (!lyricsControlsOpen || lyricPicker.picking)
-                                CircleGlyph(
+                                IslandGlyph(
                                     icon = when {
                                         showRevertCue -> Icons.AutoMirrored.Rounded.Undo
                                         lyricsShareGlyphVisible && lyricPicker.picking -> Icons.Rounded.Close
@@ -5848,13 +5847,13 @@ private fun DefaultDeckCreditsRow(
         }
         Spacer(Modifier.width(10.dp))
         WhileShown(showActions) {
-            GlassDiscPair(
+            PlayerIsland(
                 hazeState = playerHaze,
                 overlayOpen = overlayOpen,
             ) {
                 if (canLike) {
                     val liked = likeStatus == LikeStatus.LIKE
-                    CircleGlyph(
+                    IslandGlyph(
                         icon = if (liked) BitChordIcons.StarFilled else BitChordIcons.Star,
                         contentDescription = stringResource(
                             if (liked) Res.string.remove_from_liked else Res.string.like,
@@ -5864,9 +5863,8 @@ private fun DefaultDeckCreditsRow(
                         active = liked,
                         haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
                     )
-                    Spacer(Modifier.width(8.dp))
                 }
-                CircleGlyph(
+                IslandGlyph(
                     icon = if (showRevertCue) Icons.AutoMirrored.Rounded.Undo else Icons.Rounded.MoreHoriz,
                     contentDescription = stringResource(Res.string.more),
                     onClick = onOpenMenu,

@@ -1626,6 +1626,19 @@
     </plurals>
     <string name="select_songs">Şarkıları seç</string>
     <string name="spatial_audio_on_subtitle">Uzamsal Ses AÇIK</string>
+    <string name="headphones_noise_cancelling">Gürültü engelleme</string>
+    <string name="headphones_ambient">Çevre sesi</string>
+    <string name="headphones_left">Sol</string>
+    <string name="headphones_right">Sağ</string>
+    <string name="headphones_case">Kılıf</string>
+    <string name="headphones_connecting">Kulaklığa bağlanılıyor…</string>
+    <string name="headphones_busy">Kulaklığa ulaşılamadı. Sony\'nin Sound Connect uygulaması açıksa kapatın, ardından yeniden denemek için buraya dokunun.</string>
+    <string name="headphones_permission">Kulaklığı kontrol etmek ve pil durumunu görmek için Android ayarlarında bu uygulama için “Yakındaki cihazlar” iznine izin verin.</string>
+    <string name="headphones_change_failed">Kulaklık değişikliği uygulamadı. Lütfen tekrar deneyin.</string>
+    <string name="headphones_battery_description">Sol kulaklık %1$s, sağ kulaklık %2$s</string>
+    <string name="output_playing_here">Burada çalıyor</string>
+    <string name="output_watch">Saat</string>
+    <string name="spatial_menu_hint">Etkinleştirmek için bir efekte dokunun. Gücünü ayarlamak için yana sürükleyin.</string>
     <string name="auto_romanize_lyrics">Şarkı sözlerini otomatik romanize et</string>
     <string name="auto_romanize_lyrics_subtitle">Latin alfabesi dışındaki şarkı sözleri için okunuşu otomatik olarak göster</string>
     <string name="auto_translate_lyrics">Şarkı sözlerini otomatik çevir</string>

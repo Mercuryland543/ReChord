@@ -1669,6 +1669,19 @@
     </plurals>
     <string name="select_songs">गाने चुनें</string>
     <string name="spatial_audio_on_subtitle">स्पेशियल ऑडियो चालू है</string>
+    <string name="headphones_noise_cancelling">नॉइज़ कैंसलेशन</string>
+    <string name="headphones_ambient">परिवेश की आवाज़</string>
+    <string name="headphones_left">बायाँ</string>
+    <string name="headphones_right">दायाँ</string>
+    <string name="headphones_case">केस</string>
+    <string name="headphones_connecting">हेडफ़ोन से कनेक्ट हो रहा है…</string>
+    <string name="headphones_busy">हेडफ़ोन तक नहीं पहुँच सके। अगर Sony का Sound Connect ऐप खुला है, तो उसे बंद करें, फिर दोबारा कोशिश करने के लिए यहाँ टैप करें।</string>
+    <string name="headphones_permission">हेडफ़ोन को नियंत्रित करने और उसकी बैटरी देखने के लिए Android की सेटिंग में इस ऐप के लिए “आस-पास के डिवाइस” की अनुमति दें।</string>
+    <string name="headphones_change_failed">हेडफ़ोन ने बदलाव लागू नहीं किया। फिर से कोशिश करें।</string>
+    <string name="headphones_battery_description">बायाँ ईयरबड %1$s, दायाँ ईयरबड %2$s</string>
+    <string name="output_playing_here">यहाँ चल रहा है</string>
+    <string name="output_watch">वॉच</string>
+    <string name="spatial_menu_hint">किसी इफ़ेक्ट को चालू करने के लिए उस पर टैप करें। उसकी तीव्रता सेट करने के लिए बगल में खिसकाएँ।</string>
     <string name="auto_romanize_lyrics">गीत के बोल स्वतः रोमनाइज़ करें</string>
     <string name="auto_romanize_lyrics_subtitle">गैर-लैटिन बोलों के लिए रोमन उच्चारण स्वचालित रूप से दिखाएँ</string>
     <string name="auto_translate_lyrics">गीत-बोल स्वतः अनुवाद करें</string>

@@ -431,7 +431,7 @@ private fun OutputRow(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = iconFor(device),
+                imageVector = audioOutputIcon(device),
                 contentDescription = null,
                 tint = Color.White.copy(alpha = if (active) 1f else 0.7f),
                 modifier = Modifier.size(21.dp),
@@ -484,6 +484,20 @@ private fun OutputRow(
  */
 @Composable
 private fun VolumeRow(routeKey: Any) {
+    OutputVolumeBar(
+        routeKey = routeKey,
+        ink = Color.White,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ROW_SHAPE)
+            .background(Color.White.copy(alpha = 0.05f))
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+    )
+}
+
+/** [VolumeRow] without its card, in [ink], for a menu that draws its own. */
+@Composable
+fun OutputVolumeBar(routeKey: Any, ink: Color, modifier: Modifier = Modifier) {
     val system = PlayerPlatform.host.volume
     val systemLevel by system.level.collectAsStateWithLifecycle()
     var level by remember(system) { mutableFloatStateOf(systemLevel) }
@@ -514,22 +528,17 @@ private fun VolumeRow(routeKey: Any) {
         }
     }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(ROW_SHAPE)
-            .background(Color.White.copy(alpha = 0.05f))
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Icon(
             imageVector = if (level > 0f) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
             contentDescription = null,
-            tint = Color.White.copy(alpha = 0.6f),
+            tint = ink.copy(alpha = 0.6f),
             modifier = Modifier.size(20.dp),
         )
         Spacer(Modifier.width(12.dp))
         ThinSlider(
+            activeColor = ink,
+            inactiveColor = ink.copy(alpha = 0.22f),
             value = level,
             onValueChange = {
                 dragging = true
@@ -548,7 +557,7 @@ private fun VolumeRow(routeKey: Any) {
     }
 }
 
-private fun iconFor(device: AudioOutputDevice): ImageVector = when (device.kind) {
+fun audioOutputIcon(device: AudioOutputDevice): ImageVector = when (device.kind) {
     AudioOutputKind.PHONE -> Icons.Rounded.PhoneAndroid
     AudioOutputKind.WIRED -> Icons.Rounded.Headphones
     AudioOutputKind.USB -> Icons.Rounded.Usb

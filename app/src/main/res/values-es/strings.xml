@@ -1641,6 +1641,19 @@
     </plurals>
     <string name="select_songs">Seleccionar canciones</string>
     <string name="spatial_audio_on_subtitle">El audio espacial está ACTIVADO</string>
+    <string name="headphones_noise_cancelling">Cancelación de ruido</string>
+    <string name="headphones_ambient">Sonido ambiente</string>
+    <string name="headphones_left">Izquierdo</string>
+    <string name="headphones_right">Derecho</string>
+    <string name="headphones_case">Estuche</string>
+    <string name="headphones_connecting">Conectando con los auriculares…</string>
+    <string name="headphones_busy">No se pudo conectar con los auriculares. Cierra la app Sound Connect de Sony si está abierta y luego toca aquí para intentarlo de nuevo.</string>
+    <string name="headphones_permission">Permite el permiso de Dispositivos cercanos para esta app en los ajustes de Android para controlar los auriculares y ver su batería.</string>
+    <string name="headphones_change_failed">Los auriculares no aplicaron el cambio. Inténtalo de nuevo.</string>
+    <string name="headphones_battery_description">Auricular izquierdo %1$s, auricular derecho %2$s</string>
+    <string name="output_playing_here">Sonando aquí</string>
+    <string name="output_watch">Reloj</string>
+    <string name="spatial_menu_hint">Toca un efecto para activarlo. Arrastra hacia los lados para ajustar su intensidad.</string>
     <string name="auto_romanize_lyrics">Romanizar letras automáticamente</string>
     <string name="auto_romanize_lyrics_subtitle">Mostrar automáticamente la pronunciación romanizada para letras no latinas</string>
     <string name="auto_translate_lyrics">Traducir letras automáticamente</string>

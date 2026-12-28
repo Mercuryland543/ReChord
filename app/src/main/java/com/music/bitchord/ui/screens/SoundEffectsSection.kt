@@ -187,7 +187,7 @@ internal fun SoundEffectsSection(effects: SoundEffects, onChange: (SoundEffects)
  * Up and down still scroll the page.
  */
 @Composable
-private fun EffectTile(
+internal fun EffectTile(
     effect: SoundEffect,
     on: Boolean,
     percent: Int,

@@ -796,7 +796,7 @@ internal fun LandscapeCredits(
     /** Null browse id for anyone but the lead credit — see [NowPlayingScreen]. */
     onOpenArtist: (browseId: String?, name: String) -> Unit,
     modifier: Modifier = Modifier,
-    /** Blurred behind the star and ⋯ — see [GlassDiscPair]. */
+    /** Blurred behind the star and ⋯ — see [PlayerIsland]. */
     hazeState: HazeState? = null,
     overlayOpen: () -> Boolean = { false },
 ) {
@@ -842,10 +842,10 @@ internal fun LandscapeCredits(
         // Same gate as the portrait player's: no account to like against for a
         // guest — but a local file or a finished download is liked on the
         // device, which needs none.
-        GlassDiscPair(hazeState = hazeState, overlayOpen = overlayOpen) {
+        PlayerIsland(hazeState = hazeState, overlayOpen = overlayOpen) {
             if (canLike) {
                 val liked = likeStatus == LikeStatus.LIKE
-                CircleGlyph(
+                IslandGlyph(
                     icon = if (liked) BitChordIcons.StarFilled else BitChordIcons.Star,
                     contentDescription = stringResource(
                         if (liked) Res.string.remove_from_liked else Res.string.like,
@@ -855,9 +855,8 @@ internal fun LandscapeCredits(
                     active = liked,
                     haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
                 )
-                Spacer(Modifier.width(8.dp))
             }
-            CircleGlyph(
+            IslandGlyph(
                 icon = if (showRevertCue) Icons.AutoMirrored.Rounded.Undo else Icons.Rounded.MoreHoriz,
                 contentDescription = stringResource(Res.string.more),
                 onClick = onOpenMenu,

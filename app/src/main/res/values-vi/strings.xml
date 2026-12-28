@@ -1576,6 +1576,19 @@
     </plurals>
     <string name="select_songs">Chọn bài hát</string>
     <string name="spatial_audio_on_subtitle">Âm thanh không gian đang BẬT</string>
+    <string name="headphones_noise_cancelling">Chống ồn</string>
+    <string name="headphones_ambient">Âm thanh xung quanh</string>
+    <string name="headphones_left">Trái</string>
+    <string name="headphones_right">Phải</string>
+    <string name="headphones_case">Hộp sạc</string>
+    <string name="headphones_connecting">Đang kết nối với tai nghe…</string>
+    <string name="headphones_busy">Không thể kết nối với tai nghe. Nếu ứng dụng Sound Connect của Sony đang mở, hãy đóng ứng dụng đó rồi nhấn vào đây để thử lại.</string>
+    <string name="headphones_permission">Hãy cho phép quyền “Thiết bị lân cận” cho ứng dụng này trong cài đặt Android để điều khiển tai nghe và xem pin.</string>
+    <string name="headphones_change_failed">Tai nghe chưa áp dụng thay đổi. Vui lòng thử lại.</string>
+    <string name="headphones_battery_description">Tai nghe trái %1$s, tai nghe phải %2$s</string>
+    <string name="output_playing_here">Đang phát ở đây</string>
+    <string name="output_watch">Đồng hồ</string>
+    <string name="spatial_menu_hint">Nhấn vào hiệu ứng để bật. Vuốt sang ngang để chỉnh cường độ.</string>
     <string name="auto_romanize_lyrics">Tự động phiên âm Latinh lời bài hát</string>
     <string name="auto_romanize_lyrics_subtitle">Tự động hiển thị cách phát âm Latinh cho lời bài hát không phải chữ Latinh</string>
     <string name="auto_translate_lyrics">Tự động dịch lời bài hát</string>

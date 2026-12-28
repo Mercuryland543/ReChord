@@ -2,6 +2,7 @@ package com.music.bitchord.ui.player
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntSize
@@ -202,6 +203,34 @@ interface PlayerHost {
     /** The platform's existing spatial-audio setting, shown in the output drawer. */
     @Composable
     fun SpatialAudioControl() = Unit
+
+    /**
+     * The batteries of the earbuds that are playing, for the capsule under the
+     * transport. Null wherever they are not known.
+     */
+    @Composable
+    fun rememberEarbuds(): EarbudsUi? = null
+
+    /** The spatial-audio button beside the title. Null, and so never drawn, where there is none. */
+    @Composable
+    fun rememberSpatialAudio(): SpatialAudioUi? = null
+
+    /** Whether [PlayerMenus] takes the place of the output drawer. */
+    val hasPlayerMenus: Boolean get() = false
+
+    /**
+     * The menus the player's capsules open, mounted over the player whether or
+     * not one is showing. [outputOpen] is the output menu's; the spatial-audio
+     * one is opened by [SpatialAudioUi.onHold].
+     */
+    @Composable
+    fun PlayerMenus(
+        outputOpen: Boolean,
+        hazeState: HazeState,
+        accountName: String?,
+        onDismissOutput: () -> Unit,
+        onOpenPipeline: () -> Unit,
+    ) = Unit
 
     /** Casting to a network receiver. Absent, and so never drawn, where the platform has none. */
     val castState: StateFlow<CastUi> get() = NoCast
@@ -465,6 +494,24 @@ data class AudioOutputDevice(
      * says, rather than a guess drawn as fact.
      */
     val form: BluetoothForm = BluetoothForm.UNKNOWN,
+)
+
+data class EarbudBatteryUi(val percent: Int, val charging: Boolean)
+
+/** [left] and [right] are null for an earbud that gives no level. [description] is both, in words. */
+data class EarbudsUi(
+    val left: EarbudBatteryUi?,
+    val right: EarbudBatteryUi?,
+    val description: String,
+)
+
+data class SpatialAudioUi(
+    val icon: ImageVector,
+    val label: String,
+    val active: Boolean,
+    val enabled: Boolean,
+    val onToggle: () -> Unit,
+    val onHold: () -> Unit,
 )
 
 enum class BluetoothForm { UNKNOWN, BUDS, HEADPHONES, SPEAKER, CAR }
