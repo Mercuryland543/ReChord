@@ -1721,6 +1721,19 @@
     </plurals>
     <string name="select_songs">Выбрать треки</string>
     <string name="spatial_audio_on_subtitle">Пространственное аудио ВКЛЮЧЕНО</string>
+    <string name="headphones_noise_cancelling">Шумоподавление</string>
+    <string name="headphones_ambient">Окружающие звуки</string>
+    <string name="headphones_left">Левый</string>
+    <string name="headphones_right">Правый</string>
+    <string name="headphones_case">Кейс</string>
+    <string name="headphones_connecting">Подключение к наушникам…</string>
+    <string name="headphones_busy">Не удалось подключиться к наушникам. Закройте приложение Sound Connect от Sony, если оно открыто, и нажмите здесь, чтобы повторить попытку.</string>
+    <string name="headphones_permission">Разрешите в настройках Android для этого приложения доступ «Устройства поблизости», чтобы управлять наушниками и видеть их заряд.</string>
+    <string name="headphones_change_failed">Наушники не применили изменение. Попробуйте ещё раз.</string>
+    <string name="headphones_battery_description">Левый наушник %1$s, правый наушник %2$s</string>
+    <string name="output_playing_here">Воспроизведение здесь</string>
+    <string name="output_watch">Часы</string>
+    <string name="spatial_menu_hint">Нажмите на эффект, чтобы включить его. Проведите в сторону, чтобы настроить силу.</string>
     <string name="auto_romanize_lyrics">Автоматическая романизация текста</string>
     <string name="auto_romanize_lyrics_subtitle">Автоматически показывать транслитерацию латиницей для нелатинских текстов</string>
     <string name="auto_translate_lyrics">Автоперевод текста</string>

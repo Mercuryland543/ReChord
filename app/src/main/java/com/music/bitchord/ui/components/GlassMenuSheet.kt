@@ -91,7 +91,7 @@ import kotlinx.coroutines.launch
 internal val LocalGlassMenu = staticCompositionLocalOf { false }
 
 private val SheetShape = RoundedCornerShape(36.dp)
-private val CardShape = RoundedCornerShape(24.dp)
+internal val CardShape = RoundedCornerShape(24.dp)
 
 /** Wide enough to fill a phone; on a tablet or in landscape the sheet stays a column. */
 private val SHEET_MAX_WIDTH = 560.dp
@@ -356,7 +356,7 @@ private fun Modifier.glassSheetSurface(colors: IosMenuColors, hazeState: HazeSta
 }
 
 /** The fill of a card on the sheet: a second, lighter pane over the glass. */
-private val IosMenuColors.card: Color
+internal val IosMenuColors.card: Color
     get() = if (dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.55f)
 
 /**

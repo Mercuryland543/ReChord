@@ -37,7 +37,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,7 +58,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeDown
@@ -97,7 +95,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
@@ -794,11 +791,12 @@ internal fun PlayerActionRow(
     // The queue's own actions share this row while it is up: adding tracks takes
     // the lyrics glyph's place, and the broom joins the capsule.
     val tools = PlayerPlatform.host.queueTools
-    // Just the output glyph in the middle.
+    // Just the output capsule in the middle.
     val showModes = queueOpen && showModesInActionRow
     val compact = !showModes
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val segments = if (tools != null) 4 else 3
+        val narrow = maxWidth < NARROW_ACTION_ROW
         val roomySegment = if (compactToFit) {
             ((maxWidth - BOTTOM_ACTION_SIZE * 2 - 2.dp) / 3)
                 .coerceIn(BOTTOM_ACTION_SIZE, PILL_SEGMENT_WIDTH)
@@ -817,7 +815,7 @@ internal fun PlayerActionRow(
         // two-up capsule held it — closer in, without crowding — and they part
         // again as the queue opens to make room.
         val edgeInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(segments, segmentWidth)) / 4).coerceAtLeast(0.dp)
-        val compactInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - pillWidth(2, roomySegment)) / 4).coerceAtLeast(0.dp)
+        val compactInset = ((maxWidth - BOTTOM_ACTION_SIZE * 2 - maxOf(pillWidth(2, roomySegment), OUTPUT_ISLAND_MAX_WIDTH)) / 4).coerceAtLeast(0.dp)
         val closeIn = compactInset - edgeInset
         // Held as State and read only in the glyphs' placement, so the slide
         // re-places two glyphs a frame rather than recomposing and remeasuring
@@ -884,10 +882,12 @@ internal fun PlayerActionRow(
                     )
                 } else {
                     val output = rememberOutputGlyph()
-                    BottomGlyph(
+                    OutputIsland(
                         icon = output.icon,
                         iconSize = output.size * (BOTTOM_ICON_SIZE / PILL_OUTPUT_SIZE),
                         contentDescription = stringResource(Res.string.audio_output),
+                        earbuds = PlayerPlatform.host.rememberEarbuds(),
+                        narrow = narrow,
                         onClick = onOpenOutput,
                     )
                 }
@@ -985,71 +985,8 @@ private fun QueueCleanupSegment(width: Dp, onClick: () -> Unit) {
     }
 }
 
-/** How much more of the ink [CircleGlyph]'s disc takes than its plain white — 0.45 at rest, 0.85 lit. */
+/** How much more of the ink a glass disc takes than its plain white — 0.45 at rest, 0.85 lit. */
 private const val CIRCLE_DISC_DODGE_GAIN = 2.5f
-
-/**
- * Translucent circular button used for the track menu and the like control.
- *
- * [active] brightens the disc rather than only the glyph: this sits on album
- * artwork of any colour, and a white icon on a white-ish sleeve has no tint
- * change left to make. The filled star carries the state as a shape too —
- * see [BitChordIcons.StarFilled].
- */
-@Composable
-internal fun CircleGlyph(
-    icon: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit,
-    onLongClick: (() -> Unit)? = null,
-    active: Boolean = false,
-    haptic: Haptic = Haptic.Tap,
-    modifier: Modifier = Modifier,
-) {
-    val haptics = rememberHaptics()
-    val discAlpha by animateFloatAsState(
-        targetValue = if (active) 0.34f else 0.18f,
-        label = "glyphDisc",
-    )
-    val chrome = LocalPlayerChrome.current
-    Box(
-        modifier = modifier
-            .size(34.dp)
-            .clip(CircleShape)
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onLongClick = onLongClick,
-            ) {
-                haptics.play(haptic)
-                onClick()
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        // The disc carries the blend, dodged as the bottom row's glyphs are, and
-        // the glyph sits on it in plain white. The ink is mixed in at a few times
-        // the plain disc's strength: a dodge laid on this thinly is next to nothing.
-        Box(
-            Modifier
-                .matchParentSize()
-                .vibrantChrome(chrome)
-                .background(discFill(chrome, discAlpha)),
-        )
-        Box(Modifier.matchParentSize().glassRim(CircleShape))
-        Crossfade(
-            targetState = icon,
-            animationSpec = tween(durationMillis = 180),
-            label = "playerMenuGlyph",
-        ) { glyph ->
-            Icon(
-                imageVector = glyph,
-                contentDescription = contentDescription,
-                tint = LocalPlayerAccent.current,
-                modifier = Modifier.size(19.dp),
-            )
-        }
-    }
-}
 
 private const val CIRCLE_DISC_ALPHA = 0.18f
 
@@ -1076,32 +1013,6 @@ internal fun Modifier.glassFrost(hazeState: HazeState?, flat: Boolean): Modifier
     } else {
         liveMenuFrost(hazeState, MenuFrostDark, alpha = GLASS_SLAB_ALPHA)
     }
-
-@Composable
-internal fun GlassDiscPair(
-    hazeState: HazeState?,
-    overlayOpen: () -> Boolean,
-    modifier: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit,
-) {
-    val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val autoMixHold = rememberAutoMixFrostHold()
-    Box(modifier) {
-        Box(
-            Modifier
-                .matchParentSize()
-                .clip(DiscPairShape)
-                .glassFrost(hazeState, flat = reduceDynamicBlur || overlayOpen() || autoMixHold()),
-        )
-        Row(verticalAlignment = Alignment.CenterVertically, content = content)
-    }
-}
-
-private val DiscPairShape = GenericShape { size, _ ->
-    val d = size.height
-    addOval(Rect(0f, 0f, d, d))
-    if (size.width >= d * 1.5f) addOval(Rect(size.width - d, 0f, size.width, d))
-}
 
 internal fun Modifier.glassRim(shape: Shape): Modifier = border(
     width = 1.dp,
@@ -1216,6 +1127,9 @@ private val PLAYER_SKIP_TOUCH_SIZE = 53.dp
 private const val PLAYER_SKIP_HEIGHT_SCALE = 0.85f
 
 private val BOTTOM_ACTION_SIZE = 44.dp
+
+/** Below this the row has no room for the output capsule at its widest. */
+private val NARROW_ACTION_ROW = 300.dp
 
 /** What the lyrics and queue glyphs are drawn at inside [BOTTOM_ACTION_SIZE]. */
 private val BOTTOM_ICON_SIZE = 26.dp
@@ -1380,7 +1294,7 @@ private fun PillSegment(
         modifier = Modifier
             .width(width)
             .height(BOTTOM_ACTION_SIZE)
-            // Round the highlight and both fades, not inside them — see [CircleGlyph].
+            // Round the highlight and both fades, not inside them.
             // Keep glyph color independent of the background blend.
             .background(if (highlighted) Color.White.copy(alpha = 0.14f) else Color.Transparent)
             .clickable(

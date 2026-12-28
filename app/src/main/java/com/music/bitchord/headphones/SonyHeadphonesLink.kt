@@ -7,19 +7,20 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothSocket
 import android.content.Context
-import android.os.Build
 import android.os.ParcelUuid
+import android.util.Log
 import com.music.bitchord.headphones.SonyHeadphonesProtocol.Battery
 import com.music.bitchord.headphones.SonyHeadphonesProtocol.Noise
 import com.music.bitchord.headphones.SonyHeadphonesProtocol.NoiseMode
 import com.music.bitchord.headphones.SonyHeadphonesProtocol.Reply
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,138 +28,114 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.util.UUID
 
 /**
- * One conversation with a paired pair of WF-1000XM5: opened by [connect], which
- * reads the batteries and the noise setting, and ended by [close].
+ * Conversations with a paired pair of WF-1000XM5: each [talk] opens one, reads
+ * the batteries and the noise setting, and lasts until the earbuds end it or
+ * the caller is cancelled.
  *
  * Sony's earbuds hold a single such conversation at a time, so it fails while
  * Sound Connect has one open. Music plays over a separate connection and is
  * left alone.
  */
-@SuppressLint("MissingPermission") // The screen asks for it before calling connect.
+@SuppressLint("MissingPermission") // Refused, it is reported as NO_PERMISSION.
 internal class SonyHeadphonesLink(private val context: Context) {
 
-    enum class Problem { NO_PERMISSION, BLUETOOTH_OFF, NOT_PAIRED, NOT_CONNECTED, NO_SERVICE, REFUSED, SILENT, DROPPED }
+    enum class Problem { NO_PERMISSION, BLUETOOTH_OFF, NOT_PAIRED, UNREACHABLE }
 
-    enum class Phase { IDLE, CONNECTING, CONNECTED, FAILED }
+    enum class Phase { CONNECTING, CONNECTED, FAILED }
 
     data class State(
-        val phase: Phase = Phase.IDLE,
+        val phase: Phase = Phase.CONNECTING,
+        /** Why the last conversation ended; kept while another is being opened. */
         val problem: Problem? = null,
         val noise: Noise? = null,
         val left: Battery? = null,
         val right: Battery? = null,
         val case: Battery? = null,
-        val batteryRead: Boolean = false,
-        /** A change of mode sent and not yet confirmed by the earbuds. */
-        val changing: Boolean = false,
+        /** The mode asked for and not yet confirmed by the earbuds. */
+        val changingTo: NoiseMode? = null,
         /** The last change asked for was not taken. */
         val changeFailed: Boolean = false,
-        /** What happened, step by step, with nothing in it that names the device or its owner. */
-        val report: List<String> = emptyList(),
     )
 
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var attempt: Job? = null
     @Volatile private var session: Session? = null
 
-    fun connect() {
-        val previous = attempt
-        attempt = scope.launch {
-            session?.close()
-            previous?.cancel()
-            previous?.join()
-            _state.value = State(phase = Phase.CONNECTING)
-            note("Android ${Build.VERSION.SDK_INT}, ${Build.MANUFACTURER} ${Build.MODEL}")
-            val problem = try {
-                run()
-            } catch (_: SecurityException) {
-                Problem.NO_PERMISSION
-            } catch (e: IOException) {
-                note("Bluetooth: ${e.message}")
-                Problem.REFUSED
-            }
-            if (problem != null) fail(problem)
+    /** Returns once the conversation is over, with [State.problem] saying why. */
+    suspend fun talk() = withContext(Dispatchers.IO) {
+        _state.update { State(problem = it.problem) }
+        val problem = try {
+            converse()
+        } catch (_: SecurityException) {
+            Problem.NO_PERMISSION
+        } catch (e: IOException) {
+            Log.w(TAG, "Bluetooth: ${e.message}")
+            Problem.UNREACHABLE
         }
+        Log.i(TAG, "Conversation over: $problem")
+        _state.value = State(phase = Phase.FAILED, problem = problem)
     }
 
-    fun setNoise(mode: NoiseMode) {
-        val current = _state.value
-        val open = session ?: return
-        if (current.phase != Phase.CONNECTED || current.changing) return
-        val last = current.noise
+    /** Forgets why the last conversation ended, so the next attempt reads as a first one. */
+    fun forgetProblem() = _state.update { it.copy(problem = null) }
+
+    suspend fun setNoise(mode: NoiseMode) = withContext(Dispatchers.IO) {
+        val open = session ?: return@withContext
+        val before = _state.value
+        if (before.phase != Phase.CONNECTED || before.changingTo != null) return@withContext
         val wanted = Noise(
             mode = mode,
-            focusOnVoice = last?.focusOnVoice ?: false,
-            ambientLevel = last?.ambientLevel?.takeIf { it > 0 } ?: SonyHeadphonesProtocol.AMBIENT_MAX,
+            focusOnVoice = before.noise?.focusOnVoice ?: false,
+            ambientLevel = before.noise?.ambientLevel?.takeIf { it > 0 } ?: SonyHeadphonesProtocol.AMBIENT_MAX,
         )
-        _state.update { it.copy(changing = true, changeFailed = false) }
-        scope.launch {
-            note("Cambio pedido: $mode")
-            open.send(SonyHeadphonesProtocol.setNoise(wanted))
-            // Asked back rather than assumed, so the screen shows what they did.
-            delay(SETTLE_MS)
-            open.send(SonyHeadphonesProtocol.GET_NOISE)
-            delay(SETTLE_MS)
-            val taken = _state.value.noise?.mode == mode
-            note(if (taken) "Cambio confirmado" else "Cambio no confirmado")
-            _state.update { it.copy(changing = false, changeFailed = !taken) }
+        _state.update { it.copy(changingTo = mode, changeFailed = false) }
+        open.send(SonyHeadphonesProtocol.setNoise(wanted))
+        // Asked back rather than assumed, so the screen shows what they did.
+        delay(SETTLE_MS)
+        open.send(SonyHeadphonesProtocol.GET_NOISE)
+        delay(SETTLE_MS)
+        // A conversation that ended meanwhile has already said so.
+        if (session === open) {
+            _state.update { it.copy(changingTo = null, changeFailed = it.noise?.mode != mode) }
         }
     }
 
-    fun refreshBattery() {
-        val open = session ?: return
-        scope.launch { open.askBattery() }
+    suspend fun refreshBattery() {
+        withContext(Dispatchers.IO) { session?.askBattery() }
     }
 
-    fun close() {
-        session?.close()
-        scope.cancel()
-    }
-
-    /** Runs until the conversation ends, and says why it did. */
-    private suspend fun run(): Problem? {
+    private suspend fun converse(): Problem = coroutineScope {
         val adapter = (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
-        if (adapter == null || !adapter.isEnabled) return Problem.BLUETOOTH_OFF
-        val device = find(adapter) ?: return Problem.NOT_PAIRED
-        val music = adapter.getProfileConnectionState(BluetoothProfile.A2DP)
-        note("Audio clásico: ${if (music == BluetoothProfile.STATE_CONNECTED) "conectado" else "sin conectar ($music)"}")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val le = adapter.getProfileConnectionState(BluetoothProfile.LE_AUDIO)
-            note("LE Audio: ${if (le == BluetoothProfile.STATE_CONNECTED) "conectado" else "sin conectar"}")
-        }
-        val services = device.uuids.orEmpty()
-        val listed = ParcelUuid.fromString(SonyHeadphonesProtocol.SERVICE_UUID) in services
-        note("Servicio de Sony: ${if (listed) "sí" else "no"} (${services.size} servicios)")
-
+        if (adapter == null || !adapter.isEnabled) return@coroutineScope Problem.BLUETOOTH_OFF
+        val device = find(adapter) ?: return@coroutineScope Problem.NOT_PAIRED
         val socket = device.createRfcommSocketToServiceRecord(UUID.fromString(SonyHeadphonesProtocol.SERVICE_UUID))
-        val opened = Session(socket)
-        session = opened
-        try {
-            opened.open()?.let { error ->
-                note("No abrió: $error")
-                return when {
-                    music != BluetoothProfile.STATE_CONNECTED -> Problem.NOT_CONNECTED
-                    !listed -> Problem.NO_SERVICE
-                    else -> Problem.REFUSED
-                }
+        val opened = Session(socket, this)
+        // Connecting and reading both block, and only closing the socket ends either.
+        val closer = launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                awaitCancellation()
+            } finally {
+                opened.close()
             }
-            note("Canal abierto")
-            val talk = scope.launch { opened.greet() }
-            val error = opened.listen()
-            talk.cancel()
-            note("Canal cerrado: $error")
-            return if (opened.greeted.isCompleted) Problem.DROPPED else Problem.SILENT
+        }
+        try {
+            opened.open()
+            ensureActive()
+            session = opened
+            val greeting = launch { opened.greet() }
+            opened.listen()
+            greeting.cancel()
+            Problem.UNREACHABLE
         } finally {
-            opened.close()
             session = null
+            closer.cancel()
         }
     }
 
@@ -166,53 +143,37 @@ internal class SonyHeadphonesLink(private val context: Context) {
         val sony = ParcelUuid.fromString(SonyHeadphonesProtocol.SERVICE_UUID)
         val paired = adapter.bondedDevices.orEmpty()
         val named = paired.filter { it.name?.contains(MODEL, ignoreCase = true) == true }
-        note("Enlazados: ${paired.size}; con nombre $MODEL: ${named.size}")
-        // Renamed earbuds are still known by the service they offer.
+        // A pair can be bonded twice, and only one of the two offers the service.
         return named.firstOrNull { sony in it.uuids.orEmpty() }
             ?: named.firstOrNull()
+            // Renamed earbuds are still known by the service they offer.
             ?: paired.firstOrNull { sony in it.uuids.orEmpty() }
-    }
-
-    private fun fail(problem: Problem) {
-        note("Resultado: $problem")
-        _state.update {
-            State(phase = Phase.FAILED, problem = problem, report = it.report)
-        }
-    }
-
-    private fun note(line: String) {
-        _state.update { it.copy(report = (it.report + line).takeLast(REPORT_LINES)) }
     }
 
     private fun take(reply: Reply) = _state.update {
         when (reply) {
             Reply.Hello -> it
-            is Reply.NoiseIs -> it.copy(noise = reply.noise)
-            is Reply.EarbudsAre -> it.copy(left = reply.left, right = reply.right, batteryRead = true)
-            is Reply.CaseIs -> it.copy(case = reply.case, batteryRead = true)
+            is Reply.NoiseIs -> it.copy(noise = reply.noise, changeFailed = false)
+            is Reply.EarbudsAre -> it.copy(left = reply.left, right = reply.right)
+            is Reply.CaseIs -> it.copy(case = reply.case)
         }
     }
 
-    private inner class Session(private val socket: BluetoothSocket) {
-        val greeted = CompletableDeferred<Unit>()
+    private inner class Session(private val socket: BluetoothSocket, private val scope: CoroutineScope) {
+        private val greeted = CompletableDeferred<Unit>()
         private val turn = Mutex()
         private val writing = Any()
         private var sequence = 0
         @Volatile private var awaited: Pair<Int, CompletableDeferred<Unit>>? = null
 
-        /** Null once open, or what Android said. Closing the socket is the only way to end a stuck attempt. */
-        suspend fun open(): String? {
-            var timedOut = false
+        /** Throws what Android said when it can't. */
+        suspend fun open() {
             val watchdog = scope.launch {
                 delay(OPEN_TIMEOUT_MS)
-                timedOut = true
                 close()
             }
-            return try {
+            try {
                 socket.connect()
-                null
-            } catch (e: IOException) {
-                if (timedOut) "sin respuesta en ${OPEN_TIMEOUT_MS / 1000} s" else e.message ?: e.javaClass.simpleName
             } finally {
                 watchdog.cancel()
             }
@@ -221,11 +182,11 @@ internal class SonyHeadphonesLink(private val context: Context) {
         suspend fun greet() {
             send(SonyHeadphonesProtocol.HELLO)
             if (withTimeoutOrNull(REPLY_TIMEOUT_MS) { greeted.await() } == null) {
-                note("Sin respuesta al saludo")
+                Log.w(TAG, "No answer to the greeting")
                 close()
                 return
             }
-            _state.update { it.copy(phase = Phase.CONNECTED) }
+            _state.update { it.copy(phase = Phase.CONNECTED, problem = null) }
             send(SonyHeadphonesProtocol.GET_NOISE)
             askBattery()
         }
@@ -235,19 +196,18 @@ internal class SonyHeadphonesLink(private val context: Context) {
             send(SonyHeadphonesProtocol.GET_CASE_BATTERY)
         }
 
-        /** Reads until the channel ends, and says how it did. */
-        fun listen(): String {
+        /** Reads until the channel ends. */
+        fun listen() {
             val decoder = SonyHeadphonesProtocol.Decoder()
             val buffer = ByteArray(1_024)
-            return try {
+            try {
                 var count = socket.inputStream.read(buffer)
                 while (count >= 0) {
                     decoder.feed(buffer, count).forEach(::handle)
                     count = socket.inputStream.read(buffer)
                 }
-                "fin"
             } catch (e: IOException) {
-                e.message ?: e.javaClass.simpleName
+                Log.i(TAG, "Channel closed: ${e.message}")
             }
         }
 
@@ -261,14 +221,12 @@ internal class SonyHeadphonesLink(private val context: Context) {
             // The second table reuses the first one's numbers for other things.
             if (frame.type != SonyHeadphonesProtocol.TYPE_DATA) return
             val reply = SonyHeadphonesProtocol.read(frame.payload)
-            note("< ${frame.payload.hex()}")
             if (reply == Reply.Hello) greeted.complete(Unit)
             if (reply != null) take(reply)
         }
 
         /** One at a time: the earbuds take the next command only after acknowledging the last. */
         suspend fun send(payload: ByteArray) = turn.withLock {
-            note("> ${payload.hex()}")
             val done = CompletableDeferred<Unit>()
             awaited = (1 - sequence) to done
             val frame = SonyHeadphonesProtocol.encode(SonyHeadphonesProtocol.TYPE_DATA, sequence, payload)
@@ -279,7 +237,7 @@ internal class SonyHeadphonesLink(private val context: Context) {
                     return@withLock
                 }
             }
-            note("Sin acuse de recibo")
+            Log.w(TAG, "A command went unacknowledged")
         }
 
         private fun write(bytes: ByteArray): Boolean = synchronized(writing) {
@@ -300,15 +258,13 @@ internal class SonyHeadphonesLink(private val context: Context) {
         }
     }
 
-    private fun ByteArray.hex() = joinToString(" ") { "%02x".format(it) }
-
-    private companion object {
+    companion object {
         const val MODEL = "WF-1000XM5"
-        const val OPEN_TIMEOUT_MS = 12_000L
-        const val REPLY_TIMEOUT_MS = 4_000L
-        const val ACK_TIMEOUT_MS = 1_500L
-        const val SETTLE_MS = 500L
-        const val SEND_TRIES = 2
-        const val REPORT_LINES = 60
+        private const val TAG = "SonyHeadphones"
+        private const val OPEN_TIMEOUT_MS = 12_000L
+        private const val REPLY_TIMEOUT_MS = 4_000L
+        private const val ACK_TIMEOUT_MS = 1_500L
+        private const val SETTLE_MS = 500L
+        private const val SEND_TRIES = 2
     }
 }

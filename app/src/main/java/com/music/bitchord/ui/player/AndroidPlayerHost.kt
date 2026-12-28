@@ -13,8 +13,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -37,6 +40,7 @@ import com.music.bitchord.data.settings.LyricsStyle
 import com.music.bitchord.data.settings.NowPlayingLayout
 import com.music.bitchord.data.settings.VinylAppearance
 import com.music.bitchord.data.settings.LastPlayerScreen
+import com.music.bitchord.headphones.SonyHeadphones
 import com.music.bitchord.playback.MusicOnlyPlayback
 import com.music.bitchord.playback.AudioOutputStatus
 import com.music.bitchord.playback.AudioRouting
@@ -394,6 +398,32 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
                 }
             } else null,
         )
+    }
+
+    private val headphones by lazy { SonyHeadphones(app, scope) }
+    private var spatialMenuOpen by mutableStateOf(false)
+
+    @Composable
+    override fun rememberEarbuds(): EarbudsUi? = rememberSonyEarbuds(headphones)
+
+    @Composable
+    override fun rememberSpatialAudio(): SpatialAudioUi? =
+        rememberSpatialAudioButton(onHold = { spatialMenuOpen = true })
+
+    override val hasPlayerMenus: Boolean get() = true
+
+    @Composable
+    override fun PlayerMenus(
+        outputOpen: Boolean,
+        hazeState: HazeState,
+        accountName: String?,
+        onDismissOutput: () -> Unit,
+        onOpenPipeline: () -> Unit,
+    ) {
+        // The player going away takes the menu with it, rather than leaving it to greet the next one.
+        DisposableEffect(Unit) { onDispose { spatialMenuOpen = false } }
+        OutputMenu(outputOpen, headphones, hazeState, accountName, onDismissOutput, onOpenPipeline)
+        SpatialAudioMenu(spatialMenuOpen, hazeState, onDismiss = { spatialMenuOpen = false })
     }
 
     override val castState: StateFlow<CastUi> by lazy {

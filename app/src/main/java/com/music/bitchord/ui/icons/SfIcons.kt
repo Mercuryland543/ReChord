@@ -28,12 +28,17 @@ import com.composables.sfsymbols.monochrome.SFCheckmarkIcloud
 import com.composables.sfsymbols.monochrome.SFChevronBackward
 import com.composables.sfsymbols.monochrome.SFChevronRight
 import com.composables.sfsymbols.monochrome.SFCircleLefthalfFilled
+import com.composables.sfsymbols.monochrome.SFCircleSlash
 import com.composables.sfsymbols.monochrome.SFClock
 import com.composables.sfsymbols.monochrome.SFClockArrowTriangleheadCounterclockwiseRotate90
 import com.composables.sfsymbols.monochrome.SFDocumentOnDocument
 import com.composables.sfsymbols.monochrome.SFDotRadiowavesLeftAndRight
 import com.composables.sfsymbols.monochrome.SFDrop
 import com.composables.sfsymbols.monochrome.SFDropHalffull
+import com.composables.sfsymbols.monochrome.SFEarbudsCase
+import com.composables.sfsymbols.monochrome.SFEarbudsStemless
+import com.composables.sfsymbols.monochrome.SFEarbudsStemlessLeft
+import com.composables.sfsymbols.monochrome.SFEarbudsStemlessRight
 import com.composables.sfsymbols.monochrome.SFEllipsisCircle
 import com.composables.sfsymbols.monochrome.SFExclamationmarkCircle
 import com.composables.sfsymbols.monochrome.SFExclamationmarkTriangle
@@ -75,6 +80,8 @@ import com.composables.sfsymbols.monochrome.SFPerson2BadgeGearshape
 import com.composables.sfsymbols.monochrome.SFPersonCropCircle
 import com.composables.sfsymbols.monochrome.SFPersonCropCircleBadgePlus
 import com.composables.sfsymbols.monochrome.SFPersonCropCircleFill
+import com.composables.sfsymbols.monochrome.SFPersonSpatialaudioFill
+import com.composables.sfsymbols.monochrome.SFPersonWave2
 import com.composables.sfsymbols.monochrome.SFPin
 import com.composables.sfsymbols.monochrome.SFPlay
 import com.composables.sfsymbols.monochrome.SFPlayCircle
@@ -107,6 +114,7 @@ import com.composables.sfsymbols.monochrome.SFTrash
 import com.composables.sfsymbols.monochrome.SFVideo
 import com.composables.sfsymbols.monochrome.SFWaterWaves
 import com.composables.sfsymbols.monochrome.SFWaveform
+import com.composables.sfsymbols.monochrome.SFWaveformSlash
 import com.composables.sfsymbols.monochrome.SFWifi
 import com.composables.sfsymbols.monochrome.SFWrenchAndScrewdriver
 import com.composables.sfsymbols.monochrome.SFXmark
@@ -237,6 +245,15 @@ object SfIcons {
     val Upgrade: ImageVector by lazy { bold(SfSymbols.Monochrome.SFSparkles) }
     val Upload: ImageVector by lazy { bold(SfSymbols.Monochrome.SFArrowUpCircle) }
     val Video: ImageVector by lazy { bold(SfSymbols.Monochrome.SFVideo) }
+
+    val AmbientSound: ImageVector by lazy { bold(SfSymbols.Monochrome.SFPersonWave2) }
+    val EarbudLeft: ImageVector by lazy { bold(SfSymbols.Monochrome.SFEarbudsStemlessLeft) }
+    val EarbudRight: ImageVector by lazy { bold(SfSymbols.Monochrome.SFEarbudsStemlessRight) }
+    val Earbuds: ImageVector by lazy { bold(SfSymbols.Monochrome.SFEarbudsStemless) }
+    val EarbudsCase: ImageVector by lazy { bold(SfSymbols.Monochrome.SFEarbudsCase) }
+    val NoiseCancelling: ImageVector by lazy { bold(SfSymbols.Monochrome.SFWaveformSlash) }
+    val NoiseControlOff: ImageVector by lazy { bold(SfSymbols.Monochrome.SFCircleSlash) }
+    val SpatialAudio: ImageVector by lazy { bold(SfSymbols.Monochrome.SFPersonSpatialaudioFill) }
 
     /** Added to every line, in the symbols' own units: Regular's ~1.7 to Bold's ~2.6. */
     internal const val BOLD_STROKE = 0.9f

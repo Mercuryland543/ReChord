@@ -1674,6 +1674,19 @@
     </plurals>
     <string name="select_songs">בחירת שירים</string>
     <string name="spatial_audio_on_subtitle">שמע מרחבי פועל</string>
+    <string name="headphones_noise_cancelling">ביטול רעשים</string>
+    <string name="headphones_ambient">צליל סביבה</string>
+    <string name="headphones_left">שמאל</string>
+    <string name="headphones_right">ימין</string>
+    <string name="headphones_case">מארז</string>
+    <string name="headphones_connecting">מתחבר לאוזניות…</string>
+    <string name="headphones_busy">לא הצלחנו להגיע לאוזניות. סגור את אפליקציית Sound Connect של Sony אם היא פתוחה, ואז הקש כאן כדי לנסות שוב.</string>
+    <string name="headphones_permission">כדי לשלוט באוזניות ולראות את הסוללה שלהן, הרשה את ההרשאה „מכשירים בקרבת מקום” לאפליקציה בהגדרות Android.</string>
+    <string name="headphones_change_failed">האוזניות לא קיבלו את השינוי. נסה שוב.</string>
+    <string name="headphones_battery_description">אוזנייה שמאלית %1$s, אוזנייה ימנית %2$s</string>
+    <string name="output_playing_here">מתנגן כאן</string>
+    <string name="output_watch">שעון</string>
+    <string name="spatial_menu_hint">הקש על אפקט כדי להפעיל אותו. גרור הצידה כדי לקבוע את עוצמתו.</string>
     <string name="auto_romanize_lyrics">רומניזציה אוטומטית של מילים</string>
     <string name="auto_romanize_lyrics_subtitle">הצג באופן אוטומטי הגייה באותיות לטיניות עבור מילים שאינן באלפבית לטיני</string>
     <string name="auto_translate_lyrics">תרגם מילים אוטומטית</string>

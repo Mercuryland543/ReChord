@@ -1636,6 +1636,19 @@
     </plurals>
     <string name="select_songs">选择歌曲</string>
     <string name="spatial_audio_on_subtitle">空间音频已开启</string>
+    <string name="headphones_noise_cancelling">降噪</string>
+    <string name="headphones_ambient">环境音</string>
+    <string name="headphones_left">左</string>
+    <string name="headphones_right">右</string>
+    <string name="headphones_case">充电盒</string>
+    <string name="headphones_connecting">正在连接耳机…</string>
+    <string name="headphones_busy">无法连接耳机。如果 Sony 的 Sound Connect 应用已打开，请先将其关闭，然后点按此处重试。</string>
+    <string name="headphones_permission">请在 Android 设置中为此应用允许“附近的设备”权限，以便控制耳机并查看电量。</string>
+    <string name="headphones_change_failed">耳机未能应用此更改，请重试。</string>
+    <string name="headphones_battery_description">左耳 %1$s，右耳 %2$s</string>
+    <string name="output_playing_here">正在此处播放</string>
+    <string name="output_watch">手表</string>
+    <string name="spatial_menu_hint">点按效果即可开启。左右拖动可调整强度。</string>
     <string name="auto_romanize_lyrics">自动罗马化歌词</string>
     <string name="auto_romanize_lyrics_subtitle">自动为非拉丁文字歌词显示罗马音发音</string>
     <string name="auto_translate_lyrics">自动翻译歌词</string>
