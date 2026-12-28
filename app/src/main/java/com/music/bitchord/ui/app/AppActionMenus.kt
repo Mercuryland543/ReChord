@@ -367,9 +367,6 @@ internal fun AppSongMenuBody(
         upgradeQualityInProgress = fromPlayer && !song.isDirectFilePlayback && song.videoId in qualityUpgradesInFlight,
         onToggleAudioVersion = onToggleVersion,
         toggleAudioVersionEnabled = versionMenuAction != VersionDisplayAction.AUDIO_UNAVAILABLE,
-        onNowPlayingLayout = if (fromPlayer) {
-            { modals.songActions = null; shell.showPlayerLayouts = true }
-        } else null,
         onVideoMode = if (fromPlayer &&
             !shell.fullVideoMode &&
             MusicVideoEngine.companionVideoId.value == null &&

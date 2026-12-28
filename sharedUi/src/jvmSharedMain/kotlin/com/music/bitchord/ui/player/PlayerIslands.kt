@@ -230,7 +230,6 @@ internal fun PlayerOutputOverlay(
     onDismiss: () -> Unit,
     onOpenPipeline: () -> Unit,
     onOpenCast: () -> Unit,
-    onListenTogether: () -> Unit,
     castAllowed: Boolean,
 ) {
     val host = PlayerPlatform.host
@@ -244,7 +243,6 @@ internal fun PlayerOutputOverlay(
             onDismiss = onDismiss,
             onOpenPipeline = onOpenPipeline,
             onOpenCast = onOpenCast,
-            onListenTogether = onListenTogether,
             castAllowed = castAllowed,
         )
     }

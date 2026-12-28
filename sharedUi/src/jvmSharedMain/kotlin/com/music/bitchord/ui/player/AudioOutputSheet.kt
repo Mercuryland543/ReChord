@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Earbuds
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Speaker
@@ -89,14 +88,12 @@ internal fun AudioOutputSheet(
     onDismiss: () -> Unit,
     onOpenPipeline: () -> Unit,
     onOpenCast: () -> Unit,
-    onListenTogether: () -> Unit,
     castAllowed: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val outputs = rememberAudioOutputs()
     val cast by PlayerPlatform.host.castState.collectAsStateWithLifecycle()
     val watch by PlayerPlatform.host.watchOutput.collectAsStateWithLifecycle()
-    val party by PlayerPlatform.host.party.collectAsStateWithLifecycle()
     // A watch comes and goes; ask again each time the drawer opens.
     LaunchedEffect(Unit) { PlayerPlatform.host.refreshWatchOutput() }
 
@@ -137,14 +134,6 @@ internal fun AudioOutputSheet(
                     onClick = onOpenCast,
                 )
             }
-            AudioOutputOptionRow(
-                icon = Icons.Rounded.Groups,
-                title = stringResource(Res.string.listen_together),
-                subtitle = party.code?.takeIf { party.inParty }?.let {
-                    stringResource(Res.string.listen_together_in_party, it)
-                } ?: stringResource(Res.string.listen_together_subtitle),
-                onClick = onListenTogether,
-            )
             PlayerPlatform.host.SpatialAudioControl()
         }
 
