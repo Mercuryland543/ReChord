@@ -727,7 +727,7 @@ internal fun LandscapeArtwork(
 @Composable
 internal fun LandscapeMainPane(
     compact: Boolean,
-    /** "Playing from …", or null where Settings hides it. */
+    /** See [playbackOriginText]; null where there is nothing to say or Settings hides it. */
     caption: String?,
     onOpenCaption: () -> Unit,
     credits: @Composable () -> Unit,
@@ -790,6 +790,7 @@ internal fun LandscapeCredits(
     /** The menu glyph is briefly the undo arrow after a quality upgrade. */
     showRevertCue: Boolean,
     onToggleLike: () -> Unit,
+    onMarkSong: () -> Unit,
     onOpenMenu: () -> Unit,
     onOpenAlbum: (String) -> Unit,
     /** Null browse id for anyone but the lead credit — see [NowPlayingScreen]. */
@@ -850,6 +851,7 @@ internal fun LandscapeCredits(
                         if (liked) Res.string.remove_from_liked else Res.string.like,
                     ),
                     onClick = onToggleLike,
+                    onLongClick = onMarkSong,
                     active = liked,
                     haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
                 )

@@ -78,8 +78,7 @@
     <string name="pause">Pausar</string>
     <string name="play">Reproducir</string>
     <string name="played_by">Played by %1$s</string>
-    <string name="playing_from">Playing from %1$s</string>
-    <string name="playing_radio">Reproduciendo radio %1$s</string>
+    <string name="source_youtube_music">Source: YouTube Music</string>
     <string name="queue">Cola</string>
     <string name="remove_from_liked">Quitar de canciones favoritas</string>
     <string name="remove_from_queue">Quitar de la cola</string>

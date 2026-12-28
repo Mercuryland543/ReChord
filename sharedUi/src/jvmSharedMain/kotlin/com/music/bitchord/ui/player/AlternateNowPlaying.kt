@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.animation.core.AnimationVector1D
@@ -89,7 +90,7 @@ import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.ripple
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -114,6 +115,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -332,6 +334,7 @@ internal fun AlternateNowPlaying(
     onScrubFinished: () -> Unit,
     onScrubCanceled: () -> Unit,
     onFavorite: () -> Unit,
+    onFavoriteHold: () -> Unit = {},
     onPrevious: () -> Unit,
     onSwipePrevious: () -> Unit = onPrevious,
     onPlayPause: () -> Unit,
@@ -395,6 +398,7 @@ internal fun AlternateNowPlaying(
             onScrubFinished = onScrubFinished,
             onScrubCanceled = onScrubCanceled,
             onFavorite = onFavorite,
+            onFavoriteHold = onFavoriteHold,
             onPrevious = onPrevious,
             onSwipePrevious = onSwipePrevious,
             onPlayPause = onPlayPause,
@@ -460,6 +464,7 @@ private class AlternateNowPlayingArgs(
     val onScrubFinished: () -> Unit,
     val onScrubCanceled: () -> Unit,
     val onFavorite: () -> Unit,
+    val onFavoriteHold: () -> Unit,
     val onPrevious: () -> Unit,
     val onSwipePrevious: () -> Unit,
     val onPlayPause: () -> Unit,
@@ -848,6 +853,9 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                     haptics.play(Haptic.Tap)
                                     onFavorite()
                                 }
+                            },
+                            onLongClick = {
+                                if (!TapeDeckReloadBackdrop.captionHeld(song.swipeIdentity, liveTapeDeck)) onFavoriteHold()
                             },
                         )
                     }
@@ -1913,10 +1921,14 @@ private fun PlaybackPill(
     reduced: Boolean = false,
     extraScale: Float = 1f,
     extraOffsetX: Dp = 0.dp,
+    onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val iconSize = if (LocalPlaybackPillWidth.current < 44.dp) 20.dp else 23.dp
-    PlaybackPillFrame(onClick, enabled, modifier, reduced = reduced, extraScale = extraScale, extraOffsetX = extraOffsetX) {
+    PlaybackPillFrame(
+        onClick, enabled, modifier,
+        reduced = reduced, extraScale = extraScale, extraOffsetX = extraOffsetX, onLongClick = onLongClick,
+    ) {
         Icon(
             icon,
             description,
@@ -1953,6 +1965,7 @@ private fun PlaybackPillFrame(
     reduced: Boolean = false,
     extraScale: Float = 1f,
     extraOffsetX: Dp = 0.dp,
+    onLongClick: (() -> Unit)? = null,
     icon: @Composable () -> Unit,
 ) {
     val pillW = LocalPlaybackPillWidth.current
@@ -1966,11 +1979,20 @@ private fun PlaybackPillFrame(
         animationSpec = if (reduced) snap() else spring(dampingRatio = 0.54f, stiffness = 720f),
         label = "pillPressScale",
     )
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        interactionSource = interaction,
-        modifier = modifier.size(pillW, pillH),
+    // An IconButton in all but name: that one has no long press to offer.
+    Box(
+        modifier = modifier
+            .size(pillW, pillH)
+            .clip(CircleShape)
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = ripple(),
+                enabled = enabled,
+                role = Role.Button,
+                onLongClick = onLongClick,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
         Box(
             Modifier

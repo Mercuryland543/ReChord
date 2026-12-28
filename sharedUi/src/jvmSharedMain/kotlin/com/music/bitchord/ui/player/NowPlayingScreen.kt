@@ -377,7 +377,7 @@ internal fun fitNativeAspectBox(
 /**
  * Computes expanded Portrait Default vertical geometry.
  *
- * Anchors the expanded credits block (`Title + Artist + Playing from …`) directly
+ * Anchors the expanded credits block (`Title + Artist + source caption`) directly
  * to the foot of the artwork box (`maxHeight - expandedHeaderHeight`) so there is
  * never a floating dead gap above the lyrics strip, and lets framed (non-hero)
  * square artwork lift upward by [topLift] to just below the camera cutout while
@@ -1085,6 +1085,8 @@ fun NowPlayingScreen(
     likeStatus: LikeStatus,
     canLike: Boolean = signedIn || song.localUri != null,
     onToggleLike: () -> Unit,
+    /** The star held down: rate the song and file it under a mood. */
+    onMarkSong: () -> Unit = {},
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
@@ -1223,6 +1225,7 @@ fun NowPlayingScreen(
             likeStatus = likeStatus,
             canLike = canLike,
             onToggleLike = onToggleLike,
+            onMarkSong = onMarkSong,
             onPlayPause = onPlayPause,
             onNext = onNext,
             onPrevious = onPrevious,
@@ -1306,6 +1309,7 @@ private class NowPlayingArgs(
     val likeStatus: LikeStatus,
     val canLike: Boolean,
     val onToggleLike: () -> Unit,
+    val onMarkSong: () -> Unit,
     val onPlayPause: () -> Unit,
     val onNext: () -> Unit,
     val onPrevious: () -> Unit,
@@ -1384,7 +1388,10 @@ private class NowPlayingPrefs(
     val hideVolumeBar: Boolean,
     val disableBlendEffects: Boolean,
     val lyricSlotHeight: Dp,
-    val hideSongStatus: Boolean,
+    /** What the lyric slot takes over from a caption that is not there; zero beside one. */
+    val lyricSlotExtra: Dp,
+    /** What the caption under the credits says, or null where there is none. */
+    val originCaption: String?,
     val showNerdStats: Boolean,
     val spotifyCanvasAutoHide: Boolean,
     val mixing: Boolean,
@@ -1439,7 +1446,15 @@ private fun rememberNowPlayingPrefs(args: NowPlayingArgs): NowPlayingPrefs {
         MaterialTheme.typography.labelSmall.lineHeight.takeIf { it.isSp }?.toDp() ?: 16.dp
     }
     val artTitleGap = if (compactPortrait) 8.dp else 12.dp
-    val portraitOriginHeight = if (hideSongStatus) 0.dp else maxOf(18.dp, nerdLineHeight + 2.dp)
+    val originCaption = if (hideSongStatus) null else playbackOriginText(args.song, args.playedBy)
+    val originHeight = maxOf(18.dp, nerdLineHeight + 2.dp)
+    val portraitOriginHeight = if (originCaption == null) 0.dp else originHeight
+    // Without the caption its line goes to the lyric, which then has room to wrap.
+    val lyricSlotExtra = if (originCaption == null && syncedLyricsEnabled && !hideLyricsPreview) {
+        maxOf(originHeight, with(density) { STRIP_LINE_HEIGHT.toDp() })
+    } else {
+        0.dp
+    }
 
     return NowPlayingPrefs(
         hideStatusBar = hideStatusBar,
@@ -1451,7 +1466,8 @@ private fun rememberNowPlayingPrefs(args: NowPlayingArgs): NowPlayingPrefs {
         hideVolumeBar = args.previewHideVolume ?: savedHideVolumeBar,
         disableBlendEffects = disableBlendEffects,
         lyricSlotHeight = lyricSlotHeight,
-        hideSongStatus = hideSongStatus,
+        lyricSlotExtra = lyricSlotExtra,
+        originCaption = originCaption,
         showNerdStats = showNerdStats,
         spotifyCanvasAutoHide = spotifyCanvasAutoHide,
         mixing = mixing,
@@ -3253,6 +3269,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     onScrubFinished = onScrubFinished,
                     onScrubCanceled = scrub::cancel,
                     onFavorite = onToggleLike,
+                    onFavoriteHold = onMarkSong,
                     onPrevious = onPrevious,
                     onSwipePrevious = onSwipePrevious,
                     onPlayPause = onPlayPause,
@@ -3283,7 +3300,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     },
                     queuePreview = if (queueDragging) ({ queueSlide.floatValue }) else null,
                     onDismissPane = { queueSelection.clear(); queueOpen = false; closeLyrics() },
-                    playbackOrigin = if (hideSongStatus) null else playbackOriginText(song, playedBy),
+                    playbackOrigin = originCaption,
                     onOpenPlaybackOrigin = openPlaybackOrigin,
                     onOpenAlbum = onOpenAlbum,
                     onOpenArtist = onOpenArtist,
@@ -3594,7 +3611,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     mainPane = { compact ->
                         LandscapeMainPane(
                             compact = compact,
-                            caption = if (hideSongStatus) null else playbackOriginText(song, playedBy),
+                            caption = originCaption,
                             onOpenCaption = openPlaybackOrigin,
                             credits = {
                                 LandscapeCredits(
@@ -3605,6 +3622,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                     canLike = canLike,
                                     showRevertCue = showRevertCue,
                                     onToggleLike = onToggleLike,
+                                    onMarkSong = onMarkSong,
                                     onOpenMenu = onOpenMenu,
                                     onOpenAlbum = onOpenAlbum,
                                     onOpenArtist = onOpenArtist,
@@ -4238,7 +4256,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                         } else {
                             maxWidth
                         }
-                        // The expanded credits (title/artist, like/menu, "Playing from")
+                        // The expanded credits (title/artist, like/menu, source caption)
                         // now live in the bottom deck, so the artwork gets the whole box
                         // above it rather than reserving a header row under the sleeve.
                         // The collapsed header still uses [portraitExpandedHeaderHeight]
@@ -5231,6 +5249,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                             if (liked) Res.string.remove_from_liked else Res.string.like,
                                         ),
                                         onClick = onToggleLike,
+                                        onLongClick = onMarkSong,
                                         active = liked,
                                         haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
                                     )
@@ -5519,7 +5538,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                             .fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                    // Title, artist, like/menu, stats and "Playing from" belong with
+                    // Title, artist, like/menu, stats and the source caption belong with
                     // the controls while the player is open, rather than between the
                     // cover and the deck. Faded with the collapse and removed once the
                     // sleeve has settled into the header for the lyrics or the queue —
@@ -5527,7 +5546,8 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     // block only then keeps the box above it the size the collapse
                     // animation was computed against.
                     DefaultDeckCreditsSection(deckCreditsCall)
-                    // Current lyric, one line, directly above the scrubber. Gone while
+                    // Current lyric, directly above the scrubber — one line, or two
+                    // where no caption sits over it. Gone while
                     // the queue is up: somebody arranging what plays next has no use
                     // for it, and the list gets its height. It goes with the credits
                     // above, faded with the collapse and removed once that has settled;
@@ -5547,7 +5567,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(lyricSlotHeight)
+                            .lyricSlotHeight(deckCreditsCall)
                             .graphicsLayer {
                                 alpha = if (lyricsOpen) 1f else (1f - p() * 2f).coerceIn(0f, 1f)
                             }
@@ -5563,6 +5583,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                             lyricsUnavailable = lyricsUnavailable,
                             loadingText = lyricsLoadingText,
                             onClick = openLyrics,
+                            maxLines = if (lyricSlotExtra > 0.dp) 2 else 1,
                         )
                     }
                     if (!lyricsOpen && !syncedLyricsEnabled) {
@@ -5701,8 +5722,21 @@ private class DefaultDeckCreditsCall(
 )
 
 /**
+ * The lyric slot's height: one line, plus the caption's line where there is no
+ * caption. That second part is given up together with the credits block, once
+ * the sleeve has settled into the header, so the lyrics and the queue keep the
+ * room they had. Read while measuring, so the change never recomposes the deck.
+ */
+private fun Modifier.lyricSlotHeight(call: DefaultDeckCreditsCall): Modifier = layout { measurable, constraints ->
+    val extra = if (call.show()) call.prefs.lyricSlotExtra else 0.dp
+    val height = (call.prefs.lyricSlotHeight + extra).roundToPx()
+    val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+    layout(placeable.width, height) { placeable.place(0, 0) }
+}
+
+/**
  * The expanded Default player's credits block at the head of the bottom deck:
- * title, artist, like/menu, stats for nerds and the "Playing from" caption.
+ * title, artist, like/menu, stats for nerds and the source caption.
  */
 @Composable
 private fun DefaultDeckCreditsSection(call: DefaultDeckCreditsCall) = with(call) {
@@ -5731,9 +5765,9 @@ private fun DefaultDeckCreditsSection(call: DefaultDeckCreditsCall) = with(call)
                                 .fillMaxWidth()
                                 .height(portraitHeaderHeight),
                         )
-                        if (!hideSongStatus) {
+                        if (originCaption != null) {
                             PlaybackOriginCaption(
-                                text = playbackOriginText(song, playedBy),
+                                text = originCaption,
                                 onClick = { if (showActions()) openPlaybackOrigin() },
                                 textAlign = TextAlign.Start,
                                 contentPadding = PaddingValues(top = 2.dp),
@@ -5826,6 +5860,7 @@ private fun DefaultDeckCreditsRow(
                             if (liked) Res.string.remove_from_liked else Res.string.like,
                         ),
                         onClick = onToggleLike,
+                        onLongClick = onMarkSong,
                         active = liked,
                         haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
                     )

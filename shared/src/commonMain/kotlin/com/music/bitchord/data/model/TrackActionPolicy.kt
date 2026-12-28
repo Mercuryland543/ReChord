@@ -42,6 +42,9 @@ fun Song.isNonYouTubeTrack(): Boolean =
 /** True when [videoId] is a real YouTube Music identifier suitable for InnerTube APIs. */
 fun Song.hasYouTubeIdentity(): Boolean = !isNonYouTubeTrack()
 
+/** True for a YouTube Music track that is streamed rather than played from a file or a download. */
+fun Song.playsFromYouTubeMusic(): Boolean = localUri.isNullOrBlank() && hasYouTubeIdentity()
+
 /**
  * Resolves where Like / Add-to-Playlist actions for this track should go:
  * - Unresolved Spotify placeholders (`sp:` / `sp-miss:`) and blank IDs -> [TrackMutationTarget.NONE].

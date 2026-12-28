@@ -257,7 +257,7 @@
     <string name="hide_status_bar_in_player">Statusleiste im Player ausblenden</string>
     <string name="hide_status_bar_in_player_subtitle">Blendet Uhr, Akku und Benachrichtigungssymbole aus, solange der Hauptplayer geöffnet ist</string>
     <string name="hide_song_status">Songstatus ausblenden</string>
-    <string name="hide_song_status_subtitle">Blendet den Text „Wiedergabe aus“ bzw. „Abgespielt von“ im Player aus</string>
+    <string name="hide_song_status_subtitle">Blendet den Text „Source: YouTube Music“ bzw. „Abgespielt von“ im Player aus</string>
     <string name="off">Aus</string>
     <string name="low">Niedrig</string>
     <string name="medium">Mittel</string>

@@ -73,4 +73,12 @@ class TrackActionPolicyTest {
         assertEquals(TrackMutationTarget.NONE, pending.resolveMutationTarget(signedIn = true, localOnlyMode = false))
         assertEquals(TrackMutationTarget.NONE, missing.resolveMutationTarget(signedIn = true, localOnlyMode = false))
     }
+
+    @Test
+    fun onlyStreamedYouTubeTracks_nameYouTubeMusicAsTheirSource() {
+        assertTrue(song("dQw4w9WgXcQ").playsFromYouTubeMusic())
+        assertFalse(song("dQw4w9WgXcQ", localUri = "file:///downloads/dQw4w9WgXcQ.opus").playsFromYouTubeMusic())
+        assertFalse(song("content://media/external/audio/media/42", localUri = "content://media/external/audio/media/42").playsFromYouTubeMusic())
+        assertFalse(song("smb:server/share/track.flac").playsFromYouTubeMusic())
+    }
 }

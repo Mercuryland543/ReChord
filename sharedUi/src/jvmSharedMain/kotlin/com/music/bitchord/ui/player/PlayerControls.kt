@@ -37,6 +37,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -137,6 +138,7 @@ import com.music.bitchord.data.listentogether.PartyMember
 import com.music.bitchord.data.settings.TrackAnalysisState
 import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.model.playsFromYouTubeMusic
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
@@ -159,23 +161,19 @@ private const val SHUFFLE_TAP_WINDOW_MS = 400L
 private const val AUTOPLAY_TAP_WINDOW_MS = 700L
 
 /**
- * "Playing from …", "Played by …" or the radio station — what the player is
- * playing *out of*, in the words the caption uses.
+ * What the caption under the credits says: who queued the song in a party, or
+ * that it comes from YouTube Music. Null for the listener's own library, which
+ * needs no telling — whatever album, queue, mix or radio it was started from.
  */
 @Composable
-internal fun playbackOriginText(song: Song, playedBy: String?): String =
+internal fun playbackOriginText(song: Song, playedBy: String?): String? =
     playedBy?.let {
         stringResource(Res.string.played_by, it)
-    } ?: song.radioName?.let {
-        stringResource(Res.string.playing_radio, it)
-    } ?: stringResource(
-        Res.string.playing_from,
-        song.playbackSource ?: song.albumName ?: stringResource(Res.string.queue),
-    )
+    } ?: if (song.playsFromYouTubeMusic()) stringResource(Res.string.source_youtube_music) else null
 
 /**
  * The small caption naming what the player is playing out of — see
- * [playbackOriginText]. Tappable, back to that place.
+ * [playbackOriginText]. Tappable, back to where the song was started from.
  */
 @Composable
 internal fun PlaybackOriginCaption(
@@ -1003,6 +1001,7 @@ internal fun CircleGlyph(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     active: Boolean = false,
     haptic: Haptic = Haptic.Tap,
     modifier: Modifier = Modifier,
@@ -1017,9 +1016,10 @@ internal fun CircleGlyph(
         modifier = modifier
             .size(34.dp)
             .clip(CircleShape)
-            .clickable(
+            .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
+                onLongClick = onLongClick,
             ) {
                 haptics.play(haptic)
                 onClick()

@@ -515,6 +515,7 @@ internal fun AppNowPlayingContent(
         likeStatus = actions.likeStatusOf(displayedSong),
         canLike = displayedSong.resolveMutationTarget(signedIn = signedIn, localOnlyMode = localOnly) != TrackMutationTarget.NONE,
         onToggleLike = { actions.toggleLikeOf(displayedSong) },
+        onMarkSong = { shell.chromeModals.markingSong = displayedSong },
         onToggleShuffle = { controller?.toggleShuffle() },
         onCycleRepeat = { cycleControllerRepeat(controller) },
         onToggleAutoplay = { controller?.toggleAutoplay() },

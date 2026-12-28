@@ -825,7 +825,7 @@ object AppSettings {
     /** Hides the device status bar (clock, battery, notifications) while the main player is open. */
     val hideStatusBarInPlayer = MutableStateFlow(false)
 
-    /** Hides the "Playing from" / "Played by" caption at the top of the main player. */
+    /** Hides the "Source: YouTube Music" / "Played by" caption in the main player. */
     val hideSongStatus = MutableStateFlow(false)
 
     /** Hides the lyrics preview strip on the main and mini player screens. */

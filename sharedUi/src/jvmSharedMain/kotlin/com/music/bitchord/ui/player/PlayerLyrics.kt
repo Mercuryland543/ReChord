@@ -790,6 +790,7 @@ internal fun CurrentLyricStrip(
     loadingText: String,
     onClick: () -> Unit,
     verticalNudge: Dp = 6.dp,
+    maxLines: Int = 1,
 ) {
     Box(
         modifier = Modifier
@@ -807,6 +808,7 @@ internal fun CurrentLyricStrip(
                 playhead = playhead,
                 isPlaying = isPlaying,
                 onClick = onClick,
+                maxLines = maxLines,
                 modifier = Modifier.fillMaxWidth(),
             )
         } else if (lyricsUnavailable) {
@@ -3520,7 +3522,7 @@ private fun LyricLine.withoutBracketPunctuation(): LyricLine = copy(
 private fun String.stripParens(): String = replace("(", "").replace(")", "").trim()
 
 /** The strip's fixed line box — about what Latin type at 16sp makes of itself. */
-private val STRIP_LINE_HEIGHT = 20.sp
+internal val STRIP_LINE_HEIGHT = 20.sp
 
 /** The single lyric line above the player controls. */
 @Composable
@@ -3530,6 +3532,7 @@ private fun CurrentLyricLine(
     playhead: LyricPlayhead,
     isPlaying: Boolean,
     onClick: () -> Unit,
+    maxLines: Int,
     modifier: Modifier = Modifier,
 ) {
     val isSynced = remember(lines) { lines.any { it.timeMs > 0L } }
@@ -3708,7 +3711,7 @@ private fun CurrentLyricLine(
                         style = voiceStyle(stripStyle, lineText, alignEnd = false, laneLocked = false),
                         dimAlpha = UNSUNG_ALPHA_STRIP,
                         color = accent,
-                        maxLines = 1,
+                        maxLines = maxLines,
                         overflow = TextOverflow.Ellipsis,
                         rise = stripSpec.rise,
                         riseAmount = stripSpec.riseAmountDp.dp,
@@ -3732,7 +3735,7 @@ private fun CurrentLyricLine(
                             Text(
                                 text = lineText,
                                 style = lineVoiceStyle.copy(color = lerp(accent, Color.White, 0.35f)),
-                                maxLines = 1,
+                                maxLines = maxLines,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier
                                     .alphaLayerWithOutset(alpha = { (continuousGlow * 0.72f).coerceIn(0f, 1f) }, outset = GLOW_ROOM)
@@ -3742,7 +3745,7 @@ private fun CurrentLyricLine(
                         Text(
                             text = lineText,
                             style = lineVoiceStyle,
-                            maxLines = 1,
+                            maxLines = maxLines,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
