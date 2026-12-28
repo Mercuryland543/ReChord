@@ -506,20 +506,8 @@ internal fun AppShellLifecycleEffects(
     }
     val incomingJamInvite by JamInviteLink.pending.collectAsStateWithLifecycle()
     LaunchedEffect(incomingJamInvite) {
-        val invite = incomingJamInvite ?: return@LaunchedEffect
-        shell.activeJamInviteCode = invite.code
-        shell.activeJamInviteServer = invite.serverUrl
-        actions.dismissPlayer()
-        shell.replayStory = null
-        shell.showReplayShare = false
-        shell.webSession = null
-        navigator.reset(AppRoute.Settings, AppRoute.ListenTogether)
-        JamInviteLink.handled()
-    }
-    LaunchedEffect(signedIn, shell.activeJamInviteCode) {
-        if (signedIn && shell.activeJamInviteCode != null) {
-            navigator.pushAll(AppRoute.Settings, AppRoute.ListenTogether)
-        }
+        // Listen Together is out of the app's menus, so an invite is dropped rather than opened.
+        if (incomingJamInvite != null) JamInviteLink.handled()
     }
     LaunchedEffect(viewModel) {
         LocalLibraryIndex.changes(context).collect { change ->

@@ -1444,8 +1444,6 @@ internal fun SettingsAndIntegrationRoute(
                 onLyricsSources = { showLyricsSources = true },
                 onTranslationLanguage = { showTranslationLanguage = true },
                 onSources = { navigator.push(AppRoute.Sources) },
-                onListenTogether = { navigator.push(AppRoute.ListenTogether) },
-                onWearOs = { navigator.push(AppRoute.WearOs) },
                 onSpotifyCanvasAuth = { showSpotifyCanvasAuth = true },
                 onAppLanguage = { showAppLanguage = true },
                 onEditSignatureApi = { editingSignatureApi = true },

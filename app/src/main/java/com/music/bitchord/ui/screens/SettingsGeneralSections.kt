@@ -223,7 +223,7 @@ import java.util.Locale
 internal fun SettingsAppearanceSection(
     prefs: SettingsPrefs,
     search: SettingsSearch,
-    searching: Boolean,
+    windowWidth: Dp,
     localOnly: Boolean,
     liquidGlassSupported: Boolean,
     onOpenChoice: (SettingsChoiceKind) -> Unit,
@@ -433,72 +433,7 @@ internal fun SettingsAppearanceSection(
                         )
                     }
                 }
-                val layoutTitle = stringResource(R.string.now_playing_layout)
-                row(layoutTitle, "player", "skin", "vinyl", "poster", "tape deck", "tape", "reel", "default") {
-                    SettingsRow(
-                        icon = SfIcons.Appearance,
-                        title = layoutTitle,
-                        subtitle = nowPlayingLayoutLabel(nowPlayingLayout),
-                        onClick = { onOpenChoice(SettingsChoiceKind.NOW_PLAYING_LAYOUT) },
-                    )
-                }
-                if (searching) {
-                    DefaultLayoutSearchRows(
-                        localOnly = localOnly,
-                        onSpotifyCanvasAuth = onSpotifyCanvasAuth,
-                        onOpenChoice = onOpenChoice,
-                    )
-                    val vinylTitle = stringResource(R.string.vinyl_appearance)
-                    row(vinylTitle, "vinyl", "record", "color", "finish", "disc", "pinwheel", "gold") {
-                        SettingsRow(
-                            icon = SfIcons.Appearance,
-                            title = vinylTitle,
-                            subtitle = nowPlayingLayoutLabel(NowPlayingLayout.VINYL),
-                            onClick = { onOpenChoice(SettingsChoiceKind.VINYL_APPEARANCE) },
-                        )
-                    }
-                    val vinylFullDiscTitle = stringResource(R.string.vinyl_landscape_full_disc)
-                    row(vinylFullDiscTitle, "vinyl", "landscape", "full disc", "record", "centered", "rotate") {
-                        SettingsRow(
-                            icon = SfIcons.Album,
-                            title = vinylFullDiscTitle,
-                            subtitle = nowPlayingLayoutLabel(NowPlayingLayout.VINYL),
-                            onClick = { onOpenChoice(SettingsChoiceKind.VINYL_LAYOUT_SETTINGS) },
-                        )
-                    }
-                    val posterVisTitle = stringResource(R.string.poster_visualizer)
-                    row(posterVisTitle, "poster", "visualizer", "bars", "equalizer", "spectrum") {
-                        SettingsRow(
-                            icon = SfIcons.Appearance,
-                            title = posterVisTitle,
-                            subtitle = nowPlayingLayoutLabel(NowPlayingLayout.POSTER),
-                            onClick = { onOpenChoice(SettingsChoiceKind.POSTER_LAYOUT_SETTINGS) },
-                        )
-                    }
-                    TapeDeckSearchRows(onOpenChoice)
-                    SpeakerSearchRows(onOpenChoice)
-                    val posterInteractiveLyricsTitle = stringResource(R.string.poster_interactive_lyrics)
-                    row(posterInteractiveLyricsTitle, "poster", "interactive", "lyrics", "animated", "spotlight") {
-                        SettingsRow(
-                            icon = SfIcons.AutoAwesome,
-                            title = posterInteractiveLyricsTitle,
-                            subtitle = nowPlayingLayoutLabel(NowPlayingLayout.POSTER),
-                            onClick = { onOpenChoice(SettingsChoiceKind.POSTER_LAYOUT_SETTINGS) },
-                        )
-                    }
-                    if (!localOnly) {
-                        val posterAnimatedArtworkTitle = stringResource(R.string.poster_animated_artwork)
-                        row(posterAnimatedArtworkTitle, "poster", "animated", "motion", "artwork", "canvas", "spotify") {
-                            SettingsRow(
-                                icon = SfIcons.AutoAwesome,
-                                title = posterAnimatedArtworkTitle,
-                                subtitle = nowPlayingLayoutLabel(NowPlayingLayout.POSTER),
-                                onClick = { onOpenChoice(SettingsChoiceKind.POSTER_LAYOUT_SETTINGS) },
-                            )
-                        }
-                    }
-                    HideVolumeBarSearchRows(onOpenChoice)
-                }
+                DefaultPlayerRows(windowWidth, localOnly, onSpotifyCanvasAuth)
                 val showTotalDurationTitle = stringResource(R.string.show_total_duration)
                 row(showTotalDurationTitle, "seek bar", "remaining time", "duration", "song length") {
                     SettingsRow(
@@ -740,139 +675,6 @@ internal fun SettingsAppearanceSection(
                 }
             }
 
-    }
-}
-
-@Composable
-private fun SettingsGroupScope.DefaultLayoutSearchRows(
-    localOnly: Boolean,
-    onSpotifyCanvasAuth: () -> Unit,
-    onOpenChoice: (SettingsChoiceKind) -> Unit,
-) {
-    val defaultLabel = nowPlayingLayoutLabel(NowPlayingLayout.DEFAULT)
-    val defaultOptions = buildList {
-        add(R.string.full_screen_cover_art to listOf("artwork", "cover", "player", "default"))
-        add(R.string.native_aspect_cover_art to listOf("artwork", "cover", "aspect", "ratio", "native", "scale", "square", "player", "default"))
-        add(R.string.player_theme to listOf("theme", "player", "default"))
-        if (!localOnly) {
-            add(R.string.animated_cover_art to listOf("canvas", "video", "spotify", "default"))
-            add(R.string.integrate_spotify_canvas to listOf("spotify", "canvas", "default"))
-            add(R.string.animated_cover_cellular to listOf("canvas", "cellular", "mobile data", "default"))
-            add(R.string.spotify_canvas_auto_hide to listOf("spotify", "canvas", "auto hide", "default"))
-        }
-    }
-    for ((option, keywords) in defaultOptions) {
-        key(option) {
-            val label = stringResource(option)
-            row(
-                label,
-                *keywords.toTypedArray(),
-                key = "default_layout_opt_$option",
-            ) {
-                SettingsRow(
-                    icon = SfIcons.Appearance,
-                    title = label,
-                    subtitle = defaultLabel,
-                    onClick = {
-                        if (option == R.string.integrate_spotify_canvas) {
-                            onSpotifyCanvasAuth()
-                        } else {
-                            onOpenChoice(SettingsChoiceKind.DEFAULT_LAYOUT_SETTINGS)
-                        }
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsGroupScope.HideVolumeBarSearchRows(
-    onOpenChoice: (SettingsChoiceKind) -> Unit,
-) {
-    val label = stringResource(R.string.hide_volume_bar)
-    for ((layout, page) in listOf(
-        NowPlayingLayout.DEFAULT to SettingsChoiceKind.DEFAULT_LAYOUT_SETTINGS,
-        NowPlayingLayout.VINYL to SettingsChoiceKind.VINYL_LAYOUT_SETTINGS,
-        NowPlayingLayout.POSTER to SettingsChoiceKind.POSTER_LAYOUT_SETTINGS,
-        NowPlayingLayout.TAPE_DECK to SettingsChoiceKind.TAPE_DECK_LAYOUT_SETTINGS,
-        NowPlayingLayout.SPEAKER to SettingsChoiceKind.SPEAKER_LAYOUT_SETTINGS,
-    )) {
-        key(layout) {
-            val skin = nowPlayingLayoutLabel(layout)
-            row(
-                label,
-                skin,
-                "$label $skin",
-                "$skin $label",
-                "volume",
-                key = "hide_volume_bar_${layout.name}",
-            ) {
-                SettingsRow(
-                    icon = SfIcons.VolumeOff,
-                    title = label,
-                    subtitle = skin,
-                    onClick = { onOpenChoice(page) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsGroupScope.SpeakerSearchRows(onOpenChoice: (SettingsChoiceKind) -> Unit) {
-    val speakerLabel = nowPlayingLayoutLabel(NowPlayingLayout.SPEAKER)
-    for (titleRes in listOf(R.string.speaker_appearance, R.string.speaker_show_whole, R.string.speaker_move_with_music)) {
-        key(titleRes) {
-            val title = stringResource(titleRes)
-            row(
-                title, "speaker", "cone", "woofer", "bass", "beat", "driver", "whole", "full", "screen",
-                key = "speaker_opt_$titleRes",
-            ) {
-                SettingsRow(
-                    icon = SfIcons.Appearance,
-                    title = title,
-                    subtitle = speakerLabel,
-                    onClick = { onOpenChoice(SettingsChoiceKind.SPEAKER_APPEARANCE) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsGroupScope.TapeDeckSearchRows(onOpenChoice: (SettingsChoiceKind) -> Unit) {
-    val wholeReels by AppSettings.tapeDeckWholeReels.collectAsStateWithLifecycle()
-    val tapeDeckLabel = nowPlayingLayoutLabel(NowPlayingLayout.TAPE_DECK)
-    val items = buildList {
-        add(R.string.tape_deck_appearance to SettingsChoiceKind.TAPE_DECK_APPEARANCE)
-        add(R.string.tape_deck_whole_reels to SettingsChoiceKind.TAPE_DECK_LAYOUT_SETTINGS)
-        if (wholeReels) {
-            add(R.string.tape_deck_reels_level to SettingsChoiceKind.TAPE_DECK_LAYOUT_SETTINGS)
-        }
-    }
-    for ((titleRes, page) in items) {
-        key(titleRes) {
-            val title = stringResource(titleRes)
-            row(
-                title,
-                "tape deck",
-                "tape",
-                "reel",
-                "reels",
-                "finish",
-                "whole",
-                "cover",
-                key = "tape_deck_opt_$titleRes",
-            ) {
-                SettingsRow(
-                    icon = SfIcons.Appearance,
-                    title = title,
-                    subtitle = tapeDeckLabel,
-                    onClick = { onOpenChoice(page) },
-                )
-            }
-        }
     }
 }
 

@@ -466,7 +466,8 @@ internal fun AppNowPlayingContent(
             companionVideoId = activeCompanionId,
             fullVideoMode = shell.fullVideoMode,
         ),
-        onOpenLayoutPicker = { shell.showPlayerLayouts = true },
+        // Holding the artwork no longer opens the layouts: it was easy to do by accident.
+        onOpenLayoutPicker = null,
         onToggleRotate = if (hostActivity != null) {
             { shell.playerOrientationOverride = if (windowWidth > windowHeight) -1 else 1 }
         } else null,

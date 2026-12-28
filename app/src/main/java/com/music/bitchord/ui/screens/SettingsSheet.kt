@@ -1,7 +1,6 @@
 package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.icons.SfIcons
-import com.music.bitchord.wear.WatchInstaller
 import android.content.Context
 import androidx.annotation.StringRes
 import android.content.Intent
@@ -239,8 +238,6 @@ fun SettingsScreen(
     onLyricsSources: () -> Unit,
     onTranslationLanguage: () -> Unit,
     onSources: () -> Unit,
-    onListenTogether: () -> Unit,
-    onWearOs: () -> Unit,
     onSpotifyCanvasAuth: () -> Unit,
     onAppLanguage: () -> Unit,
     onEditSignatureApi: () -> Unit,
@@ -377,7 +374,6 @@ fun SettingsScreen(
     )
     fun shows(category: SettingsCategory) =
         (!localOnly || category !in hiddenLocalOnlyCategories) && (section == category || searching)
-    val watchAvailable = remember { WatchInstaller.available(context) }
 
     // What is left after a keystroke is a different list, and the offset the
     // last one was scrolled to means nothing in it.
@@ -408,32 +404,6 @@ fun SettingsScreen(
                 placeholder = stringResource(R.string.settings_search_hint),
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp),
             )
-
-            SearchableSettingsGroup(search) {
-                val appModeTitle = stringResource(R.string.app_mode_title)
-                row(appModeTitle, "offline", "local", "online", "mode", "streaming") {
-                    Column {
-                        SettingsRow(
-                            icon = SfIcons.Tune,
-                            title = appModeTitle,
-                            subtitle = stringResource(R.string.app_mode_subtitle),
-                        )
-                        val modes = listOf(
-                            com.music.bitchord.data.settings.AppMode.ONLINE_AND_LOCAL,
-                            com.music.bitchord.data.settings.AppMode.LOCAL_ONLY,
-                        )
-                        SegmentedControl(
-                            options = listOf(
-                                stringResource(R.string.app_mode_online_local),
-                                stringResource(R.string.app_mode_local_only),
-                            ),
-                            selectedIndex = modes.indexOf(appMode).coerceAtLeast(0),
-                            onSelect = { AppSettings.setAppMode(modes[it]) },
-                            modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                        )
-                    }
-                }
-            }
 
             SearchableSettingsGroup(search) {
                 val accountTitle = stringResource(R.string.account_integrations)
@@ -467,23 +437,6 @@ fun SettingsScreen(
                         },
                         onClick = onAccountScrobbling,
                     )
-                }
-                if (!localOnly) {
-                    // Sits with the account rather than with Playback: a party is up to
-                    // five signed-in people, and being signed in is the whole of what
-                    // the row needs before it will do anything.
-                    val listenTogetherTitle = stringResource(R.string.listen_together)
-                    row(listenTogetherTitle, "jam", "party", "sync", "friends") {
-                        SettingsRow(
-                            icon = SfIcons.Groups,
-                            title = listenTogetherTitle,
-                            subtitle = party.code?.let {
-                                stringResource(R.string.listen_together_in_party, it)
-                            } ?: stringResource(R.string.listen_together_subtitle),
-                            badge = party.members.size.takeIf { party.inParty && it > 1 }?.toString(),
-                            onClick = onListenTogether,
-                        )
-                    }
                 }
             }
 
@@ -600,13 +553,7 @@ fun SettingsScreen(
             // when their rows answer here instead (below).
             if (!searching) {
                 SettingsCategoryList(localOnly = localOnly, onOpen = onOpenSection)
-                if (watchAvailable) {
-                    SettingsGroup {
-                        WearOsSettingsRow(onClick = onWearOs)
-                    }
-                }
             }
-            SupportDeveloperGroup(search)
         }
 
         if (shows(SettingsCategory.DOWNLOADS)) {
@@ -656,7 +603,7 @@ fun SettingsScreen(
             SettingsAppearanceSection(
                 prefs = prefs,
                 search = search,
-                searching = searching,
+                windowWidth = windowWidth,
                 localOnly = localOnly,
                 liquidGlassSupported = liquidGlassSupported,
                 onOpenChoice = onOpenChoice,
@@ -697,14 +644,6 @@ fun SettingsScreen(
                 showCacheFolder = showCacheFolder,
                 onRequestClearSongCache = { confirmClearSongCache = true },
             )
-        }
-
-        if (searching && watchAvailable) {
-            SearchableSettingsGroup(search) {
-                row(stringResource(R.string.wear_os_section), "watch", "wear os", "galaxy watch", "pixel watch", "install") {
-                    WearOsSettingsRow(onClick = onWearOs)
-                }
-            }
         }
 
         if (shows(SettingsCategory.YOUR_DATA)) {

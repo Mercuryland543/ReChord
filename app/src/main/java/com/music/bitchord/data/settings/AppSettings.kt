@@ -1483,6 +1483,20 @@ object AppSettings {
     }
 
     /**
+     * The app mode and the other player layouts have no control left in the app,
+     * so a value saved by an older build, or carried in by an old backup, could
+     * never be changed back. Each layout's own options stay saved.
+     */
+    private fun retireRemovedChoices() {
+        val stale = mapOf(
+            KEY_APP_MODE to AppMode.ONLINE_AND_LOCAL.name,
+            KEY_NOW_PLAYING_LAYOUT to NowPlayingLayout.DEFAULT.name,
+        ).filter { (key, value) -> prefs.getString(key, value) != value }
+        if (stale.isEmpty()) return
+        prefs.edit().apply { stale.forEach { (key, value) -> putString(key, value) } }.apply()
+    }
+
+    /**
      * Credentials ([SECRETS]) live in [authStore]'s encrypted file, not this
      * one: this file is in Android's Auto Backup, so a scrobbler session key or
      * the Spotify cookie kept here was copied to the cloud in plain text and
@@ -1794,9 +1808,8 @@ object AppSettings {
         detailMeshBackground.value = prefs.getBoolean(KEY_DETAIL_MESH_BACKGROUND, true)
         showTotalDuration.value = prefs.getBoolean(KEY_SHOW_TOTAL_DURATION, false)
         // The old legacy mesh switch answers until a theme has been picked.
-        val savedLayout = prefs.getString(KEY_NOW_PLAYING_LAYOUT, null)
-        nowPlayingLayout.value = NowPlayingLayout.entries.firstOrNull { it.name == savedLayout }
-            ?: NowPlayingLayout.DEFAULT
+        retireRemovedChoices()
+        nowPlayingLayout.value = NowPlayingLayout.DEFAULT
         val defaultVinyl = VinylAppearance()
         val vinylColor = prefs.getString(VINYL_COLOR_MODE, null)
         val vinylFinish = prefs.getString(VINYL_FINISH, null)
@@ -1885,9 +1898,7 @@ object AppSettings {
         localIgnoreArticles.value = prefs.getString(KEY_LOCAL_IGNORE_ARTICLES, null)
             ?.let { saved -> LocalIgnoreArticles.entries.firstOrNull { it.name == saved } }
             ?: LocalIgnoreArticles.THE
-        appMode.value = prefs.getString(KEY_APP_MODE, null)
-            ?.let { saved -> AppMode.entries.firstOrNull { it.name == saved } }
-            ?: AppMode.ONLINE_AND_LOCAL
+        appMode.value = AppMode.ONLINE_AND_LOCAL
         localMusicRespectNomedia.value = prefs.getBoolean(KEY_LOCAL_MUSIC_RESPECT_NOMEDIA, false)
         localHubHiddenCategories.value = prefs.getStringSet(KEY_LOCAL_HUB_HIDDEN_CATEGORIES, emptySet())
             ?.filter { it.isNotBlank() }?.toSet().orEmpty()
@@ -3707,13 +3718,6 @@ object AppSettings {
         localIgnoreArticles.value = value
         if (this::prefs.isInitialized) {
             prefs.edit().putString(KEY_LOCAL_IGNORE_ARTICLES, value.name).apply()
-        }
-    }
-
-    fun setAppMode(value: AppMode) {
-        appMode.value = value
-        if (this::prefs.isInitialized) {
-            prefs.edit().putString(KEY_APP_MODE, value.name).apply()
         }
     }
 

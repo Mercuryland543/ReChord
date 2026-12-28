@@ -2741,10 +2741,6 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                 showAudioPipeline = true
             },
             onOpenCast = { showCast = true },
-            onListenTogether = {
-                showAudioOutput = false
-                onListenTogether()
-            },
             castAllowed = song.localUri == null &&
                 !song.videoId.startsWith("content://") &&
                 !song.videoId.startsWith("file://"),
