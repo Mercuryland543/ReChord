@@ -247,6 +247,36 @@ class ArtistShelfSearchTest {
         assertFalse(emptyLibraryShowAll.showSort)
     }
 
+    private fun rootTabFlags(library: Boolean, signedIn: Boolean) = resolveDetailTopBarFlags(
+        isLibraryShowAll = false,
+        libraryShowAllHasItems = false,
+        hasActiveArtistShelf = false,
+        activeArtistShelfHasItems = false,
+        isReleaseDetail = false,
+        isLocalDetail = library,
+        isLocalArtistDetail = false,
+        hasActiveLocalPage = library,
+        releaseHasSongs = library,
+        isOnlineArtistChannel = false,
+        showLibraryHistory = false,
+        showHomeUpdate = false,
+        isRootTab = true,
+        signedIn = signedIn,
+    )
+
+    @Test
+    fun topBarFlags_everyRootTabOffersSettings() {
+        for (library in listOf(true, false)) {
+            assertTrue(rootTabFlags(library, signedIn = true).showSettings)
+            assertTrue(rootTabFlags(library, signedIn = true).showProfile)
+            // Signed out the photo would only lead to Settings, which has its own button.
+            assertTrue(rootTabFlags(library, signedIn = false).showSettings)
+            assertFalse(rootTabFlags(library, signedIn = false).showProfile)
+        }
+        assertTrue(rootTabFlags(library = true, signedIn = true).showSearch)
+        assertTrue(rootTabFlags(library = true, signedIn = true).showSort)
+    }
+
     @Test
     fun applicableSongSortSpecs_matchesActualPageMetadata() {
         val soloOnlineAlbum = listOf(
