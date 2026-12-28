@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -40,6 +41,11 @@ internal object LibraryHomeStore {
 
     /** Null until the library has been read once. */
     val data: StateFlow<LibraryHomeData?> = _data.asStateFlow()
+
+    private val _feelings = MutableStateFlow<List<HomeFeeling>?>(null)
+
+    /** What the listener marked by mood and stars. Null until the marks have been read once. */
+    val feelings: StateFlow<List<HomeFeeling>?> = _feelings.asStateFlow()
 
     private class Inputs(
         val library: List<Song>,
@@ -67,6 +73,14 @@ internal object LibraryHomeStore {
     @OptIn(FlowPreview::class)
     suspend fun observe(context: Context) = withContext(Dispatchers.Default) {
         LocalLibraryIndex.get(context)
+        // Apart from the rest: a mark changes no other shelf, and a song starting changes no mark.
+        launch {
+            combine(LocalLibraryIndex.songs, AppSettings.songMarks, AppSettings.appMode, ::Triple)
+                .debounce(SETTLE_MS)
+                .collectLatest { (library, marks, mode) ->
+                    _feelings.value = LibraryHome.feelings(marks.values, library, mode == AppMode.LOCAL_ONLY)
+                }
+        }
         combine(
             LocalLibraryIndex.songs,
             LocalPlayHistory.recentKeys,

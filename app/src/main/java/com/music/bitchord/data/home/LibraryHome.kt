@@ -6,6 +6,7 @@ import com.music.bitchord.data.LocalGroup
 import com.music.bitchord.data.LocalPlayHistory
 import com.music.bitchord.data.MAX_SONG_RATING
 import com.music.bitchord.data.SongMark
+import com.music.bitchord.data.SongMood
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.parseDurationSeconds
 import com.music.bitchord.data.queue.QueueGenerators
@@ -19,6 +20,12 @@ enum class HomeMixKind { RECOMMENDED, MOST_PLAYED, SIMILAR, FAVORITES, REDISCOVE
 
 @Immutable
 data class HomeMix(val kind: HomeMixKind, val songs: List<Song>, val seed: Song? = null)
+
+/** Every song marked with one mood or, when [mood] is null, given exactly [stars]. */
+@Immutable
+data class HomeFeeling(val mood: SongMood?, val stars: Int, val songs: List<Song>) {
+    val id: String get() = mood?.name ?: "STARS_$stars"
+}
 
 /** Something on Home and when it was last played, or added; null when that was never noted. */
 @Immutable
@@ -148,6 +155,19 @@ internal object LibraryHome {
             ),
             HomeMix(HomeMixKind.RANDOM, library.shuffled(random(HomeMixKind.RANDOM)).take(MIX_SIZE)),
         ).filter { it.songs.size >= if (it.kind == HomeMixKind.RANDOM) 1 else MIN_MIX }
+    }
+
+    /**
+     * The listener's marks as lists: each mood in use, then each star rating
+     * from the top. The latest song to be marked leads its list.
+     */
+    fun feelings(marks: Collection<SongMark>, library: List<Song>, localOnly: Boolean): List<HomeFeeling> {
+        val newest = marks.reversed()
+        val songs = QueueGenerators.marked(newest, library, localOnly).associateBy { it.videoId }
+        fun having(test: (SongMark) -> Boolean) = newest.filter(test).mapNotNull { songs[it.id] }
+        val moods = SongMood.entries.map { mood -> HomeFeeling(mood, 0, having { mood.name in it.moods }) }
+        val ratings = (MAX_SONG_RATING downTo 1).map { stars -> HomeFeeling(null, stars, having { it.rating == stars }) }
+        return (moods + ratings).filter { it.songs.isNotEmpty() }
     }
 
     /** Songs like the last few played, a turn each, without the ones just heard. */

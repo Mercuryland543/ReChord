@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,7 @@ import com.music.bitchord.R
 import com.music.bitchord.data.LocalGroup
 import com.music.bitchord.data.LocalLibraryIndex
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.home.HomeFeeling
 import com.music.bitchord.data.home.HomeMix
 import com.music.bitchord.data.home.HomeMixKind
 import com.music.bitchord.data.home.LibraryHome
@@ -62,6 +64,7 @@ import com.music.bitchord.ui.components.BrowseTarget
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.PillSegmentedControl
+import com.music.bitchord.ui.components.labelRes
 import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.screens.HistoryScreen
@@ -71,6 +74,7 @@ import com.music.bitchord.ui.screens.LibraryHomeLabels
 import com.music.bitchord.ui.screens.LibraryHomeRow
 import com.music.bitchord.ui.screens.LibraryHomeScreen
 import com.music.bitchord.ui.screens.LibraryHomeSection
+import com.music.bitchord.ui.screens.LibraryHomeTabs
 import com.music.bitchord.ui.screens.LocalFolderTab
 import com.music.bitchord.ui.screens.ReplayYearBadge
 import java.time.LocalDate
@@ -127,6 +131,7 @@ internal fun LibraryHomeTab(
     val context = LocalContext.current
     LaunchedEffect(Unit) { LibraryHomeStore.observe(context.applicationContext) }
     val data by LibraryHomeStore.data.collectAsStateWithLifecycle()
+    val feelings by LibraryHomeStore.feelings.collectAsStateWithLifecycle()
     val arrangement by AppSettings.homeArrangement.collectAsStateWithLifecycle()
     val sections = remember(arrangement, localOnly) {
         homeSections(arrangement, localOnly).filter { it.visible }.map { it.item }
@@ -138,6 +143,11 @@ internal fun LibraryHomeTab(
     val year = replayYearBadge?.year ?: remember(data) { LocalDate.now().year }
     val yearTitle = stringResource(R.string.replay_year_summary_title, year.toString())
     val titles = homeSectionTitles(yearTitle)
+    val mixTitles = data?.mixes.orEmpty().map { it.title() }
+    val feelingTitles = feelings.orEmpty().map { it.title() }
+    // Without music on the device there are no mixes, but streamed songs can still be marked.
+    val showsFeelings = shell.homeShowsFeelings || data?.mixes.isNullOrEmpty()
+    val mixesRow = mixesRow(data?.mixes.orEmpty(), mixTitles, feelings, feelingTitles, showsFeelings)
     val rows = libraryHomeRows(data, titles)?.let { built ->
         val playlistRow = LibraryHomeRow(
             LibraryHomeSection.PLAYLISTS,
@@ -150,7 +160,7 @@ internal fun LibraryHomeTab(
             remember(shelf) { shelfCards(shelf?.items.orEmpty()) },
             showAll = true,
         )
-        val bySection = (built + playlistRow + youTubeRow).associateBy { it.section }
+        val bySection = (built + mixesRow + playlistRow + youTubeRow).associateBy { it.section }
         sections.mapNotNull(bySection::get)
     }
     val labels = LibraryHomeLabels(
@@ -160,12 +170,15 @@ internal fun LibraryHomeTab(
         play = stringResource(R.string.play),
         showAll = stringResource(R.string.show_all),
     )
-    val mixTitles = data?.mixes.orEmpty().map { it.title() }
     val current by rememberUpdatedState(
         HomeActionInputs(
             data = data ?: LibraryHomeData(),
             titles = titles,
-            mixTitles = mixTitles,
+            stacks = if (showsFeelings) {
+                feelings.orEmpty().mapIndexed { index, it -> HomeStack(feelingTitles[index], it.songs, canSave = true) }
+            } else {
+                data?.mixes.orEmpty().mapIndexed { index, it -> HomeStack(mixTitles[index], it.songs) }
+            },
             yearBadge = replayYearBadge,
             devicePlaylists = playlists,
             importedPlaylists = localPlaylistItems,
@@ -210,10 +223,14 @@ private fun youTubeShelf(viewModel: MainViewModel): HomeShelf? {
     }
 }
 
+/** What one of the wide cards stands for: a mix, or everything marked with one feeling. */
+private class HomeStack(val title: String, val songs: List<Song>, val canSave: Boolean = false)
+
 private class HomeActionInputs(
     val data: LibraryHomeData,
     val titles: Map<LibraryHomeSection, String>,
-    val mixTitles: List<String>,
+    /** What the mixes' row is showing, mixes or feelings, card for card. */
+    val stacks: List<HomeStack>,
     val yearBadge: ReplayYearBadge?,
     val devicePlaylists: List<LocalGroup>,
     val importedPlaylists: List<ShelfItem>,
@@ -257,8 +274,8 @@ private class HomeActions(
                 val songs = songs(section)
                 if (index in songs.indices) actions.playFrom(songs, index, source(now.titles.getValue(section)))
             }
-            LibraryHomeSection.MIXES -> now.data.mixes.getOrNull(index)?.let { mix ->
-                viewModel.navigator.push(AppRoute.HomeSongs(now.mixTitles[index], mix.songs))
+            LibraryHomeSection.MIXES -> now.stacks.getOrNull(index)?.let {
+                viewModel.navigator.push(AppRoute.HomeSongs(it.title, it.songs, canSave = it.canSave))
             }
             LibraryHomeSection.QUEUES -> now.data.queues.getOrNull(index)?.let { queue ->
                 viewModel.navigator.push(AppRoute.HomeSongs(queue.title, queue.songs, queue.index))
@@ -273,7 +290,7 @@ private class HomeActions(
         when (section) {
             LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS ->
                 songs(section).getOrNull(index)?.let(shell::openSongMenu)
-            LibraryHomeSection.MIXES -> now.data.mixes.getOrNull(index)?.let { openMenu(now.mixTitles[index], it.songs) }
+            LibraryHomeSection.MIXES -> now.stacks.getOrNull(index)?.let { openMenu(it.title, it.songs) }
             LibraryHomeSection.QUEUES -> now.data.queues.getOrNull(index)?.let { openMenu(it.title, it.songs) }
             else -> group(section, index)?.let { shell.openBrowseMenu(it.target()) }
         }
@@ -285,8 +302,8 @@ private class HomeActions(
         when (section) {
             LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS ->
                 songs(section).getOrNull(index)?.let(actions::playNext)
-            LibraryHomeSection.MIXES -> now.data.mixes.getOrNull(index)?.let {
-                actions.playFrom(it.songs, 0, source(now.mixTitles[index]))
+            LibraryHomeSection.MIXES -> now.stacks.getOrNull(index)?.let {
+                actions.playFrom(it.songs, 0, source(it.title))
             }
             LibraryHomeSection.QUEUES -> now.data.queues.getOrNull(index)?.let {
                 actions.playFrom(it.songs, it.index, source(it.title))
@@ -303,6 +320,10 @@ private class HomeActions(
             LibraryHomeSection.YOUTUBE -> shell.homeShowsLibrary = false
             else -> Unit
         }
+    }
+
+    override fun onTab(section: LibraryHomeSection, index: Int) {
+        if (section == LibraryHomeSection.MIXES) shell.homeShowsFeelings = index == 1
     }
 
     private fun openShelfItem(item: ShelfItem) {
@@ -386,6 +407,36 @@ private fun HomeMix.title(): String = when (kind) {
     HomeMixKind.RANDOM -> stringResource(R.string.home_mix_random)
 }
 
+@Composable
+private fun HomeFeeling.title(): String =
+    mood?.let { stringResource(it.labelRes()) } ?: pluralStringResource(R.plurals.song_mark_stars, stars, stars)
+
+/** The mixes and, a tap away in the same place, the listener's own moods and ratings. */
+@Composable
+private fun mixesRow(
+    mixes: List<HomeMix>,
+    mixTitles: List<String>,
+    feelings: List<HomeFeeling>?,
+    feelingTitles: List<String>,
+    showsFeelings: Boolean,
+): LibraryHomeRow {
+    val mixesTitle = stringResource(R.string.home_mixes)
+    val feelingsTitle = stringResource(R.string.home_feelings)
+    val hint = stringResource(R.string.add_tracks_marking_hint)
+    return remember(mixes, mixTitles, feelings, feelingTitles, showsFeelings, mixesTitle, feelingsTitle, hint) {
+        LibraryHomeRow(
+            section = LibraryHomeSection.MIXES,
+            title = if (showsFeelings) feelingsTitle else mixesTitle,
+            cards = if (showsFeelings) feelingCards(feelings.orEmpty(), feelingTitles) else mixCards(mixes, mixTitles),
+            tabs = if (mixes.isEmpty()) null else LibraryHomeTabs(
+                labels = listOf(mixesTitle, feelingsTitle),
+                selected = if (showsFeelings) 1 else 0,
+                emptyText = hint.takeIf { feelings?.isEmpty() == true },
+            ),
+        )
+    }
+}
+
 /** [data] as cards: the words and pictures, worked out once per change rather than per scroll. */
 @Composable
 private fun libraryHomeRows(
@@ -397,7 +448,6 @@ private fun libraryHomeRows(
     val locale = LocalConfiguration.current.locales[0]
     val photos by ArtistFacts.revision.collectAsStateWithLifecycle()
     val untitled = stringResource(R.string.home_queue_untitled)
-    val mixTitles = data.mixes.map { it.title() }
     // "42 minutes ago" goes stale on a page that is left open.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(data) {
@@ -406,7 +456,7 @@ private fun libraryHomeRows(
             delay(60_000)
         }
     }
-    return remember(data, titles, mixTitles, locale, photos, now) {
+    return remember(data, titles, locale, photos, now) {
         val ago = MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE)
         val length = MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.NARROW)
         fun age(at: Long?): String? = at?.let { elapsed(now - it) }?.let { (amount, unit) -> ago.format(Measure(amount, unit)) }
@@ -424,7 +474,6 @@ private fun libraryHomeRows(
             LibraryHomeRow(section, titles.getValue(section), cards, showAll)
         listOf(
             row(LibraryHomeSection.YEAR, emptyList()),
-            row(LibraryHomeSection.MIXES, mixCards(data.mixes, mixTitles)),
             row(LibraryHomeSection.RECENT_SONGS, data.recentSongs.map { songCard(it.item, it.at) }, showAll = true),
             row(
                 LibraryHomeSection.QUEUES,
@@ -479,19 +528,25 @@ private fun shelfCards(items: List<ShelfItem>): List<LibraryHomeCard> = items.ma
     )
 }
 
-/** Each mix under a cover of its own, as far as they go round. */
-internal fun mixCards(mixes: List<HomeMix>, titles: List<String>): List<LibraryHomeCard> {
+internal fun mixCards(mixes: List<HomeMix>, titles: List<String>): List<LibraryHomeCard> =
+    stackCards(mixes.map { it.kind.name to it.songs }, titles)
+
+internal fun feelingCards(feelings: List<HomeFeeling>, titles: List<String>): List<LibraryHomeCard> =
+    stackCards(feelings.map { it.id to it.songs }, titles)
+
+/** Each stack of songs, by its id, under a cover of its own as far as they go round. */
+private fun stackCards(stacks: List<Pair<String, List<Song>>>, titles: List<String>): List<LibraryHomeCard> {
     val used = HashSet<String>()
-    return mixes.mapIndexed { index, mix ->
-        val covered = mix.songs.filter { it.thumbnailUrl != null }
+    return stacks.mapIndexed { index, (id, songs) ->
+        val covered = songs.filter { it.thumbnailUrl != null }
         val cover = covered.firstOrNull { it.thumbnailUrl !in used } ?: covered.firstOrNull()
         cover?.thumbnailUrl?.let(used::add)
         LibraryHomeCard(
-            id = mix.kind.name,
+            id = id,
             title = titles[index],
-            subtitle = mix.songs.take(4).joinToString { it.title },
+            subtitle = songs.take(4).joinToString { it.title },
             artwork = listOf(cover?.thumbnailUrl),
-            badge = mix.songs.size.toString(),
+            badge = songs.size.toString(),
             coverSong = cover,
         )
     }
@@ -536,7 +591,7 @@ private fun LibraryHomeEmpty(onOpenLibrary: () -> Unit) {
     )
 }
 
-/** A mix or a past queue opened up, to be played or picked from. */
+/** A mix, a feeling or a past queue opened up, to be played or picked from. */
 @Composable
 internal fun HomeSongsPage(
     route: AppRoute.HomeSongs,
@@ -573,6 +628,12 @@ internal fun HomeSongsPage(
                     onClick = { actions.playFrom(route.songs.shuffled(), 0, source) },
                     modifier = Modifier.weight(1f),
                 ) { ButtonLabel(stringResource(R.string.shuffle), MaterialTheme.colorScheme.onBackground) }
+            }
+            if (route.canSave) {
+                OutlinedButton(
+                    onClick = { actions.saveAsPlaylist(route.songs) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER).padding(bottom = 10.dp),
+                ) { ButtonLabel(stringResource(R.string.add_to_playlist), MaterialTheme.colorScheme.onBackground) }
             }
         },
     )

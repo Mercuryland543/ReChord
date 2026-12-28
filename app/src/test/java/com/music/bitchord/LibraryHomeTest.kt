@@ -2,10 +2,12 @@ package com.music.bitchord
 
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.SongMark
+import com.music.bitchord.data.SongMood
 import com.music.bitchord.data.home.HomeMix
 import com.music.bitchord.data.home.HomeMixKind
 import com.music.bitchord.data.home.LibraryHome
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.ui.app.feelingCards
 import com.music.bitchord.ui.app.mixCards
 import com.music.bitchord.ui.app.queueCovers
 import java.time.LocalDate
@@ -131,5 +133,40 @@ class LibraryHomeTest {
         // The second passes over the cover the first took; the third has no other to use.
         assertEquals(listOf(library[1], library[2], library[1], null), cards.map { it.coverSong })
         cards.forEach { assertEquals(listOf(it.coverSong?.thumbnailUrl), it.artwork) }
+    }
+
+    private fun mark(song: Song, rating: Int = 0, vararg moods: SongMood) =
+        SongMark(song.videoId, song.title, song.artist, rating = rating, moods = moods.mapTo(HashSet()) { it.name })
+
+    @Test
+    fun `feelings are the moods in use, then exact star ratings, newest mark first`() {
+        val marks = listOf(
+            mark(library[0], 5, SongMood.SAD),
+            mark(library[1], 4, SongMood.SAD, SongMood.HAPPY),
+            mark(library[2], 5),
+        )
+        val feelings = LibraryHome.feelings(marks, library, localOnly = true)
+        assertEquals(listOf("HAPPY", "SAD", "STARS_5", "STARS_4"), feelings.map { it.id })
+        assertEquals(listOf(library[1], library[0]), feelings[1].songs)
+        assertEquals(listOf(library[2], library[0]), feelings[2].songs)
+        assertEquals(listOf(library[1]), feelings[3].songs)
+        assertTrue(LibraryHome.feelings(emptyList(), library, localOnly = true).isEmpty())
+    }
+
+    @Test
+    fun `feelings leave out deleted files, and streamed songs on a device-only app`() {
+        val streamed = song(200).copy(videoId = "streamed", localUri = null)
+        val marks = listOf(mark(song(99), 5), mark(streamed, 5))
+        assertTrue(LibraryHome.feelings(marks, library, localOnly = true).isEmpty())
+        assertEquals(listOf("streamed"), LibraryHome.feelings(marks, library, localOnly = false).single().songs.map { it.videoId })
+    }
+
+    @Test
+    fun `each feeling card has a cover of its own and the song it is from`() {
+        val marks = listOf(mark(library[0], 5, SongMood.SAD), mark(library[1], 5, SongMood.SAD))
+        val feelings = LibraryHome.feelings(marks, library, localOnly = true)
+        val cards = feelingCards(feelings, feelings.map { it.id })
+        assertEquals(listOf(library[1], library[0]), cards.map { it.coverSong })
+        assertEquals(listOf("2", "2"), cards.map { it.badge })
     }
 }

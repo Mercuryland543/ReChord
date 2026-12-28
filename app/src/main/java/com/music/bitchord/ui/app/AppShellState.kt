@@ -210,6 +210,7 @@ internal class AppShellState(
     private val youTubeHomeListState: LazyListState,
     val libraryHomeListState: LazyListState,
     private val homeShowsLibraryState: MutableState<Boolean>,
+    private val homeShowsFeelingsState: MutableState<Boolean>,
     val exploreListState: LazyListState,
     val moodGenreListState: LazyListState,
     val libraryListState: LazyListState,
@@ -336,6 +337,9 @@ internal class AppShellState(
         get() = homeShowsLibraryState.value || AppSettings.appMode.value == AppMode.LOCAL_ONLY
         set(value) { homeShowsLibraryState.value = value }
 
+    /** Whether Home's mixes have made way for the listener's own moods and ratings. */
+    var homeShowsFeelings: Boolean by homeShowsFeelingsState
+
     /** The list on screen in the Home tab, which the top bar fades against. */
     val homeListState: LazyListState get() = if (homeShowsLibrary) libraryHomeListState else youTubeHomeListState
 
@@ -428,6 +432,7 @@ internal fun rememberAppShellState(): AppShellState {
     val youTubeHomeListState = rememberLazyListState()
     val libraryHomeListState = rememberLazyListState()
     val homeShowsLibraryState = rememberSaveable { mutableStateOf(true) }
+    val homeShowsFeelingsState = rememberSaveable { mutableStateOf(false) }
     val exploreListState = rememberLazyListState()
     val moodGenreListState = rememberLazyListState()
     val libraryListState = rememberLazyListState()
@@ -450,6 +455,7 @@ internal fun rememberAppShellState(): AppShellState {
             youTubeHomeListState = youTubeHomeListState,
             libraryHomeListState = libraryHomeListState,
             homeShowsLibraryState = homeShowsLibraryState,
+            homeShowsFeelingsState = homeShowsFeelingsState,
             exploreListState = exploreListState,
             moodGenreListState = moodGenreListState,
             libraryListState = libraryListState,
