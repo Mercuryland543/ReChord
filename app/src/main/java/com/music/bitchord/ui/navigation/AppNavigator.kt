@@ -46,11 +46,15 @@ sealed interface AppRoute {
      */
     data class ArtistShelf(val browseId: String, val shelf: HomeShelf) : AppRoute
 
-    /** A mix or a past queue opened from Home; [index] is the song the queue had reached. */
+    /**
+     * A mix, a feeling or a past queue opened from Home; [index] is the song the
+     * queue had reached, and [canSave] offers to keep the songs as a playlist.
+     */
     data class HomeSongs(
         val title: String,
         val songs: List<com.music.bitchord.data.model.Song>,
         val index: Int = 0,
+        val canSave: Boolean = false,
     ) : AppRoute
 
     /** The YouTube account's own collection: playlists, albums, artists, subscriptions. Opened from Home. */

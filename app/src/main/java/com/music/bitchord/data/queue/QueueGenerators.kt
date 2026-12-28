@@ -177,7 +177,8 @@ internal object QueueGenerators {
     fun pool(library: List<Song>, history: List<StoredBucket>, localOnly: Boolean): List<Song> =
         library.ifEmpty { resolve(history.flatMap { it.tracks }.distinctBy { it.id }, library, localOnly) }
 
-    private fun marked(marks: List<SongMark>, library: List<Song>, localOnly: Boolean): List<Song> {
+    /** The songs behind [marks], in the same order, without those that can no longer be played. */
+    fun marked(marks: List<SongMark>, library: List<Song>, localOnly: Boolean): List<Song> {
         val byId = library.associateBy { it.videoId }
         return marks.mapNotNull { mark -> byId[mark.id] ?: mark.toSong().takeIf { playableAway(it.videoId, localOnly) } }
     }

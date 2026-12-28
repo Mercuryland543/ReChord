@@ -848,6 +848,15 @@ internal class AppPlaybackActions(
         startDownload(listOf(withDuration), null)
     }
 
+    /**
+     * Offers a playlist for [songs]. A device playlist holds only what is on the
+     * device, so an account's is offered just when none of them are.
+     */
+    fun saveAsPlaylist(songs: List<Song>) {
+        val onDevice = songs.filter { it.localUri != null }
+        if (onDevice.isEmpty()) openBulkPlaylistPicker(songs) else shell.offlinePlaylistTarget = onDevice
+    }
+
     fun openBulkPlaylistPicker(songs: List<Song>) {
         scope.launch { shell.bulkPlaylistPicker.pick(songs) }
     }

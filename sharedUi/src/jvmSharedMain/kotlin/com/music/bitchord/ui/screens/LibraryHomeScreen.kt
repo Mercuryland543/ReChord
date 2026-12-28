@@ -2,6 +2,7 @@ package com.music.bitchord.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,9 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -43,6 +47,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -99,6 +105,17 @@ data class LibraryHomeRow(
     /** Empty leaves the row out, except for [LibraryHomeSection.YEAR], which is a card of its own. */
     val cards: List<LibraryHomeCard>,
     val showAll: Boolean = false,
+    /** Set on a row that holds more than one set of cards; [cards] are the selected one's. */
+    val tabs: LibraryHomeTabs? = null,
+)
+
+/** The buttons a row wears for a title when it can show one of two things. */
+@Immutable
+data class LibraryHomeTabs(
+    val labels: List<String>,
+    val selected: Int,
+    /** Said in place of the cards while the selected tab has none. */
+    val emptyText: String? = null,
 )
 
 @Immutable
@@ -118,6 +135,7 @@ interface LibraryHomeActions {
     /** The button on a cover: Play next on songs and albums, play on mixes and queues. */
     fun onQuick(section: LibraryHomeSection, index: Int)
     fun onShowAll(section: LibraryHomeSection)
+    fun onTab(section: LibraryHomeSection, index: Int)
     fun onYear()
 }
 
@@ -170,7 +188,7 @@ private fun LibraryHomeList(
         rows.orEmpty().forEach { row ->
             if (row.section == LibraryHomeSection.YEAR) {
                 item(key = "library-home-year") { YearCard(labels, actions::onYear) }
-            } else if (row.section == LibraryHomeSection.MIXES && row.cards.isNotEmpty()) {
+            } else if (row.section == LibraryHomeSection.MIXES && (row.cards.isNotEmpty() || row.tabs != null)) {
                 item(key = "library-home-${row.section}", contentType = row.section) { MixesRow(row, labels, actions) }
             } else if (row.cards.isNotEmpty()) {
                 libraryHomeRow(row, labels, actions, currentSong, isPlaying)
@@ -227,27 +245,107 @@ private fun LazyListScope.libraryHomeRow(
 @Composable
 private fun MixesRow(row: LibraryHomeRow, labels: LibraryHomeLabels, actions: LibraryHomeActions) {
     val section = row.section
-    val rowState = rememberLazyListState()
-    val clips = rememberRowClips(rowState)
+    val tabs = row.tabs
+    // One each, so going back to a tab finds it where it was left.
+    val firstState = rememberLazyListState()
+    val secondState = rememberLazyListState()
+    val rowState = if (tabs == null || tabs.selected == 0) firstState else secondState
     Column(Modifier.padding(top = 10.dp, bottom = 12.dp)) {
-        HomeRowHeader(icon = section.icon, title = row.title, showAllLabel = labels.showAll, onShowAll = null)
+        if (tabs == null) {
+            HomeRowHeader(icon = section.icon, title = row.title, showAllLabel = labels.showAll, onShowAll = null)
+        } else {
+            HomeRowTabs(icon = section.icon, tabs = tabs, onSelect = { actions.onTab(section, it) })
+        }
+        if (row.cards.isEmpty()) {
+            tabs?.emptyText?.let { text ->
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = PAGE_GUTTER, vertical = 12.dp),
+                )
+            }
+            return@Column
+        }
         val keys = remember(row.cards) { uniqueKeys(row.cards) { it.id } }
-        PausedWhileScrolling(rowState) {
-            ShelfRow(
-                contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                state = rowState,
-            ) {
-                itemsIndexed(row.cards, key = { index, _ -> keys[index] }) { index, card ->
-                    clips.Slot(keys[index]) {
-                        MixCard(
-                            card = card,
-                            playLabel = labels.play,
-                            onClick = { actions.onOpen(section, index) },
-                            onLongClick = { actions.onHold(section, index) },
-                            onPlay = { actions.onQuick(section, index) },
-                        )
+        key(rowState) {
+            // A card added in front would otherwise land out of sight, before the one the row holds on to.
+            val lead = row.cards.first().id
+            val shown = remember { arrayOf(lead) }
+            SideEffect {
+                val atStart = rowState.firstVisibleItemIndex == 0 && rowState.firstVisibleItemScrollOffset == 0
+                if (shown[0] != lead && atStart) rowState.requestScrollToItem(0)
+                shown[0] = lead
+            }
+            val clips = rememberRowClips(rowState)
+            PausedWhileScrolling(rowState) {
+                ShelfRow(
+                    contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    state = rowState,
+                ) {
+                    itemsIndexed(row.cards, key = { index, _ -> keys[index] }) { index, card ->
+                        clips.Slot(keys[index]) {
+                            MixCard(
+                                card = card,
+                                playLabel = labels.play,
+                                onClick = { actions.onOpen(section, index) },
+                                onLongClick = { actions.onHold(section, index) },
+                                onPlay = { actions.onQuick(section, index) },
+                            )
+                        }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** [HomeRowHeader] for a row with [LibraryHomeTabs]: its titles are buttons, the one showing filled in. */
+@Composable
+private fun HomeRowTabs(icon: ImageVector, tabs: LibraryHomeTabs, onSelect: (Int) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        // Scrolls only where large text or a long language leaves no room for both.
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()).selectableGroup(),
+        ) {
+            tabs.labels.forEachIndexed { index, label ->
+                val selected = index == tabs.selected
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .selectable(
+                            selected = selected,
+                            interactionSource = null,
+                            indication = null,
+                            role = Role.Tab,
+                            onClick = { onSelect(index) },
+                        ),
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = if (selected) MaterialTheme.colorScheme.onBackground
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(cardFill(if (selected) 0.22f else 0.08f))
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                    )
                 }
             }
         }
