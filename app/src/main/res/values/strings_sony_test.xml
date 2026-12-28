@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The WF-1000XM5 test screen, which only Andy uses: in Spanish and left out of the catalogues until it becomes a feature. -->
+<resources>
+    <string name="sony_test_title" translatable="false">Audífonos Sony (prueba)</string>
+    <string name="sony_test_subtitle" translatable="false">Batería y control de ruido de los WF-1000XM5</string>
+    <string name="sony_test_before" translatable="false">Antes de conectar: ponte los audífonos, comprueba que estén conectados al teléfono y fuerza la detención de Sound Connect. Solo aceptan una app de control a la vez.</string>
+    <string name="sony_test_connect" translatable="false">Conectar</string>
+    <string name="sony_test_again" translatable="false">Volver a intentar</string>
+    <string name="sony_test_connecting" translatable="false">Conectando…</string>
+    <string name="sony_test_connected" translatable="false">Conectado</string>
+    <string name="sony_test_failed" translatable="false">No se pudo conectar</string>
+    <string name="sony_test_battery" translatable="false">Batería</string>
+    <string name="sony_test_left" translatable="false">Izquierdo</string>
+    <string name="sony_test_right" translatable="false">Derecho</string>
+    <string name="sony_test_case" translatable="false">Estuche</string>
+    <string name="sony_test_percent" translatable="false">%1$d %%</string>
+    <string name="sony_test_charging" translatable="false">%1$d %%, cargando</string>
+    <string name="sony_test_no_level" translatable="false">Sin dato</string>
+    <string name="sony_test_reading" translatable="false">Leyendo…</string>
+    <string name="sony_test_refresh" translatable="false">Actualizar batería</string>
+    <string name="sony_test_noise" translatable="false">Control de ruido</string>
+    <string name="sony_test_cancelling" translatable="false">Cancelación de ruido</string>
+    <string name="sony_test_ambient" translatable="false">Sonido ambiente</string>
+    <string name="sony_test_off" translatable="false">Apagado</string>
+    <string name="sony_test_change_failed" translatable="false">Los audífonos no confirmaron el cambio. Haz una captura de esta pantalla.</string>
+    <string name="sony_test_report" translatable="false">Informe técnico</string>
+    <string name="sony_test_copy" translatable="false">Copiar informe</string>
+    <string name="sony_test_problem_permission" translatable="false">Falta el permiso «Dispositivos cercanos». Actívalo en Ajustes &gt; Aplicaciones &gt; Andy\'s Music &gt; Permisos y vuelve a intentar.</string>
+    <string name="sony_test_problem_bluetooth" translatable="false">El Bluetooth está apagado. Enciéndelo y vuelve a intentar.</string>
+    <string name="sony_test_problem_paired" translatable="false">No encontré unos WF-1000XM5 enlazados a este teléfono.</string>
+    <string name="sony_test_problem_connected" translatable="false">Los audífonos están enlazados, pero no conectados para música. Póntelos, espera a que se conecten y vuelve a intentar.</string>
+    <string name="sony_test_problem_service" translatable="false">Los audífonos no ofrecen el canal de control de Sony a este teléfono.</string>
+    <string name="sony_test_problem_refused" translatable="false">Los audífonos rechazaron la conexión. Lo más común es que Sound Connect siga abierta: fuerza su detención y vuelve a intentar.</string>
+    <string name="sony_test_problem_silent" translatable="false">El canal se abrió, pero los audífonos no respondieron.</string>
+    <string name="sony_test_problem_dropped" translatable="false">La conexión funcionó y luego se cortó.</string>
+</resources>

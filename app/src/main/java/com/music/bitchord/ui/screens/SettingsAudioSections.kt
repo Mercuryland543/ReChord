@@ -555,6 +555,8 @@ internal fun SettingsPlaybackSection(
                     )
                 }
             }
+            val sonyTitle = stringResource(R.string.sony_test_title)
+            row(sonyTitle, "sony", "audífonos", "headphones", "WF-1000XM5") { SonyHeadphonesTestRow(sonyTitle) }
             var showSpeedPitchDialog by remember { mutableStateOf(false) }
             val playbackSpeed by AppSettings.playbackSpeed.collectAsStateWithLifecycle()
             val playbackPitch by AppSettings.playbackPitchSemitones.collectAsStateWithLifecycle()
