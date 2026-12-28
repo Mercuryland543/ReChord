@@ -75,6 +75,7 @@ import com.music.bitchord.ui.player.QueueBulkAction
 import com.music.bitchord.ui.replay.ReplayStoryPage
 import com.music.bitchord.ui.screens.REPLAY_BROWSE_ID
 import com.music.bitchord.ui.screens.SPOTIFY_BROWSE_ID
+import com.music.bitchord.ui.screens.SettingsSearchField
 import com.music.bitchord.ui.screens.YOUTUBE_LIBRARY_BROWSE_ID
 import com.music.bitchord.ui.screens.primaryArtistForArtworkLookup
 import kotlinx.coroutines.CancellationException
@@ -902,6 +903,8 @@ internal class AppPlaybackActions(
     }
 
     fun goBack() {
+        // The search of Settings is a step of its own, over the page it is on.
+        if (route == AppRoute.Settings && SettingsSearchField.close()) return
         val popped = if (route == AppRoute.Explore && detail == null && selectedMoodGenre != null) {
             viewModel.closeMoodGenre()
         } else {

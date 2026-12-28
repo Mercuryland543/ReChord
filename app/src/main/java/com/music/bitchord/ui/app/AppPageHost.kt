@@ -127,6 +127,7 @@ import com.music.bitchord.ui.screens.MoodGridPage
 import com.music.bitchord.ui.screens.ReplayYearBadge
 import com.music.bitchord.ui.screens.SearchScreen
 import com.music.bitchord.ui.screens.SegmentedControl
+import com.music.bitchord.ui.screens.SettingsActions
 import com.music.bitchord.ui.screens.SettingsChoicePage
 import com.music.bitchord.ui.screens.SettingsScreen
 import com.music.bitchord.ui.screens.SourcesScreen
@@ -1430,25 +1431,27 @@ internal fun SettingsAndIntegrationRoute(
             )
             AppRoute.Settings, is AppRoute.SettingsSection -> SettingsScreen(
                 section = (pageRoute as? AppRoute.SettingsSection)?.category,
-                onOpenSection = { navigator.push(AppRoute.SettingsSection(it)) },
-                onOpenChoice = { navigator.push(AppRoute.SettingsChoice(it)) },
+                actions = remember(navigator, onOpenReplay) {
+                    SettingsActions(
+                        onAccount = { navigator.push(AppRoute.AccountScrobbling) },
+                        onEqualizer = { navigator.push(AppRoute.Equalizer) },
+                        onReplay = onOpenReplay,
+                        onDriveBackup = { navigator.push(AppRoute.DriveBackup) },
+                        onLyricsSources = { showLyricsSources = true },
+                        onTranslationLanguage = { showTranslationLanguage = true },
+                        onSources = { navigator.push(AppRoute.Sources) },
+                        onSpotifyCanvas = { showSpotifyCanvasAuth = true },
+                        onAppLanguage = { showAppLanguage = true },
+                        onEditSignatureApi = { editingSignatureApi = true },
+                        onAudioPipeline = { showAudioPipeline = true },
+                        onConfirmJioSaavn = { confirmJioSaavn = true },
+                        onOpenSection = { navigator.push(AppRoute.SettingsSection(it)) },
+                        onOpenChoice = { navigator.push(AppRoute.SettingsChoice(it)) },
+                    )
+                },
                 windowWidth = windowWidth,
                 signedIn = signedIn,
                 account = account,
-                onSignIn = onSignIn,
-                onSignOut = { viewModel.signOut() },
-                onAccountScrobbling = { navigator.push(AppRoute.AccountScrobbling) },
-                onEqualizer = { navigator.push(AppRoute.Equalizer) },
-                onOpenReplay = onOpenReplay,
-                onDriveBackup = { navigator.push(AppRoute.DriveBackup) },
-                onLyricsSources = { showLyricsSources = true },
-                onTranslationLanguage = { showTranslationLanguage = true },
-                onSources = { navigator.push(AppRoute.Sources) },
-                onSpotifyCanvasAuth = { showSpotifyCanvasAuth = true },
-                onAppLanguage = { showAppLanguage = true },
-                onEditSignatureApi = { editingSignatureApi = true },
-                onOpenAudioPipeline = { showAudioPipeline = true },
-                onConfirmJioSaavn = { confirmJioSaavn = true },
                 contentPadding = contentPadding,
             )
             else -> Unit

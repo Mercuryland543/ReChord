@@ -176,7 +176,6 @@ fun DriveBackupScreen(
             .verticalScroll(rememberScrollState())
             .padding(contentPadding),
     ) {
-        SettingsPageTitle(stringResource(R.string.drive_backup_title))
 
         if (!available) {
             SettingsGroup(topSpacing = 0.dp) {

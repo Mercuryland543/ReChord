@@ -7,7 +7,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,6 +30,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
@@ -40,6 +40,7 @@ import com.music.bitchord.ui.graphics.fadingEdges
 import com.music.bitchord.ui.player.PlayerSettings
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
+import androidx.compose.foundation.selection.selectable
 
 /**
  * Apple's segmented control: a squircle track in the tertiary fill, and the
@@ -185,8 +186,10 @@ fun PillSegmentedControl(
                         modifier = Modifier
                             .atX(starts[index])
                             .width(with(density) { widths[index].toDp() })
-                            .clickable(
+                            .selectable(
+                                selected = index == selected,
                                 enabled = enabled && index !in disabled,
+                                role = Role.RadioButton,
                                 interactionSource = null,
                                 indication = null,
                             ) {

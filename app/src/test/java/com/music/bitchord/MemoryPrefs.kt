@@ -1,6 +1,7 @@
 package com.music.bitchord
 
 import android.content.SharedPreferences
+import com.music.bitchord.auth.AuthStore
 
 /** Preferences held in memory, for the settings tests. */
 internal class MemoryPrefs : SharedPreferences {
@@ -35,4 +36,14 @@ internal class MemoryPrefs : SharedPreferences {
             map.putAll(pending)
         }
     }
+}
+
+/** An [AuthStore] over memory: its constructor needs the device's keystore. */
+internal fun emptyAuthStore(): AuthStore {
+    val unsafeClass = Class.forName("sun.misc.Unsafe")
+    val unsafe = unsafeClass.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
+    val store = unsafeClass.getMethod("allocateInstance", Class::class.java)
+        .invoke(unsafe, AuthStore::class.java) as AuthStore
+    AuthStore::class.java.getDeclaredField("prefs").apply { isAccessible = true }.set(store, MemoryPrefs())
+    return store
 }

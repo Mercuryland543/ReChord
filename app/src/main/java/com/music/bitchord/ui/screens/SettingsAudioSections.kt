@@ -1,37 +1,25 @@
 package com.music.bitchord.ui.screens
 
-import com.music.bitchord.ui.icons.SfIcons
-import com.music.bitchord.wear.WatchInstaller
 import android.content.Context
-import androidx.annotation.StringRes
 import android.content.Intent
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.audiofx.AudioEffect
-import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,15 +28,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -56,795 +38,493 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.ScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.LightMode
-import com.music.bitchord.data.settings.KeepScreenOnMode
-import androidx.compose.material.icons.automirrored.rounded.Notes
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BlurOff
-import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.Brightness4
-import androidx.compose.material.icons.rounded.Cached
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FileDownload
-import androidx.compose.material.icons.rounded.FileUpload
-import androidx.compose.material.icons.rounded.FilterAlt
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Fullscreen
-import androidx.compose.material.icons.rounded.Gradient
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.LocalOffer
-import androidx.compose.material.icons.rounded.MusicOff
-import androidx.compose.material.icons.rounded.MotionPhotosOff
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Draw
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Storage
-import androidx.compose.material.icons.rounded.SurroundSound
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Usb
-import androidx.compose.material.icons.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.WebAssetOff
-import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Waves
-import androidx.compose.material.icons.rounded.Wifi
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatDelegate
-import com.music.bitchord.data.lyrics.translationLanguageName
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import com.music.bitchord.ui.components.IosSwitch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import com.music.bitchord.data.model.HomeSections
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChanged
-import kotlin.math.abs
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withLink
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.SingletonImageLoader
-import coil3.compose.AsyncImage
-import com.music.bitchord.ui.components.PillSegmentedControl
-import com.music.bitchord.ui.components.isGlassSupported
-import com.music.bitchord.ui.components.languageDisplayNameRes
-import com.music.bitchord.ui.components.MessageState
-import com.music.bitchord.ui.components.SearchField
-import com.music.bitchord.ui.components.thumbnailBorder
-import com.music.bitchord.ui.performance.resolvePerformanceRefreshRate
-import com.music.bitchord.ui.performance.supportedPerformanceRefreshRates
-import com.music.bitchord.data.model.Account
-import com.music.bitchord.data.LocalMediaRepository
-import com.music.bitchord.data.NerdStats
-import com.music.bitchord.data.listentogether.ListenTogether
+import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppSettings
-import com.music.bitchord.data.settings.OutputPcmMode
 import com.music.bitchord.data.settings.BitPerfectMode
 import com.music.bitchord.data.settings.BuiltInDacMode
+import com.music.bitchord.data.settings.ReplayGainMode
+import com.music.bitchord.data.settings.SongChange
 import com.music.bitchord.data.settings.UsbBufferProfile
 import com.music.bitchord.data.settings.UsbCompatibilityMode
 import com.music.bitchord.data.settings.UsbDsdMode
 import com.music.bitchord.data.settings.WiredHiResDriver
+import com.music.bitchord.data.sources.SourceKind
+import com.music.bitchord.data.sources.SourceRegistry
 import com.music.bitchord.playback.AudioOutputStatus
 import com.music.bitchord.playback.AudioRouting
 import com.music.bitchord.playback.audio.AudioFidelity
 import com.music.bitchord.playback.audio.bitperfect.BitPerfectDriver
 import com.music.bitchord.playback.audio.bitperfect.BitPerfectOutput
-import com.music.bitchord.playback.audio.bitperfect.DacMemory
 import com.music.bitchord.playback.audio.bitperfect.DirectUsbBlockReason
 import com.music.bitchord.playback.audio.bitperfect.DsdTransportMode
 import com.music.bitchord.playback.audio.bitperfect.usb.UsbDirectDevices
 import com.music.bitchord.playback.audio.bitperfect.usb.UsbdacTelemetry
 import com.music.bitchord.ui.components.BLUE_PATH_LABELS
+import com.music.bitchord.ui.components.IosSwitch
 import com.music.bitchord.ui.components.directUsbBlockReasonText
 import com.music.bitchord.ui.components.rememberLiveAudioFidelity
-import com.music.bitchord.data.settings.AutomixPerformanceMode
-import com.music.bitchord.R
-import com.music.bitchord.data.sources.DeviceCodecs
-import com.music.bitchord.data.settings.AudioQuality
-import com.music.bitchord.data.settings.DownloadQuality
-import com.music.bitchord.data.settings.ThemeMode
-import com.music.bitchord.data.settings.AppFont
-import com.music.bitchord.data.settings.LyricsStyle
-import com.music.bitchord.data.settings.NowPlayingLayout
-import com.music.bitchord.data.settings.PlayerTheme
-import com.music.bitchord.data.stats.Backup
-import com.music.bitchord.playback.AudioCache
-import com.music.bitchord.ui.player.LyricsStyleSample
-import com.music.bitchord.ui.player.NowPlayingLayoutPicker
-import com.music.bitchord.ui.player.lyricsStyleLabel
-import com.music.bitchord.ui.player.nowPlayingLayoutLabel
-import com.music.bitchord.ui.player.VinylAppearanceEditor
-import com.music.bitchord.ui.player.fullBleedArtworkAvailable
-import com.music.bitchord.data.AppDiagnostics
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.music.bitchord.ui.icons.SfIcons
+import kotlin.math.abs
 import kotlin.math.roundToInt
-import java.util.Locale
 
-
+/** How one song gives way to the next. */
 @Composable
-internal fun SettingsDownloadsSection(
-    prefs: SettingsPrefs,
-    search: SettingsSearch,
-    onOpenChoice: (SettingsChoiceKind) -> Unit,
-) {
-    with(prefs) {
-        SearchableSettingsGroup(search, header = stringResource(R.string.downloads)) {
-            val downloadQualityTitle = stringResource(R.string.download_quality)
-            row(downloadQualityTitle, "offline", "lossless") {
-                SettingsRow(
-                    icon = SfIcons.Download,
-                    title = downloadQualityTitle,
-                    subtitle = stringResource(R.string.download_quality_subtitle, downloadQuality.perTrack),
-                    value = downloadQuality.localizedLabel(),
-                    onClick = { onOpenChoice(SettingsChoiceKind.DOWNLOAD_QUALITY) },
-                )
+internal fun SettingsPageContext.TransitionsPage() {
+    val page = stringResource(SettingsCategory.TRANSITIONS.title)
+    val change = SongChange.of(prefs.smartFade, prefs.crossfade)
+    val bypassed = prefs.bitPerfectReady
+    val phase = rememberAutomixPreviewPhase(
+        active = change == SongChange.DJ_MIX && !bypassed && !prefs.reduceAnimation,
+    )
+    SearchableSettingsGroup(
+        search,
+        page,
+        footer = stringResource(R.string.bit_perfect_bypassed_footer).takeIf { bypassed && !prefs.dolbyAtmos },
+    ) {
+        val djMix = stringResource(R.string.automix)
+        optionsRow(
+            key = "song_change",
+            icon = SfIcons.Tune,
+            title = stringResource(R.string.song_change_title),
+            explanation = stringResource(R.string.song_change_subtitle),
+            options = listOf(stringResource(R.string.song_change_normal), stringResource(R.string.crossfade), djMix),
+            selectedIndex = change.ordinal,
+            onSelect = { AppSettings.setSongChange(SongChange.entries[it]) },
+            // The words of what each choice brings with it, so a search finds the way there.
+            "crossfade", "automix", "smart fade", "mix", "dj", "gapless",
+            stringResource(R.string.automix_style), stringResource(R.string.automix_live_badge),
+            stringResource(R.string.automix_blend_covers), stringResource(R.string.automix_performance),
+            stringResource(R.string.automix_loudness_match), stringResource(R.string.automix_harmonic_aware),
+            stringResource(R.string.automix_smart_queue_order), stringResource(R.string.crossfade_duration),
+            bypassed = bypassed,
+        )
+    }
+    if (change == SongChange.DJ_MIX) DjMixRows(page, bypassed, phase)
+    if (change == SongChange.CROSSFADE) {
+        SearchableSettingsGroup(search, page, header = stringResource(R.string.crossfade)) {
+            val title = stringResource(R.string.crossfade_duration)
+            val explanation = stringResource(R.string.crossfade_duration_subtitle)
+            row(title, explanation, "crossfade", "seconds", key = "crossfade_duration") {
+                BypassedByBitPerfect(bypassed) {
+                    SliderRow(
+                        icon = SfIcons.Clock,
+                        title = title,
+                        subtitle = explanation,
+                        value = stringResource(R.string.seconds_short, prefs.crossfade),
+                        sliderValue = prefs.crossfade.toFloat(),
+                        onSliderValue = { AppSettings.setCrossfadeSeconds(it.roundToInt()) },
+                        valueRange = SongChange.MIN_SECONDS.toFloat()..SongChange.MAX_SECONDS.toFloat(),
+                        steps = SongChange.MAX_SECONDS - SongChange.MIN_SECONDS - 1,
+                    )
+                }
             }
-            // Reads as part of Download quality above it, not as a setting
-            // of its own — same treatment as Play animated cover over
-            // cellular gets under Animated cover art.
-            val downloadWifiOnlyTitle = stringResource(R.string.download_wifi_only)
-            row(downloadWifiOnlyTitle, "wi-fi", "cellular", divided = false) {
-                SettingsSubRow(
-                    icon = SfIcons.Wifi,
-                    title = downloadWifiOnlyTitle,
-                    checked = wifiOnlyDownloads,
-                    onCheckedChange = AppSettings::setWifiOnlyDownloads,
-                    badge = stringResource(R.string.blocking).takeIf { wifiOnlyDownloads && metered == true },
-                )
-            }
-            val saveToTitle = stringResource(R.string.download_save_to)
-            row(saveToTitle, "music folder", "storage", "sd card", "folder", "private") {
-                SettingsRow(
-                    icon = SfIcons.Folder,
-                    title = saveToTitle,
-                    subtitle = stringResource(R.string.download_save_to_subtitle),
-                    value = downloadSaveModeValueLabel(downloadSaveMode, downloadFolderUri),
-                    onClick = { onOpenChoice(SettingsChoiceKind.DOWNLOAD_SAVE_TO) },
-                )
-            }
-            val songTemplateTitle = stringResource(R.string.download_template_title)
-            row(songTemplateTitle, "template", "folder", "naming", "album", "artist") {
-                SettingsRow(
-                    icon = SfIcons.FileUpload,
-                    title = songTemplateTitle,
-                    subtitle = downloadTemplate,
-                    onClick = { onOpenChoice(SettingsChoiceKind.DOWNLOAD_TEMPLATE) },
-                )
-            }
-            val playlistTemplateTitle = stringResource(R.string.download_playlist_template_title)
-            row(playlistTemplateTitle, "playlist", "template", "folder", "naming") {
-                SettingsRow(
-                    icon = SfIcons.PlaylistPlay,
-                    title = playlistTemplateTitle,
-                    subtitle = downloadPlaylistTemplate,
-                    onClick = { onOpenChoice(SettingsChoiceKind.DOWNLOAD_PLAYLIST_TEMPLATE) },
-                )
-            }
-            val syncPlaylistsTitle = stringResource(R.string.sync_downloaded_playlists)
-            row(syncPlaylistsTitle, "playlist", "new songs", "background", "automatic") {
-                SettingsSubRow(
-                    icon = SfIcons.PlaylistPlay,
-                    title = syncPlaylistsTitle,
-                    checked = syncDownloadedPlaylists,
-                    onCheckedChange = AppSettings::setSyncDownloadedPlaylists,
-                    subtitle = stringResource(R.string.sync_downloaded_playlists_subtitle),
-                )
-            }
-            val downloadLikedTitle = stringResource(R.string.download_liked_songs)
-            row(downloadLikedTitle, "liked", "favorites", "offline", "automatic") {
-                SettingsSubRow(
-                    icon = SfIcons.Heart,
-                    title = downloadLikedTitle,
-                    checked = downloadLikedSongs,
-                    onCheckedChange = AppSettings::setDownloadLikedSongs,
-                    subtitle = stringResource(R.string.download_liked_songs_subtitle),
+        }
+    }
+    SearchableSettingsGroup(search, page, header = stringResource(R.string.playback_fade_header)) {
+        val fadeTitle = stringResource(R.string.playback_fade)
+        val fadeExplanation = stringResource(R.string.playback_fade_subtitle)
+        row(fadeTitle, fadeExplanation, "fade", "play", "pause", "skip", "next", "previous", key = "playback_fade") {
+            BypassedByBitPerfect(bypassed) {
+                SliderRow(
+                    icon = SfIcons.VolumeUp,
+                    title = fadeTitle,
+                    subtitle = fadeExplanation,
+                    value = if (prefs.playbackFadeMs == 0) stringResource(R.string.off) else "${prefs.playbackFadeMs} ms",
+                    sliderValue = (prefs.playbackFadeMs / 100).toFloat(),
+                    onSliderValue = { AppSettings.setPlaybackFadeMs(it.roundToInt() * 100) },
+                    valueRange = 0f..10f,
+                    steps = 9,
                 )
             }
         }
-
+        switchRow(
+            key = "skip_silence",
+            icon = SfIcons.VolumeOff,
+            title = stringResource(R.string.skip_silence),
+            explanation = explained(
+                stringResource(R.string.skip_silence_subtitle),
+                stringResource(R.string.skip_silence_float_subtitle)
+                    .takeIf { prefs.outputStatus.actualEncoding == AudioFormat.ENCODING_PCM_FLOAT },
+            ),
+            checked = prefs.skipSilence,
+            onChange = AppSettings::setSkipSilence,
+            "silence", "gap",
+            bypassed = bypassed,
+        )
     }
 }
 
+/** What only applies while songs are mixed. */
 @Composable
-internal fun PinnedAudioFidelityScaffold(
-    title: String,
-    scrollState: ScrollState,
-    contentPadding: PaddingValues,
-    reduceAnimation: Boolean,
-    onOpenAudioPipeline: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.(pinned: Boolean) -> Unit,
-) {
-    val layoutDirection = LocalLayoutDirection.current
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        // Pin on portrait phones and tablets (>= 460dp tall). On short landscape / DAP / Car
-        // screens (< 460dp), let the whole page scroll cleanly so floating top/bottom bars
-        // never squeeze the settings viewport.
-        val pinFidelity = maxHeight >= 460.dp
-        if (pinFidelity) {
-            val startPad = contentPadding.calculateStartPadding(layoutDirection)
-            val endPad = contentPadding.calculateEndPadding(layoutDirection)
-            val isScrolled by remember(scrollState) { derivedStateOf { scrollState.value > 0 } }
-            val dividerAlpha by animateFloatAsState(
-                targetValue = if (isScrolled) 1f else 0f,
-                animationSpec = tween(durationMillis = if (reduceAnimation) 0 else 160),
-                label = "pinnedFidelityDividerAlpha",
+private fun SettingsPageContext.DjMixRows(page: String, bypassed: Boolean, phase: () -> Float) {
+    val artwork by AppSettings.autoMixArtwork.collectAsStateWithLifecycle()
+    val loudnessMatch by AppSettings.automixLoudnessMatch.collectAsStateWithLifecycle()
+    val harmonicAware by AppSettings.automixHarmonicAware.collectAsStateWithLifecycle()
+    val liveBadge by AppSettings.automixLiveBadge.collectAsStateWithLifecycle()
+    val smartQueueOrder by AppSettings.automixSmartQueueOrder.collectAsStateWithLifecycle()
+
+    SearchableSettingsGroup(search, page, header = stringResource(R.string.automix)) {
+        openRow(
+            key = "automix_style",
+            icon = SfIcons.AutoAwesome,
+            title = stringResource(R.string.automix_style),
+            explanation = stringResource(R.string.automix_style_subtitle),
+            "preset", "smooth", "rise", "fade", "club",
+            value = prefs.automixStyle.localizedLabel(),
+            bypassed = bypassed,
+            preview = { AutomixStylePreview(preset = prefs.automixStyle, phase = phase) },
+        ) { actions.onOpenChoice(SettingsChoiceKind.AUTOMIX_STYLE) }
+        switchRow(
+            key = "automix_badge",
+            icon = Icons.Rounded.Notifications,
+            title = stringResource(R.string.automix_live_badge),
+            explanation = stringResource(R.string.automix_live_badge_subtitle),
+            checked = liveBadge,
+            onChange = AppSettings::setAutomixLiveBadge,
+            "mixing", "badge",
+            bypassed = bypassed,
+            preview = { AutomixLiveBadgePreview(enabled = liveBadge, phase = phase) },
+        )
+        // One switch over the two saved ones: on only when both are, and neither
+        // is touched until it is.
+        val blendCovers = artwork.artTransition && artwork.miniPlayerTransition
+        switchRow(
+            key = "automix_covers",
+            icon = SfIcons.Appearance,
+            title = stringResource(R.string.automix_blend_covers),
+            explanation = stringResource(R.string.automix_blend_covers_subtitle),
+            checked = blendCovers,
+            onChange = AppSettings::setAutoMixCoverTransitions,
+            "artwork", "cover", "art transition", "mini player",
+            bypassed = bypassed,
+            preview = { AutomixArtTransitionPreview(enabled = blendCovers, phase = phase) },
+        )
+    }
+    SearchableSettingsGroup(search, page, header = stringResource(R.string.automix_more_options)) {
+        openRow(
+            key = "automix_performance",
+            icon = SfIcons.Performance,
+            title = stringResource(R.string.automix_performance),
+            explanation = stringResource(R.string.automix_performance_subtitle),
+            "cpu", "battery", "analysis",
+            value = prefs.automixPerformance.localizedLabel(),
+            bypassed = bypassed,
+            preview = { AutomixPerformancePreview(mode = prefs.automixPerformance) },
+        ) { actions.onOpenChoice(SettingsChoiceKind.AUTOMIX_PERFORMANCE) }
+        switchRow(
+            key = "automix_loudness",
+            icon = SfIcons.GraphicEq,
+            title = stringResource(R.string.automix_loudness_match),
+            explanation = stringResource(R.string.automix_loudness_match_subtitle),
+            checked = loudnessMatch,
+            onChange = AppSettings::setAutomixLoudnessMatch,
+            "loudness", "volume",
+            bypassed = bypassed,
+            preview = { AutomixLoudnessMatchPreview(enabled = loudnessMatch) },
+        )
+        switchRow(
+            key = "automix_harmonic",
+            icon = SfIcons.MusicNote,
+            title = stringResource(R.string.automix_harmonic_aware),
+            explanation = stringResource(R.string.automix_harmonic_aware_subtitle),
+            checked = harmonicAware,
+            onChange = AppSettings::setAutomixHarmonicAware,
+            "harmonic", "key",
+            bypassed = bypassed,
+            preview = { AutomixHarmonicKeyPreview(enabled = harmonicAware) },
+        )
+        switchRow(
+            key = "automix_queue_order",
+            icon = SfIcons.Reorder,
+            title = stringResource(R.string.automix_smart_queue_order),
+            explanation = stringResource(R.string.automix_smart_queue_order_subtitle),
+            checked = smartQueueOrder,
+            onChange = AppSettings::setAutomixSmartQueueOrder,
+            "queue", "order", "tempo", "bpm",
+            bypassed = bypassed,
+            preview = { AutomixSmartQueuePreview(enabled = smartQueueOrder) },
+        )
+    }
+}
+
+/** How the music sounds, and where it comes from. */
+@Composable
+internal fun SettingsPageContext.SoundPage() {
+    val page = stringResource(SettingsCategory.SOUND.title)
+    val bypassed = prefs.bitPerfectReady
+    val blockReason = rememberDirectUsbBlockReason(prefs)
+    SearchableSettingsGroup(
+        search,
+        page,
+        footer = stringResource(R.string.bit_perfect_bypassed_footer).takeIf { bypassed && !prefs.dolbyAtmos },
+    ) {
+        if (!fidelityPinned) fidelityRow(prefs, actions)
+        openRow(
+            key = "equalizer",
+            icon = SfIcons.Sliders,
+            title = stringResource(R.string.equalizer),
+            explanation = stringResource(R.string.equalizer_subtitle),
+            "eq", "bass", "treble",
+            bypassed = bypassed,
+            onClick = actions.onEqualizer,
+        )
+        switchRow(
+            key = "spatial_audio",
+            icon = SfIcons.SurroundSound,
+            title = stringResource(R.string.spatial_audio),
+            explanation = explained(
+                stringResource(R.string.spatial_audio_subtitle),
+                stringResource(R.string.spatial_audio_atmos_subtitle)
+                    .takeIf { prefs.playingFormat?.isDolbyAtmos == true },
+            ),
+            checked = prefs.spatialAudio,
+            onChange = AppSettings::setSpatialAudio,
+            "surround", "3d",
+            bypassed = bypassed,
+        )
+        switchRow(
+            key = "loudness",
+            icon = SfIcons.VolumeUp,
+            title = stringResource(R.string.loudness_normalization),
+            explanation = stringResource(R.string.loudness_normalization_subtitle),
+            checked = prefs.loudnessNormalization,
+            onChange = AppSettings::setLoudnessNormalization,
+            "loudness", "volume", "normalize", "lufs", stringResource(R.string.loudness_off_on_speaker),
+            bypassed = bypassed,
+        )
+        if (prefs.loudnessNormalization) {
+            switchRow(
+                key = "loudness_speaker",
+                icon = Icons.Rounded.Speaker,
+                title = stringResource(R.string.loudness_off_on_speaker),
+                explanation = stringResource(R.string.loudness_off_on_speaker_subtitle),
+                checked = prefs.loudnessOffOnSpeaker,
+                onChange = AppSettings::setLoudnessOffOnSpeaker,
+                "loudness", "speaker", "normalize",
+                bypassed = bypassed,
             )
-            Column(Modifier.fillMaxSize()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.background)
-                        .padding(
-                            top = contentPadding.calculateTopPadding() + 4.dp,
-                            start = startPad,
-                            end = endPad,
-                        ),
-                ) {
-                    Text(
-                        text = title,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold,
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.padding(
-                            start = GROUP_INSET + 4.dp,
-                            end = GROUP_INSET,
-                            bottom = 10.dp,
-                        ),
-                    )
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = GROUP_INSET)
-                            .clip(GroupShape)
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                    ) {
-                        LiveAudioFidelitySettingsCard(
-                            reduceAnimation = reduceAnimation,
-                            onOpenPipeline = onOpenAudioPipeline,
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    HorizontalDivider(
-                        thickness = 0.5.dp,
-                        color = MaterialTheme.colorScheme.outline,
-                        modifier = Modifier.graphicsLayer { alpha = dividerAlpha },
-                    )
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(scrollState)
-                        .padding(
-                            start = startPad,
-                            end = endPad,
-                            bottom = contentPadding.calculateBottomPadding(),
-                        ),
-                ) {
-                    content(true)
-                }
-            }
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(scrollState)
-                    .padding(contentPadding),
+        }
+    }
+    SearchableSettingsGroup(search, page, header = "DAC") {
+        val title = stringResource(R.string.usb_dac_audio)
+        val explanation = stringResource(R.string.usb_dac_audio_explainer)
+        val attached = tasks.dacAttached
+        row(title, explanation, "usb", "dac", "driver", "dsd", "wired", "volume", key = "usb_dac") {
+            Box(
+                // Stands out while a DAC is plugged in: it is what is playing.
+                if (attached) {
+                    Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                } else {
+                    Modifier
+                },
             ) {
-                content(false)
-            }
-        }
-    }
-}
-
-@Composable
-private fun BitPerfectOutputRow(
-    prefs: SettingsPrefs,
-    blockReason: DirectUsbBlockReason?,
-) {
-    with(prefs) {
-        val bitPerfectEnabled = bitPerfectMode != BitPerfectMode.OFF
-        SettingsRow(
-            icon = SfIcons.Usb,
-            title = stringResource(R.string.bit_perfect_output),
-            subtitle = when {
-                !bitPerfectEnabled -> stringResource(R.string.bit_perfect_off_summary)
-                blockReason != null -> directUsbBlockReasonText(blockReason)
-                softwareVolume != null && bitPerfectStatus.driver == BitPerfectDriver.USB_DIRECT.label ->
-                    stringResource(R.string.usb_volume_software_inexact)
-                bitPerfectStatus.dacOutputVerified || bitPerfectStatus.exclusiveOutputVerified ||
-                    bitPerfectStatus.androidMixerOutputVerified ->
-                    bitPerfectSubtitle(bitPerfectMode, bitPerfectStatus)
-                bitPerfectStatus.fallbackReason != null ->
-                    bitPerfectSubtitle(bitPerfectMode, bitPerfectStatus)
-                outputStatus.deviceName.isNotBlank() ->
-                    "${stringResource(R.string.bit_perfect_standard_output)} · ${outputStatus.deviceName}"
-                else -> bitPerfectSubtitle(bitPerfectMode, bitPerfectStatus)
-            },
-            trailing = {
-                IosSwitch(
-                    checked = bitPerfectEnabled,
-                    onCheckedChange = AppSettings::setBitPerfectEnabled,
-                )
-            },
-            onClick = { AppSettings.setBitPerfectEnabled(!bitPerfectEnabled) },
-        )
-    }
-}
-
-@Composable
-internal fun SettingsPlaybackSection(
-    prefs: SettingsPrefs,
-    search: SettingsSearch,
-    searching: Boolean,
-    playingDolbyAtmos: Boolean,
-    dacAttached: Boolean,
-    pinFidelityHeader: Boolean,
-    onOpenChoice: (SettingsChoiceKind) -> Unit,
-    onEqualizer: () -> Unit,
-    onOpenUsbDacAudio: () -> Unit,
-    onOpenAudioPipeline: () -> Unit = {},
-) {
-    val context = LocalContext.current
-    val rawBlockReason by BitPerfectOutput.directUsbBlockReason.collectAsStateWithLifecycle()
-    val currentNerdStats by NerdStats.current.collectAsStateWithLifecycle()
-    with(prefs) {
-        LaunchedEffect(bitPerfectMode, dolbyAtmos, wiredHiResDriver, builtInDacMode, softwareVolumeEnabled) {
-            BitPerfectOutput.refreshDacAttached(context)
-        }
-        val hasActiveTrack = currentNerdStats != null || bitPerfectStatus.active ||
-            outputStatus.actualSampleRateHz != null
-        val blockReason = BitPerfectOutput.visibleBlockReason(
-            reason = rawBlockReason,
-            bitPerfectMode = bitPerfectMode,
-            hasActiveTrack = hasActiveTrack,
-        )
-        val firstHeaderTop = if (pinFidelityHeader) 12.dp else 16.dp
-        val playbackAlias = stringResource(R.string.playback)
-
-        // Group 1: Audio Output
-        SearchableSettingsGroup(
-            search,
-            header = stringResource(R.string.playback_group_audio_output),
-            alwaysShowHeader = true,
-            headerTopPadding = firstHeaderTop,
-            searchAlias = playbackAlias,
-        ) {
-            if (!pinFidelityHeader) {
-                val fidelityTitle = stringResource(R.string.live_audio_fidelity_title)
-                row(fidelityTitle, "fidelity", "score", "pipeline", "bitperfect", "usb", "dac") {
-                    LiveAudioFidelitySettingsCard(
-                        reduceAnimation = reduceAnimation,
-                        onOpenPipeline = onOpenAudioPipeline,
-                    )
-                }
-            }
-            val bitPerfectTitle = stringResource(R.string.bit_perfect_output)
-            row(bitPerfectTitle, "usb", "dac", "exclusive", "hi-res", "bitperfect") {
-                BitPerfectOutputRow(prefs = prefs, blockReason = blockReason)
-            }
-            val usbDacAudioTitle = stringResource(R.string.usb_dac_audio)
-            row(usbDacAudioTitle, "usb", "dac", "driver", "dsd", "wired", "quad dac", "volume", "advanced") {
-                val driverSummary = when {
-                    bitPerfectMode == BitPerfectMode.USB_DIRECT -> stringResource(R.string.usb_dac_driver_direct)
-                    bitPerfectMode == BitPerfectMode.USB_ANDROID -> stringResource(R.string.usb_dac_driver_android_14)
-                    dacAttached -> outputStatus.deviceName.takeIf { it.isNotBlank() }
-                    else -> null
-                }
                 SettingsRow(
                     icon = SfIcons.Usb,
-                    title = usbDacAudioTitle,
-                    subtitle = driverSummary?.let { "$it · ${stringResource(R.string.usb_dac_audio_subtitle)}" }
-                        ?: stringResource(R.string.usb_dac_audio_subtitle),
-                    onClick = onOpenUsbDacAudio,
-                )
-            }
-        }
-
-        // Group 2: Sound & Effects (all bypassed when Bit-Perfect is active)
-        SearchableSettingsGroup(
-            search,
-            header = stringResource(R.string.playback_group_sound_effects),
-            footer = stringResource(R.string.bit_perfect_bypassed_footer).takeIf { bitPerfectReady && !dolbyAtmos },
-            alwaysShowHeader = true,
-            searchAlias = playbackAlias,
-        ) {
-            // The system panel is not listed here as well. A device with a
-            // Dolby or Dirac panel has something BitChord cannot reproduce and
-            // keeps its row — but one level in, at the foot of the equaliser
-            // screen, rather than as a second equaliser entry alongside ours.
-            val equalizerTitle = stringResource(R.string.equalizer)
-            row(equalizerTitle, "eq", "bass", "treble") {
-                BypassedByBitPerfect(bitPerfectReady) {
-                    SettingsRow(
-                        icon = SfIcons.Tune,
-                        title = equalizerTitle,
-                        subtitle = stringResource(R.string.equalizer_subtitle),
-                        onClick = onEqualizer,
-                    )
-                }
-            }
-            var showSpeedPitchDialog by remember { mutableStateOf(false) }
-            val playbackSpeed by AppSettings.playbackSpeed.collectAsStateWithLifecycle()
-            val playbackPitch by AppSettings.playbackPitchSemitones.collectAsStateWithLifecycle()
-            val concertTuning by AppSettings.concertTuning.collectAsStateWithLifecycle()
-            val speedPitchTitle = stringResource(R.string.speed_pitch_title)
-            row(speedPitchTitle, "tempo", "speed", "pitch", "432", "432hz", "528", "528hz", "tuning") {
-                BypassedByBitPerfect(bitPerfectReady) {
-                    SettingsRow(
-                        icon = Icons.Rounded.Speed,
-                        title = speedPitchTitle,
-                        subtitle = stringResource(R.string.speed_pitch_subtitle),
-                        value = com.music.bitchord.playback.PlaybackTuning.formatSummary(
-                            playbackSpeed,
-                            playbackPitch,
-                            concertTuning,
-                        ),
-                        onClick = { showSpeedPitchDialog = true },
-                    )
-                }
-            }
-            if (showSpeedPitchDialog) {
-                com.music.bitchord.ui.components.SpeedPitchDialog(
-                    onDismiss = { showSpeedPitchDialog = false },
-                )
-            }
-            val spatialAudioTitle = stringResource(R.string.spatial_audio)
-            row(spatialAudioTitle, "surround", "3d") {
-                BypassedByBitPerfect(bitPerfectReady) {
-                    SettingsRow(
-                        icon = SfIcons.SurroundSound,
-                        title = spatialAudioTitle,
-                        subtitle = if (playingDolbyAtmos) {
-                            stringResource(R.string.spatial_audio_atmos_subtitle)
-                        } else {
-                            stringResource(R.string.spatial_audio_subtitle)
-                        },
-                        trailing = {
-                            IosSwitch(
-                                checked = spatialAudio,
-                                onCheckedChange = AppSettings::setSpatialAudio,
-                            )
-                        },
-                        onClick = { AppSettings.setSpatialAudio(!spatialAudio) },
-                    )
-                }
-            }
-            val loudnessTitle = stringResource(R.string.loudness_normalization)
-            row(loudnessTitle, "loudness", "volume", "normalize", "replaygain", "lufs") {
-                BypassedByBitPerfect(bitPerfectReady) {
-                    SettingsRow(
-                        icon = SfIcons.VolumeUp,
-                        title = loudnessTitle,
-                        subtitle = stringResource(R.string.loudness_normalization_subtitle),
-                        trailing = {
-                            IosSwitch(
-                                checked = loudnessNormalization,
-                                onCheckedChange = AppSettings::setLoudnessNormalization,
-                            )
-                        },
-                        onClick = { AppSettings.setLoudnessNormalization(!loudnessNormalization) },
-                    )
-                }
-            }
-            if (loudnessNormalization) {
-                val loudnessSpeakerTitle = stringResource(R.string.loudness_off_on_speaker)
-                row(loudnessSpeakerTitle, "loudness", "speaker", "normalize", divided = false) {
-                    BypassedByBitPerfect(bitPerfectReady) {
-                        SettingsSubRow(
-                            icon = SfIcons.VolumeOff,
-                            title = loudnessSpeakerTitle,
-                            subtitle = stringResource(R.string.loudness_off_on_speaker_subtitle),
-                            checked = loudnessOffOnSpeaker,
-                            onCheckedChange = AppSettings::setLoudnessOffOnSpeaker,
-                            titleMaxLines = 2,
-                        )
-                    }
-                }
-            }
-            val replayGainTitle = stringResource(R.string.replaygain_title)
-            row(replayGainTitle, "replaygain", "gain", "preamp", "clipping", "local", "album", "track", "volume") {
-                ReplayGainSettingsControls(bitPerfectReady = bitPerfectReady)
-            }
-        }
-
-        // Group 3: Transitions & Mixing
-        SearchableSettingsGroup(
-            search,
-            header = stringResource(R.string.playback_group_transitions),
-            alwaysShowHeader = true,
-            searchAlias = playbackAlias,
-        ) {
-            val automixTitle = stringResource(R.string.automix)
-            val artTransitionTitle = stringResource(R.string.automix_art_transition)
-            val miniArtTransitionTitle = stringResource(R.string.automix_mini_art_transition)
-            val loudnessMatchTitle = stringResource(R.string.automix_loudness_match)
-            val harmonicAwareTitle = stringResource(R.string.automix_harmonic_aware)
-            val liveBadgeTitle = stringResource(R.string.automix_live_badge)
-            val smartQueueOrderTitle = stringResource(R.string.automix_smart_queue_order)
-            val automixStyleTitle = stringResource(R.string.automix_style)
-            val automixPerformanceTitle = stringResource(R.string.automix_performance)
-            row(
-                automixTitle, "crossfade", "smart fade", "mix",
-                artTransitionTitle, miniArtTransitionTitle,
-                loudnessMatchTitle, harmonicAwareTitle,
-                liveBadgeTitle, smartQueueOrderTitle,
-                automixStyleTitle, automixPerformanceTitle,
-                "style", "preset", "smooth", "rise", "fade", "club", "cpu", "battery",
-                key = "automix",
-            ) {
-                BypassedByBitPerfect(bitPerfectReady) {
-                    SettingsRow(
-                        icon = SfIcons.AutoAwesome,
-                        title = automixTitle,
-                        subtitle = stringResource(
-                            if (smartFade) R.string.automix_enabled_subtitle else R.string.automix_disabled_subtitle,
-                        ),
-                        value = if (smartFade) automixStyle.localizedLabel() else stringResource(R.string.off),
-                        onClick = { onOpenChoice(SettingsChoiceKind.AUTOMIX) },
-                    )
-                }
-            }
-            if (!smartFade) {
-                val crossfadeTitle = stringResource(R.string.crossfade)
-                row(crossfadeTitle, "fade", "gapless") {
-                    BypassedByBitPerfect(bitPerfectReady) {
-                        SliderRow(
-                            icon = SfIcons.Waves,
-                            title = crossfadeTitle,
-                            subtitle = stringResource(R.string.crossfade_subtitle),
-                            value = if (crossfade == 0) stringResource(R.string.off) else "${crossfade}s",
-                            sliderValue = crossfade.toFloat(),
-                            onSliderValue = { AppSettings.setCrossfadeSeconds(it.roundToInt()) },
-                            valueRange = 0f..12f,
-                            steps = 11,
-                        )
-                    }
-                }
-            }
-            val playbackFadeTitle = stringResource(R.string.playback_fade)
-            row(playbackFadeTitle, "fade", "play", "pause", "skip", "next", "previous") {
-                BypassedByBitPerfect(bitPerfectReady) {
-                    SliderRow(
-                        icon = SfIcons.Waves,
-                        title = playbackFadeTitle,
-                        subtitle = stringResource(R.string.playback_fade_subtitle),
-                        value = if (playbackFadeMs == 0) stringResource(R.string.off) else "${playbackFadeMs} ms",
-                        sliderValue = (playbackFadeMs / 100).toFloat(),
-                        onSliderValue = { AppSettings.setPlaybackFadeMs(it.roundToInt() * 100) },
-                        valueRange = 0f..10f,
-                        steps = 9,
-                    )
-                }
-            }
-            val skipSilenceTitle = stringResource(R.string.skip_silence)
-            row(skipSilenceTitle, "silence") {
-                BypassedByBitPerfect(bitPerfectReady) {
-                    SettingsRow(
-                        icon = SfIcons.VolumeOff,
-                        title = skipSilenceTitle,
-                        subtitle = if (outputStatus.actualEncoding == AudioFormat.ENCODING_PCM_FLOAT) {
-                            stringResource(R.string.skip_silence_float_subtitle)
-                        } else {
-                            stringResource(R.string.skip_silence_subtitle)
-                        },
-                        trailing = {
-                            IosSwitch(
-                                checked = skipSilence,
-                                onCheckedChange = AppSettings::setSkipSilence,
-                            )
-                        },
-                        onClick = { AppSettings.setSkipSilence(!skipSilence) },
-                    )
-                }
-            }
-        }
-
-        // Group 4: Queue & Behavior
-        SearchableSettingsGroup(
-            search,
-            header = stringResource(R.string.playback_group_queue_behavior),
-            alwaysShowHeader = true,
-            searchAlias = playbackAlias,
-        ) {
-            val playResetsShuffleTitle = stringResource(R.string.play_resets_shuffle)
-            row(playResetsShuffleTitle, "shuffle", "play", "album", "playlist", "order", "reset") {
-                SettingsRow(
-                    icon = SfIcons.Tune,
-                    title = playResetsShuffleTitle,
-                    subtitle = stringResource(R.string.play_resets_shuffle_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = playResetsShuffle,
-                            onCheckedChange = AppSettings::setPlayResetsShuffle,
-                        )
+                    title = title,
+                    subtitle = explained(
+                        explanation,
+                        if (attached) blockReason?.let { directUsbBlockReasonText(it) } ?: dacReceives(prefs) else null,
+                    ),
+                    value = if (attached) {
+                        prefs.outputStatus.deviceName.takeIf { prefs.outputStatus.isUsb && it.isNotBlank() }
+                            ?: stringResource(R.string.connected)
+                    } else {
+                        stringResource(R.string.not_connected)
                     },
-                    onClick = { AppSettings.setPlayResetsShuffle(!playResetsShuffle) },
-                    titleMaxLines = 2,
-                )
-            }
-            val continueNextAlbumTitle = stringResource(R.string.continue_next_album)
-            row(continueNextAlbumTitle, "album", "next", "continue", "autoplay", "queue", "advance") {
-                SettingsRow(
-                    icon = SfIcons.Album,
-                    title = continueNextAlbumTitle,
-                    subtitle = stringResource(R.string.continue_next_album_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = continueNextAlbum,
-                            onCheckedChange = AppSettings::setContinueNextAlbum,
-                        )
-                    },
-                    onClick = { AppSettings.setContinueNextAlbum(!continueNextAlbum) },
-                    titleMaxLines = 2,
-                )
-            }
-            val sleepTimerFadeOutTitle = stringResource(R.string.sleep_timer_fade_out)
-            row(sleepTimerFadeOutTitle, "sleep", "timer", "fade") {
-                SettingsRow(
-                    icon = SfIcons.SleepTimer,
-                    title = sleepTimerFadeOutTitle,
-                    subtitle = stringResource(R.string.sleep_timer_fade_out_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = sleepTimerFadeOut,
-                            onCheckedChange = AppSettings::setSleepTimerFadeOut,
-                        )
-                    },
-                    onClick = { AppSettings.setSleepTimerFadeOut(!sleepTimerFadeOut) },
+                    onClick = { actions.onOpenSection(SettingsCategory.USB_DAC_AUDIO) },
                 )
             }
         }
     }
+    SearchableSettingsGroup(search, page, header = stringResource(R.string.online_quality_header)) {
+        openRow(
+            key = "quality_wifi",
+            icon = SfIcons.Wifi,
+            title = stringResource(R.string.on_wifi),
+            explanation = explained(
+                stringResource(R.string.on_wifi_subtitle),
+                stringResource(R.string.in_use).takeIf { prefs.metered == false },
+            ),
+            "wi-fi", "streaming quality", "lossless",
+            value = prefs.wifiQuality.settingsLocalizedLabel(),
+        ) { actions.onOpenChoice(SettingsChoiceKind.AUDIO_QUALITY_WIFI) }
+        openRow(
+            key = "quality_cellular",
+            icon = SfIcons.SignalCellularAlt,
+            title = stringResource(R.string.on_mobile_data),
+            explanation = explained(
+                stringResource(R.string.on_mobile_data_subtitle),
+                stringResource(R.string.in_use).takeIf { prefs.metered == true },
+            ),
+            "cellular", "streaming quality", "lossless",
+            value = prefs.cellularQuality.settingsLocalizedLabel(),
+        ) { actions.onOpenChoice(SettingsChoiceKind.AUDIO_QUALITY_CELLULAR) }
+    }
+    SearchableSettingsGroup(search, page, header = stringResource(R.string.settings_advanced)) {
+        openRow(
+            key = "sources",
+            icon = SfIcons.Cloud,
+            title = stringResource(R.string.source),
+            explanation = stringResource(R.string.sources_subtitle),
+            "webdav", "smb", "jellyfin", "addon", "qobuz", "youtube", "lossless",
+            // Settings of the sources' own page, which this search does not read.
+            "direct", "prefetch", "dolby", "atmos", "surround", "e-ac-3", "seamless", "upgrade",
+            stringResource(R.string.direct_source_stream), stringResource(R.string.seamless_quality_upgrade),
+            stringResource(R.string.upgrade_length_slack), stringResource(R.string.add_addon),
+            onClick = actions.onSources,
+        )
+        // Only by its own name: it can pick the wrong recording, so it isn't offered.
+        row(SourceKind.JIOSAAVN.label, "saavn", key = "jiosaavn", searchOnly = true) {
+            JioSaavnToggleRow(actions.onConfirmJioSaavn)
+        }
+        speedPitchRow(bypassed)
+        val replayGain by AppSettings.replayGainMode.collectAsStateWithLifecycle()
+        openRow(
+            key = "replaygain",
+            icon = SfIcons.MusicNote,
+            title = stringResource(R.string.replaygain_title),
+            explanation = stringResource(R.string.replaygain_subtitle),
+            "gain", "preamp", "clipping", "local", "album", "track", "volume",
+            stringResource(R.string.replaygain_preamp), stringResource(R.string.replaygain_prevent_clipping),
+            value = replayGain.localizedLabel(),
+            bypassed = bypassed,
+        ) { actions.onOpenChoice(SettingsChoiceKind.REPLAY_GAIN) }
+    }
+}
+
+private fun SettingsGroupScope.fidelityRow(prefs: SettingsPrefs, actions: SettingsActions) {
+    row("fidelity", "score", "pipeline", "bitperfect", "usb", "dac", key = "fidelity") {
+        LiveAudioFidelitySettingsCard(
+            reduceAnimation = prefs.reduceAnimation,
+            onOpenPipeline = actions.onAudioPipeline,
+        )
+    }
 }
 
 @Composable
-internal fun SettingsUsbDacAudioSection(
-    prefs: SettingsPrefs,
-    search: SettingsSearch,
-    dacAttached: Boolean,
-    leadInChoice: Int?,
-    reconnectOnRateChange: Boolean?,
-    pinFidelityHeader: Boolean,
-    onRequestResetDacSettings: () -> Unit,
-    onOpenAudioPipeline: () -> Unit = {},
-) {
-    val context = LocalContext.current
-    val rawBlockReason by BitPerfectOutput.directUsbBlockReason.collectAsStateWithLifecycle()
-    val currentNerdStats by NerdStats.current.collectAsStateWithLifecycle()
-    with(prefs) {
-        LaunchedEffect(bitPerfectMode, dolbyAtmos, wiredHiResDriver, builtInDacMode, softwareVolumeEnabled) {
-            BitPerfectOutput.refreshDacAttached(context)
-        }
-        val hasActiveTrack = currentNerdStats != null || bitPerfectStatus.active ||
-            outputStatus.actualSampleRateHz != null
-        val blockReason = BitPerfectOutput.visibleBlockReason(
-            reason = rawBlockReason,
-            bitPerfectMode = bitPerfectMode,
-            hasActiveTrack = hasActiveTrack,
-        )
-        val bitPerfectEnabled = bitPerfectMode != BitPerfectMode.OFF
-        val hasVerifiedUsbHardwareVolume = dacVolume != null || usbHasHardwareVolume
-        val firstHeaderTop = if (pinFidelityHeader) 12.dp else 16.dp
-        val usbSearchAlias = "${stringResource(R.string.playback)} ${stringResource(R.string.usb_dac_audio)}"
+private fun SettingsGroupScope.speedPitchRow(bypassed: Boolean) {
+    var open by remember { mutableStateOf(false) }
+    val speed by AppSettings.playbackSpeed.collectAsStateWithLifecycle()
+    val pitch by AppSettings.playbackPitchSemitones.collectAsStateWithLifecycle()
+    val tuning by AppSettings.concertTuning.collectAsStateWithLifecycle()
+    openRow(
+        key = "speed_pitch",
+        icon = Icons.Rounded.Speed,
+        title = stringResource(R.string.speed_pitch_title),
+        explanation = stringResource(R.string.speed_pitch_subtitle),
+        "tempo", "speed", "pitch", "432hz", "528", "528hz", "tuning",
+        value = com.music.bitchord.playback.PlaybackTuning.formatSummary(speed, pitch, tuning),
+        bypassed = bypassed,
+    ) { open = true }
+    if (open) com.music.bitchord.ui.components.SpeedPitchDialog(onDismiss = { open = false })
+}
 
-        // Group 1: Output & Volume (everyday DAC & ear-safety controls right at top)
-        SearchableSettingsGroup(
-            search,
-            header = stringResource(R.string.usb_group_output_volume),
-            alwaysShowHeader = true,
-            headerTopPadding = firstHeaderTop,
-            searchAlias = usbSearchAlias,
-        ) {
-            if (!pinFidelityHeader && search.inPage) {
-                val fidelityTitle = stringResource(R.string.live_audio_fidelity_title)
-                row(fidelityTitle, "fidelity", "score", "pipeline", "bitperfect", "usb", "dac") {
-                    LiveAudioFidelitySettingsCard(
-                        reduceAnimation = reduceAnimation,
-                        onOpenPipeline = onOpenAudioPipeline,
-                    )
-                }
-            }
-            if (search.inPage) {
-                val bitPerfectTitle = stringResource(R.string.bit_perfect_output)
-                row(bitPerfectTitle, "usb", "dac", "exclusive", "hi-res", "bitperfect") {
-                    BitPerfectOutputRow(prefs = prefs, blockReason = blockReason)
-                }
-            }
+/** What the DAC is being sent right now, or null while nothing plays through it. */
+@Composable
+private fun dacReceives(prefs: SettingsPrefs): String? {
+    if (!prefs.outputStatus.isUsb && !prefs.bitPerfectStatus.active) return null
+    return outputFormat(prefs)
+}
+
+/** Why Direct USB isn't being used, and the DAC's presence looked at again when what decides it changes. */
+@Composable
+private fun rememberDirectUsbBlockReason(prefs: SettingsPrefs): DirectUsbBlockReason? {
+    val context = LocalContext.current
+    val reason by BitPerfectOutput.directUsbBlockReason.collectAsStateWithLifecycle()
+    LaunchedEffect(
+        prefs.bitPerfectMode, prefs.dolbyAtmos, prefs.wiredHiResDriver, prefs.builtInDacMode,
+        prefs.softwareVolumeEnabled,
+    ) {
+        BitPerfectOutput.refreshDacAttached(context)
+    }
+    return BitPerfectOutput.visibleBlockReason(
+        reason = reason,
+        bitPerfectMode = prefs.bitPerfectMode,
+        hasActiveTrack = prefs.playingFormat != null || prefs.bitPerfectStatus.active ||
+            prefs.outputStatus.actualSampleRateHz != null,
+    )
+}
+
+/** Everything about playing through a DAC. */
+@Composable
+internal fun SettingsPageContext.UsbDacPage() {
+    val page = stringResource(SettingsCategory.USB_DAC_AUDIO.title)
+    val blockReason = rememberDirectUsbBlockReason(prefs)
+    SearchableSettingsGroup(search, page) {
+        if (search.inPage && !fidelityPinned) fidelityRow(prefs, actions)
+        val bitPerfectTitle = stringResource(R.string.bit_perfect_output)
+        row(bitPerfectTitle, "usb", "dac", "exclusive", "hi-res", "bitperfect", key = "bit_perfect") {
+            BitPerfectOutputRow(prefs = prefs, blockReason = blockReason)
+        }
+        DacVolumeRows(prefs, blockReason)
+    }
+    DacTechnicalRows(page)
+    if (tasks.dacAttached) {
+        SearchableSettingsGroup(search, page) {
+            openRow(
+                key = "reset_dac",
+                icon = SfIcons.Revert,
+                title = stringResource(R.string.reset_dac_settings),
+                explanation = stringResource(R.string.reset_dac_settings_subtitle),
+                "usb", "dac", "volume", "reset",
+            ) { tasks.confirm = SettingsConfirm.RESET_DAC }
+        }
+    }
+}
+
+/** Permission, the approval of a DAC stuck at full volume, and its volume. Each only while it applies. */
+@Composable
+private fun SettingsGroupScope.DacVolumeRows(prefs: SettingsPrefs, blockReason: DirectUsbBlockReason?) {
+    val context = LocalContext.current
+    with(prefs) {
+        val hasVerifiedUsbHardwareVolume = dacVolume != null || usbHasHardwareVolume
             if (bitPerfectMode == BitPerfectMode.USB_DIRECT && blockReason == DirectUsbBlockReason.PERMISSION_NEEDED) {
                 val grantTitle = stringResource(R.string.grant_usb_access)
-                row(grantTitle, "usb", "permission", "dac", divided = false) {
+                row(grantTitle, "usb", "permission", "dac", key = "usb_grant") {
                     SettingsRow(
                         icon = SfIcons.Usb,
                         title = grantTitle,
@@ -855,7 +535,7 @@ internal fun SettingsUsbDacAudioSection(
             }
             if (bitPerfectMode == BitPerfectMode.USB_DIRECT && blockReason == DirectUsbBlockReason.VOLUME_APPROVAL_NEEDED) {
                 val fixedTitle = stringResource(R.string.allow_fixed_volume_dac)
-                row(fixedTitle, "usb", "volume", "fixed", "dac", divided = false) {
+                row(fixedTitle, "usb", "volume", "fixed", "dac", key = "usb_fixed_volume") {
                     SettingsRow(
                         icon = SfIcons.VolumeUp,
                         title = fixedTitle,
@@ -914,526 +594,533 @@ internal fun SettingsUsbDacAudioSection(
                     )
                 }
             }
-        }
-
-        // Group 2: Driver & Precision
-        SearchableSettingsGroup(
-            search,
-            header = stringResource(R.string.usb_group_driver_precision),
-            footer = stringResource(R.string.bit_perfect_bypassed_footer).takeIf { bitPerfectReady && !dolbyAtmos },
-            alwaysShowHeader = true,
-            searchAlias = usbSearchAlias,
-        ) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                val usbDriverTitle = stringResource(R.string.usb_dac_driver)
-                row(usbDriverTitle, "usb", "driver", "android 14", "direct", "dac") {
-                    SettingsRow(
-                        icon = SfIcons.Usb,
-                        title = usbDriverTitle,
-                        subtitle = stringResource(
-                            if (dacAttached) R.string.usb_dac_driver_subtitle else R.string.usb_dac_driver_default_subtitle,
-                        ),
-                    )
-                    val usbDrivers = listOf(BitPerfectMode.USB_ANDROID, BitPerfectMode.USB_DIRECT)
-                    val usbDriverLabels = listOf(
-                        stringResource(R.string.usb_dac_driver_android_14),
-                        stringResource(R.string.usb_dac_driver_direct),
-                    )
-                    SegmentedControl(
-                        options = usbDriverLabels,
-                        selectedIndex = usbDrivers.indexOf(usbBitPerfectDriver).coerceAtLeast(0),
-                        onSelect = { BitPerfectOutput.chooseUsbDriver(context, usbDrivers[it]) },
-                        modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                    )
-                }
-            }
-            val wiredHiResTitle = stringResource(R.string.wired_hires_output)
-            row(wiredHiResTitle, "wired", "headphone", "jack", "dap", "hi-res", "direct pcm", "quad dac", "fiio") {
-                SettingsRow(
-                    icon = SfIcons.VolumeUp,
-                    title = wiredHiResTitle,
-                    subtitle = stringResource(R.string.wired_hires_output_subtitle),
-                )
-                val supportsDirectPcmOption = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                val wiredModes = if (supportsDirectPcmOption) {
-                    listOf(
-                        WiredHiResDriver.AUTO,
-                        WiredHiResDriver.DIRECT_PCM,
-                        WiredHiResDriver.STANDARD_AUDIO_TRACK,
-                    )
-                } else {
-                    listOf(
-                        WiredHiResDriver.AUTO,
-                        WiredHiResDriver.STANDARD_AUDIO_TRACK,
-                    )
-                }
-                val wiredLabels = if (supportsDirectPcmOption) {
-                    listOf(
-                        stringResource(R.string.wired_hires_auto),
-                        stringResource(R.string.wired_hires_direct_pcm),
-                        stringResource(R.string.wired_hires_standard),
-                    )
-                } else {
-                    listOf(
-                        stringResource(R.string.wired_hires_auto),
-                        stringResource(R.string.wired_hires_standard),
-                    )
-                }
-                SegmentedControl(
-                    options = wiredLabels,
-                    selectedIndex = wiredModes.indexOf(wiredHiResDriver).coerceAtLeast(0),
-                    onSelect = { AppSettings.setWiredHiResDriver(wiredModes[it]) },
-                    modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                )
-            }
-            val builtInDacTitle = stringResource(R.string.built_in_dac_mode_title)
-            row(
-                builtInDacTitle,
-                "jack", "headphone", "built-in", "dac", "dap", "speaker", "detection", "override", "fiio", "hiby",
-            ) {
-                var outputDevicesRevision by remember { mutableStateOf(0) }
-                DisposableEffect(context) {
-                    val audio = context.getSystemService(AudioManager::class.java)
-                    val cb = object : AudioDeviceCallback() {
-                        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
-                            outputDevicesRevision++
-                        }
-
-                        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
-                            outputDevicesRevision++
-                        }
-                    }
-                    audio?.registerAudioDeviceCallback(cb, Handler(Looper.getMainLooper()))
-                    onDispose { audio?.unregisterAudioDeviceCallback(cb) }
-                }
-                val autoDetection = remember(
-                    builtInDacMode,
-                    outputDevicesRevision,
-                    outputStatus.routeKind,
-                    outputStatus.activeDeviceId,
-                    dacAttached,
-                ) {
-                    AudioRouting.detectBuiltInAutoState(context)
-                }
-                val builtInDacSubtitle = when (builtInDacMode) {
-                    BuiltInDacMode.AUTO -> when (autoDetection) {
-                        AudioRouting.BuiltInAutoDetection.WIRED_JACK ->
-                            stringResource(R.string.built_in_dac_mode_subtitle_auto_wired)
-                        AudioRouting.BuiltInAutoDetection.BUILT_IN_JACK ->
-                            stringResource(R.string.built_in_dac_mode_subtitle_auto_builtin)
-                        AudioRouting.BuiltInAutoDetection.SPEAKER ->
-                            stringResource(R.string.built_in_dac_mode_subtitle_auto_speaker)
-                    }
-                    BuiltInDacMode.BUILT_IN_DAC -> stringResource(R.string.built_in_dac_mode_subtitle_jack)
-                    BuiltInDacMode.PHONE_SPEAKER -> stringResource(R.string.built_in_dac_mode_subtitle_speaker)
-                }
-                SettingsRow(
-                    icon = SfIcons.Tune,
-                    title = builtInDacTitle,
-                    subtitle = builtInDacSubtitle,
-                )
-                val modes = listOf(
-                    BuiltInDacMode.AUTO,
-                    BuiltInDacMode.BUILT_IN_DAC,
-                    BuiltInDacMode.PHONE_SPEAKER,
-                )
-                SegmentedControl(
-                    options = listOf(
-                        stringResource(R.string.built_in_dac_mode_auto),
-                        stringResource(R.string.built_in_dac_mode_jack),
-                        stringResource(R.string.built_in_dac_mode_speaker),
-                    ),
-                    selectedIndex = modes.indexOf(builtInDacMode).coerceAtLeast(0),
-                    onSelect = { index ->
-                        val next = modes[index]
-                        if (next != builtInDacMode) {
-                            AppSettings.setBuiltInDacMode(next)
-                            BitPerfectOutput.onBuiltInDacModeChanged(context)
-                        }
-                    },
-                    modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                )
-            }
-            val outputPrecisionTitle = stringResource(R.string.output_precision)
-            row(outputPrecisionTitle, "precision", "pcm", "bit depth", "float", "audiotrack") {
-                BypassedByBitPerfect(bitPerfectReady) {
-                    SettingsRow(
-                        icon = SfIcons.GraphicEq,
-                        title = outputPrecisionTitle,
-                        subtitle = when {
-                            bitPerfectStatus.dacOutputVerified || bitPerfectStatus.exclusiveOutputVerified ||
-                                bitPerfectStatus.androidMixerOutputVerified -> {
-                                val activeDsd = bitPerfectStatus.verification?.dsdMode
-                                    ?.takeIf { bitPerfectStatus.active && it != DsdTransportMode.NONE }
-                                when {
-                                    activeDsd != null -> {
-                                        val dsdShort = UsbdacTelemetry.dsdRateShortLabel(
-                                            bitPerfectStatus.verification?.dsdBitRate ?: bitPerfectStatus.sourceRateHz,
-                                        )
-                                        val label = if (activeDsd == DsdTransportMode.NATIVE_DSD) "Native $dsdShort" else "DoP $dsdShort"
-                                        "$label · ${bitPerfectStatus.driver}"
-                                    }
-                                    bitPerfectStatus.wireIsFloat ->
-                                        "Float32 (${bitPerfectStatus.validOutputBits}-bit) · " +
-                                            "${bitPerfectStatus.sampleRateHz / 1000.0} kHz · ${bitPerfectStatus.driver}"
-                                    else ->
-                                        "${bitPerfectStatus.outputBits}-bit PCM · " +
-                                            "${bitPerfectStatus.sampleRateHz / 1000.0} kHz · ${bitPerfectStatus.driver}"
-                                }
-                            }
-                            !bitPerfectStatus.active && outputStatus.actualEncoding != null ->
-                                listOfNotNull(
-                                    AudioOutputStatus.encodingLabel(outputStatus),
-                                    outputStatus.actualSampleRateHz?.let { "${it / 1000.0} kHz" },
-                                    outputStatus.deviceName,
-                                ).joinToString(" · ")
-                            else -> stringResource(R.string.output_precision_subtitle)
-                        },
-                    )
-                    SegmentedControl(
-                        options = OutputPcmMode.entries.map(OutputPcmMode::label),
-                        selectedIndex = OutputPcmMode.entries.indexOf(outputPcmMode),
-                        onSelect = { AppSettings.setOutputPcmMode(OutputPcmMode.entries[it]) },
-                        modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                    )
-                }
-            }
-            if (bitPerfectEnabled && bitPerfectMode.isSupported) {
-                val convertTitle = stringResource(R.string.convert_for_limited_dac)
-                row(convertTitle, "convert", "resample", "sample rate", "dac", "limit") {
-                    SettingsSubRow(
-                        icon = SfIcons.Tune,
-                        title = convertTitle,
-                        subtitle = stringResource(R.string.convert_for_limited_dac_subtitle),
-                        checked = convertForLimitedDac,
-                        onCheckedChange = AppSettings::setConvertForLimitedDac,
-                    )
-                }
-            }
-            val leadIn = leadInChoice
-            if (bitPerfectEnabled && leadIn != null) {
-                val leadInTitle = stringResource(R.string.lead_in_silence)
-                row(leadInTitle, "lead-in", "silence", "delay", "start", "pop", "usb", "dac") {
-                    SettingsRow(
-                        icon = SfIcons.Usb,
-                        title = leadInTitle,
-                        subtitle = stringResource(R.string.lead_in_silence_subtitle),
-                    )
-                    val offLabel = stringResource(R.string.off)
-                    SegmentedControl(
-                        options = DacMemory.LEAD_IN_CHOICES_MS.map { millis ->
-                            when {
-                                millis == 0 -> offLabel
-                                millis % 1_000 == 0 -> "${millis / 1_000} s"
-                                else -> "%.1f s".format(millis / 1_000f)
-                            }
-                        },
-                        selectedIndex = DacMemory.LEAD_IN_CHOICES_MS.indexOf(leadIn).coerceAtLeast(0),
-                        onSelect = {
-                            BitPerfectOutput.chooseLeadIn(context, DacMemory.LEAD_IN_CHOICES_MS[it])
-                        },
-                        modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                    )
-                }
-            }
-        }
-
-        // Group 3: Direct USB Tuning (only when Direct USB is active)
-        if (bitPerfectEnabled && bitPerfectMode == BitPerfectMode.USB_DIRECT) {
-            val usbDsdMode by BitPerfectOutput.usbDsdModeChoice.collectAsStateWithLifecycle()
-            val usbCompatibility by BitPerfectOutput.usbCompatibilityChoice.collectAsStateWithLifecycle()
-            val usbBufferProfile by BitPerfectOutput.usbBufferProfileChoice.collectAsStateWithLifecycle()
-            val usbStrictClock by BitPerfectOutput.usbStrictClockChoice.collectAsStateWithLifecycle()
-
-            SearchableSettingsGroup(
-                search,
-                header = stringResource(R.string.usb_group_direct_tuning),
-                alwaysShowHeader = true,
-                searchAlias = usbSearchAlias,
-            ) {
-                val dsdTitle = stringResource(R.string.usb_dsd_mode)
-                row(dsdTitle, "dsd", "dop", "native", "usb", "dac") {
-                    SettingsRow(
-                        icon = SfIcons.Usb,
-                        title = dsdTitle,
-                        subtitle = stringResource(R.string.usb_dsd_mode_subtitle),
-                    )
-                    val dsdModes = listOf(
-                        UsbDsdMode.AUTO,
-                        UsbDsdMode.NATIVE,
-                        UsbDsdMode.DOP,
-                        UsbDsdMode.PCM,
-                    )
-                    SegmentedControl(
-                        options = listOf(
-                            stringResource(R.string.usb_dsd_auto),
-                            stringResource(R.string.usb_dsd_native),
-                            stringResource(R.string.usb_dsd_dop),
-                            stringResource(R.string.usb_dsd_pcm),
-                        ),
-                        selectedIndex = dsdModes.indexOf(usbDsdMode).coerceAtLeast(0),
-                        onSelect = { BitPerfectOutput.chooseUsbDsdMode(context, dsdModes[it]) },
-                        modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                    )
-                }
-                val compatTitle = stringResource(R.string.usb_compatibility_mode)
-                row(compatTitle, "usb", "compatibility", "quirk", "alsa", "dac") {
-                    SettingsRow(
-                        icon = SfIcons.Usb,
-                        title = compatTitle,
-                        subtitle = stringResource(R.string.usb_compatibility_mode_subtitle),
-                    )
-                    val compatModes = listOf(
-                        UsbCompatibilityMode.STANDARD,
-                        UsbCompatibilityMode.EXTENDED,
-                    )
-                    SegmentedControl(
-                        options = listOf(
-                            stringResource(R.string.usb_compatibility_standard),
-                            stringResource(R.string.usb_compatibility_extended),
-                        ),
-                        selectedIndex = compatModes.indexOf(usbCompatibility).coerceAtLeast(0),
-                        onSelect = { BitPerfectOutput.chooseUsbCompatibilityMode(context, compatModes[it]) },
-                        modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                    )
-                }
-                val bufferTitle = stringResource(R.string.usb_buffer_profile)
-                row(bufferTitle, "usb", "buffer", "latency", "cpu", "stutter", "dac") {
-                    SettingsRow(
-                        icon = SfIcons.Usb,
-                        title = bufferTitle,
-                        subtitle = stringResource(R.string.usb_buffer_profile_subtitle),
-                    )
-                    val bufferProfiles = listOf(
-                        UsbBufferProfile.BALANCED,
-                        UsbBufferProfile.LOW_LATENCY,
-                        UsbBufferProfile.LOW_CPU,
-                    )
-                    SegmentedControl(
-                        options = listOf(
-                            stringResource(R.string.usb_buffer_balanced),
-                            stringResource(R.string.usb_buffer_low_latency),
-                            stringResource(R.string.usb_buffer_low_cpu),
-                        ),
-                        selectedIndex = bufferProfiles.indexOf(usbBufferProfile).coerceAtLeast(0),
-                        onSelect = { BitPerfectOutput.chooseUsbBufferProfile(context, bufferProfiles[it]) },
-                        modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                    )
-                }
-                val strictClockTitle = stringResource(R.string.usb_strict_clock_verification)
-                row(strictClockTitle, "usb", "clock", "feedback", "strict", "verification", "dac") {
-                    SettingsSubRow(
-                        icon = SfIcons.Usb,
-                        title = strictClockTitle,
-                        subtitle = stringResource(R.string.usb_strict_clock_verification_subtitle),
-                        checked = usbStrictClock,
-                        onCheckedChange = {
-                            BitPerfectOutput.chooseUsbStrictClockVerification(context, it)
-                        },
-                    )
-                }
-                val reconnect = reconnectOnRateChange
-                if (reconnect != null) {
-                    val rateSwitchTitle = stringResource(R.string.sample_rate_switching)
-                    row(rateSwitchTitle, "rate", "switch", "reconnect", "pop", "usb", "dac") {
-                        SettingsRow(
-                            icon = SfIcons.Usb,
-                            title = rateSwitchTitle,
-                            subtitle = stringResource(R.string.sample_rate_switching_subtitle),
-                        )
-                        SegmentedControl(
-                            options = listOf(
-                                stringResource(R.string.sample_rate_keep_dac),
-                                stringResource(R.string.sample_rate_reconnect),
-                            ),
-                            selectedIndex = if (reconnect) 1 else 0,
-                            onSelect = { BitPerfectOutput.chooseRateSwitching(context, it == 1) },
-                            modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-                        )
-                    }
-                }
-            }
-        }
-
-        // Bottom Reset Card (safely separated at the foot when any DAC is attached)
-        if (dacAttached) {
-            SearchableSettingsGroup(search, searchAlias = usbSearchAlias) {
-                val resetDacTitle = stringResource(R.string.reset_dac_settings)
-                row(resetDacTitle, "usb", "dac", "volume", "reset") {
-                    SettingsRow(
-                        icon = SfIcons.Usb,
-                        title = resetDacTitle,
-                        subtitle = stringResource(R.string.reset_dac_settings_subtitle),
-                        onClick = onRequestResetDacSettings,
-                        titleMaxLines = 2,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun SettingsContentPreferencesSection(
-    prefs: SettingsPrefs,
-    search: SettingsSearch,
-) {
-    with(prefs) {
-        SearchableSettingsGroup(search, header = stringResource(R.string.content_preferences)) {
-            val preferMusicOnlyTitle = stringResource(R.string.prefer_music_only)
-            row(preferMusicOnlyTitle, "video", "audio", "music video", "convert", "song") {
-                SettingsRow(
-                    icon = SfIcons.Video,
-                    title = preferMusicOnlyTitle,
-                    subtitle = stringResource(R.string.prefer_music_only_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = preferMusicOnly,
-                            onCheckedChange = AppSettings::setPreferMusicOnly,
-                        )
-                    },
-                    onClick = { AppSettings.setPreferMusicOnly(!preferMusicOnly) },
-                )
-            }
-            val hideHomeVideosTitle = stringResource(R.string.hide_home_videos)
-            row(hideHomeVideosTitle, "video", "music video", "feed", "home") {
-                SettingsRow(
-                    icon = SfIcons.VisibilityOff,
-                    title = hideHomeVideosTitle,
-                    subtitle = stringResource(R.string.hide_home_videos_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = hideHomeVideos,
-                            onCheckedChange = AppSettings::setHideHomeVideos,
-                        )
-                    },
-                    onClick = { AppSettings.setHideHomeVideos(!hideHomeVideos) },
-                )
-            }
-            val squareVideoThumbnailsTitle = stringResource(R.string.square_video_thumbnails)
-            row(squareVideoThumbnailsTitle, "video", "thumbnail", "cover", "artwork", "player") {
-                SettingsRow(
-                    icon = SfIcons.Apps,
-                    title = squareVideoThumbnailsTitle,
-                    subtitle = stringResource(R.string.square_video_thumbnails_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = squareVideoThumbnails,
-                            onCheckedChange = AppSettings::setSquareVideoThumbnails,
-                        )
-                    },
-                    onClick = { AppSettings.setSquareVideoThumbnails(!squareVideoThumbnails) },
-                )
-            }
-            val filterAiMusic by AppSettings.filterAiMusic.collectAsStateWithLifecycle()
-            val aiAllowlist by AppSettings.aiFilterAllowlist.collectAsStateWithLifecycle()
-            val filterAiTitle = stringResource(R.string.filter_ai_music)
-            row(filterAiTitle, "ai", "filter", "slop", "hide", "generated", "music", "block") {
-                SettingsRow(
-                    icon = SfIcons.VisibilityOff,
-                    title = filterAiTitle,
-                    subtitle = stringResource(R.string.filter_ai_music_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = filterAiMusic,
-                            onCheckedChange = AppSettings::setFilterAiMusic,
-                        )
-                    },
-                    onClick = { AppSettings.setFilterAiMusic(!filterAiMusic) },
-                )
-            }
-            if (aiAllowlist.isNotEmpty()) {
-                val resetAllowlistTitle = stringResource(R.string.ai_filter_clear_allowlist)
-                row(resetAllowlistTitle, "ai", "allowlist", "reset", "not ai") {
-                    SettingsRow(
-                        icon = SfIcons.VisibilityOff,
-                        title = resetAllowlistTitle,
-                        subtitle = stringResource(R.string.ai_filter_allowlist_count, aiAllowlist.size),
-                        onClick = AppSettings::clearAiAllowlist,
-                    )
-                }
-            }
-        }
 
     }
 }
 
 @Composable
-private fun ReplayGainSettingsControls(bitPerfectReady: Boolean) {
+private fun SettingsPageContext.DacTechnicalRows(page: String) {
+    val bitPerfectOn = prefs.bitPerfectMode != BitPerfectMode.OFF
+    SearchableSettingsGroup(
+        search,
+        page,
+        header = stringResource(R.string.usb_group_driver_precision),
+        footer = stringResource(R.string.bit_perfect_bypassed_footer)
+            .takeIf { search.inPage && prefs.bitPerfectReady && !prefs.dolbyAtmos },
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            openRow(
+                key = "usb_driver",
+                icon = SfIcons.Settings,
+                title = stringResource(R.string.usb_dac_driver),
+                explanation = stringResource(
+                    if (tasks.dacAttached) R.string.usb_dac_driver_subtitle else R.string.usb_dac_driver_default_subtitle,
+                ),
+                "usb", "driver", "android 14", "direct", "dac",
+                value = usbDriverLabel(prefs.usbBitPerfectDriver),
+            ) { actions.onOpenChoice(SettingsChoiceKind.USB_DRIVER) }
+        }
+        openRow(
+            key = "wired_hires",
+            icon = Icons.Rounded.Headphones,
+            title = stringResource(R.string.wired_hires_output),
+            explanation = stringResource(R.string.wired_hires_output_subtitle),
+            "wired", "headphone", "jack", "dap", "hi-res", "direct pcm", "quad dac", "fiio",
+            value = wiredDriverLabel(prefs.wiredHiResDriver),
+        ) { actions.onOpenChoice(SettingsChoiceKind.WIRED_HIRES) }
+        openRow(
+            key = "built_in_dac",
+            icon = Icons.Rounded.Speaker,
+            title = stringResource(R.string.built_in_dac_mode_title),
+            explanation = builtInDacExplanation(prefs, tasks.dacAttached),
+            "jack", "headphone", "built-in", "dac", "dap", "speaker", "detection", "override", "fiio", "hiby",
+            value = builtInDacLabel(prefs.builtInDacMode),
+        ) { actions.onOpenChoice(SettingsChoiceKind.BUILT_IN_DAC) }
+        openRow(
+            key = "output_precision",
+            icon = SfIcons.GraphicEq,
+            title = stringResource(R.string.output_precision),
+            explanation = explained(stringResource(R.string.output_precision_subtitle), outputFormat(prefs)),
+            "precision", "pcm", "bit depth", "float", "audiotrack",
+            value = prefs.outputPcmMode.label,
+            bypassed = prefs.bitPerfectReady,
+        ) { actions.onOpenChoice(SettingsChoiceKind.OUTPUT_PRECISION) }
+        if (bitPerfectOn && prefs.bitPerfectMode.isSupported) {
+            switchRow(
+                key = "match_dac_rate",
+                icon = SfIcons.Waves,
+                title = stringResource(R.string.convert_for_limited_dac),
+                explanation = stringResource(R.string.convert_for_limited_dac_subtitle),
+                checked = prefs.convertForLimitedDac,
+                onChange = AppSettings::setConvertForLimitedDac,
+                "convert", "resample", "sample rate", "dac", "limit",
+            )
+        }
+        val leadIn = tasks.leadIn
+        if (bitPerfectOn && leadIn != null) {
+            openRow(
+                key = "lead_in",
+                icon = SfIcons.Clock,
+                title = stringResource(R.string.lead_in_silence),
+                explanation = stringResource(R.string.lead_in_silence_subtitle),
+                "lead-in", "silence", "delay", "start", "pop", "usb", "dac",
+                value = leadInLabel(leadIn),
+            ) { actions.onOpenChoice(SettingsChoiceKind.LEAD_IN) }
+        }
+        if (prefs.bitPerfectMode == BitPerfectMode.USB_DIRECT) {
+            openRow(
+                key = "usb_tuning",
+                icon = SfIcons.Tune,
+                title = stringResource(R.string.usb_more_settings),
+                explanation = stringResource(R.string.usb_more_settings_subtitle),
+                "dsd", "dop", "native", "compatibility", "quirk", "buffer", "latency", "stutter", "clock",
+                "rate", "reconnect", "pop",
+                stringResource(R.string.usb_dsd_mode), stringResource(R.string.usb_compatibility_mode),
+                stringResource(R.string.usb_buffer_profile), stringResource(R.string.usb_strict_clock_verification),
+                stringResource(R.string.sample_rate_switching),
+            ) { actions.onOpenChoice(SettingsChoiceKind.USB_TUNING) }
+        }
+    }
+}
+
+@Composable
+internal fun usbDriverLabel(driver: BitPerfectMode): String = stringResource(
+    if (driver == BitPerfectMode.USB_DIRECT) R.string.usb_dac_driver_direct else R.string.usb_dac_driver_android_14,
+)
+
+@Composable
+internal fun wiredDriverLabel(driver: WiredHiResDriver): String = stringResource(
+    when (driver) {
+        WiredHiResDriver.AUTO -> R.string.wired_hires_auto
+        WiredHiResDriver.DIRECT_PCM -> R.string.wired_hires_direct_pcm
+        WiredHiResDriver.STANDARD_AUDIO_TRACK -> R.string.wired_hires_standard
+    },
+)
+
+@Composable
+internal fun builtInDacLabel(mode: BuiltInDacMode): String = stringResource(
+    when (mode) {
+        BuiltInDacMode.AUTO -> R.string.built_in_dac_mode_auto
+        BuiltInDacMode.BUILT_IN_DAC -> R.string.built_in_dac_mode_jack
+        BuiltInDacMode.PHONE_SPEAKER -> R.string.built_in_dac_mode_speaker
+    },
+)
+
+@Composable
+internal fun leadInLabel(millis: Int): String = when {
+    millis == 0 -> stringResource(R.string.off)
+    millis % 1_000 == 0 -> "${millis / 1_000} s"
+    else -> "%.1f s".format(millis / 1_000f)
+}
+
+/** What the automatic detection makes of the phone's own output, followed as things are plugged in. */
+@Composable
+internal fun builtInDacExplanation(prefs: SettingsPrefs, dacAttached: Boolean): String {
+    val context = LocalContext.current
+    val builtInDacMode = prefs.builtInDacMode
+    val outputStatus = prefs.outputStatus
+    var outputDevicesRevision by remember { mutableStateOf(0) }
+    DisposableEffect(context) {
+        val audio = context.getSystemService(AudioManager::class.java)
+        val cb = object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
+                outputDevicesRevision++
+            }
+
+            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
+                outputDevicesRevision++
+            }
+        }
+        audio?.registerAudioDeviceCallback(cb, Handler(Looper.getMainLooper()))
+        onDispose { audio?.unregisterAudioDeviceCallback(cb) }
+    }
+    val autoDetection = remember(
+        builtInDacMode,
+        outputDevicesRevision,
+        outputStatus.routeKind,
+        outputStatus.activeDeviceId,
+        dacAttached,
+    ) {
+        AudioRouting.detectBuiltInAutoState(context)
+    }
+    val builtInDacSubtitle = when (builtInDacMode) {
+        BuiltInDacMode.AUTO -> when (autoDetection) {
+            AudioRouting.BuiltInAutoDetection.WIRED_JACK ->
+                stringResource(R.string.built_in_dac_mode_subtitle_auto_wired)
+            AudioRouting.BuiltInAutoDetection.BUILT_IN_JACK ->
+                stringResource(R.string.built_in_dac_mode_subtitle_auto_builtin)
+            AudioRouting.BuiltInAutoDetection.SPEAKER ->
+                stringResource(R.string.built_in_dac_mode_subtitle_auto_speaker)
+        }
+        BuiltInDacMode.BUILT_IN_DAC -> stringResource(R.string.built_in_dac_mode_subtitle_jack)
+        BuiltInDacMode.PHONE_SPEAKER -> stringResource(R.string.built_in_dac_mode_subtitle_speaker)
+    }
+
+    return builtInDacSubtitle
+}
+
+/** The format leaving the phone now, or null while it isn't known. */
+private fun outputFormat(prefs: SettingsPrefs): String? {
+    val bitPerfectStatus = prefs.bitPerfectStatus
+    val outputStatus = prefs.outputStatus
+    return when {
+        bitPerfectStatus.dacOutputVerified || bitPerfectStatus.exclusiveOutputVerified ||
+            bitPerfectStatus.androidMixerOutputVerified -> {
+            val activeDsd = bitPerfectStatus.verification?.dsdMode
+                ?.takeIf { bitPerfectStatus.active && it != DsdTransportMode.NONE }
+            when {
+                activeDsd != null -> {
+                    val dsdShort = UsbdacTelemetry.dsdRateShortLabel(
+                        bitPerfectStatus.verification?.dsdBitRate ?: bitPerfectStatus.sourceRateHz,
+                    )
+                    val label = if (activeDsd == DsdTransportMode.NATIVE_DSD) "Native $dsdShort" else "DoP $dsdShort"
+                    "$label · ${bitPerfectStatus.driver}"
+                }
+                bitPerfectStatus.wireIsFloat ->
+                    "Float32 (${bitPerfectStatus.validOutputBits}-bit) · " +
+                        "${bitPerfectStatus.sampleRateHz / 1000.0} kHz · ${bitPerfectStatus.driver}"
+                else ->
+                    "${bitPerfectStatus.outputBits}-bit PCM · " +
+                        "${bitPerfectStatus.sampleRateHz / 1000.0} kHz · ${bitPerfectStatus.driver}"
+            }
+        }
+        !bitPerfectStatus.active && outputStatus.actualEncoding != null ->
+            listOfNotNull(
+                AudioOutputStatus.encodingLabel(outputStatus),
+                outputStatus.actualSampleRateHz?.let { "${it / 1000.0} kHz" },
+                outputStatus.deviceName,
+            ).joinToString(" · ")
+
+        else -> null
+    }
+}
+
+/** Direct USB's fine adjustments, each saved for the DAC in use. */
+@Composable
+internal fun UsbTuningPage() {
+    val context = LocalContext.current
+    val dsdMode by BitPerfectOutput.usbDsdModeChoice.collectAsStateWithLifecycle()
+    val compatibility by BitPerfectOutput.usbCompatibilityChoice.collectAsStateWithLifecycle()
+    val bufferProfile by BitPerfectOutput.usbBufferProfileChoice.collectAsStateWithLifecycle()
+    val strictClock by BitPerfectOutput.usbStrictClockChoice.collectAsStateWithLifecycle()
+    val reconnect by BitPerfectOutput.reconnectOnRateChange.collectAsStateWithLifecycle()
+    SearchableSettingsGroup(SettingsSearch("", inPage = true), stringResource(R.string.usb_more_settings)) {
+        val dsdModes = listOf(UsbDsdMode.AUTO, UsbDsdMode.NATIVE, UsbDsdMode.DOP, UsbDsdMode.PCM)
+        optionsRow(
+            key = "usb_dsd",
+            icon = SfIcons.Waves,
+            title = stringResource(R.string.usb_dsd_mode),
+            explanation = stringResource(R.string.usb_dsd_mode_subtitle),
+            options = listOf(
+                stringResource(R.string.usb_dsd_auto),
+                stringResource(R.string.usb_dsd_native),
+                stringResource(R.string.usb_dsd_dop),
+                stringResource(R.string.usb_dsd_pcm),
+            ),
+            selectedIndex = dsdModes.indexOf(dsdMode).coerceAtLeast(0),
+            onSelect = { BitPerfectOutput.chooseUsbDsdMode(context, dsdModes[it]) },
+        )
+        val compatibilities = listOf(UsbCompatibilityMode.STANDARD, UsbCompatibilityMode.EXTENDED)
+        optionsRow(
+            key = "usb_compatibility",
+            icon = SfIcons.Usb,
+            title = stringResource(R.string.usb_compatibility_mode),
+            explanation = stringResource(R.string.usb_compatibility_mode_subtitle),
+            options = listOf(
+                stringResource(R.string.usb_compatibility_standard),
+                stringResource(R.string.usb_compatibility_extended),
+            ),
+            selectedIndex = compatibilities.indexOf(compatibility).coerceAtLeast(0),
+            onSelect = { BitPerfectOutput.chooseUsbCompatibilityMode(context, compatibilities[it]) },
+        )
+        val profiles = listOf(UsbBufferProfile.BALANCED, UsbBufferProfile.LOW_LATENCY, UsbBufferProfile.LOW_CPU)
+        optionsRow(
+            key = "usb_buffer",
+            icon = SfIcons.Performance,
+            title = stringResource(R.string.usb_buffer_profile),
+            explanation = stringResource(R.string.usb_buffer_profile_subtitle),
+            options = listOf(
+                stringResource(R.string.usb_buffer_balanced),
+                stringResource(R.string.usb_buffer_low_latency),
+                stringResource(R.string.usb_buffer_low_cpu),
+            ),
+            selectedIndex = profiles.indexOf(bufferProfile).coerceAtLeast(0),
+            onSelect = { BitPerfectOutput.chooseUsbBufferProfile(context, profiles[it]) },
+        )
+        switchRow(
+            key = "usb_clock",
+            icon = SfIcons.Clock,
+            title = stringResource(R.string.usb_strict_clock_verification),
+            explanation = stringResource(R.string.usb_strict_clock_verification_subtitle),
+            checked = strictClock,
+            onChange = { BitPerfectOutput.chooseUsbStrictClockVerification(context, it) },
+        )
+        reconnect?.let { reconnects ->
+            optionsRow(
+                key = "usb_rate_switching",
+                icon = SfIcons.FrameRate,
+                title = stringResource(R.string.sample_rate_switching),
+                explanation = stringResource(R.string.sample_rate_switching_subtitle),
+                options = listOf(
+                    stringResource(R.string.sample_rate_keep_dac),
+                    stringResource(R.string.sample_rate_reconnect),
+                ),
+                selectedIndex = if (reconnects) 1 else 0,
+                onSelect = { BitPerfectOutput.chooseRateSwitching(context, it == 1) },
+            )
+        }
+    }
+}
+
+/** ReplayGain: how it is applied and, while it is, by how much. */
+@Composable
+internal fun ReplayGainPage() {
     val mode by AppSettings.replayGainMode.collectAsStateWithLifecycle()
     val preampDb by AppSettings.replayGainPreampDb.collectAsStateWithLifecycle()
     val preventClipping by AppSettings.replayGainPreventClipping.collectAsStateWithLifecycle()
-    val outputStatus by AudioOutputStatus.current.collectAsStateWithLifecycle()
-    val activeRgGainLabel = outputStatus.loudnessGainDb
-        ?.takeIf {
-            !bitPerfectReady &&
-                mode != com.music.bitchord.data.settings.ReplayGainMode.OFF &&
-                outputStatus.loudnessKind.isReplayGain
-        }
-        ?.let { gain ->
-            stringResource(R.string.loudness_gain_db, "%+.1f".format(Locale.ROOT, gain))
-        }
-    val modes = listOf(
-        com.music.bitchord.data.settings.ReplayGainMode.OFF,
-        com.music.bitchord.data.settings.ReplayGainMode.TRACK,
-        com.music.bitchord.data.settings.ReplayGainMode.ALBUM,
-        com.music.bitchord.data.settings.ReplayGainMode.SMART,
+    ChoiceGroup(
+        options = ReplayGainMode.entries,
+        selected = mode,
+        label = { it.localizedLabel() },
+        footer = stringResource(R.string.replaygain_subtitle),
+        onSelect = AppSettings::setReplayGainMode,
     )
-    val labels = listOf(
-        stringResource(R.string.replaygain_mode_off),
-        stringResource(R.string.replaygain_mode_track),
-        stringResource(R.string.replaygain_mode_album),
-        stringResource(R.string.replaygain_mode_smart),
+    if (mode == ReplayGainMode.OFF) return
+    SearchableSettingsGroup(SettingsSearch("", inPage = true), stringResource(R.string.replaygain_title)) {
+        val preampTitle = stringResource(R.string.replaygain_preamp)
+        row(preampTitle, key = "replaygain_preamp") {
+            SliderRow(
+                icon = SfIcons.Tune,
+                title = preampTitle,
+                subtitle = stringResource(R.string.replaygain_preamp_subtitle),
+                value = stringResource(R.string.loudness_gain_db, String.format(java.util.Locale.US, "%+.1f", preampDb)),
+                sliderValue = preampDb,
+                onSliderValue = AppSettings::setReplayGainPreampDb,
+                valueRange = -6f..6f,
+                steps = 23,
+            )
+        }
+        switchRow(
+            key = "replaygain_clipping",
+            icon = SfIcons.VolumeUp,
+            title = stringResource(R.string.replaygain_prevent_clipping),
+            explanation = stringResource(R.string.replaygain_prevent_clipping_subtitle),
+            checked = preventClipping,
+            onChange = AppSettings::setReplayGainPreventClipping,
+        )
+    }
+}
+
+@Composable
+internal fun ReplayGainMode.localizedLabel(): String = stringResource(
+    when (this) {
+        ReplayGainMode.OFF -> R.string.replaygain_mode_off
+        ReplayGainMode.TRACK -> R.string.replaygain_mode_track
+        ReplayGainMode.ALBUM -> R.string.replaygain_mode_album
+        ReplayGainMode.SMART -> R.string.replaygain_mode_smart
+    },
+)
+
+/** Songs saved from the internet: how good, where, under what name. */
+@Composable
+internal fun SettingsPageContext.DownloadsPage() {
+    SearchableSettingsGroup(search, stringResource(SettingsCategory.DOWNLOADS.title)) {
+        openRow(
+            key = "download_quality",
+            icon = SfIcons.Download,
+            title = stringResource(R.string.download_quality),
+            explanation = stringResource(R.string.download_quality_subtitle, prefs.downloadQuality.perTrack),
+            "offline", "lossless",
+            value = prefs.downloadQuality.localizedLabel(),
+        ) { actions.onOpenChoice(SettingsChoiceKind.DOWNLOAD_QUALITY) }
+        switchRow(
+            key = "download_wifi",
+            icon = SfIcons.Wifi,
+            title = stringResource(R.string.download_wifi_only),
+            explanation = explained(
+                stringResource(R.string.download_wifi_only_subtitle),
+                stringResource(R.string.blocking).takeIf { prefs.wifiOnlyDownloads && prefs.metered == true },
+            ),
+            checked = prefs.wifiOnlyDownloads,
+            onChange = AppSettings::setWifiOnlyDownloads,
+            "wi-fi", "cellular",
+        )
+        openRow(
+            key = "download_folder",
+            icon = SfIcons.Folder,
+            title = stringResource(R.string.download_save_to),
+            explanation = stringResource(R.string.download_save_to_subtitle),
+            "music folder", "storage", "sd card", "folder", "private",
+            value = downloadSaveModeValueLabel(prefs.downloadSaveMode, prefs.downloadFolderUri),
+        ) { actions.onOpenChoice(SettingsChoiceKind.DOWNLOAD_SAVE_TO) }
+        openRow(
+            key = "download_template",
+            icon = SfIcons.Pencil,
+            title = stringResource(R.string.download_template_title),
+            explanation = explained(stringResource(R.string.download_template_explainer), prefs.downloadTemplate),
+            "template", "folder", "naming", "album", "artist",
+        ) { actions.onOpenChoice(SettingsChoiceKind.DOWNLOAD_TEMPLATE) }
+        openRow(
+            key = "download_playlist_template",
+            icon = SfIcons.PlaylistPlay,
+            title = stringResource(R.string.download_playlist_template_title),
+            explanation = explained(
+                stringResource(R.string.download_playlist_template_explainer), prefs.downloadPlaylistTemplate,
+            ),
+            "playlist", "template", "folder", "naming",
+        ) { actions.onOpenChoice(SettingsChoiceKind.DOWNLOAD_PLAYLIST_TEMPLATE) }
+        switchRow(
+            key = "download_sync",
+            icon = SfIcons.Cached,
+            title = stringResource(R.string.sync_downloaded_playlists),
+            explanation = stringResource(R.string.sync_downloaded_playlists_subtitle),
+            checked = prefs.syncDownloadedPlaylists,
+            onChange = AppSettings::setSyncDownloadedPlaylists,
+            "playlist", "new songs", "background", "automatic",
+        )
+        switchRow(
+            key = "download_liked",
+            icon = SfIcons.Heart,
+            title = stringResource(R.string.download_liked_songs),
+            explanation = stringResource(R.string.download_liked_songs_subtitle),
+            checked = prefs.downloadLikedSongs,
+            onChange = AppSettings::setDownloadLikedSongs,
+            "liked", "favorites", "offline", "automatic",
+        )
+    }
+}
+
+@Composable
+private fun JioSaavnToggleRow(onConfirmJioSaavn: () -> Unit) {
+    val configs by SourceRegistry.configs.collectAsStateWithLifecycle()
+    val jio = configs.firstOrNull { it.kind == SourceKind.JIOSAAVN } ?: return
+    val toggle: (Boolean) -> Unit = { enabled ->
+        if (enabled && !jio.enabled) onConfirmJioSaavn() else SourceRegistry.setEnabled(jio.id, enabled)
+    }
+    SettingsRow(
+        icon = SfIcons.GraphicEq,
+        title = SourceKind.JIOSAAVN.label,
+        subtitle = stringResource(R.string.jiosaavn_mismatch_warning),
+        checked = jio.enabled,
+        trailing = { IosSwitch(checked = jio.enabled, onCheckedChange = toggle) },
+        onClick = { toggle(!jio.enabled) },
     )
-    BypassedByBitPerfect(bitPerfectReady) {
-        Column(Modifier.fillMaxWidth()) {
-            SettingsRow(
-                icon = SfIcons.GraphicEq,
-                title = stringResource(R.string.replaygain_title),
-                subtitle = stringResource(R.string.replaygain_subtitle),
-                trailing = activeRgGainLabel?.let { label ->
-                    {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
+}
+
+@Composable
+internal fun PinnedAudioFidelityScaffold(
+    scrollState: ScrollState,
+    contentPadding: PaddingValues,
+    reduceAnimation: Boolean,
+    onOpenAudioPipeline: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.(pinned: Boolean) -> Unit,
+) {
+    val layoutDirection = LocalLayoutDirection.current
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        // Pin on portrait phones and tablets (>= 460dp tall). On short landscape / DAP / Car
+        // screens (< 460dp), let the whole page scroll cleanly so floating top/bottom bars
+        // never squeeze the settings viewport.
+        val pinFidelity = maxHeight >= 460.dp
+        if (pinFidelity) {
+            val startPad = contentPadding.calculateStartPadding(layoutDirection)
+            val endPad = contentPadding.calculateEndPadding(layoutDirection)
+            val isScrolled by remember(scrollState) { derivedStateOf { scrollState.value > 0 } }
+            val dividerAlpha by animateFloatAsState(
+                targetValue = if (isScrolled) 1f else 0f,
+                animationSpec = tween(durationMillis = if (reduceAnimation) 0 else 160),
+                label = "pinnedFidelityDividerAlpha",
+            )
+            Column(Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(
+                            top = contentPadding.calculateTopPadding() + 4.dp,
+                            start = startPad,
+                            end = endPad,
+                        ),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = GROUP_INSET)
+                            .clip(GroupShape)
+                            .background(settingsCardColor()),
+                    ) {
+                        LiveAudioFidelitySettingsCard(
+                            reduceAnimation = reduceAnimation,
+                            onOpenPipeline = onOpenAudioPipeline,
                         )
                     }
-                },
-            )
-            SegmentedControl(
-                options = labels,
-                selectedIndex = modes.indexOf(mode).coerceAtLeast(0),
-                onSelect = { AppSettings.setReplayGainMode(modes[it]) },
-                modifier = Modifier.padding(start = TEXT_INSET, end = ROW_INSET, bottom = 14.dp),
-            )
-            if (mode != com.music.bitchord.data.settings.ReplayGainMode.OFF) {
-                val formattedPreamp = if (preampDb >= 0f) {
-                    String.format(java.util.Locale.US, "+%.1f dB", preampDb)
-                } else {
-                    String.format(java.util.Locale.US, "%.1f dB", preampDb)
+                    Spacer(Modifier.height(8.dp))
+                    HorizontalDivider(
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.graphicsLayer { alpha = dividerAlpha },
+                    )
                 }
-                SliderRow(
-                    icon = SfIcons.Tune,
-                    title = stringResource(R.string.replaygain_preamp),
-                    subtitle = stringResource(R.string.replaygain_preamp_subtitle),
-                    value = formattedPreamp,
-                    sliderValue = preampDb,
-                    onSliderValue = AppSettings::setReplayGainPreampDb,
-                    valueRange = -6f..6f,
-                    steps = 23,
-                )
-                SettingsSubRow(
-                    icon = SfIcons.VolumeUp,
-                    title = stringResource(R.string.replaygain_prevent_clipping),
-                    subtitle = stringResource(R.string.replaygain_prevent_clipping_subtitle),
-                    checked = preventClipping,
-                    onCheckedChange = AppSettings::setReplayGainPreventClipping,
-                    titleMaxLines = 2,
-                )
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(scrollState)
+                        .padding(
+                            start = startPad,
+                            end = endPad,
+                            bottom = contentPadding.calculateBottomPadding(),
+                        ),
+                ) {
+                    content(true)
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(scrollState)
+                    .padding(contentPadding),
+            ) {
+                content(false)
             }
         }
+    }
+}
+
+@Composable
+private fun BitPerfectOutputRow(
+    prefs: SettingsPrefs,
+    blockReason: DirectUsbBlockReason?,
+) {
+    with(prefs) {
+        val bitPerfectEnabled = bitPerfectMode != BitPerfectMode.OFF
+        SettingsRow(
+            icon = SfIcons.Usb,
+            title = stringResource(R.string.bit_perfect_output),
+            subtitle = explained(stringResource(R.string.bit_perfect_explainer), when {
+                !bitPerfectEnabled -> null
+                blockReason != null -> directUsbBlockReasonText(blockReason)
+                softwareVolume != null && bitPerfectStatus.driver == BitPerfectDriver.USB_DIRECT.label ->
+                    stringResource(R.string.usb_volume_software_inexact)
+                bitPerfectStatus.dacOutputVerified || bitPerfectStatus.exclusiveOutputVerified ||
+                    bitPerfectStatus.androidMixerOutputVerified ->
+                    bitPerfectSubtitle(bitPerfectMode, bitPerfectStatus)
+                bitPerfectStatus.fallbackReason != null ->
+                    bitPerfectSubtitle(bitPerfectMode, bitPerfectStatus)
+                outputStatus.deviceName.isNotBlank() ->
+                    "${stringResource(R.string.bit_perfect_standard_output)} · ${outputStatus.deviceName}"
+                else -> bitPerfectSubtitle(bitPerfectMode, bitPerfectStatus)
+            }),
+            checked = bitPerfectEnabled,
+            trailing = {
+                IosSwitch(
+                    checked = bitPerfectEnabled,
+                    onCheckedChange = AppSettings::setBitPerfectEnabled,
+                )
+            },
+            onClick = { AppSettings.setBitPerfectEnabled(!bitPerfectEnabled) },
+        )
     }
 }
 
@@ -1454,17 +1141,6 @@ internal fun openEqualizer(context: Context, sessionId: Int) {
     }
 }
 
-/**
- * A setting the bit-perfect output bypasses, faded and closed to touch while
- * that output is ready. With the mode on but its DAC unplugged the setting
- * works, and looks it.
- *
- * Only the touches that would change something are taken, so the page still
- * scrolls when a swipe starts on one of these rows: the press and the
- * release (no ripple, no click, no switch flip) and a sideways drag (no
- * slider). A vertical drag is left alone, and the list's scrolling still
- * starts from a press that was taken, so it scrolls as from any other row.
- */
 @Composable
 internal fun LiveAudioFidelitySettingsCard(
     reduceAnimation: Boolean,
@@ -1785,8 +1461,19 @@ internal fun LiveAudioFidelitySettingsCard(
     }
 }
 
+/**
+ * A setting the bit-perfect output bypasses, faded and closed to touch while
+ * that output is ready. With the mode on but its DAC unplugged the setting
+ * works, and looks it.
+ *
+ * Only the touches that would change something are taken, so the page still
+ * scrolls when a swipe starts on one of these rows: the press and the
+ * release (no ripple, no click, no switch flip) and a sideways drag (no
+ * slider). A vertical drag is left alone, and the list's scrolling still
+ * starts from a press that was taken, so it scrolls as from any other row.
+ */
 @Composable
-private fun BypassedByBitPerfect(bypassed: Boolean, content: @Composable () -> Unit) {
+internal fun BypassedByBitPerfect(bypassed: Boolean, content: @Composable () -> Unit) {
     val alpha by animateFloatAsState(if (bypassed) 0.38f else 1f, label = "bypassed")
     // A Column, not a Box: a row can be several stacked pieces (a title row
     // and its control), and a Box would draw them over one another.
@@ -1873,129 +1560,3 @@ internal fun bitPerfectSubtitle(mode: BitPerfectMode, status: BitPerfectOutput.S
         else -> stringResource(R.string.bit_perfect_status_waiting)
     }
 }
-
-@Composable
-internal fun AutomixSettingsPage(
-    onOpenChoice: (SettingsChoiceKind) -> Unit,
-) {
-    val smartFade by AppSettings.smartFadeEnabled.collectAsStateWithLifecycle()
-    val bitPerfectReady by BitPerfectOutput.ready.collectAsStateWithLifecycle()
-    val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val automixStyle by AppSettings.automixStylePreset.collectAsStateWithLifecycle()
-    val automixPerformance by AppSettings.automixPerformanceMode.collectAsStateWithLifecycle()
-    val automixPreviewPhase = rememberAutomixPreviewPhase(
-        active = smartFade && !bitPerfectReady && !reduceAnimation,
-    )
-
-    BypassedByBitPerfect(bitPerfectReady) {
-        SettingsGroup(topSpacing = 12.dp) {
-            SettingsRow(
-                icon = SfIcons.AutoAwesome,
-                title = stringResource(R.string.automix),
-                subtitle = stringResource(
-                    if (smartFade) R.string.automix_enabled_subtitle else R.string.automix_disabled_subtitle,
-                ),
-                trailing = {
-                    IosSwitch(
-                        checked = smartFade,
-                        onCheckedChange = AppSettings::setSmartFadeEnabled,
-                    )
-                },
-                onClick = { AppSettings.setSmartFadeEnabled(!smartFade) },
-            )
-        }
-
-        if (smartFade) {
-            val artwork by AppSettings.autoMixArtwork.collectAsStateWithLifecycle()
-            val loudnessMatch by AppSettings.automixLoudnessMatch.collectAsStateWithLifecycle()
-            val harmonicAware by AppSettings.automixHarmonicAware.collectAsStateWithLifecycle()
-            val liveBadge by AppSettings.automixLiveBadge.collectAsStateWithLifecycle()
-            val smartQueueOrder by AppSettings.automixSmartQueueOrder.collectAsStateWithLifecycle()
-
-            SettingsGroup(topSpacing = 16.dp) {
-                SettingsRow(
-                    icon = SfIcons.AutoAwesome,
-                    title = stringResource(R.string.automix_style),
-                    subtitle = stringResource(R.string.automix_style_subtitle),
-                    value = automixStyle.localizedLabel(),
-                    onClick = { onOpenChoice(SettingsChoiceKind.AUTOMIX_STYLE) },
-                )
-                AutomixStylePreview(preset = automixStyle, phase = automixPreviewPhase)
-                SettingsRow(
-                    icon = SfIcons.Tune,
-                    title = stringResource(R.string.automix_performance),
-                    subtitle = stringResource(R.string.automix_performance_subtitle),
-                    value = automixPerformance.localizedLabel(),
-                    onClick = { onOpenChoice(SettingsChoiceKind.AUTOMIX_PERFORMANCE) },
-                )
-                AutomixPerformancePreview(mode = automixPerformance)
-            }
-
-            SettingsGroup(topSpacing = 16.dp) {
-                SettingsSubRow(
-                    icon = SfIcons.GraphicEq,
-                    title = stringResource(R.string.automix_loudness_match),
-                    subtitle = stringResource(R.string.automix_loudness_match_subtitle),
-                    checked = loudnessMatch,
-                    onCheckedChange = AppSettings::setAutomixLoudnessMatch,
-                    enabled = !bitPerfectReady,
-                    subtitleEndPadding = 12.dp,
-                )
-                AutomixLoudnessMatchPreview(enabled = loudnessMatch)
-                SettingsSubRow(
-                    icon = SfIcons.MusicNote,
-                    title = stringResource(R.string.automix_harmonic_aware),
-                    subtitle = stringResource(R.string.automix_harmonic_aware_subtitle),
-                    checked = harmonicAware,
-                    onCheckedChange = AppSettings::setAutomixHarmonicAware,
-                    enabled = !bitPerfectReady,
-                    subtitleEndPadding = 12.dp,
-                )
-                AutomixHarmonicKeyPreview(enabled = harmonicAware)
-                SettingsSubRow(
-                    icon = SfIcons.AutoAwesome,
-                    title = stringResource(R.string.automix_live_badge),
-                    subtitle = stringResource(R.string.automix_live_badge_subtitle),
-                    checked = liveBadge,
-                    onCheckedChange = AppSettings::setAutomixLiveBadge,
-                    enabled = !bitPerfectReady,
-                    subtitleEndPadding = 12.dp,
-                )
-                AutomixLiveBadgePreview(enabled = liveBadge, phase = automixPreviewPhase)
-                SettingsSubRow(
-                    icon = SfIcons.Waves,
-                    title = stringResource(R.string.automix_smart_queue_order),
-                    subtitle = stringResource(R.string.automix_smart_queue_order_subtitle),
-                    checked = smartQueueOrder,
-                    onCheckedChange = AppSettings::setAutomixSmartQueueOrder,
-                    enabled = !bitPerfectReady,
-                    subtitleEndPadding = 12.dp,
-                )
-                AutomixSmartQueuePreview(enabled = smartQueueOrder)
-                SettingsSubRow(
-                    icon = SfIcons.Animation,
-                    title = stringResource(R.string.automix_art_transition),
-                    subtitle = stringResource(R.string.automix_art_transition_subtitle),
-                    checked = artwork.artTransition,
-                    onCheckedChange = AppSettings::setAutoMixArtTransition,
-                    enabled = !bitPerfectReady,
-                    subtitleEndPadding = 12.dp,
-                )
-                AutomixArtTransitionPreview(enabled = artwork.artTransition, phase = automixPreviewPhase)
-                SettingsSubRow(
-                    icon = SfIcons.Animation,
-                    title = stringResource(R.string.automix_mini_art_transition),
-                    subtitle = stringResource(R.string.automix_mini_art_transition_subtitle),
-                    checked = artwork.miniPlayerTransition,
-                    onCheckedChange = AppSettings::setAutoMixMiniPlayerTransition,
-                    enabled = !bitPerfectReady,
-                    titleMaxLines = 2,
-                    subtitleEndPadding = 12.dp,
-                )
-                AutomixMiniArtTransitionPreview(enabled = artwork.miniPlayerTransition, phase = automixPreviewPhase)
-            }
-        }
-    }
-}
-
-

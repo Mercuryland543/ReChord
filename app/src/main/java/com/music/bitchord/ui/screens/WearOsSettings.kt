@@ -19,8 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -74,10 +72,6 @@ fun WearOsScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) {
             .verticalScroll(rememberScrollState())
             .padding(contentPadding),
     ) {
-        SettingsPageTitle(
-            stringResource(if (installingNode != null) R.string.wear_os_install_title else R.string.wear_os_page_title),
-        )
-
         val node = installingNode
         if (node != null) {
             InstallSteps(

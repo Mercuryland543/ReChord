@@ -106,9 +106,11 @@ import com.music.bitchord.ui.components.menuAnchor
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import com.music.bitchord.ui.icons.BitChordIcons
+import com.music.bitchord.ui.navigation.AppNavigator
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.player.PlayerDock
 import com.music.bitchord.ui.player.rememberMiniAutoMixArtwork
+import com.music.bitchord.ui.screens.SettingsSearchField
 import com.music.bitchord.ui.screens.sortedForDetail
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -234,6 +236,8 @@ internal fun BoxScope.AppTopChromeBar(
                 selectedMoodGenre == null && shell.selectedTab == TAB_LIBRARY
             ) {
                 { LibraryBarTitle(title, scrolled = scrolled) }
+            } else if (route != null && route.isSettingsPage) {
+                { SettingsBarTitle(title, main = route == AppRoute.Settings) }
             } else null,
             accessory = if (
                 shell.selectedTab == TAB_SEARCH && route == null && detail == null && selectedMoodGenre == null
@@ -287,6 +291,61 @@ private fun LibraryBarTitle(title: String, scrolled: Boolean) {
     )
 }
 
+/** The pages of Settings and the ones opened from them, which carry their name in the bar. */
+private val AppRoute.isSettingsPage: Boolean
+    get() = when (this) {
+        AppRoute.Settings, is AppRoute.SettingsSection, is AppRoute.SettingsChoice,
+        AppRoute.Sources, AppRoute.Equalizer, AppRoute.EqualizerPresets,
+        AppRoute.AccountScrobbling, AppRoute.Discord, AppRoute.DriveBackup, AppRoute.DriveDevices,
+        AppRoute.WearOs, AppRoute.ListenTogether,
+        -> true
+        else -> false
+    }
+
+/** The name of a page of Settings, beside its back button. It stays while the page scrolls under it. */
+@Composable
+private fun SettingsBarTitle(title: String, main: Boolean) {
+    BasicText(
+        text = title,
+        style = MaterialTheme.typography.headlineLarge.copy(
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onBackground,
+        ),
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = 14.sp,
+            maxFontSize = if (main) 30.sp else 26.sp,
+            stepSize = 1.sp,
+        ),
+        modifier = Modifier.semantics { heading() },
+    )
+}
+
+/** Opens the search of Settings: in place on its main page, and by going back to it from the others. */
+@Composable
+private fun SettingsSearchAction(route: AppRoute, navigator: AppNavigator) {
+    val closes = route == AppRoute.Settings && SettingsSearchField.open
+    IconButton(
+        onClick = {
+            if (closes) {
+                SettingsSearchField.close()
+            } else {
+                while (navigator.visibleRoute() != AppRoute.Settings && navigator.pop()) Unit
+                SettingsSearchField.close()
+                SettingsSearchField.open()
+            }
+        },
+    ) {
+        Icon(
+            if (closes) Icons.Rounded.Close else BitChordIcons.Search,
+            contentDescription = stringResource(if (closes) R.string.close_search else R.string.settings_search_hint),
+            tint = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
 @Composable
 private fun resolveTopBarTitle(
     route: AppRoute?,
@@ -309,7 +368,7 @@ private fun resolveTopBarTitle(
     AppRoute.CustomizeHome -> stringResource(R.string.home_customize)
     AppRoute.YouTubeLibrary -> stringResource(R.string.youtube_collection)
     AppRoute.Moods -> stringResource(R.string.find_your_mood)
-    AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
+    AppRoute.AccountScrobbling -> stringResource(R.string.account_integrations)
     AppRoute.Sources -> stringResource(R.string.sources)
     AppRoute.ListenTogether -> stringResource(R.string.listen_together)
     AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
@@ -468,6 +527,12 @@ private fun AppTopBarActions(
         ListenTogetherPingIndicator()
     }
     val inSettings = route != null && AppRoute.Settings in navigator
+    LaunchedEffect(inSettings) { if (!inSettings) SettingsSearchField.close() }
+    if (inSettings && (route == AppRoute.Settings || route == AppRoute.Sources ||
+            route is AppRoute.SettingsSection || route is AppRoute.SettingsChoice)
+    ) {
+        SettingsSearchAction(route, navigator)
+    }
     val libraryShelfRoute = route as? AppRoute.LibraryShowAll
     val liveLibraryShowAllItems = if (libraryShelfRoute != null) {
         val libraryState by viewModel.library.collectAsStateWithLifecycle()

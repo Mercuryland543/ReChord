@@ -109,6 +109,9 @@ private val BackInset = 54.dp
 private val WordmarkInset = 96.dp
 private val ActionsInset = 56.dp
 
+/** Between the back button and the name of the page. */
+private val TITLE_GAP = 12.dp
+
 /** Between a filling accessory and the actions pill. */
 private val ACCESSORY_GAP = 8.dp
 
@@ -179,7 +182,10 @@ fun FrostedTopBar(
      * Root tabs have no back button there for it to collide with.
      */
     accessory: (@Composable () -> Unit)? = null,
-    /** Home's wordmark shares the same vertically centered bar as the account avatar. */
+    /**
+     * Home's wordmark shares the same vertically centered bar as the account avatar.
+     * On a pushed page it is the page's name, after the back button.
+     */
     leading: (@Composable () -> Unit)? = null,
     actions: @Composable () -> Unit = {},
 ) {
@@ -321,7 +327,8 @@ fun FrostedTopBar(
             val edge = if (useFloatingChrome) BAR_GUTTER else 4.dp
             val start = when {
                 accessory != null -> edge
-                leading != null && onBack == null -> BAR_GUTTER
+                leading != null && onBack != null -> BAR_GUTTER + TOP_CONTROL_SIZE + TITLE_GAP
+                leading != null -> BAR_GUTTER
                 else -> null
             }
             Row(
@@ -339,7 +346,7 @@ fun FrostedTopBar(
                         AccessoryPill(content = accessory)
                     }
                     Spacer(Modifier.width(ACCESSORY_GAP))
-                } else if (leading != null && onBack == null) {
+                } else if (leading != null) {
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { leading() }
                     Spacer(Modifier.width(ACCESSORY_GAP))
                 }

@@ -2198,6 +2198,30 @@ object AppSettings {
         prefs.edit().putInt(KEY_CROSSFADE, value).apply()
     }
 
+    /**
+     * Changes how songs follow each other. Going back to [SongChange.NORMAL]
+     * writes no crossfade at all, so its length is put aside first and comes
+     * back with [SongChange.CROSSFADE]. Mixing leaves it alone.
+     */
+    fun setSongChange(value: SongChange) {
+        when (value) {
+            SongChange.DJ_MIX -> setSmartFadeEnabled(true)
+            SongChange.CROSSFADE -> {
+                if (crossfadeSeconds.value == 0) {
+                    setCrossfadeSeconds(prefs.getInt(KEY_LAST_CROSSFADE, SongChange.DEFAULT_SECONDS))
+                }
+                setSmartFadeEnabled(false)
+            }
+            SongChange.NORMAL -> {
+                if (crossfadeSeconds.value > 0) {
+                    prefs.edit().putInt(KEY_LAST_CROSSFADE, crossfadeSeconds.value).apply()
+                    setCrossfadeSeconds(0)
+                }
+                setSmartFadeEnabled(false)
+            }
+        }
+    }
+
     fun setPlaybackFadeMs(value: Int) {
         val clamped = sanitizePlaybackFadeMs(value)
         playbackFadeMs.value = clamped
@@ -2239,6 +2263,12 @@ object AppSettings {
             skipMiniThrough = artworkCutoff(previous.skipMiniThrough),
         )
         prefs.edit().putBoolean(KEY_AUTOMIX_MINI_ART_TRANSITION, value).apply()
+    }
+
+    /** Both of the above: the player's cover and the mini player's turn into the next one together. */
+    fun setAutoMixCoverTransitions(value: Boolean) {
+        setAutoMixArtTransition(value)
+        setAutoMixMiniPlayerTransition(value)
     }
 
     // At either edge, skip the generation already in flight. Even a rapid
@@ -4460,6 +4490,7 @@ object AppSettings {
     private const val KEY_SYNC_DOWNLOADED_PLAYLISTS = "sync_downloaded_playlists"
     private const val KEY_DOWNLOAD_LIKED_SONGS = "download_liked_songs"
     private const val KEY_CROSSFADE = "crossfade_seconds"
+    private const val KEY_LAST_CROSSFADE = "last_crossfade_seconds"
     private const val KEY_PLAYBACK_FADE_MS = "playback_fade_ms"
     private const val KEY_SMART_FADE = "smart_fade_enabled"
     private const val KEY_AUTOMIX_ART_TRANSITION = "automix_art_transition"

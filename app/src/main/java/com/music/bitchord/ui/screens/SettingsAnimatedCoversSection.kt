@@ -5,13 +5,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -53,17 +53,20 @@ internal fun SettingsAnimatedCoversSection(search: SettingsSearch) {
     val overview by LibraryCovers.overview.collectAsStateWithLifecycle()
     val usage by CanvasLibrary.usage.collectAsStateWithLifecycle()
 
-    SearchableSettingsGroup(search, header = stringResource(R.string.animated_covers)) {
-        val sweepTitle = stringResource(R.string.covers_library_search)
-        row(sweepTitle, "canvas", "video", "artwork", "library") {
-            SettingsRow(
-                icon = SfIcons.LibraryMusic,
-                title = sweepTitle,
-                titleMaxLines = 2,
-                subtitle = stringResource(R.string.covers_library_search_subtitle, LibraryCoversModel.DAILY_LIMIT),
-                trailing = { IosSwitch(checked = overview.enabled, onCheckedChange = LibraryCovers::setEnabled) },
-                onClick = { LibraryCovers.setEnabled(!overview.enabled) },
-            )
+    SearchableSettingsGroup(search, stringResource(SettingsCategory.ANIMATED_COVERS.title)) {
+        // The player's page has this switch too, and a search shows that one.
+        if (search.inPage) {
+            val sweepTitle = stringResource(R.string.covers_library_search)
+            row(sweepTitle, "canvas", "video", "artwork", "library") {
+                SettingsRow(
+                    icon = SfIcons.LibraryMusic,
+                    title = sweepTitle,
+                    subtitle = stringResource(R.string.covers_library_search_subtitle, LibraryCoversModel.DAILY_LIMIT),
+                    checked = overview.enabled,
+                    trailing = { IosSwitch(checked = overview.enabled, onCheckedChange = LibraryCovers::setEnabled) },
+                    onClick = { LibraryCovers.setEnabled(!overview.enabled) },
+                )
+            }
         }
         if (overview.enabled) {
             val searchNowTitle = stringResource(R.string.covers_search_now)
@@ -83,6 +86,7 @@ internal fun SettingsAnimatedCoversSection(search: SettingsSearch) {
                 SliderRow(
                     icon = SfIcons.Storage,
                     title = limitTitle,
+                    subtitle = stringResource(R.string.covers_space_limit_subtitle),
                     value = "$limit GB",
                     sliderValue = limit.toFloat(),
                     onSliderValue = {
@@ -165,7 +169,7 @@ private fun CoverRow(row: LibraryCovers.Row, community: String) {
 
 @Composable
 internal fun FigureRow(label: Int, value: String) =
-    SettingsRow(title = stringResource(label), titleMaxLines = 2, trailing = { Figure(value) })
+    SettingsRow(title = stringResource(label), trailing = { Figure(value) })
 
 @Composable
 internal fun Figure(text: String) = Text(
