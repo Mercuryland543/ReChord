@@ -1179,6 +1179,12 @@ fun DetailScreen(
                     searching = searching,
                     rowsLoading = folderGroupsLoading || localSongsPreparing,
                 )
+                KeepDetailScroll(
+                    browseId = page.browseId,
+                    enabled = folder == null && !isArtistLayout,
+                    ready = page.songs is UiState.Success && !searching && !localSongsPreparing,
+                    listState = listState,
+                )
                 val onSelectFolderTab = scrollHandlers.onSelectFolderTab
                 val onReselectFolderTab = scrollHandlers.onReselectFolderTab
 
