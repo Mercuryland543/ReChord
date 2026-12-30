@@ -2276,6 +2276,7 @@
     <string name="releases_alerts_subtitle">媒體庫中的藝人發行新作時通知你，大約每天檢查一次。</string>
     <string name="releases_empty">最近三個月你的藝人沒有新作。</string>
     <string name="releases_searching">正在尋找你的藝人的新作…</string>
+    <string name="releases_opening">正在開啟…</string>
     <string name="releases_new_from">%1$s 的新作</string>
     <string name="releases_new_from_many">你的藝人有新作</string>
     <string name="home_feelings">心情</string>

@@ -1,9 +1,11 @@
 package com.music.bitchord.ui.app
 
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.icu.text.RelativeDateTimeFormatter
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -24,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import com.music.bitchord.R
 import com.music.bitchord.data.home.ArtistRelease
 import com.music.bitchord.data.home.ArtistReleases
@@ -44,6 +47,9 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Everything the library's artists have released lately, month by month, and whether to be told of more. */
 @Composable
@@ -95,7 +101,9 @@ internal fun ReleasesPage(
                     subtitle = row.subtitle,
                     thumbnailUrl = release.coverUrl,
                     onClick = { openRelease(release, shell, viewModel) },
-                    onLongPress = release.browseId?.let { { actions.onBrowseLongPress(release.shelfItem()) } },
+                    onLongPress = {
+                        withReleasePage(release, shell, viewModel) { actions.onBrowseLongPress(it.shelfItem()) }
+                    },
                     modifier = Modifier.padding(horizontal = PAGE_GUTTER),
                 )
             }
@@ -154,17 +162,53 @@ internal fun ArtistRelease.shelfItem() = ShelfItem(
     browseId = browseId,
 )
 
-/** Its page on YouTube Music, or a search for it while that has not been found. */
-internal fun openRelease(release: ArtistRelease, shell: AppShellState, viewModel: MainViewModel) {
-    val page = release.browseId
-    if (page != null) {
-        viewModel.openDetail(page, release.title, release.artist, release.coverUrl, BrowseType.ALBUM)
-        return
+/** Opens its page on YouTube Music. */
+internal fun openRelease(release: ArtistRelease, shell: AppShellState, viewModel: MainViewModel) =
+    withReleasePage(release, shell, viewModel) {
+        viewModel.openDetail(it.browseId.orEmpty(), it.title, it.artist, it.coverUrl, BrowseType.ALBUM)
     }
-    viewModel.navigator.clear()
-    shell.selectedTab = TAB_SEARCH
-    viewModel.searchFor("${release.title} ${release.artist}")
+
+private var pageSearch: Job? = null
+
+/**
+ * Does [action] with [release] and its page, which is looked for first where
+ * it is not known yet. Only what YouTube Music does not have ends in a search.
+ */
+internal fun withReleasePage(
+    release: ArtistRelease,
+    shell: AppShellState,
+    viewModel: MainViewModel,
+    action: (ArtistRelease) -> Unit,
+) {
+    // The last thing tapped is the one wanted.
+    pageSearch?.cancel()
+    if (release.browseId != null) return action(release)
+    val place = { Triple(shell.selectedTab, viewModel.navigator.visibleEntry()?.id, viewModel.detailStack.value.size) }
+    val tappedAt = place()
+    pageSearch = viewModel.viewModelScope.launch {
+        val notice = launch {
+            delay(NOTICE_AFTER_MS)
+            val context = viewModel.getApplication<Application>()
+            Toast.makeText(context, R.string.releases_opening, Toast.LENGTH_SHORT).show()
+        }
+        val page = try {
+            ArtistReleasesStore.pageOf(release)
+        } finally {
+            notice.cancel()
+        }
+        // Gone elsewhere meanwhile: nothing should open over that.
+        if (place() != tappedAt) return@launch
+        if (page != null) {
+            action(release.copy(browseId = page))
+        } else {
+            viewModel.navigator.clear()
+            shell.selectedTab = TAB_SEARCH
+            viewModel.searchFor("${release.title} ${release.artist}")
+        }
+    }
 }
+
+private const val NOTICE_AFTER_MS = 400L
 
 /** Turned on while Android keeps the app's notifications off, it leads to where they are turned on. */
 internal fun setReleaseAlerts(context: Context, on: Boolean) {

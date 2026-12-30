@@ -78,7 +78,9 @@ internal object ArtistReleasesStore {
     private const val MAX_FAILURES = 3
     private const val SAVE_EVERY = 15
     private const val LOOKUPS = 4
-    private const val MAX_LOOKUPS = 60
+
+    /** What a run may go on for past [RUN_MS] to find the pages still missing. */
+    private const val PAGES_MS = 90L * 1000
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val json = Json { ignoreUnknownKeys = true }
@@ -157,7 +159,10 @@ internal object ArtistReleasesStore {
                 if (mode == AppMode.LOCAL_ONLY || songs.isEmpty()) return@collect
                 val state = stored.value ?: return@collect
                 val now = System.currentTimeMillis()
-                if (ArtistReleases.artists(songs).none { ArtistReleases.isDue(state.artists[it.key]?.deezer, now) }) return@collect
+                val artists = ArtistReleases.artists(songs)
+                val due = artists.any { ArtistReleases.isDue(state.artists[it.key]?.deezer, now) } ||
+                    ArtistReleases.list(state, artists, LocalDate.now()).any { ArtistReleases.needsPage(it, now) }
+                if (!due) return@collect
                 runCatching {
                     WorkManager.getInstance(context).enqueueUniqueWork(
                         NOW_WORK,
@@ -182,6 +187,57 @@ internal object ArtistReleasesStore {
         }
     }
 
+    /**
+     * The page of [release] on YouTube Music, asked for now because someone
+     * wants to open it. Null when it is not there, or could not be asked.
+     */
+    suspend fun pageOf(release: ArtistRelease): String? = withContext(Dispatchers.Default) {
+        val page = findPage(release).getOrNull() ?: return@withContext null
+        val context = app
+        // A run has the list in hand, and finds the page by itself.
+        if (context != null && running.tryLock()) {
+            try {
+                stored.value?.let { state ->
+                    val known = state.withPages(mapOf(release.id to page))
+                    stored.value = known
+                    write(context, known)
+                }
+            } catch (e: java.io.IOException) {
+                Log.w(TAG, "page not saved: ${e.message}")
+            } finally {
+                running.unlock()
+            }
+        }
+        page
+    }
+
+    /** Among the albums first; the search of everything sometimes has what that leaves out. */
+    private suspend fun findPage(release: ArtistRelease): Result<String?> {
+        var answer = Result.success<String?>(null)
+        for (filter in listOf(SearchFilter.ALBUMS, SearchFilter.ALL)) {
+            answer = YtMusicRepository.search("${release.title} ${release.artist}", filter).map { rows ->
+                ArtistReleases.match(release, rows.filterIsInstance<SearchResult.Browse>().map { it.item })?.browseId
+            }
+            if (answer.getOrNull() != null) break
+        }
+        return answer
+    }
+
+    /** With the pages found, by release; a null one was searched for and is not there. */
+    private fun StoredReleases.withPages(pages: Map<String, String?>): StoredReleases {
+        val now = System.currentTimeMillis()
+        return copy(
+            artists = artists.mapValues { (_, check) ->
+                if (check.releases.none { it.id in pages }) check
+                else check.copy(
+                    releases = check.releases.map {
+                        if (it.id in pages) it.copy(browseId = it.browseId ?: pages[it.id], soughtAt = now) else it
+                    },
+                )
+            },
+        )
+    }
+
     private class Run(private val context: Context) {
         private val deezer = DeezerCatalog()
         private val startedAt = System.currentTimeMillis()
@@ -196,13 +252,14 @@ internal object ArtistReleasesStore {
         private val asksYouTube get() = unmetered && youTubeFailures < MAX_FAILURES
         private var failed = false
 
-        private val outOfTime get() = System.currentTimeMillis() - startedAt > RUN_MS
+        private val elapsed get() = System.currentTimeMillis() - startedAt
+        private var findsPages = true
 
         suspend fun all(artists: List<ArtistReleases.Followed>): Boolean {
             var finished = false
             try {
                 finished = check(artists)
-                findPages(artists)
+                findPages(ArtistReleases.list(state, artists, LocalDate.now()), RUN_MS + PAGES_MS)
             } finally {
                 // Stopped halfway, what was found is kept and the next run tells of it.
                 withContext(NonCancellable) { save() }
@@ -217,7 +274,7 @@ internal object ArtistReleasesStore {
                 state.artists[artist.key]?.let { minOf(it.youtube.at.takeIf { asksYouTube } ?: it.deezer.at, it.deezer.at) } ?: 0L
             }
             due.forEachIndexed { index, artist ->
-                if (outOfTime) return false
+                if (elapsed > RUN_MS) return false
                 if (!asksDeezer && !asksYouTube) return false
                 if (!isDue(artist)) return@forEachIndexed
                 check(artist)
@@ -261,6 +318,8 @@ internal object ArtistReleasesStore {
                     ),
                 unannounced = state.unannounced + update.news.map { it.id },
             )
+            // At once rather than after every artist: with a large library the run ends before that.
+            findPages(update.check.releases, RUN_MS)
         }
 
         /** What a service says of an artist, by its own id for them; null in place of an answer when it fails. */
@@ -313,28 +372,15 @@ internal object ArtistReleasesStore {
         }
 
         /** What only Deezer had is searched for on YouTube Music, which is where it is played. */
-        private suspend fun findPages(artists: List<ArtistReleases.Followed>) {
-            val missing = ArtistReleases.list(state, artists, LocalDate.now()).filter { it.browseId == null }.take(MAX_LOOKUPS)
-            for (batch in missing.chunked(LOOKUPS)) {
-                if (outOfTime) return
+        private suspend fun findPages(releases: List<ArtistRelease>, until: Long) {
+            for (batch in releases.filter { ArtistReleases.needsPage(it, startedAt) }.chunked(LOOKUPS)) {
+                if (!findsPages || elapsed > until) return
                 val results = coroutineScope { batch.map { async { it.id to findPage(it) } }.awaitAll() }
-                val pages = results.mapNotNull { (id, result) -> result.getOrNull()?.let { id to it } }.toMap()
-                if (pages.isNotEmpty()) {
-                    state = state.copy(
-                        artists = state.artists.mapValues { (_, check) ->
-                            if (check.releases.none { it.id in pages }) check
-                            else check.copy(releases = check.releases.map { it.copy(browseId = it.browseId ?: pages[it.id]) })
-                        },
-                    )
-                }
-                if (results.any { it.second.isFailure }) return
+                val answered = results.filter { it.second.isSuccess }.associate { (id, page) -> id to page.getOrNull() }
+                state = state.withPages(answered)
+                if (answered.isEmpty()) findsPages = false
             }
         }
-
-        private suspend fun findPage(release: ArtistRelease): Result<String?> =
-            YtMusicRepository.search("${release.title} ${release.artist}", SearchFilter.ALBUMS).map { rows ->
-                ArtistReleases.match(release, rows.filterIsInstance<SearchResult.Browse>().map { it.item })?.browseId
-            }
 
         private suspend fun announce() {
             if (state.unannounced.isEmpty()) return

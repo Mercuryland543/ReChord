@@ -2317,6 +2317,7 @@
     <string name="releases_alerts_subtitle">Uma notificação quando um artista da sua biblioteca lançar algo. Verificado cerca de uma vez por dia.</string>
     <string name="releases_empty">Nada de novo dos seus artistas nos últimos três meses.</string>
     <string name="releases_searching">Procurando os lançamentos dos seus artistas…</string>
+    <string name="releases_opening">Abrindo…</string>
     <string name="releases_new_from">Novidade de %1$s</string>
     <string name="releases_new_from_many">Novidades dos seus artistas</string>
     <string name="home_feelings">Sentimentos</string>

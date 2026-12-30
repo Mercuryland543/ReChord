@@ -100,10 +100,13 @@ internal object Discoveries {
     private fun lead(artist: String): String? =
         LocalArtistSplitter.split(artist).firstOrNull()?.key()?.takeIf { it !in UNTAGGED }
 
-    /** The guests a catalogue names in the title are in the artist tag of a file, or nowhere. */
+    /**
+     * The guests a catalogue names in the title are in the artist tag of a file, or nowhere.
+     * YouTube Music says "with" in the language of the app: "Surfin' (con Pharrell Williams)".
+     */
     internal fun titleKey(title: String): String = QueueBuilder.normalisedTitle(title.replace(GUESTS, " "))
 
-    private val GUESTS = Regex("""(?i)[(\[]\s*(?:feat|ft|featuring|with)\b[^)\]]*[)\]]|\s(?:feat|ft)\.\s.*$""")
+    private val GUESTS = Regex("""(?i)[(\[]\s*(?:feat|ft|featuring|with|con|com|avec|mit)\b[^)\]]*[)\]]|\s(?:feat|ft)\.\s.*$""")
 
     private fun String.key(): String = trim().lowercase(Locale.ROOT)
 

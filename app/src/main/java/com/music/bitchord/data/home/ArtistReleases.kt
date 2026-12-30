@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
 /**
  * Something an artist of the library has put out. [date] is ISO: the day it
  * came out, or the day it was first seen where only YouTube Music has it.
- * [browseId] is its page there, once found.
+ * [browseId] is its page there, once found, and [soughtAt] when it was last searched for in vain.
  */
 @Serializable
 internal data class ArtistRelease(
@@ -29,6 +29,7 @@ internal data class ArtistRelease(
     val single: Boolean = false,
     val coverUrl: String? = null,
     val browseId: String? = null,
+    val soughtAt: Long = 0,
 )
 
 /** One service's side of an artist: who they are there, and when that was last asked. */
@@ -98,6 +99,10 @@ internal object ArtistReleases {
         // A clock set back must not leave an artist waiting for it to catch up.
         return at == 0L || at > now || now - at >= if (check?.artistId == null) UNKNOWN_RECHECK_MS else RECHECK_MS
     }
+
+    /** Whether [release] still lacks its page and has not been searched for today. */
+    fun needsPage(release: ArtistRelease, now: Long): Boolean =
+        release.browseId == null && (release.soughtAt > now || now - release.soughtAt >= RECHECK_MS)
 
     /** The releases of an artist's page. */
     fun releasesOf(page: ArtistPage): List<YouTubeRelease> = page.sections.flatMap { it.items }.mapNotNull { item ->

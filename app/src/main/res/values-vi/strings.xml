@@ -2216,6 +2216,7 @@
     <string name="releases_alerts_subtitle">Thông báo khi một nghệ sĩ trong thư viện của bạn phát hành nhạc mới. Kiểm tra khoảng một lần mỗi ngày.</string>
     <string name="releases_empty">Nghệ sĩ của bạn không có gì mới trong ba tháng qua.</string>
     <string name="releases_searching">Đang tìm bản phát hành mới của nghệ sĩ…</string>
+    <string name="releases_opening">Đang mở…</string>
     <string name="releases_new_from">Mới từ %1$s</string>
     <string name="releases_new_from_many">Nhạc mới từ nghệ sĩ của bạn</string>
     <string name="home_feelings">Tâm trạng</string>

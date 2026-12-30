@@ -2159,6 +2159,7 @@
     <string name="releases_alerts_subtitle">라이브러리의 아티스트가 새 음악을 내면 알려 줍니다. 하루에 한 번 정도 확인합니다.</string>
     <string name="releases_empty">지난 3개월 동안 아티스트의 새 음악이 없습니다.</string>
     <string name="releases_searching">아티스트의 새 음악을 찾는 중…</string>
+    <string name="releases_opening">여는 중…</string>
     <string name="releases_new_from">%1$s의 새 음악</string>
     <string name="releases_new_from_many">내 아티스트의 새 음악</string>
     <string name="home_feelings">기분</string>
