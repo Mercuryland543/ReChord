@@ -168,9 +168,9 @@
     <string name="replay_subtitle">Tus canciones, artistas, álbumes y géneros más escuchados.</string>
     <string name="work_out_genres">Calcular géneros</string>
     <string name="export_data">Exportar datos</string>
-    <string name="export_data_subtitle">Guarda tus ajustes y tu historial en un archivo.</string>
+    <string name="export_data_subtitle">Guarda tus listas, puntuaciones, estadísticas, carátulas elegidas y ajustes en un archivo.</string>
     <string name="import_data">Importar datos</string>
-    <string name="import_data_subtitle">Recupera un archivo exportado. Sustituye los ajustes y el historial de este teléfono.</string>
+    <string name="import_data_subtitle">Recupera un archivo exportado. Sustituye las listas, el historial y los ajustes de este teléfono.</string>
     <string name="reset_listening_stats">Restablecer estadísticas</string>
     <string name="reset_listening_stats_subtitle">Borra lo que la app sabe de tus escuchas. No se puede deshacer.</string>
     <string name="reset_listening_stats_title">¿Restablecer estadísticas de escucha?</string>
@@ -697,7 +697,7 @@
     <string name="song_cache_limit_subtitle">Espacio para que la música en línea ya escuchada abra al instante.</string>
     <string name="replay_genres_enabled_subtitle">Consulta en Last.fm los géneros de un artista. Solo se envía el nombre del artista.</string>
     <string name="replay_genres_disabled_subtitle">El gráfico de géneros de Replay permanece oculto mientras esta opción está desactivada</string>
-    <string name="import_backup_warning">Esto reemplaza los ajustes y el historial de reproducción de este dispositivo con el contenido del archivo. Exporta primero los datos actuales si quieres conservarlos.</string>
+    <string name="import_backup_warning">Esto reemplaza las listas, el historial y los ajustes de este dispositivo con el contenido del archivo. Exporta primero los datos actuales si quieres conservarlos.</string>
     <string name="youtube_music_account">Cuenta de YouTube Music</string>
     <string name="tap_to_sign_in_google">Toca para iniciar sesión con Google</string>
     <string name="export_succeeded">Se exportaron los ajustes y %1$s</string>
@@ -2496,4 +2496,25 @@
     <string name="cover_motion_all">Todas las visibles</string>
     <string name="cover_motion_some">Algunas al azar</string>
     <string name="cover_motion_off">Ninguna</string>
+    <string name="auto_backup_header">Copia automática</string>
+    <string name="auto_backup_folder">Guardar en una carpeta</string>
+    <string name="auto_backup_folder_subtitle">Guarda cada día tus listas, puntuaciones, estados de ánimo, estadísticas, carátulas elegidas y ajustes en la carpeta que elijas. Conserva las últimas 7 copias.</string>
+    <string name="auto_backup_saving_to">Guardando en %1$s</string>
+    <string name="auto_backup_cloud">Guardar en la nube</string>
+    <string name="auto_backup_cloud_subtitle">Actualiza cada día un archivo en Google Drive u otra nube, por si pierdes este teléfono.</string>
+    <string name="auto_backup_covers">Incluir carátulas animadas</string>
+    <string name="auto_backup_covers_subtitle">Solo en la carpeta. Ahora ocupan %1$s y cada una se copia una sola vez.</string>
+    <string name="auto_backup_now">Guardar ahora</string>
+    <string name="auto_backup_saving">Guardando tus datos…</string>
+    <string name="auto_backup_covers_progress">Copiando carátulas animadas: %1$d de %2$d</string>
+    <string name="auto_backup_never">Todavía no se ha guardado ninguna copia</string>
+    <string name="auto_backup_last">Última copia: %1$s</string>
+    <string name="auto_backup_failed">No se pudo guardar: %1$s</string>
+    <string name="auto_backup_restore">Restaurar desde la carpeta</string>
+    <string name="auto_backup_restore_subtitle">Recupera la copia más reciente de la carpeta, con las carátulas animadas que tenga.</string>
+    <string name="auto_backup_restore_title">¿Restaurar esta copia?</string>
+    <string name="auto_backup_restore_text">En la carpeta hay una copia del %1$s. Al restaurarla se sustituyen las listas, puntuaciones, estadísticas y ajustes de este teléfono.</string>
+    <string name="auto_backup_restoring">Restaurando…</string>
+    <string name="auto_backup_restored">Restaurado. Las canciones guardadas en el teléfono vuelven a tus listas cuando se analiza tu carpeta de música.</string>
+    <string name="auto_backup_restore_none">No hay ninguna copia en la carpeta</string>
 </resources>

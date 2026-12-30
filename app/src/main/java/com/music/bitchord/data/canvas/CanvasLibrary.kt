@@ -115,6 +115,19 @@ object CanvasLibrary {
     /** Whether the phone has the space to spare for another clip. */
     internal fun hasRoom(): Boolean = store?.let { it.dir.usableSpace >= MIN_FREE_BYTES } ?: false
 
+    internal fun savedRecords(): List<CanvasStore.Record> = store?.savedRecords().orEmpty()
+
+    internal fun clipFiles(): List<File> = store?.clipFiles().orEmpty()
+
+    /**
+     * Files [record], from a backup, with its clips copied by [copy] (clip name,
+     * where to). True when the phone has something of it to play.
+     */
+    internal suspend fun restore(record: CanvasStore.Record, copy: (String, File) -> Boolean): Boolean = writing.withLock {
+        val store = store ?: return false
+        store.save(record.key, record.artwork()) { url, into -> copy(CanvasStore.clipName(url), into) }.also { if (it) publish() }
+    }
+
     suspend fun deleteAll() = writing.withLock {
         store?.deleteAll()
         publish()

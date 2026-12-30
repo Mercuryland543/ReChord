@@ -223,9 +223,9 @@
     <string name="replay_subtitle">내가 즐겨 듣는 음악, 아티스트, 앨범, 장르</string>
     <string name="work_out_genres">장르 찾기</string>
     <string name="export_data">데이터 내보내기</string>
-    <string name="export_data_subtitle">설정 및 재생 기록을 JSON 파일 하나로 내보냅니다</string>
+    <string name="export_data_subtitle">재생목록, 별점, 통계, 직접 고른 커버와 설정을 파일 하나로 내보냅니다</string>
     <string name="import_data">데이터 가져오기</string>
-    <string name="import_data_subtitle">이 기기에서 설정 및 기록을 교체합니다</string>
+    <string name="import_data_subtitle">이 기기의 재생목록, 기록 및 설정을 교체합니다</string>
     <string name="reset_listening_stats">청취 통계 초기화</string>
     <string name="reset_listening_stats_subtitle">이 기기에 저장된 모든 Replay 통계를 삭제합니다</string>
     <string name="reset_listening_stats_title">청취 통계를 초기화할까요?</string>
@@ -918,7 +918,7 @@
     <string name="song_cache_limit_subtitle">빠르게 탐색하고 다시 듣기 위해 다운로드한 오디오를 저장소에 유지합니다</string>
     <string name="replay_genres_enabled_subtitle">Last.fm에 아티스트의 장르를 묻습니다. 아티스트의 이름만 전송합니다.</string>
     <string name="replay_genres_disabled_subtitle">이 설정을 끄면 리플레이 장르 차트가 숨겨집니다</string>
-    <string name="import_backup_warning">이 기기의 설정과 감상 기록을 파일의 내용으로 교체하게 됩니다. 유지하고 싶다면 먼저 현재 데이터를 내보내세요.</string>
+    <string name="import_backup_warning">이 기기의 재생목록, 감상 기록, 설정을 파일의 내용으로 교체하게 됩니다. 유지하고 싶다면 먼저 현재 데이터를 내보내세요.</string>
     <string name="youtube_music_account">YouTube Music 계정</string>
     <string name="tap_to_sign_in_google">눌러서 Google로 로그인</string>
     <string name="export_succeeded">설정 및 %1$s 내보냄</string>
@@ -2366,4 +2366,25 @@
     <string name="cover_motion_all">보이는 전체</string>
     <string name="cover_motion_some">일부 무작위</string>
     <string name="cover_motion_off">없음</string>
+    <string name="auto_backup_header">자동 백업</string>
+    <string name="auto_backup_folder">폴더에 저장</string>
+    <string name="auto_backup_folder_subtitle">재생목록, 별점, 기분, 통계, 직접 고른 커버와 설정을 선택한 폴더에 매일 저장합니다. 최근 7개의 사본을 보관합니다.</string>
+    <string name="auto_backup_saving_to">저장 위치: %1$s</string>
+    <string name="auto_backup_cloud">클라우드에 저장</string>
+    <string name="auto_backup_cloud_subtitle">휴대전화를 잃어버릴 때를 대비해 Google Drive 등 클라우드의 파일 하나를 매일 업데이트합니다.</string>
+    <string name="auto_backup_covers">움직이는 커버 포함</string>
+    <string name="auto_backup_covers_subtitle">폴더에만 저장됩니다. 현재 %1$s를 차지하며 각각 한 번만 복사합니다.</string>
+    <string name="auto_backup_now">지금 백업</string>
+    <string name="auto_backup_saving">데이터 저장 중…</string>
+    <string name="auto_backup_covers_progress">움직이는 커버 복사 중: %1$d/%2$d</string>
+    <string name="auto_backup_never">아직 저장된 사본이 없습니다</string>
+    <string name="auto_backup_last">마지막 사본: %1$s</string>
+    <string name="auto_backup_failed">저장하지 못했습니다: %1$s</string>
+    <string name="auto_backup_restore">폴더에서 복원</string>
+    <string name="auto_backup_restore_subtitle">폴더에 있는 최신 사본과 움직이는 커버를 되돌립니다.</string>
+    <string name="auto_backup_restore_title">이 사본을 복원할까요?</string>
+    <string name="auto_backup_restore_text">폴더에 %1$s 사본이 있습니다. 복원하면 이 휴대전화의 재생목록, 별점, 통계, 설정이 교체됩니다.</string>
+    <string name="auto_backup_restoring">복원 중…</string>
+    <string name="auto_backup_restored">복원했습니다. 휴대전화에 저장된 곡은 음악 폴더를 스캔하면 재생목록으로 돌아옵니다.</string>
+    <string name="auto_backup_restore_none">폴더에 사본이 없습니다</string>
 </resources>

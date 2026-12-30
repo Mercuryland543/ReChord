@@ -168,9 +168,9 @@
     <string name="replay_subtitle">Vos meilleures chansons, artistes, albums et genres</string>
     <string name="work_out_genres">Déterminer les genres</string>
     <string name="export_data">Exporter les données</string>
-    <string name="export_data_subtitle">Paramètres et historique d\'écoute, en un fichier JSON</string>
+    <string name="export_data_subtitle">Playlists, notes, statistiques, pochettes choisies et paramètres, dans un seul fichier</string>
     <string name="import_data">Importer des données</string>
-    <string name="import_data_subtitle">Remplace les paramètres et l\'historique sur cet appareil</string>
+    <string name="import_data_subtitle">Remplace les playlists, l\'historique et les paramètres de cet appareil</string>
     <string name="reset_listening_stats">Réinitialiser les statistiques d\'écoute</string>
     <string name="reset_listening_stats_subtitle">Efface toutes les statistiques Replay stockées sur cet appareil</string>
     <string name="reset_listening_stats_title">Réinitialiser les statistiques d\'écoute ?</string>
@@ -664,7 +664,7 @@
     <string name="song_cache_limit_subtitle">Conserve l\'audio téléchargé sur le disque pour une recherche instantanée et de nouvelles écoutes</string>
     <string name="replay_genres_enabled_subtitle">Demande à Last.fm les genres d\'un artiste. Seul le nom de l\'artiste est envoyé.</string>
     <string name="replay_genres_disabled_subtitle">Le graphique des genres de Replay reste masqué tant que cette option est désactivée</string>
-    <string name="import_backup_warning">Cela remplace les paramètres et l\'historique d\'écoute de cet appareil par le contenu du fichier. Exportez d\'abord les données actuelles si vous voulez les conserver.</string>
+    <string name="import_backup_warning">Cela remplace les playlists, l\'historique d\'écoute et les paramètres de cet appareil par le contenu du fichier. Exportez d\'abord les données actuelles si vous voulez les conserver.</string>
     <string name="youtube_music_account">Compte YouTube Music</string>
     <string name="tap_to_sign_in_google">Appuyez pour vous connecter avec Google</string>
     <string name="export_succeeded">Paramètres et %1$s exportés</string>
@@ -2522,4 +2522,25 @@
     <string name="cover_motion_all">Toutes les visibles</string>
     <string name="cover_motion_some">Quelques-unes au hasard</string>
     <string name="cover_motion_off">Aucune</string>
+    <string name="auto_backup_header">Sauvegarde automatique</string>
+    <string name="auto_backup_folder">Enregistrer dans un dossier</string>
+    <string name="auto_backup_folder_subtitle">Enregistre chaque jour vos playlists, notes, humeurs, statistiques, pochettes choisies et paramètres dans le dossier de votre choix. Conserve les 7 dernières copies.</string>
+    <string name="auto_backup_saving_to">Enregistrement dans %1$s</string>
+    <string name="auto_backup_cloud">Enregistrer dans le cloud</string>
+    <string name="auto_backup_cloud_subtitle">Met à jour chaque jour un fichier dans Google Drive ou un autre cloud, au cas où vous perdriez ce téléphone.</string>
+    <string name="auto_backup_covers">Inclure les pochettes animées</string>
+    <string name="auto_backup_covers_subtitle">Dans le dossier uniquement. Elles occupent %1$s et chacune n\'est copiée qu\'une fois.</string>
+    <string name="auto_backup_now">Sauvegarder maintenant</string>
+    <string name="auto_backup_saving">Enregistrement de vos données…</string>
+    <string name="auto_backup_covers_progress">Copie des pochettes animées : %1$d sur %2$d</string>
+    <string name="auto_backup_never">Aucune copie enregistrée pour l\'instant</string>
+    <string name="auto_backup_last">Dernière copie : %1$s</string>
+    <string name="auto_backup_failed">Échec de l\'enregistrement : %1$s</string>
+    <string name="auto_backup_restore">Restaurer depuis le dossier</string>
+    <string name="auto_backup_restore_subtitle">Récupère la copie la plus récente du dossier, avec les pochettes animées qu\'il contient.</string>
+    <string name="auto_backup_restore_title">Restaurer cette copie ?</string>
+    <string name="auto_backup_restore_text">Le dossier contient une copie du %1$s. La restaurer remplace les playlists, notes, statistiques et paramètres de ce téléphone.</string>
+    <string name="auto_backup_restoring">Restauration…</string>
+    <string name="auto_backup_restored">Restauration terminée. Les titres stockés sur le téléphone retrouvent vos playlists une fois votre dossier de musique analysé.</string>
+    <string name="auto_backup_restore_none">Aucune copie dans le dossier</string>
 </resources>

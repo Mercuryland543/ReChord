@@ -180,9 +180,9 @@
     <string name="replay_subtitle">En çok dinlediğin şarkılar, sanatçılar, albümler ve türler</string>
     <string name="work_out_genres">Türleri belirle</string>
     <string name="export_data">Verileri dışa aktar</string>
-    <string name="export_data_subtitle">Ayarlar ve dinleme geçmişi, tek bir JSON dosyası olarak</string>
+    <string name="export_data_subtitle">Çalma listeleri, puanlar, istatistikler, seçtiğin kapaklar ve ayarlar tek bir dosyada</string>
     <string name="import_data">Verileri içe aktar</string>
-    <string name="import_data_subtitle">Bu cihazdaki ayarları ve geçmişi değiştirir</string>
+    <string name="import_data_subtitle">Bu cihazdaki çalma listelerini, geçmişi ve ayarları değiştirir</string>
     <string name="reset_listening_stats">Dinleme istatistiklerini sıfırla</string>
     <string name="reset_listening_stats_subtitle">Bu cihazda saklanan tüm Replay istatistiklerini temizler</string>
     <string name="reset_listening_stats_title">Dinleme istatistikleri sıfırlansın mı?</string>
@@ -714,7 +714,7 @@
     <string name="song_cache_limit_subtitle">Anında atlama ve tekrar dinleme için indirilen sesi diskte tutar</string>
     <string name="replay_genres_enabled_subtitle">Last.fm\'den bir sanatçının türlerini ister. Yalnızca sanatçı adı gönderilir.</string>
     <string name="replay_genres_disabled_subtitle">Bu kapalıyken Replay tür grafiği gizli kalır</string>
-    <string name="import_backup_warning">Bu, dosyanın içeriğiyle bu cihazın ayarlarını ve dinleme geçmişini değiştirir. Korumak istiyorsan önce mevcut verileri dışa aktar.</string>
+    <string name="import_backup_warning">Bu, dosyanın içeriğiyle bu cihazın çalma listelerini, dinleme geçmişini ve ayarlarını değiştirir. Korumak istiyorsan önce mevcut verileri dışa aktar.</string>
     <string name="youtube_music_account">YouTube Music hesabı</string>
     <string name="tap_to_sign_in_google">Google ile giriş yapmak için dokun</string>
     <string name="export_succeeded">Ayarlar ve %1$s dışa aktarıldı</string>
@@ -2476,4 +2476,25 @@
     <string name="cover_motion_all">Görünen tümü</string>
     <string name="cover_motion_some">Birkaçı, rastgele</string>
     <string name="cover_motion_off">Hiçbiri</string>
+    <string name="auto_backup_header">Otomatik yedekleme</string>
+    <string name="auto_backup_folder">Bir klasöre kaydet</string>
+    <string name="auto_backup_folder_subtitle">Çalma listelerini, puanlarını, ruh hallerini, istatistiklerini, seçtiğin kapakları ve ayarlarını her gün seçtiğin klasöre kaydeder. Son 7 kopyayı saklar.</string>
+    <string name="auto_backup_saving_to">Kaydedildiği yer: %1$s</string>
+    <string name="auto_backup_cloud">Buluta kaydet</string>
+    <string name="auto_backup_cloud_subtitle">Bu telefonu kaybetme ihtimaline karşı Google Drive\'da veya başka bir bulutta bir dosyayı her gün günceller.</string>
+    <string name="auto_backup_covers">Hareketli kapakları dahil et</string>
+    <string name="auto_backup_covers_subtitle">Yalnızca klasörde. Şu anda %1$s yer kaplıyorlar ve her biri bir kez kopyalanır.</string>
+    <string name="auto_backup_now">Şimdi yedekle</string>
+    <string name="auto_backup_saving">Verilerin kaydediliyor…</string>
+    <string name="auto_backup_covers_progress">Hareketli kapaklar kopyalanıyor: %1$d / %2$d</string>
+    <string name="auto_backup_never">Henüz kopya kaydedilmedi</string>
+    <string name="auto_backup_last">Son kopya: %1$s</string>
+    <string name="auto_backup_failed">Kaydedilemedi: %1$s</string>
+    <string name="auto_backup_restore">Klasörden geri yükle</string>
+    <string name="auto_backup_restore_subtitle">Klasördeki en yeni kopyayı, içindeki hareketli kapaklarla birlikte geri getirir.</string>
+    <string name="auto_backup_restore_title">Bu kopya geri yüklensin mi?</string>
+    <string name="auto_backup_restore_text">Klasörde %1$s tarihli bir kopya var. Geri yüklemek bu telefondaki çalma listelerini, puanları, istatistikleri ve ayarları değiştirir.</string>
+    <string name="auto_backup_restoring">Geri yükleniyor…</string>
+    <string name="auto_backup_restored">Geri yüklendi. Telefonda kayıtlı şarkılar, müzik klasörün tarandığında çalma listelerine geri döner.</string>
+    <string name="auto_backup_restore_none">Klasörde kopya yok</string>
 </resources>

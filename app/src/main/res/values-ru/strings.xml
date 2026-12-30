@@ -185,9 +185,9 @@
     <string name="replay_subtitle">Ваши любимые песни, исполнители, альбомы и жанры</string>
     <string name="work_out_genres">Определять жанры</string>
     <string name="export_data">Экспорт данных</string>
-    <string name="export_data_subtitle">Настройки и история прослушивания в одном файле JSON</string>
+    <string name="export_data_subtitle">Плейлисты, оценки, статистика, выбранные обложки и настройки в одном файле</string>
     <string name="import_data">Импорт данных</string>
-    <string name="import_data_subtitle">Заменяет настройки и историю на этом устройстве</string>
+    <string name="import_data_subtitle">Заменяет плейлисты, историю и настройки на этом устройстве</string>
     <string name="reset_listening_stats">Сбросить статистику прослушивания</string>
     <string name="reset_listening_stats_subtitle">Удаляет всю статистику Replay, сохранённую на этом устройстве</string>
     <string name="reset_listening_stats_title">Сбросить статистику прослушивания?</string>
@@ -696,7 +696,7 @@
     <string name="song_cache_limit_subtitle">Хранит загруженное аудио на диске для мгновенной перемотки и повторного прослушивания</string>
     <string name="replay_genres_enabled_subtitle">Запрашивает у Last.fm жанры исполнителя. Отправляется только имя исполнителя.</string>
     <string name="replay_genres_disabled_subtitle">Пока это отключено, график жанров в Replay остаётся скрытым</string>
-    <string name="import_backup_warning">Это заменит настройки и историю прослушивания на этом устройстве содержимым файла. Сначала экспортируйте текущие данные, если хотите их сохранить.</string>
+    <string name="import_backup_warning">Это заменит плейлисты, историю прослушивания и настройки на этом устройстве содержимым файла. Сначала экспортируйте текущие данные, если хотите их сохранить.</string>
     <string name="youtube_music_account">Аккаунт YouTube Music</string>
     <string name="tap_to_sign_in_google">Нажмите, чтобы войти через Google</string>
     <string name="export_succeeded">Экспортированы настройки и %1$s</string>
@@ -2581,4 +2581,25 @@
     <string name="cover_motion_all">Все видимые</string>
     <string name="cover_motion_some">Несколько, случайно</string>
     <string name="cover_motion_off">Нет</string>
+    <string name="auto_backup_header">Автоматическая копия</string>
+    <string name="auto_backup_folder">Сохранять в папку</string>
+    <string name="auto_backup_folder_subtitle">Каждый день сохраняет плейлисты, оценки, настроения, статистику, выбранные обложки и настройки в указанную папку. Хранит 7 последних копий.</string>
+    <string name="auto_backup_saving_to">Сохраняется в %1$s</string>
+    <string name="auto_backup_cloud">Сохранять в облако</string>
+    <string name="auto_backup_cloud_subtitle">Каждый день обновляет один файл на Google Диске или в другом облаке на случай потери телефона.</string>
+    <string name="auto_backup_covers">Включать анимированные обложки</string>
+    <string name="auto_backup_covers_subtitle">Только в папку. Сейчас они занимают %1$s, и каждая копируется один раз.</string>
+    <string name="auto_backup_now">Создать копию сейчас</string>
+    <string name="auto_backup_saving">Сохранение данных…</string>
+    <string name="auto_backup_covers_progress">Копирование анимированных обложек: %1$d из %2$d</string>
+    <string name="auto_backup_never">Копий пока нет</string>
+    <string name="auto_backup_last">Последняя копия: %1$s</string>
+    <string name="auto_backup_failed">Не удалось сохранить: %1$s</string>
+    <string name="auto_backup_restore">Восстановить из папки</string>
+    <string name="auto_backup_restore_subtitle">Возвращает самую новую копию из папки вместе с анимированными обложками, которые в ней есть.</string>
+    <string name="auto_backup_restore_title">Восстановить эту копию?</string>
+    <string name="auto_backup_restore_text">В папке есть копия от %1$s. Восстановление заменит плейлисты, оценки, статистику и настройки на этом телефоне.</string>
+    <string name="auto_backup_restoring">Восстановление…</string>
+    <string name="auto_backup_restored">Восстановлено. Песни с телефона вернутся в плейлисты, когда папка с музыкой будет просканирована.</string>
+    <string name="auto_backup_restore_none">В папке нет копий</string>
 </resources>

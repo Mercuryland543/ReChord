@@ -970,6 +970,7 @@ internal fun SettingsPageContext.YouTubePage() {
 internal fun SettingsPageContext.StoragePage() {
     val page = stringResource(SettingsCategory.STORAGE_BACKUP.title)
     CacheRows(page)
+    AutoBackupRows(page)
     SearchableSettingsGroup(search, page, header = stringResource(R.string.storage_backup_header)) {
         val driveTitle = stringResource(R.string.drive_backup_title)
         row(driveTitle, "backup", "restore", "google", "drive", "cloud", "sync", key = "drive_backup") {

@@ -665,6 +665,45 @@ object ListeningStats {
         _changes.value++
     }
 
+    /** [edit] on what every song and cover in the record is filed under; two songs that become one are added up. */
+    suspend fun rewriteIds(edit: (String) -> String) = withContext(Dispatchers.IO) {
+        if (!ready) return@withContext
+        var changed = false
+        writeLock.withLock {
+            synchronized(lock) {
+                for (key in (months().map { it.toString() } + listOfNotNull(open?.key)).distinct()) {
+                    val current = open?.takeIf { it.key == key }
+                    val before = current?.snapshot() ?: read(key) ?: continue
+                    val after = before.withIds(edit)
+                    if (after == before) continue
+                    val temporary = File(directory, "$key.json.tmp")
+                    temporary.writeText(json.encodeToString(StoredBucket.serializer(), after))
+                    check(temporary.renameTo(File(directory, "$key.json"))) { "could not rewrite $key" }
+                    changed = true
+                    if (current != null) {
+                        open = null
+                        dirty = false
+                    }
+                }
+                if (changed) {
+                    version++
+                    cached = null
+                }
+            }
+        }
+        if (changed) _changes.value++
+    }
+
+    internal fun StoredBucket.withIds(edit: (String) -> String): StoredBucket {
+        val merged = LinkedHashMap<String, TrackEntry>(tracks.size)
+        for (track in tracks) {
+            val moved = track.copy(id = edit(track.id), art = track.art?.let(edit))
+            merged[moved.id]?.absorb(moved) ?: merged.put(moved.id, moved)
+        }
+        fun List<NameEntry>.moved() = map { it.copy(art = it.art?.let(edit), id = it.id?.let(edit)) }
+        return copy(tracks = merged.values.toList(), artists = artists.moved(), albums = albums.moved())
+    }
+
     // ── Shapes ──────────────────────────────────────────────────────────────
 
     /**

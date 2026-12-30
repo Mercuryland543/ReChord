@@ -4434,6 +4434,31 @@ object AppSettings {
     }
 
     /**
+     * [edit] on the text of every setting a backup carries, for when what a
+     * song is filed under changes. Does nothing when no text does.
+     */
+    internal fun rewriteText(edit: (String) -> String): Boolean {
+        if (!this::prefs.isInitialized) return false
+        val changed = exportPrefs().mapNotNull { (key, value) ->
+            val after: Any? = when (value) {
+                is String -> edit(value)
+                is Set<*> -> value.filterIsInstance<String>().mapTo(LinkedHashSet(), edit)
+                else -> value
+            }
+            if (after == value) null else key to after
+        }
+        if (changed.isEmpty()) return false
+        prefs.edit().apply {
+            for ((key, value) in changed) {
+                if (value is String) putString(key, value)
+                else putStringSet(key, (value as Set<*>).filterIsInstance<String>().toSet())
+            }
+        }.apply()
+        reload()
+        return true
+    }
+
+    /**
      * Preferences an export must not carry — credentials, not configuration.
      * See [exportPrefs].
      */

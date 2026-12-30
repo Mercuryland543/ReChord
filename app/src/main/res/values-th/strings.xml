@@ -170,9 +170,9 @@
     <string name="replay_subtitle">เพลง ศิลปิน อัลบั้ม และแนวเพลงยอดนิยมของคุณ</string>
     <string name="work_out_genres">คำนวณแนวเพลง</string>
     <string name="export_data">ส่งออกข้อมูล</string>
-    <string name="export_data_subtitle">การตั้งค่าและประวัติการฟัง เป็นไฟล์ JSON เดียว</string>
+    <string name="export_data_subtitle">เพลย์ลิสต์ คะแนน สถิติ ปกที่เลือก และการตั้งค่า ในไฟล์เดียว</string>
     <string name="import_data">นำเข้าข้อมูล</string>
-    <string name="import_data_subtitle">แทนที่การตั้งค่าและประวัติในอุปกรณ์นี้</string>
+    <string name="import_data_subtitle">แทนที่เพลย์ลิสต์ ประวัติ และการตั้งค่าในอุปกรณ์นี้</string>
     <string name="reset_listening_stats">รีเซ็ตสถิติการฟัง</string>
     <string name="reset_listening_stats_subtitle">ล้างสถิติ Replay ทั้งหมดที่บันทึกไว้ในอุปกรณ์นี้</string>
     <string name="reset_listening_stats_title">รีเซ็ตสถิติการฟังหรือไม่?</string>
@@ -690,7 +690,7 @@
     <string name="song_cache_limit_subtitle">เก็บเสียงที่ดาวน์โหลดไว้บนดิสก์เพื่อการเลื่อนฟังและฟังซ้ำได้ทันที</string>
     <string name="replay_genres_enabled_subtitle">ขอข้อมูลแนวเพลงของศิลปินจาก Last.fm โดยส่งเฉพาะชื่อศิลปินเท่านั้น</string>
     <string name="replay_genres_disabled_subtitle">กราฟแนวเพลงใน Replay จะซ่อนอยู่ตราบใดที่ปิดอยู่</string>
-    <string name="import_backup_warning">การดำเนินการนี้จะแทนที่การตั้งค่าและประวัติการฟังของอุปกรณ์นี้ด้วยเนื้อหาในไฟล์ ส่งออกข้อมูลปัจจุบันก่อนหากต้องการเก็บไว้</string>
+    <string name="import_backup_warning">การดำเนินการนี้จะแทนที่เพลย์ลิสต์ ประวัติการฟัง และการตั้งค่าของอุปกรณ์นี้ด้วยเนื้อหาในไฟล์ ส่งออกข้อมูลปัจจุบันก่อนหากต้องการเก็บไว้</string>
     <string name="youtube_music_account">บัญชี YouTube Music</string>
     <string name="tap_to_sign_in_google">แตะเพื่อลงชื่อเข้าใช้ด้วย Google</string>
     <string name="export_succeeded">ส่งออกการตั้งค่าและ %1$s แล้ว</string>
@@ -2487,4 +2487,25 @@
     <string name="cover_motion_all">ทั้งหมดที่เห็น</string>
     <string name="cover_motion_some">บางอัน สุ่มเลือก</string>
     <string name="cover_motion_off">ไม่มี</string>
+    <string name="auto_backup_header">สำรองข้อมูลอัตโนมัติ</string>
+    <string name="auto_backup_folder">บันทึกลงโฟลเดอร์</string>
+    <string name="auto_backup_folder_subtitle">บันทึกเพลย์ลิสต์ คะแนน อารมณ์ สถิติ ปกที่เลือก และการตั้งค่าลงในโฟลเดอร์ที่คุณเลือกทุกวัน เก็บสำเนาล่าสุด 7 ชุด</string>
+    <string name="auto_backup_saving_to">กำลังบันทึกไปที่ %1$s</string>
+    <string name="auto_backup_cloud">บันทึกลงคลาวด์</string>
+    <string name="auto_backup_cloud_subtitle">อัปเดตไฟล์หนึ่งไฟล์ใน Google Drive หรือคลาวด์อื่นทุกวัน เผื่อโทรศัพท์เครื่องนี้หาย</string>
+    <string name="auto_backup_covers">รวมปกเคลื่อนไหว</string>
+    <string name="auto_backup_covers_subtitle">เฉพาะในโฟลเดอร์ ตอนนี้ใช้พื้นที่ %1$s และแต่ละปกจะคัดลอกเพียงครั้งเดียว</string>
+    <string name="auto_backup_now">สำรองข้อมูลตอนนี้</string>
+    <string name="auto_backup_saving">กำลังบันทึกข้อมูลของคุณ…</string>
+    <string name="auto_backup_covers_progress">กำลังคัดลอกปกเคลื่อนไหว: %1$d จาก %2$d</string>
+    <string name="auto_backup_never">ยังไม่มีสำเนาที่บันทึกไว้</string>
+    <string name="auto_backup_last">สำเนาล่าสุด: %1$s</string>
+    <string name="auto_backup_failed">บันทึกไม่สำเร็จ: %1$s</string>
+    <string name="auto_backup_restore">กู้คืนจากโฟลเดอร์</string>
+    <string name="auto_backup_restore_subtitle">นำสำเนาล่าสุดในโฟลเดอร์กลับมา พร้อมปกเคลื่อนไหวที่มีอยู่ในนั้น</string>
+    <string name="auto_backup_restore_title">กู้คืนสำเนานี้ไหม</string>
+    <string name="auto_backup_restore_text">ในโฟลเดอร์มีสำเนาของ %1$s การกู้คืนจะแทนที่เพลย์ลิสต์ คะแนน สถิติ และการตั้งค่าในโทรศัพท์เครื่องนี้</string>
+    <string name="auto_backup_restoring">กำลังกู้คืน…</string>
+    <string name="auto_backup_restored">กู้คืนแล้ว เพลงที่เก็บในโทรศัพท์จะกลับเข้าเพลย์ลิสต์เมื่อสแกนโฟลเดอร์เพลงเสร็จ</string>
+    <string name="auto_backup_restore_none">ไม่มีสำเนาในโฟลเดอร์</string>
 </resources>
