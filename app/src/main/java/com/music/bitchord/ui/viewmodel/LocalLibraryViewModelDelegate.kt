@@ -9,12 +9,15 @@ import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.OfflinePlaylists
 import com.music.bitchord.data.YtMusicRepository
+import com.music.bitchord.data.autoplaylists.AutoPlaylists
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.DetailPage
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.playlist.preservePlaylistAddedOrder
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.ui.components.describe
+import com.music.bitchord.ui.components.displayTitle
 import com.music.bitchord.download.Downloads
 import com.music.bitchord.playback.AudioCache
 import com.music.bitchord.ui.screens.CACHE_FOLDER_BROWSE_ID
@@ -413,7 +416,8 @@ internal class LocalLibraryViewModelDelegate(
             }
             val offline = OfflinePlaylists.get(browseId)
             val imported = com.music.bitchord.data.spotify.LocalPlaylistStore.getPlaylist(browseId)
-            val refreshedTitle = offline?.title ?: imported?.title
+            val automatic = AutoPlaylists.get(browseId)
+            val refreshedTitle = offline?.title ?: imported?.title ?: automatic?.displayTitle(app.resources)
             val refreshedSubtitle = when {
                 offline != null -> {
                     val count = (state as? UiState.Success)?.data?.size ?: 0
@@ -423,6 +427,7 @@ internal class LocalLibraryViewModelDelegate(
                     val count = (state as? UiState.Success)?.data?.size ?: 0
                     app.getString(R.string.local_playlist_subtitle, count)
                 }
+                automatic != null -> automatic.rules.describe(app.resources, app.resources.configuration.locales[0])
                 else -> null
             }
             val refreshedThumb = when {
@@ -459,6 +464,10 @@ internal class LocalLibraryViewModelDelegate(
         fun nonEmpty(songs: List<Song>, empty: () -> String): UiState<List<Song>> =
             if (songs.isEmpty()) UiState.Error(empty()) else UiState.Success(songs)
 
+        if (AutoPlaylists.isAuto(browseId)) {
+            // Straight out of the library, so there is nothing to look up again.
+            return nonEmpty(AutoPlaylists.songsOf(browseId).orEmpty()) { text(R.string.auto_playlist_empty) }
+        }
         if (OfflinePlaylists.isOfflinePlaylist(browseId)) {
             val playlist = OfflinePlaylists.get(browseId) ?: return UiState.Error(text(R.string.no_tracks_here))
             val indexed = indexedOrFetchLocalMusic(app).associateBy { OfflinePlaylists.likeKey(it) }

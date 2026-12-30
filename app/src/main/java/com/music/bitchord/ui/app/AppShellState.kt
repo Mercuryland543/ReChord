@@ -47,6 +47,7 @@ import com.music.bitchord.data.LocalArtwork
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.OfflinePlaylist
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.autoplaylists.AutoPlaylists
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.DetailPage
 import com.music.bitchord.data.model.ShelfItem
@@ -593,7 +594,8 @@ internal fun LocalDetailSyncEffects(
             viewModel.reloadLocalDetail(open)
         }
     }
-    LaunchedEffect(topDetail?.browseId, offlinePlaylists) {
+    val autoPlaylists by AutoPlaylists.filled.collectAsStateWithLifecycle()
+    LaunchedEffect(topDetail?.browseId, offlinePlaylists, autoPlaylists) {
         val openPage = topDetail ?: return@LaunchedEffect
         if (openPage.songs !is UiState.Loading && OfflinePlaylists.isOfflinePlaylist(openPage.browseId)) {
             viewModel.reloadLocalDetail(openPage.browseId)

@@ -55,7 +55,6 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.AppTelemetry
 import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.data.spotify.LocalPlaylistStore
-import com.music.bitchord.data.toGroup
 import com.music.bitchord.download.Downloads
 import com.music.bitchord.playback.MusicLink
 import com.music.bitchord.playback.PlayerDeepLink
@@ -97,6 +96,7 @@ import com.music.bitchord.ui.components.backdrop.backdrops.rememberLayerBackdrop
 import com.music.bitchord.ui.components.backdrop.backdrops.snapshotBackdropSource
 import com.music.bitchord.ui.components.handleDacVolumeKey
 import com.music.bitchord.ui.components.isGlassSupported
+import com.music.bitchord.ui.components.rememberDevicePlaylistGroups
 import com.music.bitchord.ui.components.topBarContentPadding
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.performance.resolvePerformanceRefreshRate
@@ -297,7 +297,7 @@ private fun BitChordApp(
     val likeStatusesState = viewModel.likeStatuses.collectAsStateWithLifecycle()
     val offlineLikedState = OfflinePlaylists.liked.collectAsStateWithLifecycle()
     val offlinePlaylists by OfflinePlaylists.playlists.collectAsStateWithLifecycle()
-    val offlinePlaylistGroups = remember(offlinePlaylists) { offlinePlaylists.map { it.toGroup() } }
+    val offlinePlaylistGroups = rememberDevicePlaylistGroups(offlinePlaylists)
     val savedDownloads by Downloads.saved.collectAsStateWithLifecycle()
     val savedCollectionsState = Downloads.collections.collectAsStateWithLifecycle()
     val savedCollections = savedCollectionsState.value

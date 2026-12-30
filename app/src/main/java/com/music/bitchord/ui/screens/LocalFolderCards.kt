@@ -60,6 +60,7 @@ import com.music.bitchord.data.LocalArtwork
 import com.music.bitchord.data.LocalGroup
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.autoplaylists.AutoPlaylists
 import com.music.bitchord.data.remote.RemoteArtworkStore
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.Song
@@ -321,6 +322,7 @@ private fun LocalGroup.albumSubtitle(): String {
     val count = pluralStringResource(R.plurals.song_count_plural, songs.size, songs.size)
     return when {
         LocalGroups.isDirectory(browseId) -> if (subtitle.isNotBlank()) "$subtitle · $count" else count
+        AutoPlaylists.isAuto(browseId) -> "${stringResource(R.string.auto_playlist)} · $count"
         type == BrowseType.PLAYLIST -> "${stringResource(R.string.playlist)} · $count"
         subtitle.isNotBlank() && subtitle != title -> "$subtitle · $count"
         else -> count

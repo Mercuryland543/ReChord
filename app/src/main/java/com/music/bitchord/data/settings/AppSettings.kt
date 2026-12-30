@@ -18,6 +18,10 @@ import com.music.bitchord.data.SecureDns
 import com.music.bitchord.data.SecureDnsMode
 import com.music.bitchord.data.SongMark
 import com.music.bitchord.data.SongMood
+import com.music.bitchord.data.autoplaylists.AutoPlaylist
+import com.music.bitchord.data.autoplaylists.DEFAULT_AUTO_PLAYLISTS
+import com.music.bitchord.data.autoplaylists.parseAutoPlaylists
+import com.music.bitchord.data.autoplaylists.serializeAutoPlaylists
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.parseFavoriteLocalArtists
 import com.music.bitchord.data.parseSongMarks
@@ -1223,6 +1227,11 @@ object AppSettings {
     /** The listener's own stars and moods, by [com.music.bitchord.data.model.Song.videoId]. */
     val songMarks: StateFlow<Map<String, SongMark>> = _songMarks.asStateFlow()
 
+    private val _autoPlaylists = MutableStateFlow(DEFAULT_AUTO_PLAYLISTS)
+
+    /** The playlists that fill themselves, as their rules. Written through [com.music.bitchord.data.autoplaylists.AutoPlaylists]. */
+    internal val autoPlaylists: StateFlow<List<AutoPlaylist>> = _autoPlaylists.asStateFlow()
+
     // ── Scrobbling ──────────────────────────────────────────────────────
 
     /** One release gate shared by the settings UI and the playback service. */
@@ -1969,6 +1978,7 @@ object AppSettings {
         pinnedPlaylists.value = readPinnedPlaylists()
         favoriteLocalArtists.value = readFavoriteLocalArtists()
         _songMarks.value = parseSongMarks(prefs.getString(KEY_SONG_MARKS, null))
+        _autoPlaylists.value = parseAutoPlaylists(prefs.getString(KEY_AUTO_PLAYLISTS, null))
         val initialOAuthAccess = authStore.discordOAuthAccessToken.orEmpty()
         val initialOAuthRefresh = authStore.discordOAuthRefreshToken.orEmpty()
         val initialOAuthExpires = authStore.discordOAuthExpiresAtMs
@@ -4314,6 +4324,14 @@ object AppSettings {
         }
     }
 
+    internal fun setAutoPlaylists(playlists: List<AutoPlaylist>) {
+        if (playlists == _autoPlaylists.value) return
+        _autoPlaylists.value = playlists
+        if (this::prefs.isInitialized) {
+            prefs.edit().putString(KEY_AUTO_PLAYLISTS, serializeAutoPlaylists(playlists)).apply()
+        }
+    }
+
     private fun readFavoriteLocalArtists(): List<FavoriteLocalArtist> =
         parseFavoriteLocalArtists(prefs.getString(KEY_FAVORITE_LOCAL_ARTISTS, null))
 
@@ -4681,6 +4699,7 @@ object AppSettings {
     private const val KEY_JELLYFIN_DEVICE_ID = "jellyfin_device_id"
     private const val KEY_PINNED_PLAYLISTS = "pinned_playlists"
     private const val KEY_SONG_MARKS = "song_marks_json"
+    private const val KEY_AUTO_PLAYLISTS = "auto_playlists_json"
     private const val KEY_FAVORITE_LOCAL_ARTISTS = "favorite_local_artists_json"
 
     private const val KEY_LISTENBRAINZ_ENABLED = "listenbrainz_enabled"

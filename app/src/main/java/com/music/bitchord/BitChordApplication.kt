@@ -200,6 +200,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         ListenTogether.init(this)
         LastPlayed.init(this)
         com.music.bitchord.data.LocalPlayHistory.init(this)
+        com.music.bitchord.data.autoplaylists.AutoPlaylists.init(this)
         com.music.bitchord.data.queue.RecentQueues.init(this)
         BoundedContextPersistence.init(this)
         com.music.bitchord.playback.PartyPersonalQueueStash.init(this)

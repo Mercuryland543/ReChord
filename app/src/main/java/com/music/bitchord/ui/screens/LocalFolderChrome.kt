@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Search
@@ -488,7 +489,31 @@ internal fun NewPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
 }
 
 @Composable
-internal fun ImportPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
+internal fun NewAutoPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) = PlaylistActionRow(
+    icon = Icons.Rounded.AutoAwesome,
+    title = stringResource(R.string.auto_playlist_new),
+    subtitle = stringResource(R.string.auto_playlist_new_subtitle),
+    palette = palette,
+    onClick = onClick,
+)
+
+@Composable
+internal fun ImportPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) = PlaylistActionRow(
+    icon = Icons.Rounded.FolderOpen,
+    title = stringResource(R.string.import_playlist),
+    subtitle = stringResource(R.string.import_playlist_subtitle),
+    palette = palette,
+    onClick = onClick,
+)
+
+@Composable
+private fun PlaylistActionRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    palette: ArtworkPalette,
+    onClick: () -> Unit,
+) {
     val shape = RoundedCornerShape(8.dp)
     Row(
         modifier = Modifier
@@ -507,7 +532,7 @@ internal fun ImportPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Rounded.FolderOpen,
+                icon,
                 contentDescription = null,
                 tint = palette.accent,
                 modifier = Modifier.size(22.dp),
@@ -516,12 +541,12 @@ internal fun ImportPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.import_playlist),
+                text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = palette.onBackground,
             )
             Text(
-                text = stringResource(R.string.import_playlist_subtitle),
+                text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.onBackgroundVariant,
             )
