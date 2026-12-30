@@ -38,6 +38,7 @@ import com.music.bitchord.R
 import com.music.bitchord.data.LocalGroup
 import com.music.bitchord.data.LocalLibraryIndex
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.home.DiscoveriesStore
 import com.music.bitchord.data.home.HomeFeeling
 import com.music.bitchord.data.home.HomeMix
 import com.music.bitchord.data.home.HomeMixKind
@@ -137,6 +138,10 @@ internal fun LibraryHomeTab(
         homeSections(arrangement, localOnly).filter { it.visible }.map { it.item }
     }
     val showsYouTube = LibraryHomeSection.YOUTUBE in sections
+    if (LibraryHomeSection.DISCOVERIES in sections) {
+        LaunchedEffect(Unit) { DiscoveriesStore.observe(context.applicationContext) }
+    }
+    val discoveries by DiscoveriesStore.songs.collectAsStateWithLifecycle()
     val devicePlaylists by OfflinePlaylists.playlists.collectAsStateWithLifecycle()
     val playlists = remember(devicePlaylists) { devicePlaylists.filter { it.songs.isNotEmpty() }.map { it.toGroup() } }
     val shelf = if (showsYouTube) youTubeShelf(viewModel) else null
@@ -160,7 +165,13 @@ internal fun LibraryHomeTab(
             remember(shelf) { shelfCards(shelf?.items.orEmpty()) },
             showAll = true,
         )
-        val bySection = (built + mixesRow + playlistRow + youTubeRow).associateBy { it.section }
+        val discoveriesRow = LibraryHomeRow(
+            LibraryHomeSection.DISCOVERIES,
+            titles.getValue(LibraryHomeSection.DISCOVERIES),
+            remember(discoveries) { songCards(discoveries) },
+            showAll = true,
+        )
+        val bySection = (built + mixesRow + discoveriesRow + playlistRow + youTubeRow).associateBy { it.section }
         sections.mapNotNull(bySection::get)
     }
     val labels = LibraryHomeLabels(
@@ -173,6 +184,7 @@ internal fun LibraryHomeTab(
     val current by rememberUpdatedState(
         HomeActionInputs(
             data = data ?: LibraryHomeData(),
+            discoveries = discoveries,
             titles = titles,
             stacks = if (showsFeelings) {
                 feelings.orEmpty().mapIndexed { index, it -> HomeStack(feelingTitles[index], it.songs, canSave = true) }
@@ -228,6 +240,7 @@ private class HomeStack(val title: String, val songs: List<Song>, val canSave: B
 
 private class HomeActionInputs(
     val data: LibraryHomeData,
+    val discoveries: List<Song>,
     val titles: Map<LibraryHomeSection, String>,
     /** What the mixes' row is showing, mixes or feelings, card for card. */
     val stacks: List<HomeStack>,
@@ -247,6 +260,7 @@ private class HomeActions(
 
     private fun songs(section: LibraryHomeSection): List<Song> = when (section) {
         LibraryHomeSection.RECENT_SONGS -> inputs().data.recentSongs.map { it.item }
+        LibraryHomeSection.DISCOVERIES -> inputs().discoveries
         else -> inputs().data.addedSongs.map { it.item }
     }
 
@@ -270,7 +284,7 @@ private class HomeActions(
         val now = inputs()
         shelfItem(section, index)?.let { openShelfItem(it); return }
         when (section) {
-            LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS -> {
+            LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS, LibraryHomeSection.DISCOVERIES -> {
                 val songs = songs(section)
                 if (index in songs.indices) actions.playFrom(songs, index, source(now.titles.getValue(section)))
             }
@@ -288,7 +302,7 @@ private class HomeActions(
         val now = inputs()
         shelfItem(section, index)?.let { actions.onShelfLongPress(it); return }
         when (section) {
-            LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS ->
+            LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS, LibraryHomeSection.DISCOVERIES ->
                 songs(section).getOrNull(index)?.let(shell::openSongMenu)
             LibraryHomeSection.MIXES -> now.stacks.getOrNull(index)?.let { openMenu(it.title, it.songs) }
             LibraryHomeSection.QUEUES -> now.data.queues.getOrNull(index)?.let { openMenu(it.title, it.songs) }
@@ -300,7 +314,7 @@ private class HomeActions(
         val now = inputs()
         shelfItem(section, index)?.let { queueShelfItem(it); return }
         when (section) {
-            LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS ->
+            LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS, LibraryHomeSection.DISCOVERIES ->
                 songs(section).getOrNull(index)?.let(actions::playNext)
             LibraryHomeSection.MIXES -> now.stacks.getOrNull(index)?.let {
                 actions.playFrom(it.songs, 0, source(it.title))
@@ -317,6 +331,8 @@ private class HomeActions(
         when (section) {
             LibraryHomeSection.RECENT_SONGS -> viewModel.openLocalCategory(LocalFolderTab.RECENTLY_PLAYED, title)
             LibraryHomeSection.ADDED_SONGS -> viewModel.openLocalCategory(LocalFolderTab.RECENTLY_ADDED, title)
+            LibraryHomeSection.DISCOVERIES ->
+                viewModel.navigator.push(AppRoute.HomeSongs(title, songs(section), canSave = true))
             LibraryHomeSection.YOUTUBE -> shell.homeShowsLibrary = false
             else -> Unit
         }
@@ -386,6 +402,7 @@ private class HomeActions(
 internal fun homeSectionTitles(yearTitle: String): Map<LibraryHomeSection, String> = mapOf(
     LibraryHomeSection.YEAR to yearTitle,
     LibraryHomeSection.MIXES to stringResource(R.string.home_mixes),
+    LibraryHomeSection.DISCOVERIES to stringResource(R.string.home_discoveries),
     LibraryHomeSection.RECENT_SONGS to stringResource(R.string.home_recently_listened),
     LibraryHomeSection.QUEUES to stringResource(R.string.home_recent_queues),
     LibraryHomeSection.ADDED_SONGS to stringResource(R.string.home_recently_added),
@@ -516,6 +533,10 @@ private fun playlistCards(playlists: List<LocalGroup>): List<LibraryHomeCard> {
             )
         }
     }
+}
+
+private fun songCards(songs: List<Song>): List<LibraryHomeCard> = songs.map { song ->
+    LibraryHomeCard(song.videoId, song.title, song.artist, listOf(song.thumbnailUrl), songId = song.videoId)
 }
 
 private fun shelfCards(items: List<ShelfItem>): List<LibraryHomeCard> = items.map { item ->

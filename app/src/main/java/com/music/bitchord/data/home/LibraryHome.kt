@@ -59,7 +59,7 @@ internal object LibraryHome {
 
     /** Fewer songs than this is not a mix. */
     private const val MIN_MIX = 5
-    private const val FAVORITE_RATING = MAX_SONG_RATING - 1
+    const val FAVORITE_RATING = MAX_SONG_RATING - 1
     private const val REDISCOVER_AFTER_MS = 30L * 24 * 60 * 60 * 1000
 
     /**
