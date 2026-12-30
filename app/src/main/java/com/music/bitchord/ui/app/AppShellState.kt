@@ -348,6 +348,9 @@ internal class AppShellState(
     val pageKeysSeen: MutableSet<String> = mutableSetOf()
     val floatingBarsHeight: MutableIntState = mutableIntStateOf(0)
 
+    /** Which of the mini player and the playing song's row shows the small player. */
+    val rowPlayer = com.music.bitchord.ui.components.RowPlayer()
+
     internal lateinit var detailSearchingBacking: MutableState<Boolean>
     var detailSearching: Boolean
         get() = detailSearchingBacking.value

@@ -808,17 +808,19 @@ internal fun BoxScope.AppBottomChromeBars(
     selectedMoodGenre: MoodGenre?,
     currentListState: LazyListState,
 ) {
-    BottomFadeScrim(
-        withMiniPlayer = player.song != null,
-        sideBySide = landscapeChrome(windowWidth, windowHeight),
-        pageColor = chromePageColor,
-        modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .widthIn(max = bottomScrimMaxWidth(windowWidth, windowHeight)),
-    )
+    Isolated {
+        BottomFadeScrim(
+            withMiniPlayer = player.song != null && !shell.rowPlayer.away,
+            sideBySide = landscapeChrome(windowWidth, windowHeight),
+            pageColor = chromePageColor,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .widthIn(max = bottomScrimMaxWidth(windowWidth, windowHeight)),
+        )
+    }
 
     FloatingBarsTapGuard(
-        barsHeight = { shell.floatingBarsHeight.intValue },
+        barsHeight = { shell.floatingBarsHeight.intValue - shell.rowPlayer.clearedHeight },
         modifier = Modifier
             .align(Alignment.BottomCenter)
             .widthIn(max = bottomScrimMaxWidth(windowWidth, windowHeight)),
@@ -847,6 +849,18 @@ internal fun BoxScope.AppBottomChromeBars(
     } else {
         shell.playerSheetMotion::open
     }
+    RowPlayerHost(
+        shell = shell,
+        actions = actions,
+        player = player,
+        controller = controller,
+        portrait = !landscapeChrome(windowWidth, windowHeight),
+        glassActive = glassActive,
+        activeDock = activeDock,
+        playPauseBusy = playPauseBusy,
+        controlsLocked = controlsLocked,
+        onExpand = onExpand,
+    )
     if (glassActive && !landscapeChrome(windowWidth, windowHeight)) {
         Column(
             modifier = Modifier
@@ -874,6 +888,7 @@ internal fun BoxScope.AppBottomChromeBars(
                     controlsLocked = controlsLocked,
                     onBlockedControl = actions::showHostOnlyNotice,
                     dock = activeDock,
+                    rowPlayer = shell.rowPlayer,
                     pull = shell.playerSheetMotion.takeIf { !reducePlayerMotion },
                     modifier = Modifier.fillMaxWidth(),
                     onActiveTabTap = onActiveTabTap,
@@ -945,6 +960,7 @@ internal fun BoxScope.AppBottomChromeBars(
                             controlsLocked = controlsLocked,
                             onBlockedControl = actions::showHostOnlyNotice,
                             dock = activeDock,
+                            rowPlayer = shell.rowPlayer,
                             pull = shell.playerSheetMotion.takeIf { !reducePlayerMotion },
                             modifier = Modifier.fillMaxWidth(),
                             autoMixArtwork = miniArtwork,

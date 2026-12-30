@@ -345,6 +345,24 @@ internal fun Modifier.playerDockArt(dock: PlayerDock?, corner: Dp): Modifier {
         .graphicsLayer { alpha = if (dock.coversMiniArt) 0f else 1f }
 }
 
+/** The bar's place, as the end [rowPlayer]'s card travels to and from. */
+internal fun Modifier.rowPlayerDock(rowPlayer: RowPlayer?, face: RowPlayerDockFace): Modifier =
+    if (rowPlayer == null) this else with(rowPlayer) { dockPlace(face) }
+
+private val BAR_DOCK_FACE = RowPlayerDockFace(
+    inline = false,
+    art = 40.dp,
+    artCorner = ART_CORNER,
+    start = ROW_PADDING_HORIZONTAL,
+    end = ROW_PADDING_HORIZONTAL,
+    textGap = 10.dp,
+    titleScale = 1f,
+    button = GLYPH_SLOT,
+    playGlyph = GLYPH_SIZE,
+    buttonGap = TRANSPORT_GAP,
+    hasNext = true,
+)
+
 /** The mini player's cover for a music video: 16:9 at the cover's 40dp height. */
 private val VIDEO_ART_WIDTH = 71.dp
 
@@ -365,6 +383,8 @@ fun MiniPlayer(
     onBlockedControl: () -> Unit = {},
     /** Where the player's artwork lands when it closes into this bar. */
     dock: PlayerDock? = null,
+    /** Lets the playing song's row take the bar's place, see [RowPlayer]. */
+    rowPlayer: RowPlayer? = null,
     /** Dragging the bar up into the player. */
     pull: MiniPlayerPull? = null,
     /** False while the expanded player covers this bar. */
@@ -389,6 +409,7 @@ fun MiniPlayer(
     Box(
         modifier = modifier
             .padding(horizontal = BAR_GUTTER)
+            .rowPlayerDock(rowPlayer, BAR_DOCK_FACE)
             // Ahead of the surface, so a pull lifts the whole of it, frost and all.
             .miniPlayerGestures(
                 pull = pull,

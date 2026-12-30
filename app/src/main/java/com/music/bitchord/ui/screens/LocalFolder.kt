@@ -946,6 +946,7 @@ internal fun LazyListScope.localFolderItems(
                         isCurrent = isCurrentRow(song),
                         isPlaying = isCurrentRow(song) && isPlaying,
                         searchPlayingStyle = true,
+                        holdsPlayer = !state.selecting,
                         activeTint = palette.accent,
                         titleColor = palette.onBackground,
                         subtitleColor = palette.onBackgroundVariant,

@@ -45,6 +45,9 @@ class PlayerDock {
      */
     private var miniArt: LayoutCoordinates? = null
     private var miniArtCorner: Dp = 8.dp
+
+    /** The cover of the row that holds the small player, which stands in for the mini player's while it does. */
+    internal var rowArt: (() -> LayoutCoordinates?)? = null
     private var miniImage by mutableStateOf<Pair<String, Painter>?>(null)
     private var fullImage by mutableStateOf<Pair<String, Painter>?>(null)
 
@@ -94,7 +97,7 @@ class PlayerDock {
         }
     }
 
-    fun hasMiniArt(): Boolean = miniArt?.isAttached == true
+    fun hasMiniArt(): Boolean = (rowArt?.invoke() ?: miniArt)?.isAttached == true
 
     /**
      * Both corners mapped through every transform above the cover, not its
@@ -102,7 +105,7 @@ class PlayerDock {
      * and the artwork landed on a cover a fifth bigger than the one on screen.
      */
     internal fun miniArtOnScreen(): Rect? {
-        val coordinates = miniArt?.takeIf { it.isAttached } ?: return null
+        val coordinates = rowArt?.invoke() ?: miniArt?.takeIf { it.isAttached } ?: return null
         val size = coordinates.size.toSize()
         return Rect(
             coordinates.localToScreen(Offset.Zero),
@@ -124,7 +127,7 @@ class PlayerDock {
         return androidx.compose.ui.geometry.lerp(mini, liveTarget, t)
     }
 
-    internal fun miniArtCorner(): Dp = miniArtCorner
+    internal fun miniArtCorner(): Dp = if (rowArt?.invoke() != null) ROW_ART_CORNER else miniArtCorner
 
     /** The sheet's offset this frame, or null with no sheet laid out. */
     internal fun offset(): Float? = sheetOffset?.invoke()?.takeUnless { it.isNaN() }
@@ -158,6 +161,8 @@ class PlayerDock {
     // changed.
     private val coversMiniArtState = derivedStateOf { attached && openFraction() > 0f }
 }
+
+private val ROW_ART_CORNER = 8.dp
 
 /** The [PlayerDock] around the player, if its host has a mini player to dock into. */
 val LocalPlayerDock = staticCompositionLocalOf<PlayerDock?> { null }

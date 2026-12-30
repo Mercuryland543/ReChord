@@ -108,6 +108,8 @@ fun GlassNavBar(
     onBlockedControl: () -> Unit = {},
     /** Where the player's artwork lands when it closes into this bar. */
     dock: PlayerDock? = null,
+    /** Lets the playing song's row take the player's place, see [RowPlayer]. */
+    rowPlayer: RowPlayer? = null,
     /** Dragging the bar's player up into the full player. */
     pull: MiniPlayerPull? = null,
     /** False while the expanded player covers either accessory density. */
@@ -169,6 +171,7 @@ fun GlassNavBar(
                     controlsLocked = controlsLocked,
                     onBlockedControl = onBlockedControl,
                     dock = dock,
+                    rowPlayer = rowPlayer,
                     pull = pull,
                     modifier = accessoryModifier.then(glassSurface()),
                     autoMixArtwork = autoMixArtwork,
@@ -191,6 +194,7 @@ fun GlassNavBar(
                     controlsLocked = controlsLocked,
                     onBlockedControl = onBlockedControl,
                     dock = dock,
+                    rowPlayer = rowPlayer,
                     pull = pull,
                     modifier = accessoryModifier.fillMaxWidth().then(glassSurface()),
                     autoMixArtwork = autoMixArtwork,
@@ -324,6 +328,7 @@ private fun GlassNowPlaying(
     controlsLocked: Boolean,
     onBlockedControl: () -> Unit,
     dock: PlayerDock?,
+    rowPlayer: RowPlayer?,
     pull: MiniPlayerPull?,
     modifier: Modifier = Modifier,
     autoMixArtwork: (@Composable (String?, Modifier) -> Unit)?,
@@ -370,6 +375,7 @@ private fun GlassNowPlaying(
         // in, and a pull started in the strip above or below it went nowhere —
         // on a bar only 48dp tall to begin with.
         modifier = Modifier
+            .rowPlayerDock(rowPlayer, if (isInline) INLINE_DOCK_FACE else EXPANDED_DOCK_FACE)
             // Outside the press scale, which it lifts along with everything else.
             .miniPlayerGestures(
                 pull = pull,
@@ -547,3 +553,26 @@ private val ACCESSORY_ART_CORNER = 5.7.dp
 
 /** The expanded play glyph: its triangle about Apple's 15pt tall. */
 private val EXPANDED_GLYPH_SIZE = 29.dp
+
+/** The accessory at both densities, as the ends a row's card travels to and from. */
+private val EXPANDED_DOCK_FACE = RowPlayerDockFace(
+    inline = false,
+    art = ACCESSORY_ART_SIZE,
+    artCorner = ACCESSORY_ART_CORNER,
+    start = 16.dp,
+    end = 12.dp,
+    textGap = 9.dp,
+    titleScale = ACCESSORY_TITLE_SIZE.value / 16f,
+    button = 40.dp,
+    playGlyph = EXPANDED_GLYPH_SIZE,
+    buttonGap = 4.dp,
+    hasNext = true,
+)
+private val INLINE_DOCK_FACE = EXPANDED_DOCK_FACE.copy(
+    inline = true,
+    end = 8.dp,
+    textGap = 8.dp,
+    button = 32.dp,
+    playGlyph = 24.dp,
+    hasNext = false,
+)

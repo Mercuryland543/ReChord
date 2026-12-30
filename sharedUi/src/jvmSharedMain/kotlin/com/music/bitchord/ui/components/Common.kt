@@ -378,32 +378,54 @@ fun SongRow(
     showDuration: Boolean = true,
     showHiRes: Boolean = true,
     showInPlaylistBadge: Boolean = true,
+    /** Whether the row may become the small player while its song plays, see [RowPlayer]. */
+    holdsPlayer: Boolean = true,
 ) {
-    SwipeToQueueBox(
-        onSwipeToQueue = onSwipeToQueue,
-        modifier = modifier,
-    ) {
-        SongRowContent(
+    val row: @Composable (Modifier) -> Unit = { outer ->
+        SwipeToQueueBox(
+            onSwipeToQueue = onSwipeToQueue,
+            modifier = outer,
+        ) {
+            SongRowContent(
+                song = song,
+                onClick = onClick,
+                onLongPress = onLongPress,
+                onMore = onMore ?: onLongPress,
+                modifier = if (onSwipeToQueue != null) Modifier.background(rowBackground) else outer,
+                trackNumber = trackNumber,
+                titleColor = titleColor,
+                subtitleColor = subtitleColor,
+                downloadedTint = downloadedTint,
+                isCurrent = isCurrent,
+                isPlaying = isPlaying,
+                activeTint = activeTint,
+                searchPlayingStyle = searchPlayingStyle,
+                selected = selected,
+                showSourceQuality = showSourceQuality,
+                trailing = trailing,
+                showDuration = showDuration,
+                showHiRes = showHiRes,
+                showInPlaylistBadge = showInPlaylistBadge,
+            )
+        }
+    }
+    val rowPlayer = LocalRowPlayer.current
+    val holds = rowPlayer != null && isCurrent && holdsPlayer && !selected
+    // Outlives the song by the time the row takes to shrink back.
+    var wrapped by remember { mutableStateOf(false) }
+    if (holds && !wrapped) wrapped = true
+    if (rowPlayer != null && (holds || wrapped)) {
+        RowPlayerRow(
+            player = rowPlayer,
             song = song,
-            onClick = onClick,
+            current = holds,
+            onReleased = { wrapped = false },
             onLongPress = onLongPress,
-            onMore = onMore ?: onLongPress,
-            modifier = if (onSwipeToQueue != null) Modifier.background(rowBackground) else modifier,
-            trackNumber = trackNumber,
-            titleColor = titleColor,
-            subtitleColor = subtitleColor,
-            downloadedTint = downloadedTint,
-            isCurrent = isCurrent,
-            isPlaying = isPlaying,
-            activeTint = activeTint,
-            searchPlayingStyle = searchPlayingStyle,
-            selected = selected,
-            showSourceQuality = showSourceQuality,
-            trailing = trailing,
-            showDuration = showDuration,
-            showHiRes = showHiRes,
-            showInPlaylistBadge = showInPlaylistBadge,
-        )
+            modifier = modifier,
+            artSize = if (LocalLargeRows.current && trackNumber == null) LARGE_ROW_COVER else ROW_ART_SIZE,
+        ) { row(Modifier) }
+    } else {
+        row(modifier)
     }
 }
 
@@ -615,7 +637,7 @@ private fun SongRowContent(
         } else {
             SongRowCover(
                 song = song,
-                height = 52.dp,
+                height = ROW_ART_SIZE,
                 artPx = ROW_ART_PX,
                 shape = ROW_THUMB_SHAPE,
                 playing = searchPlayingStyle && isCurrent && isPlaying,
@@ -716,20 +738,36 @@ private fun SongRowContent(
 @Composable
 internal fun SongRowCover(song: Song, height: Dp, artPx: Int, shape: Shape, playing: Boolean) {
     Box(Modifier.trackArtSize(height, song.isVideo).pinchCover()) {
-        val isRemoteFile = song.videoId.startsWith("smb:") || song.videoId.startsWith("webdav:")
-        val artModel: Any? = if (song.localUri != null && !isRemoteFile) {
-            val localUrl = song.localAlbumArtwork?.takeIf(String::isNotBlank) ?: song.thumbnailUrl
-            rememberCompactArtworkRequest(
-                localUrl,
-                artPx,
-                opaque = localUrl?.startsWith("localcover:") == true,
-            )
-        } else {
-            rememberCompactArtworkRequest(
-                com.music.bitchord.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(artPx),
-                artPx,
-            )
+        SongRowArtwork(song, Modifier.matchParentSize(), artPx, shape)
+        if (playing) {
+            SearchPlayingBars(Modifier.align(Alignment.Center))
         }
+    }
+}
+
+/** A track row's cover, which the row keeps when it becomes the player. */
+@Composable
+internal fun SongRowArtwork(
+    song: Song,
+    modifier: Modifier = Modifier,
+    artPx: Int = ROW_ART_PX,
+    shape: Shape = ROW_THUMB_SHAPE,
+) {
+    val isRemoteFile = song.videoId.startsWith("smb:") || song.videoId.startsWith("webdav:")
+    val artModel: Any? = if (song.localUri != null && !isRemoteFile) {
+        val localUrl = song.localAlbumArtwork?.takeIf(String::isNotBlank) ?: song.thumbnailUrl
+        rememberCompactArtworkRequest(
+            localUrl,
+            artPx,
+            opaque = localUrl?.startsWith("localcover:") == true,
+        )
+    } else {
+        rememberCompactArtworkRequest(
+            com.music.bitchord.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(artPx),
+            artPx,
+        )
+    }
+    Box(modifier) {
         AsyncImage(
             model = artModel,
             contentDescription = null,
@@ -744,9 +782,6 @@ internal fun SongRowCover(song: Song, height: Dp, artPx: Int, shape: Shape, play
                 ),
         )
         MotionCover(song.motionSubject(), Modifier.matchParentSize().clip(shape))
-        if (playing) {
-            SearchPlayingBars(Modifier.align(Alignment.Center))
-        }
     }
 }
 
