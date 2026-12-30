@@ -16,6 +16,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -124,6 +125,17 @@ fun PinchItem(index: Int, content: @Composable () -> Unit) {
 fun Modifier.pinchCover(): Modifier {
     val cell = LocalPinchCell.current ?: return this
     return onPlaced { cell.cover = it }
+}
+
+/**
+ * Marks the cover a row shows on a card of its own, coloured [card], in place of
+ * the one [pinchCover] marks for as long as it is there.
+ */
+@Composable
+fun Modifier.pinchCardCover(card: Color): Modifier {
+    val cell = LocalPinchCell.current ?: return this
+    SideEffect { cell.cardColor = card }
+    return onPlaced { cell.cardCover = it }
 }
 
 /** The list under a [PinchView], as far as keeping its place in it goes. */

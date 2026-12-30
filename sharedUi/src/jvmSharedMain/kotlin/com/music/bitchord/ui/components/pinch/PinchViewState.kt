@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsContext
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -302,6 +303,8 @@ internal class PinchCell(private val state: PinchViewState, val step: Int) {
     var index = 0
     var item: LayoutCoordinates? = null
     var cover: LayoutCoordinates? = null
+    var cardCover: LayoutCoordinates? = null
+    var cardColor = Color.Unspecified
 
     private var captured = state.captures
     private var shot: PinchShot? = null
@@ -311,7 +314,7 @@ internal class PinchCell(private val state: PinchViewState, val step: Int) {
     fun itemRect(): Rect? = item?.inContainer()
 
     /** An item without a cover travels whole. */
-    fun coverRect(): Rect? = cover?.inContainer() ?: itemRect()
+    fun coverRect(): Rect? = cardCover?.inContainer() ?: cover?.inContainer() ?: itemRect()
 
     private fun LayoutCoordinates.inContainer(): Rect? {
         val container = state.container?.takeIf { it.isAttached } ?: return null
@@ -391,6 +394,8 @@ internal class PinchCell(private val state: PinchViewState, val step: Int) {
             clipRect { translate(-inside.left, -inside.top) { draw.drawContent() } }
         }
         rest.record(size = at.size.rounded()) {
+            // The cover is not yet the size of the hole it leaves in its card.
+            if (cardCover?.isAttached == true) drawRect(cardColor, inside.topLeft, inside.size)
             clipRect(inside.left, inside.top, inside.right, inside.bottom, ClipOp.Difference) { draw.drawContent() }
         }
     }

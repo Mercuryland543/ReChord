@@ -57,6 +57,7 @@ import com.music.bitchord.sharedui.resources.Res
 import com.music.bitchord.sharedui.resources.pause
 import com.music.bitchord.sharedui.resources.play
 import com.music.bitchord.sharedui.resources.widget_next
+import com.music.bitchord.ui.components.pinch.pinchCardCover
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import com.music.bitchord.ui.player.PlayerPlayPauseGlyph
@@ -286,7 +287,7 @@ private fun RowPlayerFace(
         content = {
             Box(
                 Modifier
-                    .then(if (onArtPlaced != null) Modifier.onPlaced(onArtPlaced) else Modifier)
+                    .then(if (onArtPlaced != null) Modifier.onPlaced(onArtPlaced).pinchCardCover(colors.card) else Modifier)
                     .graphicsLayer {
                         // The full player's cover is on its way to or from here.
                         alpha = if (onArtPlaced != null && player.dock?.coversMiniArt == true) 0f else 1f
@@ -308,7 +309,8 @@ private fun RowPlayerFace(
                 style = MaterialTheme.typography.titleMedium,
                 color = tint,
                 badgeColor = colors.secondary,
-                fadeOverflow = true,
+                fadeOverflow = !(large && onArtPlaced != null),
+                maxLines = if (large && onArtPlaced != null) 2 else 1,
                 modifier = Modifier.graphicsLayer {
                     val scale = lerp(player.dockFace?.titleScale ?: 1f, 1f, look())
                     scaleX = scale
