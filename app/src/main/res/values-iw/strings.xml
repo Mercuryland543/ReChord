@@ -2521,4 +2521,9 @@
     <string name="download_wifi_only_subtitle">ממתין לרשת Wi-Fi לפני ההורדה.</string>
     <string name="download_template_explainer">איך נקראים הקבצים והתיקיות שהורדת.</string>
     <string name="download_playlist_template_explainer">איך נקראים השירים של פלייליסט שהורד.</string>
+    <string name="cover_motion">עטיפות מונפשות במסך הבית וברשימות</string>
+    <string name="cover_motion_subtitle">מניע גם את העטיפות במסך הבית, ברשימות שלך ובתור, באמצעות העטיפות ששמורות כבר בטלפון הזה.</string>
+    <string name="cover_motion_all">כל הגלויות</string>
+    <string name="cover_motion_some">כמה, באקראי</string>
+    <string name="cover_motion_off">אף אחת</string>
 </resources>

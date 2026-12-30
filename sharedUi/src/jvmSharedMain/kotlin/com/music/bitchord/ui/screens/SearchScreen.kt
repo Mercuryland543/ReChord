@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.motionSubject
+import com.music.bitchord.ui.components.MotionCover
 import com.music.bitchord.ui.graphics.rememberBrowseArtworkRequest
 import com.music.bitchord.ui.components.uniqueKeys
 
@@ -568,12 +570,15 @@ private fun TopResultCard(
         )
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AsyncImage(
-                model = rememberBrowseArtworkRequest(rememberRemoteArtworkUrl(song).artworkAt(ROW_ART_PX), ROW_ART_PX),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.trackArtSize(72.dp, song.isVideo).clip(RoundedCornerShape(10.dp)),
-            )
+            Box(Modifier.trackArtSize(72.dp, song.isVideo).clip(RoundedCornerShape(10.dp))) {
+                AsyncImage(
+                    model = rememberBrowseArtworkRequest(rememberRemoteArtworkUrl(song).artworkAt(ROW_ART_PX), ROW_ART_PX),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize(),
+                )
+                MotionCover(song.motionSubject(), Modifier.matchParentSize())
+            }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -1066,21 +1071,21 @@ internal fun BrowseRow(item: BrowseItem, onClick: () -> Unit, onLongPress: (() -
             .padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AsyncImage(
-            model = rememberBrowseArtworkRequest(item.thumbnailUrl.artworkAt(ROW_ART_PX), ROW_ART_PX),
-            contentDescription = null,
-            modifier = Modifier
+        val shape = if (item.type == BrowseType.ARTIST) CircleShape else RoundedCornerShape(8.dp)
+        Box(
+            Modifier
                 .size(52.dp)
-                .clip(
-                    if (item.type == BrowseType.ARTIST) CircleShape
-                    else RoundedCornerShape(8.dp),
-                )
-                .thumbnailBorder(
-                    if (item.type == BrowseType.ARTIST) CircleShape
-                    else RoundedCornerShape(8.dp),
-                )
+                .clip(shape)
+                .thumbnailBorder(shape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
-        )
+        ) {
+            AsyncImage(
+                model = rememberBrowseArtworkRequest(item.thumbnailUrl.artworkAt(ROW_ART_PX), ROW_ART_PX),
+                contentDescription = null,
+                modifier = Modifier.matchParentSize(),
+            )
+            MotionCover(item.motionSubject(), Modifier.matchParentSize())
+        }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(

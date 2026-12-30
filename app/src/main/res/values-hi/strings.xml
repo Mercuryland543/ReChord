@@ -2511,4 +2511,9 @@
     <string name="download_wifi_only_subtitle">डाउनलोड से पहले Wi-Fi नेटवर्क का इंतज़ार करता है।</string>
     <string name="download_template_explainer">डाउनलोड की गई फ़ाइलों और फ़ोल्डरों के नाम कैसे रखे जाते हैं।</string>
     <string name="download_playlist_template_explainer">डाउनलोड की गई प्लेलिस्ट के गानों के नाम कैसे रखे जाते हैं।</string>
+    <string name="cover_motion">होम और सूचियों में ऐनिमेटेड कवर</string>
+    <string name="cover_motion_subtitle">होम, आपकी सूचियों और क्यू में भी कवर चलाता है, जो इस फ़ोन पर पहले से सेव हैं।</string>
+    <string name="cover_motion_all">दिख रहे सभी</string>
+    <string name="cover_motion_some">कुछ, रैंडम तरीके से</string>
+    <string name="cover_motion_off">कोई नहीं</string>
 </resources>

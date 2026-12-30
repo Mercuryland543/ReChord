@@ -2468,4 +2468,9 @@
     <string name="download_wifi_only_subtitle">İndirmeden önce bir Wi-Fi ağı bekler.</string>
     <string name="download_template_explainer">İndirilen dosyaların ve klasörlerin nasıl adlandırıldığı.</string>
     <string name="download_playlist_template_explainer">İndirilen bir çalma listesindeki şarkıların nasıl adlandırıldığı.</string>
+    <string name="cover_motion">Ana sayfa ve listelerde hareketli kapaklar</string>
+    <string name="cover_motion_subtitle">Ana sayfadaki, listelerinizdeki ve sıradaki kapakları da hareket ettirir; bu telefonda kayıtlı olanları kullanır.</string>
+    <string name="cover_motion_all">Görünen tümü</string>
+    <string name="cover_motion_some">Birkaçı, rastgele</string>
+    <string name="cover_motion_off">Hiçbiri</string>
 </resources>

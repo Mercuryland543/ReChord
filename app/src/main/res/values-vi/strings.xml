@@ -2413,4 +2413,9 @@
     <string name="download_wifi_only_subtitle">Chờ mạng Wi-Fi trước khi tải xuống.</string>
     <string name="download_template_explainer">Cách đặt tên các tệp và thư mục đã tải xuống.</string>
     <string name="download_playlist_template_explainer">Cách đặt tên các bài hát trong danh sách phát đã tải xuống.</string>
+    <string name="cover_motion">Bìa động ở Trang chủ và danh sách</string>
+    <string name="cover_motion_subtitle">Cũng phát bìa động ở Trang chủ, trong danh sách của bạn và hàng đợi, bằng những bìa đã lưu trên điện thoại này.</string>
+    <string name="cover_motion_all">Tất cả đang hiển thị</string>
+    <string name="cover_motion_some">Một số, ngẫu nhiên</string>
+    <string name="cover_motion_off">Không có</string>
 </resources>

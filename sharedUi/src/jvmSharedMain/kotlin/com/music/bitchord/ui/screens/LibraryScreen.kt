@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.motionSubject
 import com.music.bitchord.ui.components.GridDensity
 import com.music.bitchord.data.settings.LibraryViewType
 import com.music.bitchord.ui.components.uniqueKeys
@@ -564,6 +565,7 @@ fun LibraryGridPage(
                         onClick = { onItemClick(item) },
                         onLongPress = { onItemLongPress(item) },
                         isPinned = isPinned,
+                        motion = item.motionSubject(),
                     )
                 }
             }

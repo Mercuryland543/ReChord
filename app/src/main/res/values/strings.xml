@@ -2389,4 +2389,9 @@
     <string name="download_wifi_only_subtitle">Waits for a Wi-Fi network before downloading.</string>
     <string name="download_template_explainer">How downloaded files and folders are named.</string>
     <string name="download_playlist_template_explainer">How the songs of a downloaded playlist are named.</string>
+    <string name="cover_motion">Animated covers in Home and lists</string>
+    <string name="cover_motion_subtitle">Also moves the covers in Home, your lists and the queue, using the ones saved on this phone.</string>
+    <string name="cover_motion_all">All in view</string>
+    <string name="cover_motion_some">A few, at random</string>
+    <string name="cover_motion_off">None</string>
 </resources>

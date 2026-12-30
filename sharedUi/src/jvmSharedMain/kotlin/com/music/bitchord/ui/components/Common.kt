@@ -617,6 +617,10 @@ private fun SongRowContent(
                             else MaterialTheme.colorScheme.surfaceVariant,
                         ),
                 )
+                MotionCover(
+                    song.motionSubject(),
+                    Modifier.matchParentSize().clip(ROW_THUMB_SHAPE),
+                )
                 if (searchPlayingStyle && isCurrent && isPlaying) {
                     SearchPlayingBars(Modifier.align(Alignment.Center))
                 }

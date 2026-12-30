@@ -2573,4 +2573,9 @@
     <string name="download_wifi_only_subtitle">Ждёт сеть Wi-Fi перед загрузкой.</string>
     <string name="download_template_explainer">Как называются загруженные файлы и папки.</string>
     <string name="download_playlist_template_explainer">Как называются песни загруженного плейлиста.</string>
+    <string name="cover_motion">Анимированные обложки на главной и в списках</string>
+    <string name="cover_motion_subtitle">Также двигает обложки на главной, в ваших списках и в очереди — те, что уже сохранены на телефоне.</string>
+    <string name="cover_motion_all">Все видимые</string>
+    <string name="cover_motion_some">Несколько, случайно</string>
+    <string name="cover_motion_off">Нет</string>
 </resources>

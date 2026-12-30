@@ -2452,4 +2452,9 @@
     <string name="download_wifi_only_subtitle">Attende una rete Wi-Fi prima di scaricare.</string>
     <string name="download_template_explainer">Come vengono chiamati i file e le cartelle scaricati.</string>
     <string name="download_playlist_template_explainer">Come vengono chiamati i brani di una playlist scaricata.</string>
+    <string name="cover_motion">Copertine animate in Home e liste</string>
+    <string name="cover_motion_subtitle">Anima anche le copertine in Home, nelle tue liste e nella coda, quelle già salvate sul telefono.</string>
+    <string name="cover_motion_all">Tutte quelle visibili</string>
+    <string name="cover_motion_some">Alcune a caso</string>
+    <string name="cover_motion_off">Nessuna</string>
 </resources>

@@ -2474,4 +2474,9 @@
     <string name="download_wifi_only_subtitle">ダウンロード前に Wi-Fi 接続を待ちます。</string>
     <string name="download_template_explainer">ダウンロードしたファイルとフォルダーの名前の付け方。</string>
     <string name="download_playlist_template_explainer">ダウンロードしたプレイリストの曲の名前の付け方。</string>
+    <string name="cover_motion">ホームとリストのアニメーションカバー</string>
+    <string name="cover_motion_subtitle">ホーム、リスト、キューのカバーも、この端末に保存済みのものを動かします。</string>
+    <string name="cover_motion_all">表示中のすべて</string>
+    <string name="cover_motion_some">一部をランダムに</string>
+    <string name="cover_motion_off">なし</string>
 </resources>

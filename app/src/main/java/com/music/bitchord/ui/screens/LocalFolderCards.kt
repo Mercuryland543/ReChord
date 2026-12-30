@@ -1,5 +1,8 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.MotionSubject
+import com.music.bitchord.ui.components.motionSubject
+import com.music.bitchord.ui.components.MotionCover
 import com.music.bitchord.ui.components.LocalDenseGrid
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -129,6 +132,14 @@ internal fun selectionFill(selected: Boolean): Color =
 
 private val CARD_SHAPE = RoundedCornerShape(12.dp)
 
+/** An album's own animated cover; null for a playlist, a folder or an artist. */
+internal fun LocalGroup.motionSubject(): MotionSubject? =
+    if (type != BrowseType.ALBUM) null else MotionSubject(
+        title = "",
+        artists = listOfNotNull(subtitle, songs.firstOrNull()?.artist).filter(String::isNotBlank).distinct(),
+        album = title,
+    )
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SongGridCard(
@@ -174,6 +185,7 @@ internal fun SongGridCard(
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+            MotionCover(song.motionSubject(), Modifier.fillMaxSize())
             if (isCurrent && isPlaying) {
                 SearchPlayingBars(Modifier.align(Alignment.Center))
             } else if (isCurrent) {
@@ -426,6 +438,7 @@ internal fun AlbumGridCard(
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
+                    MotionCover(group.motionSubject(), Modifier.fillMaxSize())
                 }
             }
             GridCardCornerAction(
@@ -515,6 +528,7 @@ internal fun AlbumRow(
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
+                    MotionCover(group.motionSubject(), Modifier.fillMaxSize())
                 }
             }
         }

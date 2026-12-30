@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.MotionSubject
+import com.music.bitchord.ui.components.MotionCover
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +52,8 @@ fun ShelfListRow(
     /** Drawn under the cover, so it shows where there is none. */
     placeholder: ImageVector = Icons.Rounded.LibraryMusic,
     isPinned: Boolean = false,
+    /** What its animated cover is looked for as. */
+    motion: MotionSubject? = null,
     titleColor: Color = MaterialTheme.colorScheme.onBackground,
     subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
@@ -78,6 +82,7 @@ fun ShelfListRow(
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+            MotionCover(motion, Modifier.fillMaxSize())
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {

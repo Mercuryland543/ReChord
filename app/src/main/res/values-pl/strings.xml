@@ -2579,4 +2579,9 @@
     <string name="download_wifi_only_subtitle">Czeka na sieć Wi-Fi przed pobieraniem.</string>
     <string name="download_template_explainer">Jak nazywane są pobierane pliki i foldery.</string>
     <string name="download_playlist_template_explainer">Jak nazywane są utwory pobranej playlisty.</string>
+    <string name="cover_motion">Animowane okładki na Start i w listach</string>
+    <string name="cover_motion_subtitle">Porusza też okładki na ekranie Start, w Twoich listach i w kolejce, korzystając z tych zapisanych na tym telefonie.</string>
+    <string name="cover_motion_all">Wszystkie widoczne</string>
+    <string name="cover_motion_some">Kilka, losowo</string>
+    <string name="cover_motion_off">Brak</string>
 </resources>

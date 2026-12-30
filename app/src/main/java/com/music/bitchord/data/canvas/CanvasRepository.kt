@@ -193,6 +193,28 @@ object CanvasRepository {
     }
 
     /**
+     * The saved clip that can stand in for a small cover in a list: a song's, or
+     * a release's when [title] is empty. [artists] are tried in turn.
+     *
+     * Never Spotify's, which are scenes of their own rather than the sleeve
+     * moving: a list is read by its sleeves.
+     */
+    suspend fun savedCover(title: String, artists: List<String>, album: String?, videoId: String?): CanvasArtwork? {
+        if (AppSettings.appMode.value == com.music.bitchord.data.settings.AppMode.LOCAL_ONLY) return null
+        return withContext(Dispatchers.Default) {
+            val song = title.cleanedTitle()
+            val release = album?.cleaned()
+            val saved = videoId?.takeIf(String::isNotBlank)?.let { CanvasLibrary.saved("song|$it", spotify = false) }
+                ?: artists.firstNotNullOfOrNull { raw ->
+                    val artist = raw.cleanedArtist()
+                    album?.let { albumKey(it, raw) }?.let { CanvasLibrary.saved(it, spotify = false) }
+                        ?: CanvasLibrary.savedLike(song, artist, release, needsPortrait = false, spotifyAllowed = false)
+                }
+            saved?.let(CanvasLibrary::localOnly)
+        }
+    }
+
+    /**
      * The canvas for a release, for the album page's header artwork.
      *
      * A separate lookup rather than the first track's: the services hang
