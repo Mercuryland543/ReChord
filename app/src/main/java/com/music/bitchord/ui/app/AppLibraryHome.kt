@@ -61,7 +61,6 @@ import com.music.bitchord.data.model.withoutVideos
 import com.music.bitchord.data.queue.RecentQueues
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.stats.ArtistFacts
-import com.music.bitchord.data.toGroup
 import com.music.bitchord.playback.PlayerReads
 import com.music.bitchord.playback.QueueSource
 import com.music.bitchord.ui.MainViewModel
@@ -70,6 +69,7 @@ import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.PillSegmentedControl
 import com.music.bitchord.ui.components.labelRes
+import com.music.bitchord.ui.components.rememberDevicePlaylistGroups
 import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.screens.HistoryScreen
@@ -151,7 +151,8 @@ internal fun LibraryHomeTab(
     }
     val releases by ArtistReleasesStore.releases.collectAsStateWithLifecycle()
     val devicePlaylists by OfflinePlaylists.playlists.collectAsStateWithLifecycle()
-    val playlists = remember(devicePlaylists) { devicePlaylists.filter { it.songs.isNotEmpty() }.map { it.toGroup() } }
+    val playlistGroups = rememberDevicePlaylistGroups(devicePlaylists)
+    val playlists = remember(playlistGroups) { playlistGroups.filter { it.songs.isNotEmpty() } }
     val shelf = if (showsYouTube) youTubeShelf(viewModel) else null
     val year = replayYearBadge?.year ?: remember(data) { LocalDate.now().year }
     val yearTitle = stringResource(R.string.replay_year_summary_title, year.toString())

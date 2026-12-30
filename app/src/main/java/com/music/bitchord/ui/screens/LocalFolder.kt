@@ -115,6 +115,7 @@ import com.music.bitchord.data.LocalGroup
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.LocalStorageVolumes
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.autoplaylists.AutoPlaylists
 import com.music.bitchord.data.sortedLocalGroups
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.CARD_ART_PX
@@ -136,6 +137,7 @@ import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.ROW_DIVIDER_INSET
 import com.music.bitchord.ui.components.SearchPlayingBars
 import com.music.bitchord.ui.components.SongRow
+import com.music.bitchord.ui.components.autoPlaylistBeingEdited
 import com.music.bitchord.ui.components.lightweightLiquidGlass
 import com.music.bitchord.ui.components.liquidGlassRim
 import com.music.bitchord.ui.components.longPressMenuClickable
@@ -848,8 +850,13 @@ internal fun LazyListScope.localFolderItems(
     if (state.tab == LocalFolderTab.PLAYLISTS && !searching) {
         folder.onCreatePlaylist?.let { create ->
             item(key = "folder-new-playlist") {
-                NewPlaylistRow(palette, onClick = create)
-                FolderDivider(palette)
+                // One item for both: the page counts its rows to know where the list starts.
+                Column {
+                    NewPlaylistRow(palette, onClick = create)
+                    FolderDivider(palette)
+                    NewAutoPlaylistRow(palette) { autoPlaylistBeingEdited.value = AutoPlaylists.draft() }
+                    FolderDivider(palette)
+                }
             }
         }
         folder.onImportPlaylist?.let { importFile ->

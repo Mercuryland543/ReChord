@@ -13,10 +13,8 @@ import com.music.bitchord.data.queue.RecentQueues
 import com.music.bitchord.data.settings.AppMode
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.stats.ArtistFacts
-import com.music.bitchord.data.stats.ListeningStats
-import com.music.bitchord.data.stats.StoredBucket
+import com.music.bitchord.data.stats.HeardSongs
 import java.time.LocalDate
-import java.time.YearMonth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,8 +65,6 @@ internal object LibraryHomeStore {
 
     private var groups: Groups? = null
     private var dayMixes: DayMixes? = null
-    private var olderPlays: Map<String, Long>? = null
-    private var olderPlaysVersion = -1L
 
     @OptIn(FlowPreview::class)
     suspend fun observe(context: Context) = withContext(Dispatchers.Default) {
@@ -158,23 +154,6 @@ internal object LibraryHomeStore {
         ).also { dayMixes = DayMixes(day, inputs.library.size, heard.isNotEmpty(), it) }
     }
 
-    /** When each song was last heard. Past months are read once; only this one can still change. */
-    private suspend fun lastPlayed(): Map<String, Long> {
-        val month = YearMonth.now().toString()
-        val version = ListeningStats.changes.value
-        val older = olderPlays?.takeIf { olderPlaysVersion == version }
-            ?: lastPlayedIn(ListeningStats.exportAll()).also {
-                olderPlays = it
-                olderPlaysVersion = version
-            }
-        ListeningStats.flushForSync()
-        val current = ListeningStats.readOwnMonth(month)?.let { lastPlayedIn(listOf(it)) }.orEmpty()
-        return older + current
-    }
-
-    private fun lastPlayedIn(buckets: List<StoredBucket>): Map<String, Long> = HashMap<String, Long>().apply {
-        buckets.forEach { bucket ->
-            bucket.tracks.forEach { track -> put(track.id, maxOf(get(track.id) ?: 0L, track.last)) }
-        }
-    }
+    /** When each song was last heard. */
+    private suspend fun lastPlayed(): Map<String, Long> = HeardSongs.all().mapValues { it.value.last }
 }

@@ -193,6 +193,7 @@ import com.music.bitchord.data.LocalAlphabet
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.autoplaylists.AutoPlaylists
 import com.music.bitchord.data.matchesSearch
 import com.music.bitchord.data.settings.LocalMusicSort
 import com.music.bitchord.data.recentlyAddedTracks
@@ -1150,6 +1151,7 @@ internal fun DetailPage.headerLines(trackCount: Int, playtime: String? = null): 
     val localKind = when {
         LocalGroups.isArtist(browseId) -> stringResource(R.string.artist)
         LocalGroups.isDirectory(browseId) -> stringResource(R.string.folder)
+        AutoPlaylists.isAuto(browseId) -> stringResource(R.string.auto_playlist)
         else -> null
     }
     val kindLabel = if (browseId == "local:all") {

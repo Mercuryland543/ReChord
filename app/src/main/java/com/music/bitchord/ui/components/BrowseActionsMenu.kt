@@ -135,6 +135,8 @@ fun BrowseActionsMenu(
     onTogglePin: (() -> Unit)? = null,
     isFavoriteLocalArtist: Boolean = false,
     onToggleFavoriteLocalArtist: (() -> Unit)? = null,
+    /** Opens the rules of a playlist that fills itself, its name among them. */
+    onEditRules: (() -> Unit)? = null,
     onRename: ((String) -> Unit)? = null,
     /**
      * Opens the reorder page for one of the account's own playlists — set
@@ -318,6 +320,9 @@ fun BrowseActionsMenu(
                     stringResource(if (isFavoriteLocalArtist) R.string.remove_from_library else R.string.add_to_library),
                     onClick = it,
                 )
+            }
+            onEditRules?.let {
+                ActionRow(SfIcons.Sliders, stringResource(R.string.auto_playlist_edit), onClick = it)
             }
             if (onRename != null) {
                 ActionRow(SfIcons.Pencil, stringResource(R.string.rename)) {

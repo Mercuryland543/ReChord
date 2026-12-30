@@ -187,6 +187,7 @@ import com.music.bitchord.data.LocalAlphabet
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.autoplaylists.AutoPlaylists
 import com.music.bitchord.data.matchesSearch
 import com.music.bitchord.data.settings.LocalMusicSort
 import com.music.bitchord.data.recentlyAddedTracks
@@ -552,6 +553,8 @@ private fun ReleaseHeader(
     // own long-press "Open artist" already reads from.
     val artist = songs.firstOrNull()
     val localRoot = LocalGroups.folderOf(page.browseId)
+    // Its credit is its rules, which take more than a line and are nobody's page.
+    val isAutoPlaylist = AutoPlaylists.isAuto(page.browseId)
     val artistTargetId = if (localRoot != null && page.type == BrowseType.ALBUM && credit.isNotBlank()) {
         if (credit.equals(LocalGroups.VARIOUS_ARTISTS, ignoreCase = true)) {
             LocalGroups.albumArtistPageId(localRoot, LocalGroups.VARIOUS_ARTISTS)
@@ -559,7 +562,7 @@ private fun ReleaseHeader(
             LocalGroups.artistPageId(localRoot, credit)
         }
     } else {
-        artist?.artistId
+        artist?.artistId.takeUnless { isAutoPlaylist }
     }
     val artistTargetName = if (localRoot != null && page.type == BrowseType.ALBUM) {
         credit
@@ -688,7 +691,7 @@ private fun ReleaseHeader(
                         text = credit,
                         style = MaterialTheme.typography.bodyMedium,
                         color = palette.onBackgroundVariant,
-                        maxLines = 1,
+                        maxLines = if (isAutoPlaylist) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.let { m ->
                             if (artistTargetId == null || onArtistClick == null) m
@@ -1006,11 +1009,12 @@ private fun ReleaseHeader(
                 text = credit,
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontWeight = FontWeight.Normal,
-                    fontSize = if (compactLandscape) 15.sp else 19.sp,
+                    fontSize = if (compactLandscape || isAutoPlaylist) 15.sp else 19.sp,
+                    lineHeight = if (isAutoPlaylist) 20.sp else MaterialTheme.typography.titleLarge.lineHeight,
                 ),
                 color = palette.onBackgroundVariant,
                 textAlign = headerAlign,
-                maxLines = 1,
+                maxLines = if (isAutoPlaylist) 3 else 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .padding(horizontal = HEADER_GUTTER)
