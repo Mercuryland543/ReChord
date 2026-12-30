@@ -554,7 +554,7 @@ private fun TopPick.artistMotion(): CardMotionSource? {
  * which is most cards, and every card with animated artwork off.
  *
  * Held back with the pictures ([LocalArtworkImages]) so a cold start's feed
- * doesn't wait on it, paused through a scroll ([LocalArtworkScrolling]), and
+ * doesn't wait on it, and
  * paused and then let go of ([LocalArtworkMotion]) while Home isn't being looked
  * at. Only the card holding the row's [ClipSlot] plays; the others keep their
  * stills.
@@ -598,21 +598,17 @@ internal fun CardClip(
     val canvas = clip ?: return
     val motion = LocalArtworkMotion.current
     val mayPlay = slot?.mayPlay != false
-    val scrolling = LocalArtworkScrolling.current
     // Whether the clip's player exists at all. Building one blocks the main
     // thread and tearing one down takes its surface with it, so neither may
-    // land on a frame anything is moving on: not mid-fling as the row scrolls
-    // back into view, not on the first frame of Now Playing rising, and not on
-    // the frame it lands back on the mini player. The still under it comes back
-    // as it goes.
+    // land on the first frame of Now Playing rising, nor on the frame it lands
+    // back on the mini player. The still under it comes back as it goes.
     var mounted by remember { mutableStateOf(false) }
-    LaunchedEffect(motion, mayPlay, scrolling) {
+    LaunchedEffect(motion, mayPlay) {
         when {
             // The row has handed the slot on, and it does that only at rest.
             !mayPlay -> mounted = false
             motion -> if (!mounted) {
                 delay(CLIP_START_DELAY_MS)
-                snapshotFlow { scrolling() }.first { !it }
                 mounted = true
             }
             else -> {
@@ -626,16 +622,15 @@ internal fun CardClip(
         stage?.otherClip(playing = true)
         onDispose { stage?.otherClip(playing = false) }
     }
-    // Only paused for a scroll or for Now Playing passing over: neither is worth
-    // fetching, decoding and fading the clip back in for. Read here, so it is
-    // this card alone that recomposes as a scroll starts and ends.
+    // Only paused for Now Playing passing over: that isn't worth fetching,
+    // decoding and fading the clip back in for. A scroll doesn't stop it.
     CanvasArtworkPlayer(
         canvas = canvas,
         isPlaying = true,
         modifier = modifier,
         bottomFade = bottomFade,
         onCoverChanged = onCover,
-        pausedForTransition = !motion || scrolling(),
+        pausedForTransition = !motion,
     )
 }
 

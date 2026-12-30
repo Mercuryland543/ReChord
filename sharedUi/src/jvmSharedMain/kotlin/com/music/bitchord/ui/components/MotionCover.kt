@@ -104,7 +104,7 @@ private fun StagedCover(stage: CoverMotionStage, clip: CanvasArtwork, modifier: 
                 canvas = clip,
                 isPlaying = true,
                 modifier = Modifier.matchParentSize(),
-                pausedForTransition = !watched || stage.moving,
+                pausedForTransition = !watched,
             )
         }
     }
@@ -131,10 +131,10 @@ fun CoverMotionHost(motion: CoverMotion, content: @Composable () -> Unit) {
 /**
  * Decides which covers in view play. Main thread only.
  *
- * It decides at rest: building a player blocks the main thread, and a list
- * scrolling past would otherwise build one for each row. While anything moves
- * the ones already playing hold still; once it stops, those that left the
- * screen give their place to others.
+ * Covers go on playing while the page scrolls, until they have left it. Ones
+ * coming into view join in as it goes, but one at a time and only once they have
+ * stayed a moment: building a player blocks the main thread, and a list flung
+ * past would otherwise build one for each row.
  */
 class CoverMotionStage internal constructor() {
 
@@ -143,13 +143,11 @@ class CoverMotionStage internal constructor() {
         var watched = true
         var position = Offset.Unspecified
         var coordinates: LayoutCoordinates? = null
+        var enteredAt = 0L
     }
 
     /** The most that may play at once; 0 is off. */
     var limit by mutableIntStateOf(0)
-        private set
-
-    internal var moving by mutableStateOf(false)
         private set
 
     private val covers = LinkedHashSet<Cover>()
@@ -158,9 +156,15 @@ class CoverMotionStage internal constructor() {
     private var others = 0
 
     private val wake = Channel<Unit>(Channel.CONFLATED)
+
+    /** When whatever last moved counts as at rest. */
     private var settledAt = 0L
 
+    /** Until when nothing is to be built or let go of, for a page change to play out. */
+    private var heldUntil = 0L
+
     internal fun enter(cover: Cover) {
+        cover.enteredAt = now()
         covers += cover
         settleIn(SETTLE_MS)
     }
@@ -175,8 +179,6 @@ class CoverMotionStage internal constructor() {
         cover.coordinates = coordinates
         val position = coordinates.positionInWindow()
         if (position == cover.position) return
-        // Its first place is it arriving, which is no reason to stop the others.
-        if (cover.position != Offset.Unspecified) moving = true
         cover.position = position
         settleIn(SETTLE_MS)
     }
@@ -185,13 +187,18 @@ class CoverMotionStage internal constructor() {
     internal fun watch(cover: Cover, watched: Boolean) {
         if (cover.watched == watched) return
         cover.watched = watched
-        // Past the player's slide, so nothing is built or let go of during it.
-        settleIn(PAGE_CHANGE_MS)
+        // Past the player's slide.
+        hold()
     }
 
     internal fun otherClip(playing: Boolean) {
         others += if (playing) 1 else -1
         settleIn(SETTLE_MS)
+    }
+
+    private fun hold() {
+        heldUntil = now() + PAGE_CHANGE_MS
+        settleIn(PAGE_CHANGE_MS)
     }
 
     private fun settleIn(ms: Long) {
@@ -206,43 +213,51 @@ class CoverMotionStage internal constructor() {
             covers.forEach { it.playing = false }
             return
         }
-        settleIn(PAGE_CHANGE_MS)
+        hold()
+        val random = if (motion == CoverMotion.SOME) Random.Default else null
         for (signal in wake) {
-            while (true) {
+            do {
                 val left = settledAt - now()
-                if (left <= 0) break
-                delay(left)
-            }
-            moving = false
-            share(if (motion == CoverMotion.SOME) Random.Default else null)
+                if (left > 0) delay(minOf(left, STEP_MS))
+                if (now() >= heldUntil) share(random, atRest = settledAt <= now())
+            } while (settledAt > now())
         }
     }
 
-    private suspend fun share(random: Random?) {
-        val visible = covers.filter { it.watched && it.isInView() }
-            .sortedWith(compareBy({ it.position.y }, { it.position.x }))
+    private suspend fun share(random: Random?, atRest: Boolean) {
+        val room = (limit - others).coerceAtLeast(1)
+        val shown = covers.filter { it.watched }.associateWith { it.shareInView() }.filterValues { it > 0f }
+        // Mid-scroll a cover plays right to the edge. At rest one that is mostly
+        // off it only keeps its place if no cover in full view wants it.
+        val (inView, leaving) = shown.keys.partition { cover ->
+            if (cover.playing && !atRest) return@partition true
+            shown.getValue(cover) >= IN_VIEW_SHARE && (atRest || now() - cover.enteredAt >= MIN_STAY_MS)
+        }
         val chosen = chooseCovers(
-            visible = visible,
+            visible = inView.sortedWith(compareBy({ it.position.y }, { it.position.x })),
             isPlaying = { it.playing },
             clipOf = { it.clip },
-            room = (limit - others).coerceAtLeast(1),
+            room = room,
             random = random,
         )
-        covers.forEach { if (it.playing && it !in chosen) it.playing = false }
+        val kept = chosen + leaving.filter { it.playing }.take(room - chosen.size)
+        covers.forEach { if (it.playing && it !in kept) it.playing = false }
         for (cover in chosen) {
             if (cover.playing) continue
-            // The page moved again: whoever is still in view gets asked once it stops.
-            if (settledAt > now()) return
             if (cover in covers) cover.playing = true
+            // Moving, the next one waits for the next step.
+            if (!atRest) return
             delay(START_GAP_MS)
+            // The page moved again: whoever is still in view gets asked then.
+            if (settledAt > now()) return
         }
     }
 
-    private fun Cover.isInView(): Boolean {
-        val at = coordinates?.takeIf { it.isAttached } ?: return false
-        val shown = at.boundsInWindow()
+    private fun Cover.shareInView(): Float {
+        val at = coordinates?.takeIf { it.isAttached } ?: return 0f
         val area = at.size.width.toFloat() * at.size.height
-        return area > 0f && shown.width * shown.height >= area * IN_VIEW_SHARE
+        if (area <= 0f) return 0f
+        return at.boundsInWindow().let { it.width.coerceAtLeast(0f) * it.height.coerceAtLeast(0f) } / area
     }
 
     private fun now(): Long = System.nanoTime() / 1_000_000
@@ -270,8 +285,14 @@ internal fun <T> chooseCovers(
 
 private const val LOOKUP_DELAY_MS = 150L
 
-/** How long everything has to hold still before covers are picked. */
+/** How long everything has to hold still to be at rest. */
 private const val SETTLE_MS = 300L
+
+/** How long a cover has to have been on the page to start mid-scroll: one flung past is gone by then. */
+private const val MIN_STAY_MS = 600L
+
+/** How often covers are looked over while the page moves. */
+private const val STEP_MS = 200L
 private const val PAGE_CHANGE_MS = 1_000L
 
 /** Between one player being built and the next, so they don't all land on one frame. */
