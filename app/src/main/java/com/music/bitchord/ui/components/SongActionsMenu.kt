@@ -193,6 +193,10 @@ internal fun SongActionsMenu(
     onCopyLog: (() -> Unit)? = null,
     /** Opens the timing control offered only by the main player's menu. */
     onLyricsOffset: (() -> Unit)? = null,
+    /** Opens the lyrics with the control for how blurred the cover behind them is. */
+    onLyricsBackdrop: (() -> Unit)? = null,
+    /** Opens the lyrics to pick lines for a card to share. */
+    onLyricsCard: (() -> Unit)? = null,
     /**
      * Opens the Automix mix popup on the next transition. Null hides the row —
      * the player passes one only while Automix is on.
@@ -611,7 +615,7 @@ internal fun SongActionsMenu(
 
         // The player's own: about the track playing right now rather than
         // about the song as a thing in a library.
-        if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null || onOpenSettings != null || onCopyLog != null) {
+        if (showSleepTimer || onLyricsOffset != null || onLyricsBackdrop != null || onLyricsCard != null || onAutomixOverview != null || onOpenSettings != null || onCopyLog != null) {
             MenuGroup(leads = !startsGroup()) {
                 if (showSleepTimer) {
                     val stopAfterTrack by SleepTimer.stopAfterTrack.collectAsStateWithLifecycle()
@@ -644,6 +648,15 @@ internal fun SongActionsMenu(
                         onClick = it,
                     )
                 }
+                onLyricsBackdrop?.let {
+                    ActionRow(
+                        icon = SfIcons.BlurOn,
+                        label = stringResource(R.string.lyrics_backdrop_blur),
+                        description = stringResource(R.string.lyrics_backdrop_blur_description),
+                        accent = palette.accent,
+                        onClick = it,
+                    )
+                }
                 onOpenSettings?.let {
                     ActionRow(
                         icon = SfIcons.Settings,
@@ -652,9 +665,12 @@ internal fun SongActionsMenu(
                         onClick = it,
                     )
                 }
-                // Last: the one row here nobody reaches for by accident.
+                // Near the end: a row nobody reaches for by accident.
                 onCopyLog?.let {
                     ActionRow(SfIcons.Bug, stringResource(R.string.copy_log), accent = palette.accent, onClick = it)
+                }
+                onLyricsCard?.let {
+                    ActionRow(SfIcons.Share, stringResource(R.string.lyrics_share_card), accent = palette.accent, onClick = it)
                 }
             }
         }

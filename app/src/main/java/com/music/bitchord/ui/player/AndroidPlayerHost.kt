@@ -170,6 +170,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val tapeDeckReelsLevel get() = AppSettings.tapeDeckReelsLevel
         override val playerTheme get() = AppSettings.playerTheme
         override val lyricsBlur get() = AppSettings.lyricsBlur
+        override val lyricsBackdropBlur get() = AppSettings.lyricsBackdropBlur
         override val lyricsOffsetMs get() = AppSettings.lyricsOffsetMs
         override val perSongLyricsOffsets get() = AppSettings.perSongLyricsOffsets
         override val lyricsSourceOrder get() = AppSettings.lyricsSourceOrder
@@ -204,6 +205,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val versionAlignmentInProgress get() = AppSettings.versionAlignmentInProgress
 
         override fun setLastPlayerScreen(value: LastPlayerScreen) = AppSettings.setLastPlayerScreen(value)
+        override fun setLyricsBackdropBlur(value: Int) = AppSettings.setLyricsBackdropBlur(value)
         override fun setLyricsOffsetMs(value: Int) = AppSettings.setLyricsOffsetMs(value)
         override fun setLyricsOffsetFor(songId: String, value: Int) = AppSettings.setLyricsOffsetFor(songId, value)
         override fun setMixViewOpen(open: Boolean) {

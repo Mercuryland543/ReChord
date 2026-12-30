@@ -1079,6 +1079,9 @@
 
 
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">טשטוש רקע המילים</string>
+    <string name="lyrics_backdrop_blur_description">כמה חדה נראית תמונת השער מאחורי המילים</string>
+    <string name="lyrics_share_card">שיתוף מילים ככרטיס</string>
 
 
 

@@ -1050,6 +1050,9 @@
 
 
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">歌詞の背景のぼかし</string>
+    <string name="lyrics_backdrop_blur_description">歌詞の後ろでジャケットがどれくらい鮮明に見えるか</string>
+    <string name="lyrics_share_card">歌詞をカードとして共有</string>
 
 
 

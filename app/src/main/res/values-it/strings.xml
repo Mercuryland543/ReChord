@@ -1047,6 +1047,9 @@
 
 
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">Sfocatura dello sfondo dei testi</string>
+    <string name="lyrics_backdrop_blur_description">Quanto è nitida la copertina dietro al testo</string>
+    <string name="lyrics_share_card">Condividi il testo come scheda</string>
 
 
 

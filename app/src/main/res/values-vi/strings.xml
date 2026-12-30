@@ -819,6 +819,9 @@
     <string name="card_songs_format">%1$s bài hát</string>
 
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">Độ mờ nền lời bài hát</string>
+    <string name="lyrics_backdrop_blur_description">Ảnh bìa phía sau lời bài hát hiển thị rõ đến mức nào</string>
+    <string name="lyrics_share_card">Chia sẻ lời bài hát dưới dạng thẻ</string>
 
 
 

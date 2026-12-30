@@ -52,6 +52,8 @@
     <string name="lyrics_by">Songtexte von %1$s</string>
     <string name="lyrics_not_available">Songtexte nicht verfügbar</string>
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">Unschärfe des Songtext-Hintergrunds</string>
+    <string name="lyrics_backdrop_blur_hint">Niedriger zeigt das Cover deutlicher. Höher macht den Text leichter lesbar.</string>
     <string name="lyrics_offset_description">Positive values show lyrics later</string>
     <string name="lyrics_offset_reset">Reset</string>
     <string name="lyrics_provider_current">Aktueller Anbieter</string>

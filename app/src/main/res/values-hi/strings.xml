@@ -1074,6 +1074,9 @@
 
 
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">लिरिक्स बैकग्राउंड ब्लर</string>
+    <string name="lyrics_backdrop_blur_description">लिरिक्स के पीछे कवर कितना साफ़ दिखता है</string>
+    <string name="lyrics_share_card">लिरिक्स को कार्ड के रूप में शेयर करें</string>
 
 
 

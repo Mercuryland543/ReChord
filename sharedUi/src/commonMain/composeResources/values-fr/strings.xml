@@ -52,6 +52,8 @@
     <string name="lyrics_by">Paroles de %1$s</string>
     <string name="lyrics_not_available">Paroles non disponibles</string>
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">Flou du fond des paroles</string>
+    <string name="lyrics_backdrop_blur_hint">Plus bas, la pochette est plus visible. Plus haut, les paroles sont plus faciles à lire.</string>
     <string name="lyrics_offset_description">Positive values show lyrics later</string>
     <string name="lyrics_offset_reset">Reset</string>
     <string name="lyrics_provider_current">Source actuelle</string>

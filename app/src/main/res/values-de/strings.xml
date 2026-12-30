@@ -1074,6 +1074,9 @@
 
 
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">Unschärfe des Songtext-Hintergrunds</string>
+    <string name="lyrics_backdrop_blur_description">Wie scharf das Cover hinter dem Songtext zu sehen ist</string>
+    <string name="lyrics_share_card">Songtext als Karte teilen</string>
 
 
 

@@ -52,6 +52,8 @@
     <string name="lyrics_by">מילים מאת %1$s</string>
     <string name="lyrics_not_available">מילים לא זמינות</string>
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">טשטוש רקע המילים</string>
+    <string name="lyrics_backdrop_blur_hint">ערך נמוך מציג את תמונת השער בבירור רב יותר. ערך גבוה הופך את המילים לקלות יותר לקריאה.</string>
     <string name="lyrics_offset_description">Positive values show lyrics later</string>
     <string name="lyrics_offset_reset">Reset</string>
     <string name="lyrics_provider_current">הספק הנוכחי</string>

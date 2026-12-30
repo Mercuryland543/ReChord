@@ -52,6 +52,8 @@
     <string name="lyrics_by">Testi di %1$s</string>
     <string name="lyrics_not_available">Testi non disponibili</string>
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">Sfocatura dello sfondo dei testi</string>
+    <string name="lyrics_backdrop_blur_hint">Un valore più basso mostra meglio la copertina. Uno più alto rende il testo più leggibile.</string>
     <string name="lyrics_offset_description">Positive values show lyrics later</string>
     <string name="lyrics_offset_reset">Reset</string>
     <string name="lyrics_provider_current">Fonte attuale</string>

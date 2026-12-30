@@ -52,6 +52,8 @@
     <string name="lyrics_by">เนื้อเพลงโดย %1$s</string>
     <string name="lyrics_not_available">ไม่มีเนื้อเพลง</string>
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">การเบลอพื้นหลังเนื้อเพลง</string>
+    <string name="lyrics_backdrop_blur_hint">ค่าต่ำจะเห็นปกชัดขึ้น ค่าสูงทำให้อ่านเนื้อเพลงได้ง่ายขึ้น</string>
     <string name="lyrics_offset_description">Positive values show lyrics later</string>
     <string name="lyrics_offset_reset">Reset</string>
     <string name="lyrics_provider_current">ผู้ให้บริการปัจจุบัน</string>

@@ -35,6 +35,7 @@ import com.music.bitchord.playback.AutoMixVisualFeed
 import com.music.bitchord.playback.EqLayout
 import com.music.bitchord.playback.EqualizerPreset
 import com.music.bitchord.ui.player.AutoMixArtworkPreferences
+import com.music.bitchord.ui.player.DEFAULT_LYRICS_BACKDROP_BLUR
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -830,6 +831,9 @@ object AppSettings {
 
     /** Hides the lyrics preview strip on the main and mini player screens. */
     val hideLyricsPreview = MutableStateFlow(false)
+
+    /** How blurred the cover behind the lyrics is, 0 to 100. */
+    val lyricsBackdropBlur = MutableStateFlow(DEFAULT_LYRICS_BACKDROP_BLUR)
 
     /** Draws the BitChord mark at the top of a shared lyrics card. */
     val lyricsCardLogo = MutableStateFlow(true)
@@ -1727,6 +1731,8 @@ object AppSettings {
         hideStatusBarInPlayer.value = prefs.getBoolean(KEY_HIDE_STATUS_BAR_IN_PLAYER, false)
         hideSongStatus.value = prefs.getBoolean(KEY_HIDE_SONG_STATUS, false)
         hideLyricsPreview.value = prefs.getBoolean(KEY_HIDE_LYRICS_PREVIEW, false)
+        lyricsBackdropBlur.value =
+            prefs.getInt(KEY_LYRICS_BACKDROP_BLUR, DEFAULT_LYRICS_BACKDROP_BLUR).coerceIn(0, 100)
         lyricsCardLogo.value = prefs.getBoolean(KEY_LYRICS_CARD_LOGO, true)
         showQueueHistory.value = prefs.getBoolean(KEY_SHOW_QUEUE_HISTORY, true)
         swipeToPlayNext.value = prefs.getBoolean(KEY_SWIPE_TO_PLAY_NEXT, false)
@@ -2756,6 +2762,13 @@ object AppSettings {
     fun setHideSongStatus(value: Boolean) {
         hideSongStatus.value = value
         prefs.edit().putBoolean(KEY_HIDE_SONG_STATUS, value).apply()
+    }
+
+    fun setLyricsBackdropBlur(value: Int) {
+        val clamped = value.coerceIn(0, 100)
+        if (clamped == lyricsBackdropBlur.value) return
+        lyricsBackdropBlur.value = clamped
+        prefs.edit().putInt(KEY_LYRICS_BACKDROP_BLUR, clamped).apply()
     }
 
     fun setHideLyricsPreview(value: Boolean) {
@@ -4582,6 +4595,7 @@ object AppSettings {
     private const val KEY_HIDE_STATUS_BAR_IN_PLAYER = "hide_status_bar_in_player"
     private const val KEY_HIDE_SONG_STATUS = "hide_song_status"
     private const val KEY_HIDE_LYRICS_PREVIEW = "hide_lyrics_preview"
+    private const val KEY_LYRICS_BACKDROP_BLUR = "lyrics_backdrop_blur"
     private const val KEY_LYRICS_CARD_LOGO = "lyrics_card_logo"
     private const val KEY_SHOW_QUEUE_HISTORY = "show_queue_history"
     private const val KEY_SWIPE_TO_PLAY_NEXT = "swipe_to_play_next"

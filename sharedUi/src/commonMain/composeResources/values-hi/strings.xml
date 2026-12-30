@@ -52,6 +52,8 @@
     <string name="lyrics_by">%1$s द्वारा लिरिक्स</string>
     <string name="lyrics_not_available">लिरिक्स उपलब्ध नहीं हैं</string>
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">लिरिक्स बैकग्राउंड ब्लर</string>
+    <string name="lyrics_backdrop_blur_hint">कम मान में कवर साफ़ दिखता है। ज़्यादा मान में शब्द पढ़ने में आसान होते हैं।</string>
     <string name="lyrics_offset_description">Positive values show lyrics later</string>
     <string name="lyrics_offset_reset">Reset</string>
     <string name="lyrics_provider_current">मौजूदा प्रदाता</string>

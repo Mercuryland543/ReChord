@@ -1049,6 +1049,9 @@
 
 
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">Keburaman latar lirik</string>
+    <string name="lyrics_backdrop_blur_description">Seberapa tajam sampul terlihat di belakang lirik</string>
+    <string name="lyrics_share_card">Bagikan lirik sebagai kartu</string>
 
 
 

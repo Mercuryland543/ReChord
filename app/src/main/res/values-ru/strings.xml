@@ -1110,6 +1110,9 @@
 
 
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">Размытие фона текста песни</string>
+    <string name="lyrics_backdrop_blur_description">Насколько чётко обложка видна за текстом</string>
+    <string name="lyrics_share_card">Поделиться текстом как карточкой</string>
 
 
 
