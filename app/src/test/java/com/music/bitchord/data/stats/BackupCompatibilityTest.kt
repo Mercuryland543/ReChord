@@ -1,5 +1,15 @@
 package com.music.bitchord.data.stats
 
+import com.music.bitchord.data.autoplaylists.AutoPlaylist
+import com.music.bitchord.data.autoplaylists.AutoRules
+import com.music.bitchord.data.autoplaylists.DEFAULT_AUTO_PLAYLISTS
+import com.music.bitchord.data.autoplaylists.parseAutoPlaylists
+import com.music.bitchord.data.autoplaylists.serializeAutoPlaylists
+import com.music.bitchord.playback.DeviceSound
+import com.music.bitchord.playback.SoundProfile
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 import com.music.bitchord.data.backup.SavedSong
 import com.music.bitchord.data.backup.SongIdentity
 import com.music.bitchord.data.model.Song
@@ -118,6 +128,26 @@ class BackupCompatibilityTest {
         assertTrue(placeholder in clean.settings.getValue("song_marks_json").value.orEmpty())
         assertEquals(listOf(id), clean.songs.map { it.id })
         assertTrue(clean.complete)
+    }
+
+    @Test
+    fun `automatic playlists and each output's sound come back as they were`() {
+        val playlists = DEFAULT_AUTO_PLAYLISTS.drop(1) + AutoPlaylist(id = "a1", title = "Rock \"90s\"", rules = AutoRules(genres = setOf("Rock"), limit = 50))
+        val serializer = MapSerializer(String.serializer(), DeviceSound.serializer())
+        val sounds = mapOf(
+            "bt:Andy's WF-1000XM5" to DeviceSound(profile = SoundProfile(equalizerOn = true, toneX = 3)),
+            "usb:DAC" to DeviceSound(original = true),
+        )
+        val file = Backup.BackupFile(
+            settings = mapOf(
+                "auto_playlists_json" to Backup.PrefValue.of(serializeAutoPlaylists(playlists))!!,
+                "device_sounds" to Backup.PrefValue.of(Json.encodeToString(serializer, sounds))!!,
+            ),
+        )
+        val settings = Backup.neutralized(Backup.decodeBackup(Backup.encodeBackup(file)), "/covers").settings
+
+        assertEquals(playlists, parseAutoPlaylists(settings.getValue("auto_playlists_json").decoded() as String))
+        assertEquals(sounds, Json.decodeFromString(serializer, settings.getValue("device_sounds").decoded() as String))
     }
 
     @Test
