@@ -2281,6 +2281,13 @@
     <string name="home_my_music">เพลงของฉัน</string>
     <string name="home_mixes">มิกซ์</string>
     <string name="home_discoveries">การค้นพบ</string>
+    <string name="releases_title">เพลงออกใหม่</string>
+    <string name="releases_alerts_title">แจ้งเตือนเพลงออกใหม่</string>
+    <string name="releases_alerts_subtitle">แจ้งเตือนเมื่อศิลปินในคลังของคุณออกผลงานใหม่ ตรวจสอบประมาณวันละครั้ง</string>
+    <string name="releases_empty">ศิลปินของคุณไม่มีผลงานใหม่ในสามเดือนที่ผ่านมา</string>
+    <string name="releases_searching">กำลังค้นหาผลงานใหม่ของศิลปินของคุณ…</string>
+    <string name="releases_new_from">ผลงานใหม่จาก %1$s</string>
+    <string name="releases_new_from_many">ผลงานใหม่จากศิลปินของคุณ</string>
     <string name="home_feelings">อารมณ์</string>
     <string name="home_recent_queues">คิวล่าสุด</string>
     <string name="home_recently_listened">เล่นล่าสุด</string>

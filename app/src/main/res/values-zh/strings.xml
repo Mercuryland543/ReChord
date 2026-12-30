@@ -2275,6 +2275,13 @@
     <string name="home_my_music">我的音乐</string>
     <string name="home_mixes">混音</string>
     <string name="home_discoveries">发现</string>
+    <string name="releases_title">新发行</string>
+    <string name="releases_alerts_title">新发行提醒</string>
+    <string name="releases_alerts_subtitle">媒体库中的艺人发行新作时通知你，大约每天检查一次。</string>
+    <string name="releases_empty">最近三个月你的艺人没有新作。</string>
+    <string name="releases_searching">正在查找你的艺人的新作…</string>
+    <string name="releases_new_from">%1$s 的新作</string>
+    <string name="releases_new_from_many">你的艺人有新作</string>
     <string name="home_feelings">心情</string>
     <string name="home_recent_queues">最近队列</string>
     <string name="home_recently_listened">最近收听</string>

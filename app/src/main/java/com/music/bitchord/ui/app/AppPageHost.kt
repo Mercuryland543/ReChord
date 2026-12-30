@@ -446,6 +446,7 @@ private fun AppRoutePage(
                 contentPadding = listPadding,
             )
         }
+        pageRoute == AppRoute.Releases -> ReleasesPage(shell, viewModel, actions, listPadding)
         pageRoute == AppRoute.CustomizeHome -> CustomizeHomePage(
             listPadding = listPadding,
             onYouTubeHidden = { shell.homeShowsLibrary = true },

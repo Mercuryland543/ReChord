@@ -2311,6 +2311,13 @@
     <string name="home_my_music">Meine Musik</string>
     <string name="home_mixes">Mixe</string>
     <string name="home_discoveries">Entdeckungen</string>
+    <string name="releases_title">Neuerscheinungen</string>
+    <string name="releases_alerts_title">Hinweise auf Neuerscheinungen</string>
+    <string name="releases_alerts_subtitle">Eine Benachrichtigung, wenn ein Künstler aus deiner Bibliothek etwas veröffentlicht. Wird etwa einmal am Tag geprüft.</string>
+    <string name="releases_empty">Nichts Neues von deinen Künstlern in den letzten drei Monaten.</string>
+    <string name="releases_searching">Neues von deinen Künstlern wird gesucht…</string>
+    <string name="releases_new_from">Neu von %1$s</string>
+    <string name="releases_new_from_many">Neues von deinen Künstlern</string>
     <string name="home_feelings">Stimmungen</string>
     <string name="home_recent_queues">Letzte Warteschlangen</string>
     <string name="home_recently_listened">Kürzlich gehört</string>

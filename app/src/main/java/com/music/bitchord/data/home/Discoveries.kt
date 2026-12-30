@@ -101,7 +101,7 @@ internal object Discoveries {
         LocalArtistSplitter.split(artist).firstOrNull()?.key()?.takeIf { it !in UNTAGGED }
 
     /** The guests a catalogue names in the title are in the artist tag of a file, or nowhere. */
-    private fun titleKey(title: String): String = QueueBuilder.normalisedTitle(title.replace(GUESTS, " "))
+    internal fun titleKey(title: String): String = QueueBuilder.normalisedTitle(title.replace(GUESTS, " "))
 
     private val GUESTS = Regex("""(?i)[(\[]\s*(?:feat|ft|featuring|with)\b[^)\]]*[)\]]|\s(?:feat|ft)\.\s.*$""")
 
@@ -116,5 +116,5 @@ internal object Discoveries {
     )
 
     /** What a file without an artist is credited to. */
-    private val UNTAGGED = setOf("unknown artist", "<unknown>")
+    internal val UNTAGGED = setOf("unknown artist", "<unknown>")
 }

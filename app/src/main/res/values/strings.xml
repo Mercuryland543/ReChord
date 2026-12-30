@@ -2189,6 +2189,13 @@
     <string name="home_my_music">My music</string>
     <string name="home_mixes">Mixes</string>
     <string name="home_discoveries">Discoveries</string>
+    <string name="releases_title">New releases</string>
+    <string name="releases_alerts_title">New release alerts</string>
+    <string name="releases_alerts_subtitle">A notification when an artist in your library releases something. Checked about once a day.</string>
+    <string name="releases_empty">Nothing new from your artists in the last three months.</string>
+    <string name="releases_searching">Looking for what your artists have released…</string>
+    <string name="releases_new_from">New from %1$s</string>
+    <string name="releases_new_from_many">New from your artists</string>
     <string name="home_feelings">Feelings</string>
     <string name="home_recent_queues">Recent queues</string>
     <string name="home_recently_listened">Recently listened</string>

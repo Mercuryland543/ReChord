@@ -1014,6 +1014,10 @@ internal fun AppExternalLinkEffect(
                     }
                 }
                 LinkRequest.Resume -> if (session.mediaItemCount > 0) session.play()
+                LinkRequest.Releases -> {
+                    actions.dismissPlayer()
+                    viewModel.navigator.reset(AppRoute.Releases)
+                }
                 is LinkRequest.LocalFile -> {
                     runCatching {
                         context.contentResolver.takePersistableUriPermission(
