@@ -86,7 +86,7 @@ import com.music.bitchord.playback.SoundEffect
 import com.music.bitchord.playback.SoundProfile
 import com.music.bitchord.playback.SoundProfiles
 import com.music.bitchord.ui.screens.label
-import com.music.bitchord.ui.screens.rememberSoundProfile
+import com.music.bitchord.ui.screens.rememberHeardSound
 import com.music.bitchord.playback.audio.bitperfect.BitPerfectOutput
 import com.music.bitchord.playback.audio.bitperfect.DirectUsbBlockReason
 import com.music.bitchord.playback.audio.bitperfect.DsdTransportMode
@@ -149,7 +149,7 @@ internal fun rememberLiveAudioFidelity(): LiveAudioFidelity {
         BitPerfectOutput.refreshDacAttached(context)
     }
     val playingId by SoundProfiles.playingId.collectAsStateWithLifecycle()
-    val sound = rememberSoundProfile(playingId)
+    val sound = rememberHeardSound(playingId)
     val eqEnabled = sound.equalizerOn
     val spatialAudio = sound.effects.isOn(SoundEffect.SURROUND)
     val playbackSpeed by AppSettings.playbackSpeed.collectAsStateWithLifecycle()

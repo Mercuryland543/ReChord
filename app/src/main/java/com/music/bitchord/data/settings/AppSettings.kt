@@ -723,6 +723,9 @@ object AppSettings {
     /** Songs with an equaliser and effects of their own, by media id. See [com.music.bitchord.playback.SoundProfiles]. */
     val songSounds = MutableStateFlow<Map<String, com.music.bitchord.playback.SoundProfile>>(emptyMap())
 
+    /** Outputs with a sound of their own, by [com.music.bitchord.playback.SoundDevice.key]. */
+    val deviceSounds = MutableStateFlow<Map<String, com.music.bitchord.playback.DeviceSound>>(emptyMap())
+
     /**
      * Which preset the bands currently are, or [EqualizerPreset.CUSTOM].
      *
@@ -1670,6 +1673,9 @@ object AppSettings {
         songSounds.value = prefs.getString(KEY_SONG_SOUNDS, null)?.let {
             runCatching { localFoldersJson.decodeFromString(songSoundsSerializer, it) }.getOrNull()
         }.orEmpty()
+        deviceSounds.value = prefs.getString(KEY_DEVICE_SOUNDS, null)?.let {
+            runCatching { localFoldersJson.decodeFromString(deviceSoundsSerializer, it) }.getOrNull()
+        }.orEmpty()
         playbackSpeed.value = com.music.bitchord.playback.PlaybackTuning.clampSpeed(prefs.getFloat(KEY_SPEED, 1.0f))
         playbackPitchSemitones.value = com.music.bitchord.playback.PlaybackTuning.clampSemitones(
             prefs.getFloat(KEY_PITCH_SEMITONES, 0f),
@@ -2372,6 +2378,18 @@ object AppSettings {
         songSounds.value = next
         if (this::prefs.isInitialized) {
             prefs.edit().putString(KEY_SONG_SOUNDS, localFoldersJson.encodeToString(songSoundsSerializer, next)).apply()
+        }
+    }
+
+    @Synchronized
+    internal fun updateDeviceSounds(
+        edit: (Map<String, com.music.bitchord.playback.DeviceSound>) -> Map<String, com.music.bitchord.playback.DeviceSound>,
+    ) {
+        val next = edit(deviceSounds.value)
+        if (next == deviceSounds.value) return
+        deviceSounds.value = next
+        if (this::prefs.isInitialized) {
+            prefs.edit().putString(KEY_DEVICE_SOUNDS, localFoldersJson.encodeToString(deviceSoundsSerializer, next)).apply()
         }
     }
 
@@ -4541,6 +4559,8 @@ object AppSettings {
     private const val KEY_SOUND_EFFECTS = "sound_effects"
     private const val KEY_SONG_SOUNDS = "song_sounds"
     private val songSoundsSerializer = MapSerializer(String.serializer(), com.music.bitchord.playback.SoundProfile.serializer())
+    private const val KEY_DEVICE_SOUNDS = "device_sounds"
+    private val deviceSoundsSerializer = MapSerializer(String.serializer(), com.music.bitchord.playback.DeviceSound.serializer())
     private const val KEY_EQ_ENABLED = "equalizer_enabled"
     private const val KEY_EQ_MODE = "equalizer_mode"
     private const val KEY_EQ_TONE_X = "equalizer_tone_x"

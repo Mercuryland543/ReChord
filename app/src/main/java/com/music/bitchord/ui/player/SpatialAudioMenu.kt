@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
-import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.playback.SoundEffect
 import com.music.bitchord.playback.SoundEffects
 import com.music.bitchord.playback.SoundProfiles
@@ -26,7 +25,8 @@ import com.music.bitchord.ui.components.GlassMenuSheet
 import com.music.bitchord.ui.components.iosMenuColors
 import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.ui.screens.EffectTile
-import com.music.bitchord.ui.screens.rememberSoundProfile
+import com.music.bitchord.ui.screens.rememberDeviceSound
+import com.music.bitchord.ui.screens.rememberHeardSound
 import dev.chrisbanes.haze.HazeState
 
 /** The effects that place the music around the listener, the button's own first. */
@@ -37,18 +37,19 @@ private val SPACE_EFFECTS = listOf(
     SoundEffect.CROSSFEED,
 )
 
-/** Changes the sound the playing song is heard with: its own where it has one, or everybody's. */
+/** Changes the sound the playing song is heard with: its own, its output's, or everybody's. */
 private fun changeEffects(change: (SoundEffects) -> SoundEffects) {
-    val own = SoundProfiles.playingId.value?.takeIf { it in AppSettings.songSounds.value }
-    SoundProfiles.edit(own) { it.copy(effects = change(it.effects)) }
+    if (SoundProfiles.isOriginal()) return
+    SoundProfiles.edit(SoundProfiles.sourceOf(SoundProfiles.playingId.value)) { it.copy(effects = change(it.effects)) }
 }
 
 @Composable
 internal fun rememberSpatialAudioButton(onHold: () -> Unit): SpatialAudioUi {
     val playing by SoundProfiles.playingId.collectAsStateWithLifecycle()
     // A stream handed to the DAC untouched has no room for an effect.
-    val bypassed by BitPerfectOutput.ready.collectAsStateWithLifecycle()
-    val on = rememberSoundProfile(playing).effects.isOn(SoundEffect.SURROUND)
+    val bitPerfect by BitPerfectOutput.ready.collectAsStateWithLifecycle()
+    val bypassed = bitPerfect || rememberDeviceSound()?.original == true
+    val on = rememberHeardSound(playing).effects.isOn(SoundEffect.SURROUND)
     return SpatialAudioUi(
         icon = SfIcons.SpatialAudio,
         label = stringResource(R.string.spatial_audio),
@@ -69,7 +70,7 @@ internal fun SpatialAudioMenu(open: Boolean, hazeState: HazeState, onDismiss: ()
         header = { MenuTitle(stringResource(R.string.spatial_audio)) },
     ) {
         val playing by SoundProfiles.playingId.collectAsStateWithLifecycle()
-        val effects = rememberSoundProfile(playing).effects
+        val effects = rememberHeardSound(playing).effects
         Column(
             Modifier
                 .fillMaxWidth()
