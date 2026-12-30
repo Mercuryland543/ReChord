@@ -1301,14 +1301,7 @@ fun DetailScreen(
                         com.music.bitchord.ui.components.ProvideShimmerClock(
                             active = page.songs is UiState.Loading && page.browseId != "local:all",
                         ) {
-                        DetailPinchView(
-                            browseId = page.browseId,
-                            folder = folder,
-                            state = folderState,
-                            fixed = isImmersiveArtistOrAlbum || isLocalHub,
-                            grid = gridColumns,
-                            listState = effectiveListState,
-                        ) { pinch ->
+                        DetailPinchView(page.browseId, folder, folderState, isImmersiveArtistOrAlbum || isLocalHub, gridColumns, effectiveListState) { pinch ->
                         LazyColumn(
                             state = effectiveListState,
                             modifier = pinch
