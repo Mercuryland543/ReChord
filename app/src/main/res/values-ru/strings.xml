@@ -2374,6 +2374,7 @@
     <string name="releases_alerts_subtitle">Уведомление, когда исполнитель из вашей медиатеки выпускает что-то новое. Проверяется примерно раз в день.</string>
     <string name="releases_empty">За последние три месяца у ваших исполнителей ничего нового.</string>
     <string name="releases_searching">Поиск новых релизов ваших исполнителей…</string>
+    <string name="releases_opening">Открывается…</string>
     <string name="releases_new_from">Новое: %1$s</string>
     <string name="releases_new_from_many">Новое у ваших исполнителей</string>
     <string name="home_feelings">Настроения</string>

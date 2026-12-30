@@ -2324,6 +2324,7 @@
     <string name="releases_alerts_subtitle">התראה כשאמן מהספרייה שלך מוציא משהו חדש. נבדק בערך פעם ביום.</string>
     <string name="releases_empty">אין חדש מהאמנים שלך בשלושת החודשים האחרונים.</string>
     <string name="releases_searching">מחפש מה האמנים שלך הוציאו…</string>
+    <string name="releases_opening">פותח…</string>
     <string name="releases_new_from">חדש מאת %1$s</string>
     <string name="releases_new_from_many">חדש מהאמנים שלך</string>
     <string name="home_feelings">מצבי רוח</string>

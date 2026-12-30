@@ -288,7 +288,6 @@ private class HomeActions(
     /** What a card stands for when it came as a shelf's item: YouTube Music's, and playlists brought in from elsewhere. */
     private fun shelfItem(section: LibraryHomeSection, index: Int): ShelfItem? = when (section) {
         LibraryHomeSection.YOUTUBE -> inputs().shelf?.items?.getOrNull(index)
-        LibraryHomeSection.RELEASES -> inputs().releases.getOrNull(index)?.shelfItem()
         LibraryHomeSection.PLAYLISTS -> inputs().importedPlaylists.getOrNull(index - inputs().devicePlaylists.size)
         else -> null
     }
@@ -319,6 +318,12 @@ private class HomeActions(
 
     override fun onHold(section: LibraryHomeSection, index: Int) {
         val now = inputs()
+        if (section == LibraryHomeSection.RELEASES) {
+            now.releases.getOrNull(index)?.let { release ->
+                withReleasePage(release, shell, viewModel) { actions.onShelfLongPress(it.shelfItem()) }
+            }
+            return
+        }
         shelfItem(section, index)?.let { actions.onShelfLongPress(it); return }
         when (section) {
             LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS, LibraryHomeSection.DISCOVERIES ->
@@ -331,9 +336,12 @@ private class HomeActions(
 
     override fun onQuick(section: LibraryHomeSection, index: Int) {
         val now = inputs()
-        val release = if (section == LibraryHomeSection.RELEASES) now.releases.getOrNull(index) else null
-        // Not found on YouTube Music yet, so there is nothing to queue: opening it searches.
-        if (release != null && release.browseId == null) { openRelease(release, shell, viewModel); return }
+        if (section == LibraryHomeSection.RELEASES) {
+            now.releases.getOrNull(index)?.let { release ->
+                withReleasePage(release, shell, viewModel) { queueShelfItem(it.shelfItem()) }
+            }
+            return
+        }
         shelfItem(section, index)?.let { queueShelfItem(it); return }
         when (section) {
             LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS, LibraryHomeSection.DISCOVERIES ->

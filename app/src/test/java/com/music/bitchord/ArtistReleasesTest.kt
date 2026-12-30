@@ -134,4 +134,26 @@ class ArtistReleasesTest {
         assertTrue(ArtistReleases.isDue(ServiceCheck("1", now - 24 * hour), now))
         assertFalse(ArtistReleases.isDue(ServiceCheck(null, now - 24 * hour), now))
     }
+
+    @Test
+    fun `releases are found as YouTube Music lists them in Spanish`() {
+        fun found(title: String, artist: String, row: String, subtitle: String) = ArtistReleases.match(
+            ArtistRelease("1", title, artist, "2026-12-28"),
+            listOf(BrowseItem("page", row, subtitle, null, BrowseType.ALBUM)),
+        )?.browseId
+        assertEquals("page", found("Felony", "Edgars Bukovskis", "Felony", "Single • Edgars Bukovskis y Aaron Kos • 2026"))
+        assertEquals("page", found("Surfin' Boy", "Mr Demon", "Surfin' Boy", "EP • K-demon y Mr Demon • 2026"))
+        assertEquals("page", found("Nereden ? (feat. Someone)", "Yogi", "Nereden ? (con Someone)", "Single • Yogi • 2026"))
+    }
+
+    @Test
+    fun `a page is searched for once a day until it is found`() {
+        val hour = 3_600_000L
+        val now = 1_000_000 * hour
+        val release = ArtistRelease("1", "Song", "A", "2026-12-28")
+        assertTrue(ArtistReleases.needsPage(release, now))
+        assertFalse(ArtistReleases.needsPage(release.copy(soughtAt = now - hour), now))
+        assertTrue(ArtistReleases.needsPage(release.copy(soughtAt = now - 24 * hour), now))
+        assertFalse(ArtistReleases.needsPage(release.copy(browseId = "page"), now))
+    }
 }

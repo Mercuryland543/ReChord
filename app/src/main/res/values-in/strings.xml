@@ -2280,6 +2280,7 @@
     <string name="releases_alerts_subtitle">Pemberitahuan saat artis di koleksi Anda merilis sesuatu. Diperiksa sekitar sekali sehari.</string>
     <string name="releases_empty">Tidak ada yang baru dari artis Anda dalam tiga bulan terakhir.</string>
     <string name="releases_searching">Mencari rilisan artis Anda…</string>
+    <string name="releases_opening">Membuka…</string>
     <string name="releases_new_from">Baru dari %1$s</string>
     <string name="releases_new_from_many">Baru dari artis Anda</string>
     <string name="home_feelings">Suasana hati</string>

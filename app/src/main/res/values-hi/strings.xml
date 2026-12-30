@@ -2316,6 +2316,7 @@
     <string name="releases_alerts_subtitle">आपकी लाइब्रेरी का कोई कलाकार कुछ नया रिलीज़ करे तो सूचना मिलेगी। दिन में लगभग एक बार जाँच होती है।</string>
     <string name="releases_empty">पिछले तीन महीनों में आपके कलाकारों की ओर से कुछ नया नहीं।</string>
     <string name="releases_searching">आपके कलाकारों की नई रिलीज़ खोजी जा रही हैं…</string>
+    <string name="releases_opening">खोला जा रहा है…</string>
     <string name="releases_new_from">%1$s की नई रिलीज़</string>
     <string name="releases_new_from_many">आपके कलाकारों की नई रिलीज़</string>
     <string name="home_feelings">मूड</string>

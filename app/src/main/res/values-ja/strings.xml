@@ -2281,6 +2281,7 @@
     <string name="releases_alerts_subtitle">ライブラリのアーティストが新作を出すと通知します。1日に1回ほど確認します。</string>
     <string name="releases_empty">この3か月、アーティストの新作はありません。</string>
     <string name="releases_searching">アーティストの新作を探しています…</string>
+    <string name="releases_opening">開いています…</string>
     <string name="releases_new_from">%1$sの新作</string>
     <string name="releases_new_from_many">アーティストの新作</string>
     <string name="home_feelings">気分</string>

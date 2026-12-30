@@ -2255,6 +2255,7 @@
     <string name="releases_alerts_subtitle">Una notifica quando un artista della tua libreria pubblica qualcosa. Controllo circa una volta al giorno.</string>
     <string name="releases_empty">Nessuna novità dai tuoi artisti negli ultimi tre mesi.</string>
     <string name="releases_searching">Ricerca delle uscite dei tuoi artisti…</string>
+    <string name="releases_opening">Apertura…</string>
     <string name="releases_new_from">Novità di %1$s</string>
     <string name="releases_new_from_many">Novità dai tuoi artisti</string>
     <string name="home_feelings">Stati d\'animo</string>
