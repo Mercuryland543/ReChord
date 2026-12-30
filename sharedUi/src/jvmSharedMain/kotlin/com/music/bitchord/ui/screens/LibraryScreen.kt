@@ -1,6 +1,9 @@
 package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.components.GridDensity
+import com.music.bitchord.ui.components.pinch.GridPinchScroller
+import com.music.bitchord.ui.components.pinch.PinchItem
+import com.music.bitchord.ui.components.pinch.PinchView
 import com.music.bitchord.data.settings.LibraryViewType
 import com.music.bitchord.ui.components.uniqueKeys
 
@@ -467,6 +470,8 @@ fun LibraryGridPage(
     onNewPlaylist: (() -> Unit)? = null,
     sortOverride: LibrarySort? = null,
     viewType: LibraryViewType = LibraryViewType.GRID,
+    /** Null keeps the page to [viewType]; otherwise a pinch picks another. */
+    onSelectView: ((LibraryViewType) -> Unit)? = null,
     searching: Boolean = false,
     query: String = "",
     onQueryChange: (String) -> Unit = {},
@@ -519,36 +524,42 @@ fun LibraryGridPage(
     )
     BoxWithConstraints(modifier.fillMaxSize()) {
         val grid = libraryGrid(maxWidth - PAGE_GUTTER * 2, viewType)
-        GridDensity(grid.dense) {
+        val hasNewPlaylist = onNewPlaylist != null && (!searching || query.isBlank())
+        PinchView(
+            grid = grid,
+            view = viewType,
+            onSelect = onSelectView,
+            scroller = remember(gridState) { GridPinchScroller(gridState, leading = 0) },
+        ) { pinch -> GridDensity(grid.dense) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(grid.columns),
                 state = gridState,
                 contentPadding = effectivePadding,
                 horizontalArrangement = Arrangement.spacedBy(grid.spacing),
                 verticalArrangement = Arrangement.spacedBy(if (grid.isGrid) 20.dp else 0.dp),
-                modifier = Modifier.padding(horizontal = PAGE_GUTTER),
+                modifier = pinch.padding(horizontal = PAGE_GUTTER),
             ) {
-                if (onNewPlaylist != null && (!searching || query.isBlank())) {
-                    item(key = "leading") {
+                if (hasNewPlaylist) {
+                    item(key = "leading") { PinchItem(0) {
                         val label = stringResource(Res.string.new_playlist)
                         val subtitle = stringResource(Res.string.saved_to_youtube_music)
                         if (grid.isGrid) NewShelfCard(
                             icon = BitChordIcons.Plus,
                             label = label,
                             subtitle = subtitle,
-                            onClick = onNewPlaylist,
+                            onClick = { onNewPlaylist?.invoke() },
                             modifier = Modifier.fillMaxWidth(),
                         ) else ShelfListRow(
                             title = label,
                             subtitle = subtitle,
                             thumbnailUrl = null,
-                            onClick = onNewPlaylist,
+                            onClick = { onNewPlaylist?.invoke() },
                             onLongPress = null,
                             placeholder = BitChordIcons.Plus,
                         )
-                    }
+                    } }
                 }
-                items(displayedItems.size, key = { keys[it] }, contentType = { "card" }) { index ->
+                items(displayedItems.size, key = { keys[it] }, contentType = { "card" }) { index -> PinchItem(if (hasNewPlaylist) index + 1 else index) {
                     val item = displayedItems[index]
                     val isPinned = item.browseId != null && item.browseId in pinnedPlaylists
                     if (grid.isGrid) ShelfCard(
@@ -565,9 +576,9 @@ fun LibraryGridPage(
                         onLongPress = { onItemLongPress(item) },
                         isPinned = isPinned,
                     )
-                }
+                } }
             }
-        }
+        } }
         if (searching) {
             Box(
                 modifier = Modifier

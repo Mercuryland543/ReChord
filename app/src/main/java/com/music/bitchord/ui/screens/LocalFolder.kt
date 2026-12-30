@@ -2,6 +2,7 @@ package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.components.LibraryGridSpec
 import com.music.bitchord.ui.components.GridDensity
+import com.music.bitchord.ui.components.pinch.PinchItem
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
@@ -28,6 +29,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -937,7 +939,7 @@ internal fun LazyListScope.localFolderItems(
             items(songs.size, key = { keys[it] }, contentType = { "local-song" }) { index ->
                 val song = songs[index]
                 val isSelected = state.selecting && song.videoId in state.selectedIds
-                Column(Modifier.fillMaxWidth().then(itemTransitionModifier).padding(end = indexGutter)) {
+                Column(Modifier.fillMaxWidth().then(itemTransitionModifier).padding(end = indexGutter)) { PinchItem(index) {
                     SongRow(
                         song = song,
                         selected = isSelected,
@@ -961,7 +963,7 @@ internal fun LazyListScope.localFolderItems(
                         },
                     )
                     if (index < songs.lastIndex) FolderDivider(palette)
-                }
+                } }
             }
         }
 
@@ -981,9 +983,9 @@ internal fun LazyListScope.localFolderItems(
                 )
             }
         } else {
-            items(groups, key = { it.browseId }, contentType = { "local-artist" }) { group ->
+            itemsIndexed(groups, key = { _, it -> it.browseId }, contentType = { _, _ -> "local-artist" }) { index, group ->
                 val isSelected = state.selecting && group.browseId in state.selectedGroups
-                Column(Modifier.fillMaxWidth().then(itemTransitionModifier).padding(end = indexGutter)) {
+                Column(Modifier.fillMaxWidth().then(itemTransitionModifier).padding(end = indexGutter)) { PinchItem(index) {
                     ArtistRow(
                         group = group,
                         palette = palette,
@@ -994,7 +996,7 @@ internal fun LazyListScope.localFolderItems(
                         onMore = { folder.onGroupLongPress(group) },
                     )
                     FolderDivider(palette)
-                }
+                } }
             }
         }
 
@@ -1015,9 +1017,9 @@ internal fun LazyListScope.localFolderItems(
                 )
             }
         } else {
-            items(groups, key = { it.browseId }, contentType = { "local-album" }) { group ->
+            itemsIndexed(groups, key = { _, it -> it.browseId }, contentType = { _, _ -> "local-album" }) { index, group ->
                 val isSelected = state.selecting && group.browseId in state.selectedGroups
-                Column(Modifier.fillMaxWidth().then(itemTransitionModifier).padding(end = indexGutter)) {
+                Column(Modifier.fillMaxWidth().then(itemTransitionModifier).padding(end = indexGutter)) { PinchItem(index) {
                     AlbumRow(
                         group = group,
                         palette = palette,
@@ -1028,7 +1030,7 @@ internal fun LazyListScope.localFolderItems(
                         onMore = { folder.onGroupLongPress(group) },
                     )
                     FolderDivider(palette)
-                }
+                } }
             }
         }
     }
@@ -1079,7 +1081,7 @@ internal fun LazyListScope.gridRowsIndexed(
             ) {
                 for (idx in start until end) {
                     androidx.compose.runtime.key(key(idx)) {
-                        Box(Modifier.weight(1f)) { card(idx) }
+                        Box(Modifier.weight(1f)) { PinchItem(idx) { card(idx) } }
                     }
                 }
                 repeat(cols - (end - start)) {

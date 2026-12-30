@@ -439,6 +439,7 @@ private fun AppRoutePage(
                 },
                 sortOverride = libraryShelfSorts[shelf.title.trim()],
                 viewType = pageViewTypes[libraryShelfViewKey(shelf.title)] ?: LibraryViewType.GRID,
+                onSelectView = { AppSettings.setPageViewType(libraryShelfViewKey(shelf.title), it) },
                 searching = shell.detailSearching,
                 query = shelfQuery.value,
                 onQueryChange = { shelfQuery.value = it },
@@ -1809,3 +1810,6 @@ internal fun AnimatedContentTransitionScope<AppDestination>.pageTransitionSpec(
         )
     }
 }
+
+/** The [AppSettings.pageViewTypes] key of a Library shelf's "Show all" page, one per shelf. */
+internal fun libraryShelfViewKey(title: String): String = "library:${title.trim()}"

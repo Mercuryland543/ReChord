@@ -1,5 +1,8 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.LibraryGridSpec
+import com.music.bitchord.ui.components.pinch.ListPinchScroller
+import com.music.bitchord.ui.components.pinch.PinchView
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.LibraryViewType
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -681,3 +684,42 @@ internal const val SONG_LISTS_VIEW = "songs"
 
 /** The key of an artist's "Show all" shelves. */
 internal const val ARTIST_SHELF_VIEW = "artist-shelf"
+
+/**
+ * Lets a pinch change what [rememberDetailViewType] answers for this page, and
+ * keeps the choice where that one looks for it. [fixed] is a page with one view.
+ */
+@Composable
+internal fun DetailPinchView(
+    browseId: String,
+    folder: LocalFolder?,
+    state: LocalFolderState?,
+    fixed: Boolean,
+    grid: LibraryGridSpec,
+    listState: LazyListState,
+    content: @Composable (Modifier) -> Unit,
+) {
+    val context = LocalContext.current
+    PinchView(
+        grid = grid,
+        view = rememberDetailViewType(folder, state, fixed),
+        onSelect = if (fixed) null else ({ next ->
+            when {
+                folder == null -> AppSettings.setPageViewType(SONG_LISTS_VIEW, next)
+                state != null -> {
+                    state.viewTypes = state.viewTypes + (state.tab to next)
+                    LocalMusicViewPrefs.setTabViewType(context, browseId, state.tab.name, next)
+                }
+                browseId == "local:downloads" -> AppSettings.setDownloadedMusicViewType(next)
+                else -> AppSettings.setLocalMusicViewType(next)
+            }
+        }),
+        scroller = remember(listState) { ListPinchScroller(listState) },
+        content = content,
+    )
+}
+
+/** The same for a page that is only a list of songs, which all share one choice. */
+@Composable
+internal fun SongsPinchView(grid: LibraryGridSpec, listState: LazyListState, content: @Composable (Modifier) -> Unit) =
+    DetailPinchView(SONG_LISTS_VIEW, folder = null, state = null, fixed = false, grid, listState, content)

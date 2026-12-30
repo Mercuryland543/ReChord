@@ -19,14 +19,15 @@ enum class LibrarySort {
 }
 
 /**
- * Display mode for music lists: compact rows, a grid of as many cards as fit,
- * or a grid of a set number across. Saved by name.
+ * Display mode for music lists: compact rows, large ones with every detail, a
+ * grid of as many cards as fit, or a grid of a set number across. Saved by name.
  */
 enum class LibraryViewType(
     /** How many across; null fits as many as the width allows. */
     val columns: Int?,
 ) {
     LIST(1),
+    LIST_LARGE(1),
     GRID(null),
     GRID_2(2),
     GRID_3(3),

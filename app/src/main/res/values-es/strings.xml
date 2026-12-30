@@ -1098,10 +1098,6 @@
     <string name="hide_home_videos_subtitle">Los videos dejan de salir en Inicio. En la búsqueda siguen apareciendo.</string>
     <string name="hide_top_picks">Hide Top Picks for You</string>
     <string name="hide_home_moods">Hide Find Your Mood</string>
-    <string name="view_mode">Vista</string>
-    <string name="view_auto">Auto</string>
-    <string name="view_list">Lista</string>
-    <string name="view_columns">%1$d columnas</string>
     <string name="square_video_thumbnails">Miniaturas cuadradas</string>
     <string name="square_video_thumbnails_subtitle">Muestra los videos musicales como portadas cuadradas.</string>
     <string name="prefer_music_only">Preferir solo audio</string>

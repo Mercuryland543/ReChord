@@ -13,6 +13,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.delay
 import com.music.bitchord.data.model.HEADER_ART_PX
 
+import com.music.bitchord.ui.components.pinch.pinchCover
 import com.music.bitchord.ui.components.uniqueKeys
 
 import com.music.bitchord.ui.components.trackArtSize
@@ -1092,6 +1093,7 @@ fun VideoShelfCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .pinchCover()
                 .aspectRatio(VIDEO_ASPECT)
                 .clip(RoundedCornerShape(12.dp))
                 .thumbnailBorder(RoundedCornerShape(12.dp))
@@ -1156,6 +1158,7 @@ internal fun NewShelfCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .pinchCover()
                 .aspectRatio(1f)
                 .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
@@ -1297,6 +1300,7 @@ internal fun ShelfCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .pinchCover()
                         .aspectRatio(1f)
                         .clip(RoundedCornerShape(12.dp))
                         .thumbnailBorder(RoundedCornerShape(12.dp))

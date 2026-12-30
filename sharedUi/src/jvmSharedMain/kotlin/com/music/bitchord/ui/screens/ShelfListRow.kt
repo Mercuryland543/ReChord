@@ -33,6 +33,10 @@ import com.music.bitchord.sharedui.resources.Res
 import com.music.bitchord.sharedui.resources.pinned
 import com.music.bitchord.ui.components.contextClick
 import com.music.bitchord.ui.components.longPressMenuClickable
+import com.music.bitchord.ui.components.LARGE_ROW_COVER
+import com.music.bitchord.ui.components.LARGE_ROW_COVER_SHAPE
+import com.music.bitchord.ui.components.pinch.LocalLargeRows
+import com.music.bitchord.ui.components.pinch.pinchCover
 import com.music.bitchord.ui.components.thumbnailBorder
 import com.music.bitchord.ui.graphics.rememberCompactArtworkRequest
 import com.music.bitchord.ui.icons.BitChordIcons
@@ -53,6 +57,8 @@ fun ShelfListRow(
     titleColor: Color = MaterialTheme.colorScheme.onBackground,
     subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
+    val large = LocalLargeRows.current
+    val coverShape = if (large) LARGE_ROW_COVER_SHAPE else ROW_COVER_SHAPE
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -63,13 +69,14 @@ fun ShelfListRow(
     ) {
         Box(
             modifier = Modifier
-                .size(56.dp)
-                .clip(ROW_COVER_SHAPE)
-                .thumbnailBorder(ROW_COVER_SHAPE)
+                .size(if (large) LARGE_ROW_COVER else 56.dp)
+                .pinchCover()
+                .clip(coverShape)
+                .thumbnailBorder(coverShape)
                 .background(titleColor.copy(alpha = 0.10f)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(placeholder, contentDescription = null, tint = subtitleColor, modifier = Modifier.size(26.dp))
+            Icon(placeholder, contentDescription = null, tint = subtitleColor, modifier = Modifier.size(if (large) 44.dp else 26.dp))
             if (!thumbnailUrl.isNullOrBlank()) {
                 AsyncImage(
                     model = rememberCompactArtworkRequest(thumbnailUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
@@ -93,9 +100,9 @@ fun ShelfListRow(
                 }
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
                     color = titleColor,
-                    maxLines = 1,
+                    maxLines = if (large) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -105,7 +112,7 @@ fun ShelfListRow(
                     text = localizeCardSubtitle(subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = subtitleColor,
-                    maxLines = 1,
+                    maxLines = if (large) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

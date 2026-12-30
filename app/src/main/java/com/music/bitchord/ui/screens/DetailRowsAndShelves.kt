@@ -1,6 +1,10 @@
 package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.components.GridDensity
+import com.music.bitchord.ui.components.pinch.GridPinchScroller
+import com.music.bitchord.ui.components.pinch.PinchItem
+import com.music.bitchord.ui.components.pinch.PinchView
+import com.music.bitchord.ui.components.pinch.pinchCover
 import com.music.bitchord.data.settings.LibraryViewType
 import com.music.bitchord.ui.components.uniqueKeys
 
@@ -870,6 +874,7 @@ internal fun SectionCard(
             contentDescription = null,
             modifier = Modifier
                 .fillMaxWidth()
+                .pinchCover()
                 .aspectRatio(1f)
                 .clip(RoundedCornerShape(10.dp))
                 .thumbnailBorder(RoundedCornerShape(10.dp))
@@ -994,7 +999,13 @@ internal fun ArtistShelfGridPage(
             .coerceAtLeast(240.dp)
         val grid = libraryGrid(safeW - PAGE_GUTTER * 2, views[ARTIST_SHELF_VIEW] ?: LibraryViewType.GRID)
         val topInset = topBarContentPadding()
-        GridDensity(grid.dense) {
+        val hasTitle = !searching && shelf.title.isNotBlank()
+        PinchView(
+            grid = grid,
+            view = views[ARTIST_SHELF_VIEW] ?: LibraryViewType.GRID,
+            onSelect = { AppSettings.setPageViewType(ARTIST_SHELF_VIEW, it) },
+            scroller = remember(gridState, hasTitle) { GridPinchScroller(gridState, leading = if (hasTitle) 1 else 0) },
+        ) { pinch -> GridDensity(grid.dense) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(grid.columns),
                 state = gridState,
@@ -1004,12 +1015,12 @@ internal fun ArtistShelfGridPage(
                 ),
                 horizontalArrangement = Arrangement.spacedBy(grid.spacing),
                 verticalArrangement = Arrangement.spacedBy(if (grid.isGrid) 20.dp else 0.dp),
-                modifier = Modifier
+                modifier = pinch
                     .fillMaxSize()
                     .windowInsetsPadding(horizontalSafeInsets)
                     .padding(horizontal = PAGE_GUTTER),
             ) {
-                if (!searching && shelf.title.isNotBlank()) {
+                if (hasTitle) {
                     item(key = "shelf-title", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
                         Text(
                             text = shelf.title,
@@ -1024,7 +1035,7 @@ internal fun ArtistShelfGridPage(
                         MessageState(stringResource(R.string.nothing_matches, query))
                     }
                 } else {
-                    items(filteredItems.size, key = { cardKeys[it] }, contentType = { "card" }) { index ->
+                    items(filteredItems.size, key = { cardKeys[it] }, contentType = { "card" }) { index -> PinchItem(index) {
                         val item = filteredItems[index]
                         if (grid.isGrid) SectionCard(
                             item = item,
@@ -1043,10 +1054,10 @@ internal fun ArtistShelfGridPage(
                             titleColor = palette.onBackground,
                             subtitleColor = palette.onBackgroundVariant,
                         )
-                    }
+                    } }
                 }
             }
-        }
+        } }
         if (searching) {
             Box(
                 modifier = Modifier
@@ -1242,13 +1253,13 @@ internal fun ArtistAllSongsPage(
         val safeW = maxWidth - safeH.calculateStartPadding(layoutDir) - safeH.calculateEndPadding(layoutDir)
         val grid = libraryGrid(safeW - PAGE_GUTTER * 2, views[SONG_LISTS_VIEW] ?: LibraryViewType.LIST)
         val topInset = topBarContentPadding()
-        LazyColumn(
+        SongsPinchView(grid, listState) { pinch -> LazyColumn(
             state = listState,
             contentPadding = PaddingValues(
                 top = topInset + if (searching) SEARCH_BAR_HEIGHT else 0.dp,
                 bottom = contentPadding.calculateBottomPadding() + 16.dp,
             ),
-            modifier = Modifier
+            modifier = pinch
                 .fillMaxSize()
                 .windowInsetsPadding(horizontalSafeInsets),
         ) {
@@ -1297,7 +1308,7 @@ internal fun ArtistAllSongsPage(
                             onMore = { onSongLongPress(song) },
                         )
                     }
-                } else itemsIndexed(filteredSongs, key = { i, _ -> songKeys[i] }, contentType = { _, _ -> "song" }) { index, song ->
+                } else itemsIndexed(filteredSongs, key = { i, _ -> songKeys[i] }, contentType = { _, _ -> "song" }) { index, song -> PinchItem(index) {
                     SongRow(
                         song = song,
                         onClick = { onSongClick(filteredSongs, index) },
@@ -1312,16 +1323,16 @@ internal fun ArtistAllSongsPage(
                         searchPlayingStyle = true,
                         downloadedTint = downloadedTint,
                     )
-                    if (index < filteredSongs.lastIndex) {
+                    if (index < filteredSongs.lastIndex && !grid.large) {
                         HorizontalDivider(
                             modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
                             thickness = 0.5.dp,
                             color = palette.divider,
                         )
                     }
-                }
+                } }
             }
-        }
+        } }
         if (searching) {
             Box(
                 modifier = Modifier
