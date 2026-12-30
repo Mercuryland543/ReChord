@@ -322,7 +322,8 @@ private fun LocalGroup.albumSubtitle(): String {
     val count = pluralStringResource(R.plurals.song_count_plural, songs.size, songs.size)
     return when {
         LocalGroups.isDirectory(browseId) -> if (subtitle.isNotBlank()) "$subtitle · $count" else count
-        AutoPlaylists.isAuto(browseId) -> "${stringResource(R.string.auto_playlist)} · $count"
+        // The count first: beside the longer name of its kind it would be the part cut off.
+        AutoPlaylists.isAuto(browseId) -> "$count · ${stringResource(R.string.auto_playlist)}"
         type == BrowseType.PLAYLIST -> "${stringResource(R.string.playlist)} · $count"
         subtitle.isNotBlank() && subtitle != title -> "$subtitle · $count"
         else -> count

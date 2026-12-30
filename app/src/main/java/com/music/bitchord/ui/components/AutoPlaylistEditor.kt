@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -384,6 +385,7 @@ private fun RuleChoices(rules: AutoRules, choices: LibraryChoices, onChange: (Au
     if (!showsMore) {
         TextButton(
             onClick = { showsMore = true },
+            contentPadding = PaddingValues(0.dp),
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
         ) { Text(stringResource(R.string.auto_rule_more), fontWeight = FontWeight.SemiBold) }
     } else {

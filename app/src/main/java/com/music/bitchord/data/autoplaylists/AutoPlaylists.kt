@@ -64,7 +64,8 @@ internal object AutoPlaylists {
                 ListeningStats.changes,
             ) { songs, counts, marks, _, _ -> Inputs(songs, counts, marks) }
             emitAll(
-                combine(inputs, AppSettings.autoPlaylists, ::Pair)
+                // The next song starting is when one skipped halfway is known to have been heard.
+                combine(inputs, AppSettings.autoPlaylists, LocalPlayHistory.recentKeys) { now, playlists, _ -> now to playlists }
                     .debounce(SETTLE_MS)
                     .mapLatest { (now, playlists) ->
                         if (now.songs.isEmpty()) return@mapLatest emptyList()
