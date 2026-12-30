@@ -366,9 +366,8 @@ internal fun FolderMenuOverlay(
             )
             onDismiss()
         }) else null,
-        // Everywhere but the root the bar has a view button of its own.
         onToggleViewType = if (isHub || !isLocalRoot) null else ({
-            val next = if (viewType == LibraryViewType.LIST) LibraryViewType.GRID else LibraryViewType.LIST
+            val next = if (viewType.columns == 1) LibraryViewType.GRID else LibraryViewType.LIST
             if (folderState != null) {
                 folderState.viewTypes = folderState.viewTypes + (tab to next)
                 LocalMusicViewPrefs.setTabViewType(context, menuFolder, tab.name, next)
@@ -402,7 +401,7 @@ private fun FrostedFolderMenu(
     onDismiss: () -> Unit,
 ) {
     FrostedMenuPanel(hazeState = hazeState, onDismiss = onDismiss) {
-        val grid = viewType != LibraryViewType.LIST
+        val grid = viewType.columns != 1
         val hasViewSection = onToggleLocalLayout != null || onToggleViewType != null || onToggleHiResOnly != null
         val hasSortSection = sorts.isNotEmpty()
         val hasActionsSection = onCustomizeCategories != null || onCreatePlaylist != null || onImportPlaylist != null ||

@@ -35,6 +35,9 @@ sealed interface LinkRequest {
      * handed over. See [com.music.bitchord.data.LocalMediaRepository.songFromUri].
      */
     data class LocalFile(val uri: Uri) : LinkRequest
+
+    /** The list of new releases, from the notification about them. */
+    data object Releases : LinkRequest
 }
 
 /**
@@ -63,6 +66,9 @@ object MusicLink {
      */
     private const val EXTRA_CONSUMED = "bitchord.linkConsumed"
 
+    /** Set on the new releases notification. Nothing else sets it. */
+    const val EXTRA_RELEASES = "bitchord.openReleases"
+
     private val _pending = MutableStateFlow<LinkRequest?>(null)
 
     /** The outstanding request, or null. Cleared by [handled]. */
@@ -71,7 +77,7 @@ object MusicLink {
     /** Reads an incoming intent, and reports whether it carried a request. */
     fun consume(intent: Intent?): Boolean {
         if (intent == null || intent.getBooleanExtra(EXTRA_CONSUMED, false)) return false
-        val request = when (intent.action) {
+        val request = if (intent.getBooleanExtra(EXTRA_RELEASES, false)) LinkRequest.Releases else when (intent.action) {
             // Only the audio filter in the manifest takes these two schemes, so
             // either one is a file to play rather than a link to look up.
             Intent.ACTION_VIEW -> intent.data?.let { uri ->

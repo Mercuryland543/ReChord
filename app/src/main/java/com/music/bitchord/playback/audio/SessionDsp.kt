@@ -246,7 +246,16 @@ internal class SessionDsp(
                 SoundProfiles.general,
                 AppSettings.songSounds,
                 AppSettings.equalizerPeqProfiles,
-            ) { _, _, _ -> }.collect { applySounds() }
+                AppSettings.deviceSounds,
+                SoundProfiles.device,
+            ) { _, _, _, _, _ -> }.collect { applySounds() }
+        }
+        scope.launch {
+            // An output kept untouched has no volume levelling either.
+            combine(AppSettings.deviceSounds, SoundProfiles.device) { _, _ -> SoundProfiles.isOriginal() }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { setupLoudness(player()?.currentMediaItem?.mediaId) }
         }
     }
 
@@ -300,7 +309,7 @@ internal class SessionDsp(
 
     private fun replayGainDb(mediaId: String?): Float? {
         val mode = AppSettings.replayGainMode.value
-        if (mode == ReplayGainMode.OFF) return null
+        if (mode == ReplayGainMode.OFF || SoundProfiles.isOriginal()) return null
         val id = mediaId?.takeIf { it.isNotBlank() } ?: return null
         val localUri = ReplayGainStore.localUriFor(id)
         val info = ReplayGainStore.infoFor(id, localUri)
@@ -316,7 +325,7 @@ internal class SessionDsp(
 
     private fun replayGainEvaluation(mediaId: String?): ReplayGainStore.GainResult? {
         val mode = AppSettings.replayGainMode.value
-        if (mode == ReplayGainMode.OFF) return null
+        if (mode == ReplayGainMode.OFF || SoundProfiles.isOriginal()) return null
         val id = mediaId?.takeIf { it.isNotBlank() } ?: return null
         val localUri = ReplayGainStore.localUriFor(id)
         val info = ReplayGainStore.infoFor(id, localUri)
@@ -335,7 +344,7 @@ internal class SessionDsp(
         replayGainDb(mediaId)?.let { rgDb ->
             return (rgDb * 100.0).roundToInt().coerceIn(MIN_REPLAYGAIN_MB, MAX_REPLAYGAIN_MB)
         }
-        if (!AppSettings.loudnessNormalization.value) return null
+        if (!AppSettings.loudnessNormalization.value || SoundProfiles.isOriginal()) return null
         if (AppSettings.loudnessOffOnSpeaker.value &&
             AudioOutputStatus.current.value.routeKind == AudioRouting.Kind.PHONE
         ) return null

@@ -1,5 +1,12 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.LARGE_ROW_COVER
+import com.music.bitchord.ui.components.LARGE_ROW_COVER_SHAPE
+import com.music.bitchord.ui.components.pinch.LocalLargeRows
+import com.music.bitchord.ui.components.pinch.pinchCover
+import com.music.bitchord.ui.components.MotionSubject
+import com.music.bitchord.ui.components.motionSubject
+import com.music.bitchord.ui.components.MotionCover
 import com.music.bitchord.ui.components.LocalDenseGrid
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -60,6 +67,7 @@ import com.music.bitchord.data.LocalArtwork
 import com.music.bitchord.data.LocalGroup
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.autoplaylists.AutoPlaylists
 import com.music.bitchord.data.remote.RemoteArtworkStore
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.Song
@@ -115,6 +123,8 @@ internal fun rememberLocalGroupArtwork(
 
 @Composable
 internal fun FolderDivider(palette: ArtworkPalette) {
+    // Large rows stand apart by their covers alone.
+    if (LocalLargeRows.current) return
     HorizontalDivider(
         modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
         thickness = 0.5.dp,
@@ -128,6 +138,17 @@ internal fun selectionFill(selected: Boolean): Color =
     if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent
 
 private val CARD_SHAPE = RoundedCornerShape(12.dp)
+
+/** What a large row's cover is loaded at: 120dp on a dense screen. */
+private const val LARGE_ROW_ART_PX = 480
+
+/** An album's own animated cover; null for a playlist, a folder or an artist. */
+internal fun LocalGroup.motionSubject(): MotionSubject? =
+    if (type != BrowseType.ALBUM) null else MotionSubject(
+        title = "",
+        artists = listOfNotNull(subtitle, songs.firstOrNull()?.artist).filter(String::isNotBlank).distinct(),
+        album = title,
+    )
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -154,6 +175,7 @@ internal fun SongGridCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .pinchCover()
                 .aspectRatio(1f)
                 .clip(CARD_SHAPE)
                 .thumbnailBorder(CARD_SHAPE),
@@ -174,6 +196,7 @@ internal fun SongGridCard(
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+            MotionCover(song.motionSubject(), Modifier.fillMaxSize())
             if (isCurrent && isPlaying) {
                 SearchPlayingBars(Modifier.align(Alignment.Center))
             } else if (isCurrent) {
@@ -212,7 +235,7 @@ internal fun SongGridCard(
 @Composable
 internal fun ArtistAvatar(group: LocalGroup, modifier: Modifier) {
     val art = group.coverArt()
-    Box(modifier.clip(CircleShape).thumbnailBorder(CircleShape)) {
+    Box(modifier.pinchCover().clip(CircleShape).thumbnailBorder(CircleShape)) {
         CoverPlaceholder(Icons.Rounded.Person, Modifier.fillMaxSize(), iconFraction = 0.5f)
         if (art != null) {
             AsyncImage(
@@ -248,7 +271,7 @@ internal fun ArtistRow(
             .padding(start = PAGE_GUTTER, end = if (selecting) PAGE_GUTTER else 6.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ArtistAvatar(group, Modifier.size(52.dp))
+        ArtistAvatar(group, Modifier.size(if (LocalLargeRows.current) LARGE_ROW_COVER else 52.dp))
         Spacer(Modifier.width(16.dp))
         GroupLabels(
             title = group.title,
@@ -321,6 +344,8 @@ private fun LocalGroup.albumSubtitle(): String {
     val count = pluralStringResource(R.plurals.song_count_plural, songs.size, songs.size)
     return when {
         LocalGroups.isDirectory(browseId) -> if (subtitle.isNotBlank()) "$subtitle · $count" else count
+        // The count first: beside the longer name of its kind it would be the part cut off.
+        AutoPlaylists.isAuto(browseId) -> "$count · ${stringResource(R.string.auto_playlist)}"
         type == BrowseType.PLAYLIST -> "${stringResource(R.string.playlist)} · $count"
         subtitle.isNotBlank() && subtitle != title -> "$subtitle · $count"
         else -> count
@@ -390,6 +415,7 @@ internal fun AlbumGridCard(
         Box(
             Modifier
                 .fillMaxWidth()
+                .pinchCover()
                 .aspectRatio(1f)
                 .clip(CARD_SHAPE)
                 .thumbnailBorder(CARD_SHAPE),
@@ -426,6 +452,7 @@ internal fun AlbumGridCard(
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
+                    MotionCover(group.motionSubject(), Modifier.fillMaxSize())
                 }
             }
             GridCardCornerAction(
@@ -469,7 +496,8 @@ internal fun AlbumRow(
     val collage = resolvedArt.collageCovers
     val art = resolvedArt.singleCover
     val isLikedOffline = OfflinePlaylists.isLikedPage(group.browseId)
-    val shape = RoundedCornerShape(8.dp)
+    val large = LocalLargeRows.current
+    val shape = if (large) LARGE_ROW_COVER_SHAPE else RoundedCornerShape(8.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -482,7 +510,7 @@ internal fun AlbumRow(
             .padding(start = PAGE_GUTTER, end = if (selecting) PAGE_GUTTER else 6.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(52.dp).clip(shape).thumbnailBorder(shape)) {
+        Box(Modifier.size(if (large) LARGE_ROW_COVER else 52.dp).pinchCover().clip(shape).thumbnailBorder(shape)) {
             when {
                 isLikedOffline -> Box(
                     modifier = Modifier
@@ -494,12 +522,12 @@ internal fun AlbumRow(
                         imageVector = Icons.Rounded.Favorite,
                         contentDescription = null,
                         tint = Color.White,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(if (large) 44.dp else 24.dp),
                     )
                 }
                 collage.size >= 4 -> ArtworkCollageSleeve(
                     covers = collage,
-                    decodePx = 128,
+                    decodePx = if (large) 192 else 128,
                     modifier = Modifier.fillMaxSize(),
                     fallback = {
                         CoverPlaceholder(group.placeholderIcon(), Modifier.fillMaxSize(), iconFraction = 0.46f)
@@ -509,12 +537,13 @@ internal fun AlbumRow(
                     CoverPlaceholder(group.placeholderIcon(), Modifier.fillMaxSize(), iconFraction = 0.46f)
                     if (art != null) {
                         AsyncImage(
-                            model = rememberLocalThumbModel(art, 160),
+                            model = rememberLocalThumbModel(art, if (large) LARGE_ROW_ART_PX else 160),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
+                    MotionCover(group.motionSubject(), Modifier.fillMaxSize())
                 }
             }
         }
@@ -614,12 +643,13 @@ private fun GridCardCornerAction(
 
 @Composable
 private fun GroupLabels(title: String, subtitle: String, palette: ArtworkPalette, modifier: Modifier) {
+    val large = LocalLargeRows.current
     Column(modifier) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
             color = palette.onBackground,
-            maxLines = 1,
+            maxLines = if (large) 2 else 1,
             overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(2.dp))
@@ -627,7 +657,7 @@ private fun GroupLabels(title: String, subtitle: String, palette: ArtworkPalette
             text = subtitle,
             style = MaterialTheme.typography.bodyMedium,
             color = palette.onBackgroundVariant,
-            maxLines = 1,
+            maxLines = if (large) 2 else 1,
             overflow = TextOverflow.Ellipsis,
         )
     }

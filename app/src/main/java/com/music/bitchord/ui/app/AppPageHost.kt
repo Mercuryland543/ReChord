@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.app
 
+import com.music.bitchord.ui.screens.LocalArtworkMotion
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
@@ -94,7 +95,10 @@ import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.SearchSource
 import com.music.bitchord.ui.components.BrowseTarget
 import com.music.bitchord.ui.components.GlassMotion
+import com.music.bitchord.ui.components.LocalMotionPageName
 import com.music.bitchord.ui.components.LocalPlayingBarsMotion
+import com.music.bitchord.ui.components.LocalRowPlayer
+import com.music.bitchord.ui.components.RowPlayer
 import com.music.bitchord.ui.components.ReorderPlaylistPage
 import com.music.bitchord.ui.components.backdrop.backdrops.LayerBackdrop
 import com.music.bitchord.ui.components.backdrop.backdrops.layerBackdrop
@@ -256,6 +260,7 @@ internal fun AppPageHost(
             key = key,
             pageKeysSeen = shell.pageKeysSeen,
             pageStates = shell.pageStates,
+            rowPlayer = shell.rowPlayer,
         ) {
             when {
                 pageRoute != null -> AppRoutePage(
@@ -279,41 +284,43 @@ internal fun AppPageHost(
                     historyLabel = historyLabel,
                     replayLabel = replayLabel,
                 )
-                page != null -> AppReleaseDetailPage(
-                    page = page,
-                    shell = shell,
-                    viewModel = viewModel,
-                    actions = actions,
-                    player = player,
-                    controller = controller,
-                    windowWidth = windowWidth,
-                    windowHeight = windowHeight,
-                    signedIn = signedIn,
-                    activeLocalPage = activeLocalPage,
-                    detailActiveShelf = detailActiveShelf,
-                    pageDetailListState = pageDetailListState,
-                    artistShelfGridState = pageShelfGridState,
-                    artistShelfListState = pageShelfListState,
-                    detailSongSorts = detailSongSorts,
-                    folderSortOf = folderSortOf,
-                    folderViewTypeOf = folderViewTypeOf,
-                    localMusicScanMode = localMusicScanMode,
-                    webdavUrl = webdavUrl,
-                    savedCollections = savedCollections,
-                    offlinePlaylistGroups = offlinePlaylistGroups,
-                    importLocalPlaylist = importLocalPlaylist,
-                    launchMediaPermission = launchMediaPermission,
-                    listPadding = listPadding,
-                    libraryExtras = if (page.browseId == "local:all") rememberLibraryExtras(
+                page != null -> CompositionLocalProvider(LocalMotionPageName provides page.title) {
+                    AppReleaseDetailPage(
+                        page = page,
                         shell = shell,
-                        actions = actions,
                         viewModel = viewModel,
-                        localOnly = localOnly,
-                        isTab = destination is AppDestination.Tab,
-                        downloadedReleases = downloadedReleases,
-                        localPlaylistItems = localPlaylistItems,
-                    ) else null,
-                )
+                        actions = actions,
+                        player = player,
+                        controller = controller,
+                        windowWidth = windowWidth,
+                        windowHeight = windowHeight,
+                        signedIn = signedIn,
+                        activeLocalPage = activeLocalPage,
+                        detailActiveShelf = detailActiveShelf,
+                        pageDetailListState = pageDetailListState,
+                        artistShelfGridState = pageShelfGridState,
+                        artistShelfListState = pageShelfListState,
+                        detailSongSorts = detailSongSorts,
+                        folderSortOf = folderSortOf,
+                        folderViewTypeOf = folderViewTypeOf,
+                        localMusicScanMode = localMusicScanMode,
+                        webdavUrl = webdavUrl,
+                        savedCollections = savedCollections,
+                        offlinePlaylistGroups = offlinePlaylistGroups,
+                        importLocalPlaylist = importLocalPlaylist,
+                        launchMediaPermission = launchMediaPermission,
+                        listPadding = listPadding,
+                        libraryExtras = if (page.browseId == "local:all") rememberLibraryExtras(
+                            shell = shell,
+                            actions = actions,
+                            viewModel = viewModel,
+                            localOnly = localOnly,
+                            isTab = destination is AppDestination.Tab,
+                            downloadedReleases = downloadedReleases,
+                            localPlaylistItems = localPlaylistItems,
+                        ) else null,
+                    )
+                }
                 else -> AppTabPage(
                     tabIndex = (destination as? AppDestination.Tab)?.index ?: shell.selectedTab,
                     shell = shell,
@@ -439,6 +446,7 @@ private fun AppRoutePage(
                 },
                 sortOverride = libraryShelfSorts[shelf.title.trim()],
                 viewType = pageViewTypes[libraryShelfViewKey(shelf.title)] ?: LibraryViewType.GRID,
+                onSelectView = { AppSettings.setPageViewType(libraryShelfViewKey(shelf.title), it) },
                 searching = shell.detailSearching,
                 query = shelfQuery.value,
                 onQueryChange = { shelfQuery.value = it },
@@ -446,6 +454,7 @@ private fun AppRoutePage(
                 contentPadding = listPadding,
             )
         }
+        pageRoute == AppRoute.Releases -> ReleasesPage(shell, viewModel, actions, listPadding)
         pageRoute == AppRoute.CustomizeHome -> CustomizeHomePage(
             listPadding = listPadding,
             onYouTubeHidden = { shell.homeShowsLibrary = true },
@@ -1707,11 +1716,16 @@ internal fun PageDestinationSlot(
     key: String,
     pageKeysSeen: MutableSet<String>,
     pageStates: SaveableStateHolder,
+    rowPlayer: RowPlayer,
     pageContent: @Composable () -> Unit,
 ) {
     val managesOwnHorizontalInsets = destination is AppDestination.Release ||
         (destination as? AppDestination.Tab)?.index == TAB_LIBRARY
-    CompositionLocalProvider(LocalPlayingBarsMotion provides barsMotion) {
+    CompositionLocalProvider(
+        LocalPlayingBarsMotion provides barsMotion,
+        LocalArtworkMotion provides barsMotion,
+        LocalRowPlayer provides rowPlayer,
+    ) {
         if (destination is AppDestination.Tab) {
             Box(
                 Modifier
@@ -1809,3 +1823,6 @@ internal fun AnimatedContentTransitionScope<AppDestination>.pageTransitionSpec(
         )
     }
 }
+
+/** The [AppSettings.pageViewTypes] key of a Library shelf's "Show all" page, one per shelf. */
+internal fun libraryShelfViewKey(title: String): String = "library:${title.trim()}"

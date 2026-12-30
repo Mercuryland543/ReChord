@@ -29,6 +29,7 @@ import com.music.bitchord.data.LocalLibraryIndex
 import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.OfflinePlaylist
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.autoplaylists.AutoPlaylists
 import com.music.bitchord.data.PlaylistMembershipIndex
 import com.music.bitchord.data.PlaylistSnapshotCache
 import com.music.bitchord.data.TrackLog
@@ -81,6 +82,7 @@ import com.music.bitchord.ui.components.IosMenuPopover
 import com.music.bitchord.ui.components.PlaylistPickerSheet
 import com.music.bitchord.ui.components.SongActionsMenu
 import com.music.bitchord.ui.components.SpotifyImportAlert
+import com.music.bitchord.ui.components.autoPlaylistBeingEdited
 import com.music.bitchord.ui.components.isGlassSupported
 import com.music.bitchord.ui.player.LyricsMenuRequest
 import com.music.bitchord.ui.player.MixViewRequest
@@ -90,7 +92,9 @@ import com.music.bitchord.ui.player.QueueSongPreview
 import com.music.bitchord.ui.screens.CACHE_FOLDER_BROWSE_ID
 import com.music.bitchord.ui.screens.LocalMusicDialogRequests
 import com.music.bitchord.ui.screens.localizedLabel
-import com.music.bitchord.ui.screens.rememberSoundProfile
+import com.music.bitchord.ui.screens.rememberDeviceSound
+import com.music.bitchord.ui.screens.rememberHeardSound
+import com.music.bitchord.ui.screens.soundDeviceName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -449,9 +453,18 @@ internal fun AppSongMenuBody(
 private fun rememberEqualizerMenuStatus(): Pair<String, String?> {
     val playingId by SoundProfiles.playingId.collectAsStateWithLifecycle()
     val sounds by AppSettings.songSounds.collectAsStateWithLifecycle()
-    val sound = rememberSoundProfile(playingId)
-    // A song with a sound of its own says so first: it is why this one may differ from the rest.
-    val note = if (playingId in sounds) stringResource(R.string.sound_scope_song) else null
+    val sound = rememberHeardSound(playingId)
+    val device by SoundProfiles.device.collectAsStateWithLifecycle()
+    val deviceSound = rememberDeviceSound()
+    if (deviceSound?.original == true) {
+        return stringResource(R.string.sound_original) to device?.let { soundDeviceName(it) }
+    }
+    // A song or output with a sound of its own says so first: it is why this one may differ from the rest.
+    val note = when {
+        playingId in sounds -> stringResource(R.string.sound_scope_song)
+        deviceSound?.profile != null -> device?.let { soundDeviceName(it) }
+        else -> null
+    }
     if (!sound.equalizerOn) {
         return stringResource(if (sound.effects.isActive) R.string.enabled else R.string.off) to note
     }
@@ -570,7 +583,7 @@ private fun buildRemoveFromPlaylistAction(
         }
     }
 } ?: detail?.browseId
-    ?.takeIf { !fromPlayer && song.localUri != null && OfflinePlaylists.isOfflinePlaylist(it) }
+    ?.takeIf { !fromPlayer && song.localUri != null && OfflinePlaylists.get(it) != null }
     ?.let { id ->
         {
             shell.chromeModals.songActions = null
@@ -998,6 +1011,7 @@ private fun AppBrowseMenuBody(
     }
     val offlineEditable = OfflinePlaylists.get(target.browseId)?.takeUnless { it.isLiked }
     val importEditable = localPlaylists.firstOrNull { it.browseId == target.browseId }
+    val automatic = AutoPlaylists.get(target.browseId)
     val isInUserLibrary = normalizedBrowseId != null && (
         allAccountPlaylists.any {
             PlaylistSnapshotCache.normalizeOnlineBrowseId(it.browseId) == normalizedBrowseId
@@ -1055,7 +1069,10 @@ private fun AppBrowseMenuBody(
                     if (songs.isNotEmpty()) shell.albumPlaylistTarget = target.copy(songs = songs)
                 }
             }
+        } else if (automatic != null && target.songs.isNotEmpty()) {
+            { shell.browseActions = null; actions.saveAsPlaylist(target.songs) }
         } else null,
+        onEditRules = automatic?.let { { shell.browseActions = null; autoPlaylistBeingEdited.value = it } },
         onOpen = target.browseId?.takeIf { target.fromCard }?.let { id ->
             {
                 shell.browseActions = null
@@ -1154,6 +1171,8 @@ private fun AppBrowseMenuBody(
         ),
         onExportPlaylist = OfflinePlaylists.get(target.browseId)?.takeIf { it.songs.isNotEmpty() }?.let { offline ->
             { shell.browseActions = null; exportLocalPlaylist(offline.browseId, offline.title, offline.songs) }
+        } ?: automatic?.takeIf { target.songs.isNotEmpty() }?.let {
+            { shell.browseActions = null; exportLocalPlaylist(it.browseId, target.title, target.songs) }
         },
         onChangeAlbumArt = target.browseId?.takeIf { LocalGroups.isAlbum(it) }?.let { albumBrowseId ->
             {
@@ -1243,6 +1262,12 @@ private fun AppBrowseMenuBody(
                 viewModel.closeDetailsFor(p.browseId)
                 LocalPlaylistStore.deletePlaylist(p.browseId)
                 controller?.syncPlaylistQueueDeletion(p.browseId)
+            }
+        } ?: automatic?.let { p ->
+            {
+                shell.browseActions = null
+                viewModel.closeDetailsFor(p.browseId)
+                AutoPlaylists.delete(p.browseId)
             }
         },
         onDeleteDownload = target.downloadId?.let { id ->

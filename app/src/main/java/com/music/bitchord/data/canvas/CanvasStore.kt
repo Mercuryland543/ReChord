@@ -218,8 +218,17 @@ internal class CanvasStore(val dir: File) {
 
     private fun recordName(key: String, spotify: Boolean) = hash("$key|spotify=$spotify") + ".json"
 
-    private fun clipName(url: String) = hash(url) + ".clip"
+    /** Every record whose clip is here, for a backup. */
+    fun savedRecords(): List<Record> = records.values.filter { anySaved(it.artwork()) }
 
-    private fun hash(text: String): String = MessageDigest.getInstance("SHA-256").digest(text.toByteArray())
-        .take(16).joinToString("") { "%02x".format(it) }
+    /** The clips themselves, by name. */
+    fun clipFiles(): List<File> = clips.keys.map { File(dir, it) }
+
+    companion object {
+        /** What the clip from [url] is called, here and in a backup. */
+        fun clipName(url: String) = hash(url) + ".clip"
+
+        private fun hash(text: String): String = MessageDigest.getInstance("SHA-256").digest(text.toByteArray())
+            .take(16).joinToString("") { "%02x".format(it) }
+    }
 }

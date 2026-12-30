@@ -1,6 +1,7 @@
 package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.components.LibraryGridSpec
+import com.music.bitchord.ui.components.pinch.PinchItem
 import com.music.bitchord.ui.components.uniqueKeys
 
 import com.music.bitchord.ui.components.trackArtSize
@@ -638,6 +639,7 @@ internal fun LazyListScope.detailSongsContent(
                         key = { position, _ -> displayedKeys[position] },
                         contentType = { _, _ -> "track" },
                     ) { position, entry ->
+                        PinchItem(position) {
                         val song = entry.value
                         val isCurrent = isCurrentRow(song)
                         if (showDiscHeaders) {
@@ -683,7 +685,7 @@ internal fun LazyListScope.detailSongsContent(
                             searchPlayingStyle = true,
                             showInPlaylistBadge = !hideInPlaylistBadge,
                         )
-                        if (position < displayedMatches.lastIndex) {
+                        if (position < displayedMatches.lastIndex && !gridColumns.large) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(
                                     start = if (numbered) NUMBERED_ROW_DIVIDER_INSET else ROW_DIVIDER_INSET,
@@ -691,6 +693,7 @@ internal fun LazyListScope.detailSongsContent(
                                 thickness = 0.5.dp,
                                 color = palette.divider,
                             )
+                        }
                         }
                     }
                 }

@@ -48,6 +48,7 @@ import com.music.bitchord.R
 import com.music.bitchord.data.AppDiagnostics
 import com.music.bitchord.data.LocalLibraryIndex
 import com.music.bitchord.data.LocalPlayHistory
+import com.music.bitchord.data.backup.AutoBackup
 import com.music.bitchord.data.backup.ReplaySync
 import com.music.bitchord.data.queue.RecentQueues
 import com.music.bitchord.data.settings.AppSettings
@@ -69,6 +70,7 @@ internal enum class SettingsConfirm {
     CLEAR_SONG_CACHE,
     RESET_DAC,
     IMPORT,
+    RESTORE_FOLDER,
     RESET_STATS,
     PERFORMANCE_WARNING,
     PERFORMANCE_ENABLE,
@@ -81,6 +83,9 @@ internal class SettingsLaunchers(
     val importData: () -> Unit,
     val exportLog: () -> Unit,
     val battery: (Intent) -> Unit,
+    val chooseBackupFolder: () -> Unit,
+    val chooseCloudFile: () -> Unit,
+    val restoreFromFolder: () -> Unit,
 )
 
 /**
@@ -101,6 +106,12 @@ internal class SettingsTasks(
     var confirm by confirmState
     var exportStatus by mutableStateOf<String?>(null)
     var importStatus by mutableStateOf<String?>(null)
+    var folderStatus by mutableStateOf<String?>(null)
+    var cloudStatus by mutableStateOf<String?>(null)
+    var restoreStatus by mutableStateOf<String?>(null)
+
+    /** The copy in the backup folder that [SettingsConfirm.RESTORE_FOLDER] asks about. */
+    var found by mutableStateOf<AutoBackup.Found?>(null)
     var resetStatsStatus by mutableStateOf<String?>(null)
 
     val dacAttached by dacAttachedState
@@ -133,17 +144,33 @@ internal fun rememberSettingsTasks(): SettingsTasks {
     // somewhere the user can actually find it, and it means neither direction
     // needs a storage permission: the grant arrives with the document.
     val export = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json"),
+        ActivityResultContracts.CreateDocument("application/zip"),
     ) { target ->
         if (target != null) scope.launch { tasks.exportStatus = exportBackup(context, target) }
     }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { source ->
         if (source != null) scope.launch { tasks.importStatus = importBackup(context, source) }
     }
+    val folder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        if (tree != null) scope.launch {
+            tasks.folderStatus = null
+            runCatching { AutoBackup.useFolder(context, tree) }
+                .onSuccess { found -> if (found != null) tasks.askToRestore(found) }
+                .onFailure { tasks.folderStatus = context.backupFailed(it) }
+        }
+    }
+    val cloud = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip"),
+    ) { target ->
+        if (target != null) scope.launch {
+            tasks.cloudStatus = runCatching { AutoBackup.useCloudFile(context, target) }
+                .exceptionOrNull()?.let(context::backupFailed)
+        }
+    }
     val log = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { target ->
         if (target != null) scope.launch { if (!writeDiagnosticLog(context, target)) reportLogError(context) }
     }
-    tasks.launchers = remember(export, import, log, battery) {
+    tasks.launchers = remember(export, import, log, battery, folder, cloud) {
         SettingsLaunchers(
             exportData = { export.launch(Backup.suggestedName()) },
             importData = { import.launch(arrayOf("application/json", "text/plain", "*/*")) },
@@ -151,10 +178,38 @@ internal fun rememberSettingsTasks(): SettingsTasks {
                 runCatching { log.launch("rechord-diagnostics.txt") }.onFailure { reportLogError(context) }
             },
             battery = battery::launch,
+            chooseBackupFolder = { folder.launch(null) },
+            chooseCloudFile = { cloud.launch("${Backup.NAME_PREFIX}auto.zip") },
+            restoreFromFolder = {
+                scope.launch {
+                    runCatching { AutoBackup.newestInFolder(context) }
+                        .onSuccess { found ->
+                            if (found != null) tasks.askToRestore(found)
+                            else tasks.restoreStatus = context.getString(R.string.auto_backup_restore_none)
+                        }
+                        .onFailure { tasks.restoreStatus = context.backupFailed(it) }
+                }
+            },
         )
     }
     return tasks
 }
+
+private fun SettingsTasks.askToRestore(copy: AutoBackup.Found) {
+    found = copy
+    confirm = SettingsConfirm.RESTORE_FOLDER
+}
+
+private fun Context.backupFailed(error: Throwable): String =
+    getString(R.string.auto_backup_failed, error.message ?: getString(R.string.unknown_error))
+
+private suspend fun restoreFound(context: Context, found: AutoBackup.Found): String =
+    AutoBackup.restore(context, found).fold(
+        onSuccess = { context.getString(R.string.auto_backup_restored) },
+        onFailure = {
+            context.getString(R.string.import_failed, it.message ?: context.getString(R.string.unknown_error))
+        },
+    )
 
 private suspend fun exportBackup(context: Context, target: Uri): String =
     Backup.exportTo(context, target).fold(
@@ -240,6 +295,24 @@ internal fun SettingsDialogsHost(prefs: SettingsPrefs, tasks: SettingsTasks) {
             onDismiss = close,
             onConfirm = tasks.launchers.importData,
         )
+        SettingsConfirm.RESTORE_FOLDER -> {
+            val found = tasks.found
+            // The question outlives the app being closed; what it was about doesn't.
+            if (found == null) LaunchedEffect(Unit) { close() }
+            else SettingsQuestion(
+                title = R.string.auto_backup_restore_title,
+                text = R.string.auto_backup_restore_text,
+                confirm = R.string.drive_restore_action,
+                dismiss = R.string.not_yet,
+                onDismiss = close,
+                content = { Text(stringResource(R.string.auto_backup_restore_text, backupTime(context, found.at))) },
+            ) {
+                scope.launch {
+                    tasks.restoreStatus = context.getString(R.string.auto_backup_restoring)
+                    tasks.restoreStatus = restoreFound(context, found)
+                }
+            }
+        }
         SettingsConfirm.RESET_STATS -> ResetStatsQuestion(onDismiss = close) { includeLocal ->
             scope.launch {
                 resetStats(context, includeLocal)

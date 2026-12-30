@@ -2,6 +2,7 @@ package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.theme.rememberArtworkPalette
 import androidx.compose.foundation.layout.calculateStartPadding
+import com.music.bitchord.ui.components.pinch.PinchItem
 import com.music.bitchord.ui.components.libraryGrid
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.data.settings.LibraryViewType
@@ -34,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -105,9 +107,9 @@ fun HistoryScreen(
                 views[SONG_LISTS_VIEW] ?: LibraryViewType.LIST,
             )
             val endMargin = safeEndInset + if (maxWidth > maxHeight) 8.dp else 6.dp
-            LazyColumn(
+            SongsPinchView(grid, listState) { pinch -> LazyColumn(
                 state = listState,
-                modifier = Modifier
+                modifier = pinch
                     .fillMaxSize()
                     .padding(end = gutter),
                 contentPadding = contentPadding,
@@ -142,27 +144,28 @@ fun HistoryScreen(
                                     onMore = { onSongLongPress(song) },
                                 )
                             }
-                        } else itemsIndexed(songs, keys) { index, song ->
+                        } else itemsIndexed(songs, keys) { index, song -> PinchItem(index) {
                             SongRow(
                                 song = song,
                                 onClick = { onSongClick(songs, index) },
                                 onLongPress = { onSongLongPress(song) },
                                 onSwipeToQueue = { onSongSwipe(song) },
+                                rowBackground = Color.Transparent,
                                 isCurrent = isCurrentRow(song),
                                 isPlaying = isCurrentRow(song) && isPlaying,
                                 searchPlayingStyle = true,
                             )
-                            if (index < songs.lastIndex) {
+                            if (index < songs.lastIndex && !grid.large) {
                                 HorizontalDivider(
                                     modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
                                     thickness = 0.5.dp,
                                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                                 )
                             }
-                        }
+                        } }
                     }
                 }
-            }
+            } }
             if (canScroll && rows.isNotEmpty()) {
                 LocalFastScrollBar(
                     itemCount = rows.size,

@@ -1,5 +1,6 @@
 package com.music.bitchord.ui
 
+import com.music.bitchord.ui.components.MotionSubject
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
@@ -61,4 +62,7 @@ object AndroidAppUiHost : AppUiHost {
         }
         return art?.videoUrl?.let { CanvasArtwork(url = it) }
     }
+
+    override suspend fun savedMotion(subject: MotionSubject): CanvasArtwork? =
+        CanvasRepository.savedCover(subject.title, subject.artists, subject.album, subject.videoId)
 }

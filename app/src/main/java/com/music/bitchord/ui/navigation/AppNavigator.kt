@@ -57,6 +57,9 @@ sealed interface AppRoute {
         val canSave: Boolean = false,
     ) : AppRoute
 
+    /** What the library's artists have released lately. Opened from Home and from its notification. */
+    data object Releases : AppRoute
+
     /** The YouTube account's own collection: playlists, albums, artists, subscriptions. Opened from Home. */
     data object YouTubeLibrary : AppRoute
 

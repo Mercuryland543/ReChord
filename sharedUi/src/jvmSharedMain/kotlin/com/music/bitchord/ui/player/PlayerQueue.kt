@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.player
 
+import com.music.bitchord.ui.components.motionSubject
+import com.music.bitchord.ui.components.MotionCover
 import com.music.bitchord.ui.components.trackArtSize
 import androidx.compose.ui.layout.ContentScale
 import com.music.bitchord.sharedui.resources.*
@@ -1578,19 +1580,24 @@ private fun InlineQueueRow(
                 modifier = Modifier.size(32.dp),
             )
         }
-        AsyncImage(
-            model = rememberCompactArtworkRequest(
-                rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX),
-                ROW_ART_PX,
-            ),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
+        Box(
+            Modifier
                 .size(44.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .thumbnailBorder(RoundedCornerShape(6.dp))
                 .background(Color.White.copy(alpha = 0.08f)),
-        )
+        ) {
+            AsyncImage(
+                model = rememberCompactArtworkRequest(
+                    rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX),
+                    ROW_ART_PX,
+                ),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+            MotionCover(song.motionSubject(), Modifier.matchParentSize())
+        }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             ExplicitSongTitle(

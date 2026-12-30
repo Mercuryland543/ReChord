@@ -82,6 +82,7 @@ import com.music.bitchord.ui.MainViewModel
 import com.music.bitchord.ui.components.AccountProfileSelector
 import com.music.bitchord.ui.components.AppLanguageDialog
 import com.music.bitchord.ui.components.AudioPipelineDialog
+import com.music.bitchord.ui.components.AutoPlaylistEditorHost
 import com.music.bitchord.ui.components.ChoiceAlert
 import com.music.bitchord.ui.components.ConfirmationAlert
 import com.music.bitchord.ui.components.DacVolumeHud
@@ -457,18 +458,6 @@ private fun AppUpdateAndSortDialogs(
         )
     }
 
-    if (shell.viewMenuOpen) {
-        val detailStack by viewModel.detailStack.collectAsStateWithLifecycle()
-        val route = viewModel.navigator.visibleRoute(detailStack.size)
-        ViewMenuOverlay(
-            shell = shell,
-            route = route.takeUnless { it is AppRoute.ArtistShelf },
-            activeShelf = (route as? AppRoute.ArtistShelf)?.shelf,
-            detail = detail,
-            folder = activeLocalPage,
-        )
-    }
-
     val menuFolder = activeLocalPage?.browseId?.takeIf { it.isDeviceFolder() }
     if (shell.folderMenuOpen && menuFolder != null) {
         val folderSongs = (activeLocalPage?.songs as? UiState.Success)?.data.orEmpty()
@@ -563,6 +552,7 @@ private fun AppLocalAndAccountDialogs(
         },
         onNotice = shell::showQueueNotice,
     )
+    AutoPlaylistEditorHost(viewModel)
 
     if (modals.showAccountSelector) {
         BackHandler { modals.showAccountSelector = false }

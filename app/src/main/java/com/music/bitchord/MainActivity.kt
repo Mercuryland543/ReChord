@@ -1,5 +1,7 @@
 package com.music.bitchord
 
+import com.music.bitchord.data.settings.CoverMotion
+import com.music.bitchord.ui.components.CoverMotionHost
 import android.app.Activity
 import android.content.Intent
 import android.media.AudioManager
@@ -55,7 +57,6 @@ import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.AppTelemetry
 import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.data.spotify.LocalPlaylistStore
-import com.music.bitchord.data.toGroup
 import com.music.bitchord.download.Downloads
 import com.music.bitchord.playback.MusicLink
 import com.music.bitchord.playback.PlayerDeepLink
@@ -97,6 +98,7 @@ import com.music.bitchord.ui.components.backdrop.backdrops.rememberLayerBackdrop
 import com.music.bitchord.ui.components.backdrop.backdrops.snapshotBackdropSource
 import com.music.bitchord.ui.components.handleDacVolumeKey
 import com.music.bitchord.ui.components.isGlassSupported
+import com.music.bitchord.ui.components.rememberDevicePlaylistGroups
 import com.music.bitchord.ui.components.topBarContentPadding
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.performance.resolvePerformanceRefreshRate
@@ -155,6 +157,8 @@ class MainActivity : AppCompatActivity() {
             val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
             val highPerformance by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
             val liquidGlassEnabled by AppSettings.liquidGlass.collectAsStateWithLifecycle()
+            val animatedCovers by AppSettings.animatedCanvas.collectAsStateWithLifecycle()
+            val coverMotion by AppSettings.coverMotion.collectAsStateWithLifecycle()
             val iosOverscrollFactory = rememberIosOverscrollFactory()
             val performanceRefreshRate by AppSettings.performanceRefreshRate.collectAsStateWithLifecycle()
             val composeView = LocalView.current
@@ -186,12 +190,14 @@ class MainActivity : AppCompatActivity() {
                             .background(windowBackground),
                     ) {
                         BoxWithConstraints(Modifier.fillMaxSize()) {
-                            BitChordApp(
-                                darkTheme = darkTheme,
-                                windowWidth = maxWidth,
-                                windowHeight = maxHeight,
-                                appBackdrop = appBackdrop,
-                            )
+                            CoverMotionHost(if (animatedCovers) coverMotion else CoverMotion.OFF) {
+                                BitChordApp(
+                                    darkTheme = darkTheme,
+                                    windowWidth = maxWidth,
+                                    windowHeight = maxHeight,
+                                    appBackdrop = appBackdrop,
+                                )
+                            }
                         }
                     }
                 }
@@ -297,7 +303,7 @@ private fun BitChordApp(
     val likeStatusesState = viewModel.likeStatuses.collectAsStateWithLifecycle()
     val offlineLikedState = OfflinePlaylists.liked.collectAsStateWithLifecycle()
     val offlinePlaylists by OfflinePlaylists.playlists.collectAsStateWithLifecycle()
-    val offlinePlaylistGroups = remember(offlinePlaylists) { offlinePlaylists.map { it.toGroup() } }
+    val offlinePlaylistGroups = rememberDevicePlaylistGroups(offlinePlaylists)
     val savedDownloads by Downloads.saved.collectAsStateWithLifecycle()
     val savedCollectionsState = Downloads.collections.collectAsStateWithLifecycle()
     val savedCollections = savedCollectionsState.value

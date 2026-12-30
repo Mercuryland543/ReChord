@@ -18,6 +18,10 @@ import com.music.bitchord.data.SecureDns
 import com.music.bitchord.data.SecureDnsMode
 import com.music.bitchord.data.SongMark
 import com.music.bitchord.data.SongMood
+import com.music.bitchord.data.autoplaylists.AutoPlaylist
+import com.music.bitchord.data.autoplaylists.DEFAULT_AUTO_PLAYLISTS
+import com.music.bitchord.data.autoplaylists.parseAutoPlaylists
+import com.music.bitchord.data.autoplaylists.serializeAutoPlaylists
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.parseFavoriteLocalArtists
 import com.music.bitchord.data.parseSongMarks
@@ -723,6 +727,9 @@ object AppSettings {
     /** Songs with an equaliser and effects of their own, by media id. See [com.music.bitchord.playback.SoundProfiles]. */
     val songSounds = MutableStateFlow<Map<String, com.music.bitchord.playback.SoundProfile>>(emptyMap())
 
+    /** Outputs with a sound of their own, by [com.music.bitchord.playback.SoundDevice.key]. */
+    val deviceSounds = MutableStateFlow<Map<String, com.music.bitchord.playback.DeviceSound>>(emptyMap())
+
     /**
      * Which preset the bands currently are, or [EqualizerPreset.CUSTOM].
      *
@@ -956,6 +963,9 @@ object AppSettings {
      */
     val canvasOverCellular = MutableStateFlow(false)
 
+    /** How many covers outside the player play their animated version; needs [animatedCanvas]. */
+    val coverMotion = MutableStateFlow(CoverMotion.DEFAULT)
+
     val disableSpotifyCanvas = MutableStateFlow(false)
 
     /** Automatically collapses the lower controls after Spotify Canvas settles. */
@@ -1149,6 +1159,8 @@ object AppSettings {
     internal val localGenreFixes = MutableStateFlow<Map<String, GenreFix>>(emptyMap())
     /** List local songs under the short list of [com.music.bitchord.data.genres.MainGenre]. */
     val groupLocalGenres = MutableStateFlow(true)
+    /** Notify when an artist in the library releases something. See [com.music.bitchord.data.home.ArtistReleasesStore]. */
+    val releaseAlerts = MutableStateFlow(true)
     /** True once the optional All-files access prompt has been shown for tag edit / delete. */
     val localAllFilesPromptShown = MutableStateFlow(false)
     /** Check for duplicate local songs when a library scan finishes. Off until asked for: it opens a dialog by itself. */
@@ -1222,6 +1234,11 @@ object AppSettings {
 
     /** The listener's own stars and moods, by [com.music.bitchord.data.model.Song.videoId]. */
     val songMarks: StateFlow<Map<String, SongMark>> = _songMarks.asStateFlow()
+
+    private val _autoPlaylists = MutableStateFlow(DEFAULT_AUTO_PLAYLISTS)
+
+    /** The playlists that fill themselves, as their rules. Written through [com.music.bitchord.data.autoplaylists.AutoPlaylists]. */
+    internal val autoPlaylists: StateFlow<List<AutoPlaylist>> = _autoPlaylists.asStateFlow()
 
     // ── Scrobbling ──────────────────────────────────────────────────────
 
@@ -1670,6 +1687,9 @@ object AppSettings {
         songSounds.value = prefs.getString(KEY_SONG_SOUNDS, null)?.let {
             runCatching { localFoldersJson.decodeFromString(songSoundsSerializer, it) }.getOrNull()
         }.orEmpty()
+        deviceSounds.value = prefs.getString(KEY_DEVICE_SOUNDS, null)?.let {
+            runCatching { localFoldersJson.decodeFromString(deviceSoundsSerializer, it) }.getOrNull()
+        }.orEmpty()
         playbackSpeed.value = com.music.bitchord.playback.PlaybackTuning.clampSpeed(prefs.getFloat(KEY_SPEED, 1.0f))
         playbackPitchSemitones.value = com.music.bitchord.playback.PlaybackTuning.clampSemitones(
             prefs.getFloat(KEY_PITCH_SEMITONES, 0f),
@@ -1802,6 +1822,9 @@ object AppSettings {
         }
         animatedCanvas.value = prefs.getBoolean(KEY_ANIMATED_CANVAS, true)
         canvasOverCellular.value = prefs.getBoolean(KEY_CANVAS_OVER_CELLULAR, false)
+        coverMotion.value = prefs.getString(KEY_COVER_MOTION, null)
+            ?.let { saved -> CoverMotion.entries.firstOrNull { it.name == saved } }
+            ?: CoverMotion.DEFAULT
         disableSpotifyCanvas.value = prefs.getBoolean(KEY_DISABLE_SPOTIFY_CANVAS, false)
         spotifyCanvasAutoHide.value = prefs.getBoolean(KEY_SPOTIFY_CANVAS_AUTO_HIDE, true)
         prioritizeSpotifyCanvas.value = prefs.getBoolean(KEY_PRIORITIZE_SPOTIFY_CANVAS, false)
@@ -1921,6 +1944,7 @@ object AppSettings {
             runCatching { localFoldersJson.decodeFromString(genreFixesSerializer, it) }.getOrNull()
         }.orEmpty()
         groupLocalGenres.value = prefs.getBoolean(KEY_GROUP_LOCAL_GENRES, true)
+        releaseAlerts.value = prefs.getBoolean(KEY_RELEASE_ALERTS, true)
         localAllFilesPromptShown.value = prefs.getBoolean(KEY_LOCAL_ALL_FILES_PROMPT_SHOWN, false)
         localCheckDuplicatesOnScan.value = prefs.getBoolean(KEY_LOCAL_CHECK_DUPLICATES_ON_SCAN, false)
         localDismissedDuplicateSignatures.value = prefs.getStringSet(KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES, emptySet())
@@ -1969,6 +1993,7 @@ object AppSettings {
         pinnedPlaylists.value = readPinnedPlaylists()
         favoriteLocalArtists.value = readFavoriteLocalArtists()
         _songMarks.value = parseSongMarks(prefs.getString(KEY_SONG_MARKS, null))
+        _autoPlaylists.value = parseAutoPlaylists(prefs.getString(KEY_AUTO_PLAYLISTS, null))
         val initialOAuthAccess = authStore.discordOAuthAccessToken.orEmpty()
         val initialOAuthRefresh = authStore.discordOAuthRefreshToken.orEmpty()
         val initialOAuthExpires = authStore.discordOAuthExpiresAtMs
@@ -2372,6 +2397,18 @@ object AppSettings {
         songSounds.value = next
         if (this::prefs.isInitialized) {
             prefs.edit().putString(KEY_SONG_SOUNDS, localFoldersJson.encodeToString(songSoundsSerializer, next)).apply()
+        }
+    }
+
+    @Synchronized
+    internal fun updateDeviceSounds(
+        edit: (Map<String, com.music.bitchord.playback.DeviceSound>) -> Map<String, com.music.bitchord.playback.DeviceSound>,
+    ) {
+        val next = edit(deviceSounds.value)
+        if (next == deviceSounds.value) return
+        deviceSounds.value = next
+        if (this::prefs.isInitialized) {
+            prefs.edit().putString(KEY_DEVICE_SOUNDS, localFoldersJson.encodeToString(deviceSoundsSerializer, next)).apply()
         }
     }
 
@@ -3044,6 +3081,11 @@ object AppSettings {
     fun setAnimatedCanvas(value: Boolean) {
         animatedCanvas.value = value
         prefs.edit().putBoolean(KEY_ANIMATED_CANVAS, value).apply()
+    }
+
+    fun setCoverMotion(value: CoverMotion) {
+        coverMotion.value = value
+        prefs.edit().putString(KEY_COVER_MOTION, value.name).apply()
     }
 
     fun setCanvasOverCellular(value: Boolean) {
@@ -3918,6 +3960,11 @@ object AppSettings {
         if (this::prefs.isInitialized) prefs.edit().putBoolean(KEY_GROUP_LOCAL_GENRES, value).apply()
     }
 
+    fun setReleaseAlerts(value: Boolean) {
+        releaseAlerts.value = value
+        if (this::prefs.isInitialized) prefs.edit().putBoolean(KEY_RELEASE_ALERTS, value).apply()
+    }
+
     fun setLocalCheckDuplicatesOnScan(value: Boolean) {
         localCheckDuplicatesOnScan.value = value
         if (this::prefs.isInitialized) {
@@ -4314,6 +4361,14 @@ object AppSettings {
         }
     }
 
+    internal fun setAutoPlaylists(playlists: List<AutoPlaylist>) {
+        if (playlists == _autoPlaylists.value) return
+        _autoPlaylists.value = playlists
+        if (this::prefs.isInitialized) {
+            prefs.edit().putString(KEY_AUTO_PLAYLISTS, serializeAutoPlaylists(playlists)).apply()
+        }
+    }
+
     private fun readFavoriteLocalArtists(): List<FavoriteLocalArtist> =
         parseFavoriteLocalArtists(prefs.getString(KEY_FAVORITE_LOCAL_ARTISTS, null))
 
@@ -4412,6 +4467,31 @@ object AppSettings {
             }
             runCatching { reload() }
         }
+    }
+
+    /**
+     * [edit] on the text of every setting a backup carries, for when what a
+     * song is filed under changes. Does nothing when no text does.
+     */
+    internal fun rewriteText(edit: (String) -> String): Boolean {
+        if (!this::prefs.isInitialized) return false
+        val changed = exportPrefs().mapNotNull { (key, value) ->
+            val after: Any? = when (value) {
+                is String -> edit(value)
+                is Set<*> -> value.filterIsInstance<String>().mapTo(LinkedHashSet(), edit)
+                else -> value
+            }
+            if (after == value) null else key to after
+        }
+        if (changed.isEmpty()) return false
+        prefs.edit().apply {
+            for ((key, value) in changed) {
+                if (value is String) putString(key, value)
+                else putStringSet(key, (value as Set<*>).filterIsInstance<String>().toSet())
+            }
+        }.apply()
+        reload()
+        return true
     }
 
     /**
@@ -4541,6 +4621,8 @@ object AppSettings {
     private const val KEY_SOUND_EFFECTS = "sound_effects"
     private const val KEY_SONG_SOUNDS = "song_sounds"
     private val songSoundsSerializer = MapSerializer(String.serializer(), com.music.bitchord.playback.SoundProfile.serializer())
+    private const val KEY_DEVICE_SOUNDS = "device_sounds"
+    private val deviceSoundsSerializer = MapSerializer(String.serializer(), com.music.bitchord.playback.DeviceSound.serializer())
     private const val KEY_EQ_ENABLED = "equalizer_enabled"
     private const val KEY_EQ_MODE = "equalizer_mode"
     private const val KEY_EQ_TONE_X = "equalizer_tone_x"
@@ -4623,6 +4705,7 @@ object AppSettings {
     private const val KEY_AUTO_ROMANIZE_LYRICS = "auto_romanize_lyrics"
     private const val KEY_SWAP_TRANSLATED_LYRICS = "swap_translated_lyrics"
     private const val KEY_ANIMATED_CANVAS = "animated_canvas"
+    private const val KEY_COVER_MOTION = "cover_motion"
     private const val KEY_CANVAS_OVER_CELLULAR = "canvas_over_cellular"
     private const val KEY_DISABLE_SPOTIFY_CANVAS = "disable_spotify_canvas"
     private const val KEY_SPOTIFY_CANVAS_AUTO_HIDE = "spotify_canvas_auto_hide"
@@ -4667,6 +4750,7 @@ object AppSettings {
     private const val KEY_SONG_COVERS = "song_covers"
     private val songCoversSerializer = MapSerializer(String.serializer(), com.music.bitchord.data.SongCover.serializer())
     private const val KEY_GROUP_LOCAL_GENRES = "group_local_genres"
+    private const val KEY_RELEASE_ALERTS = "release_alerts"
     private val genreFixesSerializer = MapSerializer(String.serializer(), GenreFix.serializer())
     private const val KEY_LOCAL_ALL_FILES_PROMPT_SHOWN = "local_all_files_prompt_shown"
     private const val KEY_WEBDAV_URL = "webdav_url"
@@ -4681,6 +4765,7 @@ object AppSettings {
     private const val KEY_JELLYFIN_DEVICE_ID = "jellyfin_device_id"
     private const val KEY_PINNED_PLAYLISTS = "pinned_playlists"
     private const val KEY_SONG_MARKS = "song_marks_json"
+    private const val KEY_AUTO_PLAYLISTS = "auto_playlists_json"
     private const val KEY_FAVORITE_LOCAL_ARTISTS = "favorite_local_artists_json"
 
     private const val KEY_LISTENBRAINZ_ENABLED = "listenbrainz_enabled"

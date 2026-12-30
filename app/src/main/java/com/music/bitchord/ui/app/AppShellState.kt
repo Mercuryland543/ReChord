@@ -47,6 +47,7 @@ import com.music.bitchord.data.LocalArtwork
 import com.music.bitchord.data.LocalGroups
 import com.music.bitchord.data.OfflinePlaylist
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.autoplaylists.AutoPlaylists
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.DetailPage
 import com.music.bitchord.data.model.ShelfItem
@@ -318,7 +319,6 @@ internal class AppShellState(
     var preLocalOnlySearchSource by mutableStateOf<SearchSource?>(null)
     var songSortMenuOpen by mutableStateOf(false)
     var folderMenuOpen by mutableStateOf(false)
-    var viewMenuOpen by mutableStateOf(false)
     var showLocalFolderPicker by mutableStateOf(false)
     var showClearLocalConfirm by mutableStateOf(false)
     var pendingLocalScan by mutableStateOf<Triple<LocalMusicScanMode, List<LocalScanFolder>, List<LocalScanFolder>>?>(null)
@@ -348,6 +348,9 @@ internal class AppShellState(
     val artistShelfListStates: MutableMap<String, LazyListState> = mutableMapOf()
     val pageKeysSeen: MutableSet<String> = mutableSetOf()
     val floatingBarsHeight: MutableIntState = mutableIntStateOf(0)
+
+    /** Which of the mini player and the playing song's row shows the small player. */
+    val rowPlayer = com.music.bitchord.ui.components.RowPlayer()
 
     internal lateinit var detailSearchingBacking: MutableState<Boolean>
     var detailSearching: Boolean
@@ -593,7 +596,8 @@ internal fun LocalDetailSyncEffects(
             viewModel.reloadLocalDetail(open)
         }
     }
-    LaunchedEffect(topDetail?.browseId, offlinePlaylists) {
+    val autoPlaylists by AutoPlaylists.filled.collectAsStateWithLifecycle()
+    LaunchedEffect(topDetail?.browseId, offlinePlaylists, autoPlaylists) {
         val openPage = topDetail ?: return@LaunchedEffect
         if (openPage.songs !is UiState.Loading && OfflinePlaylists.isOfflinePlaylist(openPage.browseId)) {
             viewModel.reloadLocalDetail(openPage.browseId)

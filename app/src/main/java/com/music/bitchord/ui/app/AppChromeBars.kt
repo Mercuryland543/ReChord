@@ -365,6 +365,7 @@ private fun resolveTopBarTitle(
     is AppRoute.LibraryShowAll -> route.shelf.title
     is AppRoute.ArtistShelf -> route.shelf.title
     is AppRoute.HomeSongs -> route.title.ifBlank { stringResource(R.string.home_queue_untitled) }
+    AppRoute.Releases -> stringResource(R.string.releases_title)
     AppRoute.CustomizeHome -> stringResource(R.string.home_customize)
     AppRoute.YouTubeLibrary -> stringResource(R.string.youtube_collection)
     AppRoute.Moods -> stringResource(R.string.find_your_mood)
@@ -435,8 +436,6 @@ internal data class DetailTopBarFlags(
     val showShare: Boolean = false,
     val showHistory: Boolean = false,
     val showUpdate: Boolean = false,
-    /** List or grid, and how many across. */
-    val showView: Boolean = false,
     /** Home, Library and Search: Settings, always the last button of the pill. */
     val showSettings: Boolean = false,
     val signedIn: Boolean = true,
@@ -447,8 +446,7 @@ internal data class DetailTopBarFlags(
             (if (showMore) 1 else 0) +
             (if (showShare) 1 else 0) +
             (if (showHistory) 1 else 0) +
-            (if (showUpdate) 1 else 0) +
-            (if (showView) 1 else 0)
+            (if (showUpdate) 1 else 0)
 
     /** Beside Settings the photo is only for switching accounts, so without one it has nothing to offer. */
     val showProfile: Boolean
@@ -469,7 +467,6 @@ internal fun resolveDetailTopBarFlags(
     showLibraryHistory: Boolean,
     showHomeUpdate: Boolean,
     isPlaylistDetail: Boolean = false,
-    hasViewChoice: Boolean = false,
     isRootTab: Boolean = false,
     signedIn: Boolean = true,
 ): DetailTopBarFlags {
@@ -477,14 +474,12 @@ internal fun resolveDetailTopBarFlags(
         return DetailTopBarFlags(
             showSearch = libraryShowAllHasItems,
             showSort = libraryShowAllHasItems,
-            showView = hasViewChoice && libraryShowAllHasItems,
         )
     }
     if (hasActiveArtistShelf) {
         return DetailTopBarFlags(
             showSearch = activeArtistShelfHasItems,
             showSort = activeArtistShelfHasItems || isLocalArtistDetail,
-            showView = hasViewChoice && activeArtistShelfHasItems,
         )
     }
     val showDetailActions = (isReleaseDetail || isLocalDetail || isLocalArtistDetail) && hasActiveLocalPage
@@ -496,7 +491,6 @@ internal fun resolveDetailTopBarFlags(
         showShare = isOnlineArtistChannel,
         showHistory = showLibraryHistory,
         showUpdate = showHomeUpdate,
-        showView = hasViewChoice && (!showDetailActions || isLocalDetail || releaseHasSongs),
         showSettings = isRootTab,
         signedIn = signedIn,
     )
@@ -547,13 +541,6 @@ private fun AppTopBarActions(
     } else {
         emptyList()
     }
-    val viewChoice = viewChoiceFor(
-        shell = shell,
-        route = route.takeUnless { it is AppRoute.ArtistShelf },
-        activeShelf = detailActiveShelf,
-        detail = detail,
-        folder = activeLocalPage,
-    )
     val releaseSongs = (activeLocalPage?.songs as? UiState.Success)?.data.orEmpty()
     val flags = resolveDetailTopBarFlags(
         isLibraryShowAll = libraryShelfRoute != null,
@@ -569,7 +556,6 @@ private fun AppTopBarActions(
         isOnlineArtistChannel = detail != null && !isLocalDetail && detail.type == BrowseType.ARTIST &&
             detailActiveShelf == null && detail.browseId.startsWith("UC"),
         showLibraryHistory = !localOnly && route == AppRoute.YouTubeLibrary,
-        hasViewChoice = viewChoice != null,
         isRootTab = isRootTab,
         signedIn = signedIn,
         showHomeUpdate = route == null && detail == null && shell.selectedTab == TAB_HOME && updateNotice != null,
@@ -608,15 +594,6 @@ private fun AppTopBarActions(
                     contentDescription = stringResource(
                         if (shell.detailSearching) R.string.close_search else R.string.search_this_list,
                     ),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
-        if (flags.showView && viewChoice != null) {
-            IconButton(onClick = { shell.viewMenuOpen = true }) {
-                Icon(
-                    viewChoice.selected.icon(),
-                    contentDescription = stringResource(R.string.view_mode),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -831,17 +808,19 @@ internal fun BoxScope.AppBottomChromeBars(
     selectedMoodGenre: MoodGenre?,
     currentListState: LazyListState,
 ) {
-    BottomFadeScrim(
-        withMiniPlayer = player.song != null,
-        sideBySide = landscapeChrome(windowWidth, windowHeight),
-        pageColor = chromePageColor,
-        modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .widthIn(max = bottomScrimMaxWidth(windowWidth, windowHeight)),
-    )
+    Isolated {
+        BottomFadeScrim(
+            withMiniPlayer = player.song != null && !shell.rowPlayer.away,
+            sideBySide = landscapeChrome(windowWidth, windowHeight),
+            pageColor = chromePageColor,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .widthIn(max = bottomScrimMaxWidth(windowWidth, windowHeight)),
+        )
+    }
 
     FloatingBarsTapGuard(
-        barsHeight = { shell.floatingBarsHeight.intValue },
+        barsHeight = { shell.floatingBarsHeight.intValue - shell.rowPlayer.clearedHeight },
         modifier = Modifier
             .align(Alignment.BottomCenter)
             .widthIn(max = bottomScrimMaxWidth(windowWidth, windowHeight)),
@@ -870,6 +849,18 @@ internal fun BoxScope.AppBottomChromeBars(
     } else {
         shell.playerSheetMotion::open
     }
+    RowPlayerHost(
+        shell = shell,
+        actions = actions,
+        player = player,
+        controller = controller,
+        portrait = !landscapeChrome(windowWidth, windowHeight),
+        glassActive = glassActive,
+        activeDock = activeDock,
+        playPauseBusy = playPauseBusy,
+        controlsLocked = controlsLocked,
+        onExpand = onExpand,
+    )
     if (glassActive && !landscapeChrome(windowWidth, windowHeight)) {
         Column(
             modifier = Modifier
@@ -897,6 +888,7 @@ internal fun BoxScope.AppBottomChromeBars(
                     controlsLocked = controlsLocked,
                     onBlockedControl = actions::showHostOnlyNotice,
                     dock = activeDock,
+                    rowPlayer = shell.rowPlayer,
                     pull = shell.playerSheetMotion.takeIf { !reducePlayerMotion },
                     modifier = Modifier.fillMaxWidth(),
                     onActiveTabTap = onActiveTabTap,
@@ -968,6 +960,7 @@ internal fun BoxScope.AppBottomChromeBars(
                             controlsLocked = controlsLocked,
                             onBlockedControl = actions::showHostOnlyNotice,
                             dock = activeDock,
+                            rowPlayer = shell.rowPlayer,
                             pull = shell.playerSheetMotion.takeIf { !reducePlayerMotion },
                             modifier = Modifier.fillMaxWidth(),
                             autoMixArtwork = miniArtwork,

@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.motionSubject
+import com.music.bitchord.ui.components.MotionCover
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -219,17 +221,22 @@ private fun LocalSearchHeading(tab: LocalSearchTab, count: Int, trailing: @Compo
 private fun AlbumHit(item: BrowseItem, onClick: (BrowseItem) -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     Column(Modifier.width(ALBUM_WIDTH).clip(shape).clickable { onClick(item) }) {
-        AsyncImage(
-            model = rememberBrowseArtworkRequest(item.thumbnailUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
+        Box(
+            Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(shape)
                 .thumbnailBorder(shape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
-        )
+        ) {
+            AsyncImage(
+                model = rememberBrowseArtworkRequest(item.thumbnailUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+            MotionCover(item.motionSubject(), Modifier.matchParentSize())
+        }
         Spacer(Modifier.height(6.dp))
         Text(
             text = item.title,

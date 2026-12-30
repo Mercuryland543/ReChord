@@ -10,6 +10,7 @@ import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.playback.AudioOutputStatus
 import com.music.bitchord.playback.AudioRouting
+import com.music.bitchord.playback.SoundDevice
 import com.music.bitchord.playback.SoundProfiles
 import com.music.bitchord.playback.audio.AudioPathPlanner
 import com.music.bitchord.playback.audio.DirectAudioProbe
@@ -80,6 +81,7 @@ internal class OutputRouter(
             players().forEach { it.setPreferredAudioDevice(null) }
             appliedDeviceId = null
             onRouteKind(AudioRouting.Kind.OTHER)
+            SoundProfiles.onOutput(null)
             AudioOutputStatus.publish(
                 manager = manager,
                 requestedPcmMode = AppSettings.outputPcmMode.value,
@@ -99,6 +101,7 @@ internal class OutputRouter(
         appliedDeviceId = activeDevice?.id
         val routeKind = routeKind(activeDevice)
         onRouteKind(routeKind)
+        SoundProfiles.onOutput(soundDevice(activeDevice, routeKind))
 
         val format = inputFormat()
         val measured by lazy(LazyThreadSafetyMode.NONE) { format?.let(measure) }
@@ -235,8 +238,12 @@ internal class OutputRouter(
             // this readout naming a bit depth that was never written.
             delegateSupportsPcm24 = false,
             processingEnabled = SoundProfiles.mayProcess() ||
-                AppSettings.loudnessNormalization.value ||
-                AppSettings.replayGainMode.value != com.music.bitchord.data.settings.ReplayGainMode.OFF,
+                (
+                    !SoundProfiles.isOriginal() && (
+                        AppSettings.loudnessNormalization.value ||
+                            AppSettings.replayGainMode.value != com.music.bitchord.data.settings.ReplayGainMode.OFF
+                        )
+                    ),
         )
 
         if (publishTelemetry) AudioOutputStatus.publishNegotiation(negotiation)
@@ -250,6 +257,22 @@ internal class OutputRouter(
         val infos = AudioRouting.outputDevices(manager)
         val chosen = AudioRouting.infoFor(manager, AudioRouting.selectedId.value)
         return chosen ?: AudioRouting.takeover(infos) ?: AudioRouting.activeOf(infos, null)
+    }
+
+    /** What the output's own sound settings are filed under. */
+    private fun soundDevice(device: AudioDeviceInfo?, kind: AudioRouting.Kind): SoundDevice? {
+        val usb = if (kind == AudioRouting.Kind.USB) {
+            UsbDirectDevices.manager(context)?.let(UsbDirectDevices::audioDevice)
+        } else {
+            null
+        }
+        // While Direct USB holds the DAC, [device] is the phone's own speaker.
+        val shown = device?.takeIf { AudioRouting.kindOf(it.type) == kind }?.productName?.toString()
+        return SoundDevice.of(
+            kind = kind,
+            name = usb?.productName?.takeIf { it.isNotBlank() } ?: shown.orEmpty(),
+            usbIds = usb?.let { it.vendorId to it.productId },
+        )
     }
 
     /** True when an output has been connected since the last look. */

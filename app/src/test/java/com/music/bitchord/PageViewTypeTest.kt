@@ -1,29 +1,16 @@
 package com.music.bitchord
 
 import androidx.compose.ui.unit.dp
-import com.music.bitchord.data.model.BrowseType
-import com.music.bitchord.data.model.DetailPage
-import com.music.bitchord.data.model.HomeShelf
-import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.LibraryViewType
-import com.music.bitchord.ui.app.resolveDetailTopBarFlags
-import com.music.bitchord.ui.app.viewKeyFor
 import com.music.bitchord.ui.components.libraryGrid
-import com.music.bitchord.ui.navigation.AppRoute
-import com.music.bitchord.ui.screens.ARTIST_ALL_SONGS_SHELF_ID
-import com.music.bitchord.ui.screens.ARTIST_SHELF_VIEW
 import com.music.bitchord.ui.screens.SONG_LISTS_VIEW
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PageViewTypeTest {
-
-    private fun page(browseId: String, type: BrowseType) =
-        DetailPage(browseId = browseId, title = "Page", subtitle = "", thumbnailUrl = null, songs = UiState.Loading, type = type)
 
     @Test
     fun aChosenColumnCountHoldsAtAnyWidth() {
@@ -63,47 +50,9 @@ class PageViewTypeTest {
     }
 
     @Test
-    fun eachKindOfPageKeepsItsOwnChoice() {
-        val albums = HomeShelf("Albums", emptyList())
-        assertEquals("library:Albums", viewKeyFor(AppRoute.LibraryShowAll(albums), null, null))
-        assertEquals(SONG_LISTS_VIEW, viewKeyFor(AppRoute.History, null, null))
-        assertEquals(SONG_LISTS_VIEW, viewKeyFor(null, null, page("VLPL1", BrowseType.PLAYLIST)))
-        val artist = page("UC1", BrowseType.ARTIST)
-        assertEquals(ARTIST_SHELF_VIEW, viewKeyFor(null, albums, artist))
-        assertEquals(
-            SONG_LISTS_VIEW,
-            viewKeyFor(null, HomeShelf("Songs", emptyList(), moreBrowseId = ARTIST_ALL_SONGS_SHELF_ID), artist),
-        )
-    }
-
-    @Test
-    fun albumsArtistsAndOtherPagesOfferNone() {
-        assertNull(viewKeyFor(null, null, page("MPREb1", BrowseType.ALBUM)))
-        assertNull(viewKeyFor(null, null, page("UC1", BrowseType.ARTIST)))
-        assertNull(viewKeyFor(null, null, page("local:downloads", BrowseType.PLAYLIST)))
-        assertNull(viewKeyFor(AppRoute.Settings, null, null))
-        assertNull(viewKeyFor(null, null, null))
-    }
-
-    @Test
-    fun theViewButtonWaitsForSomethingToShow() {
-        fun flags(songs: Boolean, choice: Boolean) = resolveDetailTopBarFlags(
-            isLibraryShowAll = false,
-            libraryShowAllHasItems = false,
-            hasActiveArtistShelf = false,
-            activeArtistShelfHasItems = false,
-            isReleaseDetail = true,
-            isLocalDetail = false,
-            isLocalArtistDetail = false,
-            hasActiveLocalPage = true,
-            releaseHasSongs = songs,
-            isOnlineArtistChannel = false,
-            showLibraryHistory = false,
-            showHomeUpdate = false,
-            hasViewChoice = choice,
-        )
-        assertTrue(flags(songs = true, choice = true).showView)
-        assertFalse(flags(songs = false, choice = true).showView)
-        assertFalse(flags(songs = true, choice = false).showView)
+    fun theLargeListIsOneColumnOfItsOwnKind() {
+        assertTrue(libraryGrid(380.dp, LibraryViewType.LIST_LARGE).large)
+        assertFalse(libraryGrid(380.dp, LibraryViewType.LIST_LARGE).isGrid)
+        assertFalse(libraryGrid(380.dp, LibraryViewType.LIST).large)
     }
 }

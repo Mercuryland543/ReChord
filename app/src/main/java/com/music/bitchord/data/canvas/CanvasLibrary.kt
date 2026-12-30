@@ -73,8 +73,13 @@ object CanvasLibrary {
         store?.saved(key, spotify)?.takeUnless(::turnedOff)
 
     /** A clip saved for the same recording or its album under some other key. */
-    internal fun savedLike(title: String, artist: String, album: String?, needsPortrait: Boolean): CanvasArtwork? =
-        store?.savedLike(title, artist, album, needsPortrait, spotifyAllowed = !AppSettings.disableSpotifyCanvas.value)
+    internal fun savedLike(
+        title: String,
+        artist: String,
+        album: String?,
+        needsPortrait: Boolean,
+        spotifyAllowed: Boolean = !AppSettings.disableSpotifyCanvas.value,
+    ): CanvasArtwork? = store?.savedLike(title, artist, album, needsPortrait, spotifyAllowed)
 
     /** [artwork] with every rendition that is on this phone pointing at its file. */
     internal fun local(artwork: CanvasArtwork): CanvasArtwork = store?.local(artwork) ?: artwork
@@ -109,6 +114,19 @@ object CanvasLibrary {
 
     /** Whether the phone has the space to spare for another clip. */
     internal fun hasRoom(): Boolean = store?.let { it.dir.usableSpace >= MIN_FREE_BYTES } ?: false
+
+    internal fun savedRecords(): List<CanvasStore.Record> = store?.savedRecords().orEmpty()
+
+    internal fun clipFiles(): List<File> = store?.clipFiles().orEmpty()
+
+    /**
+     * Files [record], from a backup, with its clips copied by [copy] (clip name,
+     * where to). True when the phone has something of it to play.
+     */
+    internal suspend fun restore(record: CanvasStore.Record, copy: (String, File) -> Boolean): Boolean = writing.withLock {
+        val store = store ?: return false
+        store.save(record.key, record.artwork()) { url, into -> copy(CanvasStore.clipName(url), into) }.also { if (it) publish() }
+    }
 
     suspend fun deleteAll() = writing.withLock {
         store?.deleteAll()

@@ -1,6 +1,8 @@
 package com.music.bitchord.ui.components
 
 import com.music.bitchord.data.settings.LibraryViewType
+import com.music.bitchord.ui.components.pinch.LocalLargeRows
+import com.music.bitchord.ui.components.pinch.pinchCover
 import androidx.compose.ui.layout.ContentScale
 import com.music.bitchord.ui.LocalPullToRefreshEnabled
 import com.music.bitchord.ui.AppUiHost
@@ -223,6 +225,8 @@ data class LibraryGridSpec(
     val cardWidth: Dp,
     /** Cards too narrow for full-size text and gaps — see [GridDensity]. */
     val dense: Boolean = false,
+    /** One column of tall rows, each with everything there is to say of its item. */
+    val large: Boolean = false,
 ) {
     val isGrid: Boolean get() = columns > 1
 
@@ -280,7 +284,8 @@ private const val LIBRARY_GRID_MAX_COLUMNS = 5
 fun libraryGrid(available: Dp, viewType: LibraryViewType = LibraryViewType.GRID): LibraryGridSpec {
     viewType.columns?.let { chosen ->
         val roomy = (available - LIBRARY_GRID_SPACING * (chosen - 1)) / chosen
-        if (chosen == 1 || roomy >= DENSE_CARD_WIDTH) return LibraryGridSpec(chosen, roomy)
+        if (chosen == 1) return LibraryGridSpec(1, roomy, large = viewType == LibraryViewType.LIST_LARGE)
+        if (roomy >= DENSE_CARD_WIDTH) return LibraryGridSpec(chosen, roomy)
         return LibraryGridSpec(chosen, (available - DENSE_GRID_SPACING * (chosen - 1)) / chosen, dense = true)
     }
     val raw = ((available + LIBRARY_GRID_SPACING) / (LIBRARY_GRID_MIN_CARD_WIDTH + LIBRARY_GRID_SPACING))
@@ -373,32 +378,54 @@ fun SongRow(
     showDuration: Boolean = true,
     showHiRes: Boolean = true,
     showInPlaylistBadge: Boolean = true,
+    /** Whether the row may become the small player while its song plays, see [RowPlayer]. */
+    holdsPlayer: Boolean = true,
 ) {
-    SwipeToQueueBox(
-        onSwipeToQueue = onSwipeToQueue,
-        modifier = modifier,
-    ) {
-        SongRowContent(
+    val row: @Composable (Modifier) -> Unit = { outer ->
+        SwipeToQueueBox(
+            onSwipeToQueue = onSwipeToQueue,
+            modifier = outer,
+        ) {
+            SongRowContent(
+                song = song,
+                onClick = onClick,
+                onLongPress = onLongPress,
+                onMore = onMore ?: onLongPress,
+                modifier = if (onSwipeToQueue != null) Modifier.background(rowBackground) else outer,
+                trackNumber = trackNumber,
+                titleColor = titleColor,
+                subtitleColor = subtitleColor,
+                downloadedTint = downloadedTint,
+                isCurrent = isCurrent,
+                isPlaying = isPlaying,
+                activeTint = activeTint,
+                searchPlayingStyle = searchPlayingStyle,
+                selected = selected,
+                showSourceQuality = showSourceQuality,
+                trailing = trailing,
+                showDuration = showDuration,
+                showHiRes = showHiRes,
+                showInPlaylistBadge = showInPlaylistBadge,
+            )
+        }
+    }
+    val rowPlayer = LocalRowPlayer.current
+    val holds = rowPlayer != null && isCurrent && holdsPlayer && !selected
+    // Outlives the song by the time the row takes to shrink back.
+    var wrapped by remember { mutableStateOf(false) }
+    if (holds && !wrapped) wrapped = true
+    if (rowPlayer != null && (holds || wrapped)) {
+        RowPlayerRow(
+            player = rowPlayer,
             song = song,
-            onClick = onClick,
+            current = holds,
+            onReleased = { wrapped = false },
             onLongPress = onLongPress,
-            onMore = onMore ?: onLongPress,
-            modifier = if (onSwipeToQueue != null) Modifier.background(rowBackground) else modifier,
-            trackNumber = trackNumber,
-            titleColor = titleColor,
-            subtitleColor = subtitleColor,
-            downloadedTint = downloadedTint,
-            isCurrent = isCurrent,
-            isPlaying = isPlaying,
-            activeTint = activeTint,
-            searchPlayingStyle = searchPlayingStyle,
-            selected = selected,
-            showSourceQuality = showSourceQuality,
-            trailing = trailing,
-            showDuration = showDuration,
-            showHiRes = showHiRes,
-            showInPlaylistBadge = showInPlaylistBadge,
-        )
+            modifier = modifier,
+            artSize = if (LocalLargeRows.current && trackNumber == null) LARGE_ROW_COVER else ROW_ART_SIZE,
+        ) { row(Modifier) }
+    } else {
+        row(modifier)
     }
 }
 
@@ -548,6 +575,25 @@ private fun SongRowContent(
     // has no match: shown, but not something a tap or a menu can act on.
     val matching = song.isMatchPending
     val unavailable = song.isMatchMissing
+    if (LocalLargeRows.current && trackNumber == null) {
+        LargeSongRow(
+            song = song,
+            onClick = onClick,
+            onLongPress = onLongPress,
+            onMore = onMore.takeUnless { matching || unavailable },
+            modifier = modifier.alpha(if (unavailable) 0.45f else 1f).background(activeBackground),
+            titleColor = resolvedTitleColor,
+            subtitleColor = subtitleColor,
+            downloadedTint = downloadedTint,
+            playing = isCurrent && isPlaying,
+            accent = activeTint,
+            selected = selected,
+            matching = matching,
+            trailing = trailing.takeUnless { matching || unavailable },
+            showInPlaylistBadge = showInPlaylistBadge,
+        )
+        return
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -589,38 +635,13 @@ private fun SongRowContent(
                 }
             }
         } else {
-            Box(Modifier.trackArtSize(52.dp, song.isVideo)) {
-                val isRemoteFile = song.videoId.startsWith("smb:") || song.videoId.startsWith("webdav:")
-                val artModel: Any? = if (song.localUri != null && !isRemoteFile) {
-                    val localUrl = song.localAlbumArtwork?.takeIf(String::isNotBlank) ?: song.thumbnailUrl
-                    rememberCompactArtworkRequest(
-                        localUrl,
-                        ROW_ART_PX,
-                        opaque = localUrl?.startsWith("localcover:") == true,
-                    )
-                } else {
-                    rememberCompactArtworkRequest(
-                        com.music.bitchord.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX),
-                        ROW_ART_PX,
-                    )
-                }
-                AsyncImage(
-                    model = artModel,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clip(ROW_THUMB_SHAPE)
-                        .thumbnailBorder(ROW_THUMB_SHAPE)
-                        .background(
-                            if (song.localUri != null && !isRemoteFile) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-                            else MaterialTheme.colorScheme.surfaceVariant,
-                        ),
-                )
-                if (searchPlayingStyle && isCurrent && isPlaying) {
-                    SearchPlayingBars(Modifier.align(Alignment.Center))
-                }
-            }
+            SongRowCover(
+                song = song,
+                height = ROW_ART_SIZE,
+                artPx = ROW_ART_PX,
+                shape = ROW_THUMB_SHAPE,
+                playing = searchPlayingStyle && isCurrent && isPlaying,
+            )
         }
         // A number is followed by the page gutter again, so the gap from the
         // screen edge to the number and from the number to the title match,
@@ -710,6 +731,57 @@ private fun SongRowContent(
         if (onMore != null && !matching && !unavailable) {
             RowMoreButton(onClick = onMore, tint = subtitleColor)
         }
+    }
+}
+
+/** A track row's artwork, [height] tall and loaded at [artPx], with the bars over it while it plays. */
+@Composable
+internal fun SongRowCover(song: Song, height: Dp, artPx: Int, shape: Shape, playing: Boolean) {
+    Box(Modifier.trackArtSize(height, song.isVideo).pinchCover()) {
+        SongRowArtwork(song, Modifier.matchParentSize(), artPx, shape)
+        if (playing) {
+            SearchPlayingBars(Modifier.align(Alignment.Center))
+        }
+    }
+}
+
+/** A track row's cover, which the row keeps when it becomes the player. */
+@Composable
+internal fun SongRowArtwork(
+    song: Song,
+    modifier: Modifier = Modifier,
+    artPx: Int = ROW_ART_PX,
+    shape: Shape = ROW_THUMB_SHAPE,
+) {
+    val isRemoteFile = song.videoId.startsWith("smb:") || song.videoId.startsWith("webdav:")
+    val artModel: Any? = if (song.localUri != null && !isRemoteFile) {
+        val localUrl = song.localAlbumArtwork?.takeIf(String::isNotBlank) ?: song.thumbnailUrl
+        rememberCompactArtworkRequest(
+            localUrl,
+            artPx,
+            opaque = localUrl?.startsWith("localcover:") == true,
+        )
+    } else {
+        rememberCompactArtworkRequest(
+            com.music.bitchord.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(artPx),
+            artPx,
+        )
+    }
+    Box(modifier) {
+        AsyncImage(
+            model = artModel,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .matchParentSize()
+                .clip(shape)
+                .thumbnailBorder(shape)
+                .background(
+                    if (song.localUri != null && !isRemoteFile) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+                    else MaterialTheme.colorScheme.surfaceVariant,
+                ),
+        )
+        MotionCover(song.motionSubject(), Modifier.matchParentSize().clip(shape))
     }
 }
 

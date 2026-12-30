@@ -87,6 +87,7 @@ import com.music.bitchord.playback.PeqProfile
 import com.music.bitchord.playback.PeqProfileParser
 import com.music.bitchord.playback.SoundProfile
 import com.music.bitchord.playback.SoundProfiles
+import com.music.bitchord.playback.SoundTarget
 import com.music.bitchord.playback.audio.bitperfect.BitPerfectOutput
 import com.music.bitchord.playback.toEqualizerApoText
 import com.music.bitchord.ui.haptics.Haptic
@@ -128,10 +129,11 @@ fun EqualizerScreen(
 ) {
     val context = LocalContext.current
     val sessionId by AppSettings.audioSessionId.collectAsStateWithLifecycle()
-    val sounds by AppSettings.songSounds.collectAsStateWithLifecycle()
     val songId = song?.videoId?.takeIf { it.isNotBlank() }
-    val editing = rememberEditedSong(songId)
-    val sound = rememberSoundProfile(editing)
+    val device by SoundProfiles.device.collectAsStateWithLifecycle()
+    val editing = rememberSoundTarget(songId)
+    val sound = rememberSoundOf(editing)
+    val untouched = editing is SoundTarget.Device && rememberDeviceSound()?.original == true
     fun edit(change: (SoundProfile) -> SoundProfile) = SoundProfiles.edit(editing, change)
     val enabled = sound.equalizerOn
     val mode = sound.mode
@@ -173,8 +175,8 @@ fun EqualizerScreen(
                     val imported = AppSettings.importPeqProfiles(parsed.profiles)
                     if (imported != null) {
                         // Importing also makes the profile the general one, which is not what was
-                        // asked for when it is being picked for a single song.
-                        if (editing != null && generalPeqId != null) AppSettings.setActivePeqProfile(generalPeqId)
+                        // asked for when it is being picked for a single song or output.
+                        if (editing != SoundTarget.General && generalPeqId != null) AppSettings.setActivePeqProfile(generalPeqId)
                         edit { it.copy(mode = EqualizerMode.PARAMETRIC, equalizerOn = true, peqId = imported.id) }
                         val count = parsed.profiles.size
                         val msg = if (count == 1) {
@@ -230,11 +232,17 @@ fun EqualizerScreen(
             .verticalScroll(rememberScrollState())
             .padding(contentPadding),
     ) {
-        if (song != null && songId != null) {
-            SoundScopeSection(song = song, editing = editing != null, hasOwn = songId in sounds)
+        val scoped = songId != null || device != null
+        if (scoped) {
+            SoundScopeSection(song = song, device = device, target = editing)
+        }
+        // Nothing below would be heard.
+        if (untouched) {
+            Spacer(Modifier.height(32.dp))
+            return@Column
         }
         if (bitPerfect.active) {
-            SettingsGroup(topSpacing = if (songId != null) 26.dp else 0.dp) {
+            SettingsGroup(topSpacing = if (scoped) 26.dp else 0.dp) {
                 SettingsRow(
                     icon = SfIcons.Warning,
                     title = stringResource(R.string.equalizer_bitstream_title),
@@ -244,7 +252,7 @@ fun EqualizerScreen(
         }
         SettingsGroup(
             footer = stringResource(R.string.equalizer_footer),
-            topSpacing = if (songId != null || bitPerfect.active) 26.dp else 0.dp,
+            topSpacing = if (scoped || bitPerfect.active) 26.dp else 0.dp,
         ) {
             SettingsRow(
                 icon = SfIcons.Tune,
@@ -1332,8 +1340,8 @@ fun EqualizerPresetPage(
     modifier: Modifier = Modifier,
     song: Song? = null,
 ) {
-    val editing = rememberEditedSong(song?.videoId?.takeIf { it.isNotBlank() })
-    val sound = rememberSoundProfile(editing)
+    val editing = rememberSoundTarget(song?.videoId?.takeIf { it.isNotBlank() })
+    val sound = rememberSoundOf(editing)
     val selected = sound.preset
     val bands = sound.bands
     val preampDb = sound.preampDb

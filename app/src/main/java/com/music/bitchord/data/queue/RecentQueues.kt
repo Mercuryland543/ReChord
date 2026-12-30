@@ -69,6 +69,11 @@ object RecentQueues {
     private val _queues = MutableStateFlow<List<RecentQueue>>(emptyList())
     val queues: StateFlow<List<RecentQueue>> = _queues.asStateFlow()
 
+    private val _loaded = MutableStateFlow(false)
+
+    /** Whether what is on disk has been read. */
+    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
+
     fun init(context: Context) {
         synchronized(lock) {
             if (started) return
@@ -83,6 +88,7 @@ object RecentQueues {
                     _queues.value = (_queues.value + stored).distinctBy { it.id }.take(MAX_QUEUES)
                 }
             }
+            _loaded.value = true
             for (ignored in writes) {
                 delay(WRITE_DELAY_MS)
                 write(file, _queues.value)
@@ -117,6 +123,16 @@ object RecentQueues {
                 )
             }
             if (after == before) return
+            _queues.value = after
+        }
+        writes.trySend(Unit)
+    }
+
+    /** Replaces the record with what [change] makes of it. */
+    fun rewrite(change: (List<RecentQueue>) -> List<RecentQueue>) {
+        synchronized(lock) {
+            val after = change(_queues.value).take(MAX_QUEUES)
+            if (after == _queues.value) return
             _queues.value = after
         }
         writes.trySend(Unit)

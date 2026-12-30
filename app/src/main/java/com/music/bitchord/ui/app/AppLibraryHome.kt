@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.app
 
+import com.music.bitchord.ui.screens.motionSubject
+import com.music.bitchord.ui.components.motionSubject
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
@@ -38,6 +40,8 @@ import com.music.bitchord.R
 import com.music.bitchord.data.LocalGroup
 import com.music.bitchord.data.LocalLibraryIndex
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.home.ArtistRelease
+import com.music.bitchord.data.home.ArtistReleasesStore
 import com.music.bitchord.data.home.DiscoveriesStore
 import com.music.bitchord.data.home.HomeFeeling
 import com.music.bitchord.data.home.HomeMix
@@ -57,7 +61,6 @@ import com.music.bitchord.data.model.withoutVideos
 import com.music.bitchord.data.queue.RecentQueues
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.stats.ArtistFacts
-import com.music.bitchord.data.toGroup
 import com.music.bitchord.playback.PlayerReads
 import com.music.bitchord.playback.QueueSource
 import com.music.bitchord.ui.MainViewModel
@@ -66,6 +69,7 @@ import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.PillSegmentedControl
 import com.music.bitchord.ui.components.labelRes
+import com.music.bitchord.ui.components.rememberDevicePlaylistGroups
 import com.music.bitchord.ui.icons.SfIcons
 import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.screens.HistoryScreen
@@ -142,8 +146,13 @@ internal fun LibraryHomeTab(
         LaunchedEffect(Unit) { DiscoveriesStore.observe(context.applicationContext) }
     }
     val discoveries by DiscoveriesStore.songs.collectAsStateWithLifecycle()
+    if (LibraryHomeSection.RELEASES in sections) {
+        LaunchedEffect(Unit) { ArtistReleasesStore.keepFresh() }
+    }
+    val releases by ArtistReleasesStore.releases.collectAsStateWithLifecycle()
     val devicePlaylists by OfflinePlaylists.playlists.collectAsStateWithLifecycle()
-    val playlists = remember(devicePlaylists) { devicePlaylists.filter { it.songs.isNotEmpty() }.map { it.toGroup() } }
+    val playlistGroups = rememberDevicePlaylistGroups(devicePlaylists)
+    val playlists = remember(playlistGroups) { playlistGroups.filter { it.songs.isNotEmpty() } }
     val shelf = if (showsYouTube) youTubeShelf(viewModel) else null
     val year = replayYearBadge?.year ?: remember(data) { LocalDate.now().year }
     val yearTitle = stringResource(R.string.replay_year_summary_title, year.toString())
@@ -171,7 +180,13 @@ internal fun LibraryHomeTab(
             remember(discoveries) { songCards(discoveries) },
             showAll = true,
         )
-        val bySection = (built + mixesRow + discoveriesRow + playlistRow + youTubeRow).associateBy { it.section }
+        val releasesRow = LibraryHomeRow(
+            LibraryHomeSection.RELEASES,
+            titles.getValue(LibraryHomeSection.RELEASES),
+            releaseCards(releases.orEmpty()),
+            showAll = true,
+        )
+        val bySection = (built + mixesRow + discoveriesRow + releasesRow + playlistRow + youTubeRow).associateBy { it.section }
         sections.mapNotNull(bySection::get)
     }
     val labels = LibraryHomeLabels(
@@ -185,6 +200,7 @@ internal fun LibraryHomeTab(
         HomeActionInputs(
             data = data ?: LibraryHomeData(),
             discoveries = discoveries,
+            releases = releases.orEmpty(),
             titles = titles,
             stacks = if (showsFeelings) {
                 feelings.orEmpty().mapIndexed { index, it -> HomeStack(feelingTitles[index], it.songs, canSave = true) }
@@ -241,6 +257,7 @@ private class HomeStack(val title: String, val songs: List<Song>, val canSave: B
 private class HomeActionInputs(
     val data: LibraryHomeData,
     val discoveries: List<Song>,
+    val releases: List<ArtistRelease>,
     val titles: Map<LibraryHomeSection, String>,
     /** What the mixes' row is showing, mixes or feelings, card for card. */
     val stacks: List<HomeStack>,
@@ -282,6 +299,10 @@ private class HomeActions(
 
     override fun onOpen(section: LibraryHomeSection, index: Int) {
         val now = inputs()
+        if (section == LibraryHomeSection.RELEASES) {
+            now.releases.getOrNull(index)?.let { openRelease(it, shell, viewModel) }
+            return
+        }
         shelfItem(section, index)?.let { openShelfItem(it); return }
         when (section) {
             LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS, LibraryHomeSection.DISCOVERIES -> {
@@ -300,6 +321,12 @@ private class HomeActions(
 
     override fun onHold(section: LibraryHomeSection, index: Int) {
         val now = inputs()
+        if (section == LibraryHomeSection.RELEASES) {
+            now.releases.getOrNull(index)?.let { release ->
+                withReleasePage(release, shell, viewModel) { actions.onShelfLongPress(it.shelfItem()) }
+            }
+            return
+        }
         shelfItem(section, index)?.let { actions.onShelfLongPress(it); return }
         when (section) {
             LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS, LibraryHomeSection.DISCOVERIES ->
@@ -312,6 +339,12 @@ private class HomeActions(
 
     override fun onQuick(section: LibraryHomeSection, index: Int) {
         val now = inputs()
+        if (section == LibraryHomeSection.RELEASES) {
+            now.releases.getOrNull(index)?.let { release ->
+                withReleasePage(release, shell, viewModel) { queueShelfItem(it.shelfItem()) }
+            }
+            return
+        }
         shelfItem(section, index)?.let { queueShelfItem(it); return }
         when (section) {
             LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS, LibraryHomeSection.DISCOVERIES ->
@@ -333,6 +366,7 @@ private class HomeActions(
             LibraryHomeSection.ADDED_SONGS -> viewModel.openLocalCategory(LocalFolderTab.RECENTLY_ADDED, title)
             LibraryHomeSection.DISCOVERIES ->
                 viewModel.navigator.push(AppRoute.HomeSongs(title, songs(section), canSave = true))
+            LibraryHomeSection.RELEASES -> viewModel.navigator.push(AppRoute.Releases)
             LibraryHomeSection.YOUTUBE -> shell.homeShowsLibrary = false
             else -> Unit
         }
@@ -403,6 +437,7 @@ internal fun homeSectionTitles(yearTitle: String): Map<LibraryHomeSection, Strin
     LibraryHomeSection.YEAR to yearTitle,
     LibraryHomeSection.MIXES to stringResource(R.string.home_mixes),
     LibraryHomeSection.DISCOVERIES to stringResource(R.string.home_discoveries),
+    LibraryHomeSection.RELEASES to stringResource(R.string.releases_title),
     LibraryHomeSection.RECENT_SONGS to stringResource(R.string.home_recently_listened),
     LibraryHomeSection.QUEUES to stringResource(R.string.home_recent_queues),
     LibraryHomeSection.ADDED_SONGS to stringResource(R.string.home_recently_added),
@@ -478,7 +513,7 @@ private fun libraryHomeRows(
         val length = MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.NARROW)
         fun age(at: Long?): String? = at?.let { elapsed(now - it) }?.let { (amount, unit) -> ago.format(Measure(amount, unit)) }
         fun songCard(song: Song, at: Long?) =
-            LibraryHomeCard(song.videoId, song.title, song.artist, listOf(song.thumbnailUrl), age(at), songId = song.videoId)
+            LibraryHomeCard(song.videoId, song.title, song.artist, listOf(song.thumbnailUrl), age(at), songId = song.videoId, motion = song.motionSubject())
         fun albumCard(album: LocalGroup, at: Long?) = LibraryHomeCard(
             id = album.browseId,
             title = album.title,
@@ -486,6 +521,7 @@ private fun libraryHomeRows(
                 " • " + runtime(LibraryHome.lengthSeconds(album.songs), length),
             artwork = listOf(album.thumbnailUrl),
             badge = age(at),
+            motion = album.motionSubject(),
         )
         fun row(section: LibraryHomeSection, cards: List<LibraryHomeCard>, showAll: Boolean = false) =
             LibraryHomeRow(section, titles.getValue(section), cards, showAll)
@@ -536,7 +572,7 @@ private fun playlistCards(playlists: List<LocalGroup>): List<LibraryHomeCard> {
 }
 
 private fun songCards(songs: List<Song>): List<LibraryHomeCard> = songs.map { song ->
-    LibraryHomeCard(song.videoId, song.title, song.artist, listOf(song.thumbnailUrl), songId = song.videoId)
+    LibraryHomeCard(song.videoId, song.title, song.artist, listOf(song.thumbnailUrl), songId = song.videoId, motion = song.motionSubject())
 }
 
 private fun shelfCards(items: List<ShelfItem>): List<LibraryHomeCard> = items.map { item ->
@@ -546,6 +582,7 @@ private fun shelfCards(items: List<ShelfItem>): List<LibraryHomeCard> = items.ma
         subtitle = item.subtitle,
         artwork = listOf(item.thumbnailUrl),
         songId = item.videoId,
+        motion = item.motionSubject(),
     )
 }
 

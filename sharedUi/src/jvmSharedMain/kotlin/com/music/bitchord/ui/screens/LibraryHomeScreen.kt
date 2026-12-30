@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.MotionSubject
+import com.music.bitchord.ui.components.MotionCover
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -34,6 +36,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoAwesomeMosaic
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.FiberNew
@@ -92,11 +95,14 @@ data class LibraryHomeCard(
     val songId: String? = null,
     /** On a mix's card, the song its cover is from, whose animated cover plays over it. */
     val coverSong: Song? = null,
+    /** On the other cards, what their animated cover is looked for as. */
+    val motion: MotionSubject? = null,
 )
 
 /** In the order they are shown until the listener chooses another. Saved by name, so a name is for good. */
 enum class LibraryHomeSection {
-    YEAR, MIXES, DISCOVERIES, RECENT_SONGS, QUEUES, ADDED_SONGS, RECENT_ALBUMS, RECENT_ARTISTS, ADDED_ALBUMS, PLAYLISTS, YOUTUBE
+    YEAR, MIXES, DISCOVERIES, RELEASES, RECENT_SONGS, QUEUES, ADDED_SONGS, RECENT_ALBUMS, RECENT_ARTISTS, ADDED_ALBUMS,
+    PLAYLISTS, YOUTUBE
 }
 
 @Immutable
@@ -358,6 +364,7 @@ val LibraryHomeSection.icon: ImageVector
         LibraryHomeSection.YEAR -> Icons.Rounded.AutoAwesome
         LibraryHomeSection.MIXES -> Icons.Rounded.AutoAwesomeMosaic
         LibraryHomeSection.DISCOVERIES -> Icons.Rounded.Explore
+        LibraryHomeSection.RELEASES -> Icons.Rounded.NewReleases
         LibraryHomeSection.RECENT_SONGS -> Icons.Rounded.History
         LibraryHomeSection.QUEUES -> Icons.AutoMirrored.Rounded.QueueMusic
         LibraryHomeSection.ADDED_SONGS -> Icons.Rounded.LibraryAdd
@@ -516,6 +523,7 @@ private fun CoverCard(
         Box(Modifier.padding(3.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(11.dp))) {
             if (card.artwork.size >= 4) Collage(card.artwork) else {
                 Cover(card.artwork.firstOrNull(), Icons.Rounded.MusicNote, Modifier.fillMaxSize())
+                MotionCover(card.motion, Modifier.fillMaxSize())
             }
             if (playing) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))

@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.data.settings.CoverMotion
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Sort
@@ -52,6 +54,7 @@ import com.music.bitchord.data.settings.LocalLegacyScanMode
 import com.music.bitchord.data.settings.LocalMusicLayout
 import com.music.bitchord.data.settings.LocalMusicScanMode
 import com.music.bitchord.data.settings.ThemeMode
+import com.music.bitchord.ui.app.setReleaseAlerts
 import com.music.bitchord.ui.components.isGlassSupported
 import com.music.bitchord.ui.components.languageDisplayNameRes
 import com.music.bitchord.ui.icons.SfIcons
@@ -151,6 +154,7 @@ internal fun SettingsPageContext.PlayerPage() {
 private fun SettingsPageContext.AnimatedCoverRows(page: String) {
     val animatedCovers by AppSettings.animatedCanvas.collectAsStateWithLifecycle()
     val overCellular by AppSettings.canvasOverCellular.collectAsStateWithLifecycle()
+    val coverMotion by AppSettings.coverMotion.collectAsStateWithLifecycle()
     val autoHide by AppSettings.spotifyCanvasAutoHide.collectAsStateWithLifecycle()
     val library by LibraryCovers.overview.collectAsStateWithLifecycle()
     SearchableSettingsGroup(search, page, header = stringResource(R.string.animated_covers)) {
@@ -163,6 +167,18 @@ private fun SettingsPageContext.AnimatedCoverRows(page: String) {
             onChange = AppSettings::setAnimatedCanvas,
             "canvas", "video", "spotify", "cellular", "mobile data", "auto hide", "motion",
         )
+        if (animatedCovers) {
+            optionsRow(
+                key = "cover_motion",
+                icon = SfIcons.Apps,
+                title = stringResource(R.string.cover_motion),
+                explanation = stringResource(R.string.cover_motion_subtitle),
+                options = CoverMotion.entries.map { stringResource(it.label()) },
+                selectedIndex = coverMotion.ordinal,
+                onSelect = { AppSettings.setCoverMotion(CoverMotion.entries[it]) },
+                "canvas", "video", "motion", "home", "queue", "battery",
+            )
+        }
         switchRow(
             key = "player_covers_library",
             icon = SfIcons.LibraryMusic,
@@ -209,6 +225,12 @@ private fun SettingsPageContext.AnimatedCoverRows(page: String) {
             )
         }
     }
+}
+
+private fun CoverMotion.label(): Int = when (this) {
+    CoverMotion.ALL -> R.string.cover_motion_all
+    CoverMotion.SOME -> R.string.cover_motion_some
+    CoverMotion.OFF -> R.string.cover_motion_off
 }
 
 /** How the whole app looks. */
@@ -575,6 +597,7 @@ internal fun SettingsPageContext.QueuePage() {
 internal fun SettingsPageContext.MyMusicPage() {
     val context = LocalContext.current
     val page = stringResource(SettingsCategory.MY_MUSIC.title)
+    val releaseAlerts by AppSettings.releaseAlerts.collectAsStateWithLifecycle()
     val scanned = prefs.localMusicScanMode != LocalMusicScanMode.NOT_CONFIGURED
     SearchableSettingsGroup(search, page) {
         openRow(
@@ -618,6 +641,15 @@ internal fun SettingsPageContext.MyMusicPage() {
             explanation = stringResource(R.string.downloads_row_subtitle),
             "offline", "download",
         ) { actions.onOpenSection(SettingsCategory.DOWNLOADS) }
+        switchRow(
+            key = "release_alerts",
+            icon = Icons.Rounded.NewReleases,
+            title = stringResource(R.string.releases_alerts_title),
+            explanation = stringResource(R.string.releases_alerts_subtitle),
+            checked = releaseAlerts,
+            onChange = { setReleaseAlerts(context, it) },
+            "notification", "new", "release", "album", "single", "artist",
+        )
     }
     LibraryViewRows(page)
     LibraryContentRows(page)
@@ -938,6 +970,7 @@ internal fun SettingsPageContext.YouTubePage() {
 internal fun SettingsPageContext.StoragePage() {
     val page = stringResource(SettingsCategory.STORAGE_BACKUP.title)
     CacheRows(page)
+    AutoBackupRows(page)
     SearchableSettingsGroup(search, page, header = stringResource(R.string.storage_backup_header)) {
         val driveTitle = stringResource(R.string.drive_backup_title)
         row(driveTitle, "backup", "restore", "google", "drive", "cloud", "sync", key = "drive_backup") {

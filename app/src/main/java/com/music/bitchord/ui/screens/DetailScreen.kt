@@ -1301,9 +1301,10 @@ fun DetailScreen(
                         com.music.bitchord.ui.components.ProvideShimmerClock(
                             active = page.songs is UiState.Loading && page.browseId != "local:all",
                         ) {
+                        DetailPinchView(page.browseId, folder, folderState, isImmersiveArtistOrAlbum || isLocalHub, gridColumns, effectiveListState) { pinch ->
                         LazyColumn(
                             state = effectiveListState,
-                            modifier = Modifier
+                            modifier = pinch
                                 .fillMaxSize()
                                 .then(
                                     if (stickyTabsBackdrop != null) {
@@ -1505,6 +1506,7 @@ fun DetailScreen(
                     aboutSignature = aboutSignature,
                 )
             }
+                        }
                         }
                         }
                     }
