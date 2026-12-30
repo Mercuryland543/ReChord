@@ -70,8 +70,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -1969,6 +1967,16 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
         if ((!lyricsOpen || !lyricsShareEnabled) && lyricPicker.picking) lyricPicker.cancel()
         if (!lyricsShareEnabled) lyricsShare = null
     }
+    if (!layoutPreview) {
+        LyricsMenuRequests(
+            lyricsOpen = lyricsOpen,
+            hasLyrics = !lyrics.isNullOrEmpty(),
+            lyricsUnavailable = lyricsUnavailable,
+            offsetOpen = lyricsOffsetOpen,
+            openLyrics = openLyrics,
+            beginPicking = lyricPicker.beginPicking,
+        )
+    }
     // Nothing here resets [lyricsOpen] on a track change, deliberately. The
     // panel is a place, not a property of the track: someone reading along who
     // skips — or who simply lets the queue run on — means to carry on reading,
@@ -2795,6 +2803,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
             )
         }
         MixViewOverlay(hazeState = playerHaze)
+        if (!layoutPreview) LyricsBackdropOverlay(hazeState = playerHaze)
     }
 
     // A landscape window — a tablet, or a phone on its side — takes an entirely
@@ -3123,7 +3132,8 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                         onRevealControls = { if (alternateLayout && !sideways) lyricsControlsOpen = true },
                         onHideControls = { if (alternateLayout && !sideways) lyricsControlsOpen = false },
                         translationProgress = particleProgress,
-                        canPick = lyricsShareEnabled,
+                        // Asked for from the song's menu alone: no long press to start one by accident.
+                        canPick = lyricPicker.picking,
                         picking = lyricPicker.picking,
                         picked = lyricPicker.picks,
                         onPickLine = lyricPicker.pick,
@@ -3462,6 +3472,17 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                         .hazeSource(queueHaze, zIndex = -1f),
                                 ),
                         )
+                        // Still, here: the clip is already playing in the sleeve beside the words.
+                        LyricsArtworkBackdrop(
+                            visible = lyricsOpen,
+                            art = art,
+                            tone = currentFullArtworkBlurImage.value,
+                            canvas = null,
+                            isPlaying = isPlaying,
+                            paused = false,
+                            modifier = if (frostOff) backgroundModifier else
+                                backgroundModifier.hazeSource(playerHaze).hazeSource(queueHaze),
+                        )
                     },
                     artwork = { artworkModifier ->
                         LandscapeArtwork(
@@ -3788,6 +3809,16 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                             .graphicsLayer { alpha = fullArtworkBackdropAlpha },
                     )
                 }
+
+                LyricsArtworkBackdrop(
+                    visible = lyricsOpen && collapseDone,
+                    art = art,
+                    tone = currentFullArtworkBlurImage.value,
+                    canvas = canvas,
+                    isPlaying = isPlaying,
+                    paused = dockMoving,
+                    modifier = if (frostOff) Modifier else Modifier.hazeSource(playerHaze).hazeSource(queueHaze),
+                )
 
                 // Mount once, behind the controls. A known portrait aspect changes the
                 // invisible view to full-player bounds before its first frame is shown.
@@ -5224,6 +5255,9 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                     }
                                 }
                             }
+                            // Not over the lyrics, which are for reading: the like and the menu
+                            // are one step back, on the player itself.
+                            if (!lyricsOpen) {
                             Spacer(Modifier.width(10.dp))
                             // Beside the credits rather than down in the toggle row:
                             // liking is about *this song*, and the row below is about
@@ -5250,47 +5284,18 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                         haptic = if (liked) Haptic.ToggleOff else Haptic.ToggleOn,
                                     )
                                 }
-                                // While the lyrics are up the menu glyph becomes the share
-                                // entry: the same pick mode a long-press on a line opens,
-                                // only on phones where a card can actually be made. While
-                                // picking it is the way back out again — the bar below
-                                // already holds Share.
-                                // Only once the sleeve has fully collapsed: the moment it starts
-                                // coming back the glyph is the menu again.
-                                // And only while the half player under the lyrics is tucked
-                                // away: with it up, the screen is the player again and the
-                                // glyph is its menu. A pick in progress keeps its Close
-                                // whichever way the controls are.
-                                val lyricsShareGlyphVisible = lyricsOpen && collapseDone && lyricsShareEnabled &&
-                                    !lyrics.isNullOrEmpty() && (!lyricsControlsOpen || lyricPicker.picking)
                                 IslandGlyph(
-                                    icon = when {
-                                        showRevertCue -> Icons.AutoMirrored.Rounded.Undo
-                                        lyricsShareGlyphVisible && lyricPicker.picking -> Icons.Rounded.Close
-                                        lyricsShareGlyphVisible -> Icons.Rounded.IosShare
-                                        else -> Icons.Rounded.MoreHoriz
-                                    },
-                                    contentDescription = stringResource(
-                                        when {
-                                            showRevertCue -> Res.string.more
-                                            lyricsShareGlyphVisible && lyricPicker.picking -> Res.string.cancel
-                                            lyricsShareGlyphVisible -> Res.string.share
-                                            else -> Res.string.more
-                                        },
-                                    ),
-                                    onClick = when {
-                                        showRevertCue -> onOpenMenu
-                                        lyricsShareGlyphVisible && lyricPicker.picking -> lyricPicker.cancel
-                                        lyricsShareGlyphVisible -> lyricPicker.beginPicking
-                                        else -> onOpenMenu
-                                    },
-                                    haptic = if (lyricsShareGlyphVisible && !showRevertCue) {
-                                        Haptic.Select
+                                    icon = if (showRevertCue) {
+                                        Icons.AutoMirrored.Rounded.Undo
                                     } else {
-                                        Haptic.Tap
+                                        Icons.Rounded.MoreHoriz
                                     },
+                                    contentDescription = stringResource(Res.string.more),
+                                    onClick = onOpenMenu,
+                                    haptic = Haptic.Tap,
                                     modifier = Modifier.menuAnchor(),
                                 )
+                            }
                             }
                         }
                         }
@@ -5336,7 +5341,8 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                         onHideControls = { lyricsControlsOpen = false },
                                         translationProgress = particleProgress,
                                         onScrollingChange = { lyricsScrolling = it },
-                                        canPick = lyricsShareEnabled,
+                                        // Asked for from the song's menu alone: no long press to start one by accident.
+                                        canPick = lyricPicker.picking,
                                         picking = lyricPicker.picking,
                                         picked = lyricPicker.picks,
                                         onPickLine = lyricPicker.pick,
@@ -5516,6 +5522,78 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                         // read in this scope recomposes the whole player with it.
                         fadeIn = { !lyricsOpen && !queueOpen && p() > 0f },
                     ) {
+                    val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
+                    val scrubber: @Composable () -> Unit = {
+                    PlayerScrubber(
+                        shown = shown,
+                        durationMs = durationMs,
+                        loading = versionSwitching,
+                        mixing = mixing && !scrub.scrubbing,
+                        // Hidden while scrubbing: the planner is still describing
+                        // where the transition *would* be, and a marker sitting under
+                        // a finger that is moving the playhead invites reading it as
+                        // a drag target.
+                        transitionWindow = transitionWindow
+                            ?.takeIf { !scrub.scrubbing && it.end > it.start }
+                            ?.let { it.start..it.end },
+                        onScrub = onScrub,
+                        onScrubFinished = onScrubFinished,
+                    ) {
+                        PlaybackQualityLabel(
+                            song = song,
+                            isLoading = isLoading,
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .padding(horizontal = 8.dp),
+                        )
+                    }
+                    }
+                    val transport: @Composable (Boolean) -> Unit = { dense ->
+                        TransportRow(
+                            compact = compactPortrait,
+                            dense = dense,
+                            isPlaying = isPlaying,
+                            isLoading = isLoading || audioVersionSwitching,
+                            previousEnabled = !controlsLocked &&
+                                (hasPrevious || pastRestartPoint),
+                            nextEnabled = !controlsLocked && hasNext,
+                            onPrevious = onPrevious,
+                            onPlayPause = onPlayPause,
+                            onNext = onNext,
+                            animationsActive = !lyricPicker.picking &&
+                                (!lyricsOpen || lyricsControlsOpen) &&
+                                (!queueOpen || queueControlsOpen) &&
+                                (!spotifyCanvasPresentation || spotifyCanvasControlsOpen || mixing),
+                        )
+                    }
+                    val volumeRow: @Composable () -> Unit = {
+                        VolumeRow(
+                            value = { volume.level.value },
+                            onValueChange = onVolumeChange,
+                            onValueChangeFinished = onVolumeChangeFinished,
+                        )
+                    }
+                    LyricsDeckSwap(
+                        // Smaller once the sleeve has settled into the header, and whole
+                        // again before it leaves: the box above is measured against it.
+                        compact = lyricsOpen && collapseDone,
+                        fullAlpha = {
+                            val queueOwnsCollapse = queueOpen || queueDragging || queueSlide.floatValue > 0.001f
+                            if (!lyricsOpen && queueOwnsCollapse) 1f else 1f - animatedCollapse.value
+                        },
+                        compactDeck = {
+                            LyricsCompactDeck(
+                                status = lyricsTranslation.status,
+                                onStatusClick = { showLyricsProviders = true },
+                                onCloseLyrics = toggleLyrics,
+                                onOpenQueue = toggleQueue,
+                                scrubber = scrubber,
+                                transport = { transport(true) },
+                                volume = volumeRow.takeIf { !hideVolumeBar },
+                                bottomPadding = deckBottomPadding,
+                            )
+                        },
+                    ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.onSizeChanged { size ->
@@ -5604,48 +5682,8 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                     }
                     }
                     }
-                    val transitionWindow by PlayerSettings.smartTransitionWindow.collectAsStateWithLifecycle()
-                    PlayerScrubber(
-                        shown = shown,
-                        durationMs = durationMs,
-                        loading = versionSwitching,
-                        mixing = mixing && !scrub.scrubbing,
-                        // Hidden while scrubbing: the planner is still describing
-                        // where the transition *would* be, and a marker sitting under
-                        // a finger that is moving the playhead invites reading it as
-                        // a drag target.
-                        transitionWindow = transitionWindow
-                            ?.takeIf { !scrub.scrubbing && it.end > it.start }
-                            ?.let { it.start..it.end },
-                        onScrub = onScrub,
-                        onScrubFinished = onScrubFinished,
-                    ) {
-                        PlaybackQualityLabel(
-                            song = song,
-                            isLoading = isLoading,
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(horizontal = 8.dp),
-                        )
-                    }
+                    scrubber()
 
-                    val transport: @Composable () -> Unit = {
-                        TransportRow(
-                            compact = compactPortrait,
-                            isPlaying = isPlaying,
-                            isLoading = isLoading || audioVersionSwitching,
-                            previousEnabled = !controlsLocked &&
-                                (hasPrevious || pastRestartPoint),
-                            nextEnabled = !controlsLocked && hasNext,
-                            onPrevious = onPrevious,
-                            onPlayPause = onPlayPause,
-                            onNext = onNext,
-                            animationsActive = !lyricPicker.picking &&
-                                (!lyricsOpen || lyricsControlsOpen) &&
-                                (!queueOpen || queueControlsOpen) &&
-                                (!spotifyCanvasPresentation || spotifyCanvasControlsOpen || mixing),
-                        )
-                    }
                     if (!hideVolumeBar) {
                         // The transport rides midway between the two blocks it
                         // separates: the scrubber above it, and the volume bar and
@@ -5654,13 +5692,9 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                         // tall screen it holds the centre rather than drifting up
                         // under the seek bar.
                         Spacer(Modifier.height(transportTopGap + controlSpread / 2))
-                        transport()
+                        transport(false)
                         Spacer(Modifier.height(transportBottomGap + controlSpread / 2))
-                        VolumeRow(
-                            value = { volume.level.value },
-                            onValueChange = onVolumeChange,
-                            onValueChangeFinished = onVolumeChangeFinished,
-                        )
+                        volumeRow()
                         // The volume slider already has 13dp below its drawn track.
                         // Balance that invisible inset with the caption gap below the icons.
                         Spacer(Modifier.height(volumeBottomGap))
@@ -5675,12 +5709,13 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                         val run = transportTopGap + transportBottomGap + volumeBottomGap + controlSpread + VOLUME_ROW_HEIGHT
                         val lift = SCRUBBER_LABEL_LIFT / 2
                         Spacer(Modifier.height(run / 2 - lift))
-                        transport()
+                        transport(false)
                         Spacer(Modifier.height(run / 2 + lift))
                     }
 
                     playerActions(false)
                     Spacer(Modifier.height(deckBottomPadding))
+                    }
                     }
                     }
                     }

@@ -82,7 +82,9 @@ import com.music.bitchord.ui.components.PlaylistPickerSheet
 import com.music.bitchord.ui.components.SongActionsMenu
 import com.music.bitchord.ui.components.SpotifyImportAlert
 import com.music.bitchord.ui.components.isGlassSupported
+import com.music.bitchord.ui.player.LyricsMenuRequest
 import com.music.bitchord.ui.player.MixViewRequest
+import com.music.bitchord.ui.player.lyricsShareAvailable
 import com.music.bitchord.ui.player.MusicVideoEngine
 import com.music.bitchord.ui.player.QueueSongPreview
 import com.music.bitchord.ui.screens.CACHE_FOLDER_BROWSE_ID
@@ -430,6 +432,12 @@ internal fun AppSongMenuBody(
         } else null,
         onLyricsOffset = if (fromPlayer && !fromQueue) {
             { modals.songActions = null; modals.showLyricsOffset = true }
+        } else null,
+        onLyricsBackdrop = if (fromPlayer && !fromQueue) {
+            { modals.songActions = null; LyricsMenuRequest.adjustBackdrop = true }
+        } else null,
+        onLyricsCard = if (fromPlayer && !fromQueue && lyricsShareAvailable) {
+            { modals.songActions = null; LyricsMenuRequest.pickForCard = true }
         } else null,
         onAutomixOverview = if (fromPlayer && !fromQueue && automixOn) {
             { modals.songActions = null; MixViewRequest.open = true }

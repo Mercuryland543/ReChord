@@ -52,6 +52,8 @@
     <string name="lyrics_by">Letra de %1$s</string>
     <string name="lyrics_not_available">Letra no disponible</string>
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">Desenfoque del fondo</string>
+    <string name="lyrics_backdrop_blur_hint">Más bajo deja ver mejor la carátula. Más alto hace que la letra se lea mejor.</string>
     <string name="lyrics_offset_description">Positive values show lyrics later</string>
     <string name="lyrics_offset_reset">Reset</string>
     <string name="lyrics_provider_current">Proveedor actual</string>

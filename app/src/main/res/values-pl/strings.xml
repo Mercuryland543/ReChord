@@ -1120,6 +1120,9 @@
 
 
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">Rozmycie tła tekstu</string>
+    <string name="lyrics_backdrop_blur_description">Jak wyraźnie okładka widoczna jest za tekstem</string>
+    <string name="lyrics_share_card">Udostępnij tekst jako kartę</string>
 
 
 

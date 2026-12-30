@@ -1046,6 +1046,9 @@
 
 
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">Desenfoque del fondo de la letra</string>
+    <string name="lyrics_backdrop_blur_description">Qué tan nítida se ve la carátula detrás de la letra</string>
+    <string name="lyrics_share_card">Compartir la letra en una tarjeta</string>
 
 
 

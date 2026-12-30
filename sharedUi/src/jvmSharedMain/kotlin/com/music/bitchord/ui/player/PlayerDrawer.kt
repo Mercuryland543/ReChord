@@ -113,6 +113,8 @@ fun PlayerDrawer(
     /** Air between the title and whatever the drawer opens with. */
     titleGap: Dp = 14.dp,
     maxHeight: Dp = 560.dp,
+    /** What dims the player behind. Clear for a drawer whose effect has to be seen as it changes. */
+    scrim: Color = SCRIM_COLOR,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
@@ -190,7 +192,7 @@ fun PlayerDrawer(
         modifier = modifier
             .fillMaxSize()
             .containSheetGestures()
-            .background(SCRIM_COLOR.copy(alpha = SCRIM_COLOR.alpha * scrimAlpha))
+            .background(scrim.copy(alpha = scrim.alpha * scrimAlpha))
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },

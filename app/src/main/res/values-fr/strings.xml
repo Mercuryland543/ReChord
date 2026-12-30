@@ -1075,6 +1075,9 @@
 
 
     <string name="lyrics_offset">Décalage des paroles</string>
+    <string name="lyrics_backdrop_blur">Flou du fond des paroles</string>
+    <string name="lyrics_backdrop_blur_description">Netteté de la pochette derrière les paroles</string>
+    <string name="lyrics_share_card">Partager les paroles sous forme de carte</string>
 
 
 

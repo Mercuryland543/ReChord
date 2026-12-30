@@ -833,6 +833,9 @@
     <string name="listen_together_top_bar_fallback">สำรอง · %1$s</string>
 
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">การเบลอพื้นหลังเนื้อเพลง</string>
+    <string name="lyrics_backdrop_blur_description">ปกอัลบั้มด้านหลังเนื้อเพลงจะคมชัดแค่ไหน</string>
+    <string name="lyrics_share_card">แชร์เนื้อเพลงเป็นการ์ด</string>
 
 
 

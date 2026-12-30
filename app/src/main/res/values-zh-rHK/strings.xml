@@ -1048,6 +1048,9 @@
 
 
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">歌詞背景模糊</string>
+    <string name="lyrics_backdrop_blur_description">歌詞後面封面的清晰程度</string>
+    <string name="lyrics_share_card">將歌詞分享為卡片</string>
 
 
 

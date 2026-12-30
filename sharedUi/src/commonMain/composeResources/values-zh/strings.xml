@@ -52,6 +52,8 @@
     <string name="lyrics_by">歌词来自 %1$s</string>
     <string name="lyrics_not_available">暂无歌词</string>
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">歌词背景模糊</string>
+    <string name="lyrics_backdrop_blur_hint">数值越低，封面越清晰。数值越高，歌词越易读。</string>
     <string name="lyrics_offset_description">Positive values show lyrics later</string>
     <string name="lyrics_offset_reset">Reset</string>
     <string name="lyrics_provider_current">当前来源</string>

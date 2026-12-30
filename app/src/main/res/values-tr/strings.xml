@@ -1029,6 +1029,9 @@
 
 
     <string name="lyrics_offset">Söz zamanlama ayarı</string>
+    <string name="lyrics_backdrop_blur">Şarkı sözü arka plan bulanıklığı</string>
+    <string name="lyrics_backdrop_blur_description">Şarkı sözünün arkasındaki kapak ne kadar keskin görünsün</string>
+    <string name="lyrics_share_card">Şarkı sözlerini kart olarak paylaş</string>
 
 
 

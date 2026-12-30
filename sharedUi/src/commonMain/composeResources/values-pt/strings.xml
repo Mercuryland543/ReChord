@@ -52,6 +52,8 @@
     <string name="lyrics_by">Letras de %1$s</string>
     <string name="lyrics_not_available">Letras não disponíveis</string>
     <string name="lyrics_offset">Lyrics offset</string>
+    <string name="lyrics_backdrop_blur">Desfoque do fundo da letra</string>
+    <string name="lyrics_backdrop_blur_hint">Valores mais baixos mostram a capa com mais clareza. Valores mais altos deixam a letra mais fácil de ler.</string>
     <string name="lyrics_offset_description">Positive values show lyrics later</string>
     <string name="lyrics_offset_reset">Reset</string>
     <string name="lyrics_provider_current">Provedor atual</string>

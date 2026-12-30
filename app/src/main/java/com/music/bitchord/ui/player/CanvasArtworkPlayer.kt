@@ -231,6 +231,8 @@ internal fun AndroidCanvasArtworkPlayer(
     onStillCaptured: (ImageBitmap?, Long) -> Unit = { _, _ -> },
     onResumed: () -> Unit = {},
     nowPlaying: Boolean = false,
+    /** See [CanvasArtworkPlayer]'s parameter of the same name. */
+    blurRadiusPx: (() -> Float)? = null,
 ) {
     val context = LocalContext.current
     val fadeEndLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -639,6 +641,9 @@ internal fun AndroidCanvasArtworkPlayer(
                 } else {
                     if (fadeChanged) view.setRenderEffect(frame.bottomEffect)
                     false
+                }.also {
+                    // After the fade, which sets the same effect slot.
+                    if (blurRadiusPx != null) frame.applyBlur(view, blurRadiusPx(), replaced = fadeChanged)
                 }
             } else {
                 frame.fadeFraction = bottomFade
@@ -1090,6 +1095,24 @@ private class FadingBottomFrame(context: Context) : FrameLayout(context) {
         outgoingEffectApplied = false
     }
 
+    private var blurRadius = 0f
+
+    /** Blurs the clip on top of its edge fade. [replaced] says the fade has just taken the effect slot. */
+    @RequiresApi(Build.VERSION_CODES.S)
+    fun applyBlur(view: TextureView, radiusPx: Float, replaced: Boolean) {
+        val radius = if (radiusPx < 0.5f) 0f else radiusPx
+        if (radius == blurRadius && !replaced) return
+        blurRadius = radius
+        val fade = bottomEffect
+        view.setRenderEffect(
+            when {
+                radius == 0f -> fade
+                fade == null -> RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)
+                else -> RenderEffect.createBlurEffect(radius, radius, fade, Shader.TileMode.CLAMP)
+            },
+        )
+    }
+
     fun setTextureOpacity(view: TextureView, opacity: Float) {
         val alpha = (opacity.coerceIn(0f, 1f) * 255).roundToInt()
         if (alpha == textureOpacity) return
@@ -1295,6 +1318,7 @@ private fun AndroidCanvasVideoContents(spec: CanvasVideoSpec, modifier: Modifier
         onStillCaptured = spec.onStillCaptured,
         onResumed = spec.onResumed,
         nowPlaying = spec.nowPlaying,
+        blurRadiusPx = spec.blurRadiusPx,
     )
 }
 

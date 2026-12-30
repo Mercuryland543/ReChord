@@ -382,6 +382,8 @@ interface PlayerSettingsSource {
     val tapeDeckReelsLevel: StateFlow<Boolean> get() = DefaultFalse
     val playerTheme: StateFlow<PlayerTheme>
     val lyricsBlur: StateFlow<Boolean>
+    /** How blurred the cover behind the lyrics is, 0 (as it is) to 100. */
+    val lyricsBackdropBlur: StateFlow<Int> get() = DefaultLyricsBackdropBlur
     val lyricsOffsetMs: StateFlow<Int>
     val perSongLyricsOffsets: StateFlow<Map<String, Int>> get() = DefaultPerSongLyricsOffsets
     val lyricsSourceOrder: StateFlow<List<LyricsSource>>
@@ -431,6 +433,7 @@ interface PlayerSettingsSource {
     val versionAlignmentInProgress: StateFlow<Boolean>
 
     fun setLastPlayerScreen(value: LastPlayerScreen)
+    fun setLyricsBackdropBlur(value: Int) = Unit
     fun setLyricsOffsetMs(value: Int)
     fun setLyricsOffsetFor(songId: String, value: Int) = setLyricsOffsetMs(value)
     /** Whether the mix popup is up, so the host lays out [smartMixPreview] for it. */
@@ -445,6 +448,7 @@ sealed interface LyricsAutoSyncState {
 }
 
 private val DefaultFalse = MutableStateFlow(false)
+private val DefaultLyricsBackdropBlur = MutableStateFlow(DEFAULT_LYRICS_BACKDROP_BLUR)
 private val DefaultTrue = MutableStateFlow(true)
 private val DefaultLyricsStyle = MutableStateFlow(LyricsStyle.DEFAULT)
 private val DefaultVinylAppearance = MutableStateFlow(VinylAppearance())
@@ -591,6 +595,7 @@ class CanvasVideoSpec(
     val onResumed: () -> Unit,
     val nowPlaying: Boolean = false,
     val organicReveal: CanvasOrganicReveal? = null,
+    val blurRadiusPx: (() -> Float)? = null,
 )
 
 /** Audio-clock coverage, independent of the video slot's presentation alpha. */
@@ -653,6 +658,8 @@ fun CanvasArtworkPlayer(
     nowPlaying: Boolean = false,
     /** Optional spatial reveal for a compatible incoming slot. */
     organicReveal: CanvasOrganicReveal? = null,
+    /** A live blur over the whole clip, read as the view updates. Null, or below API 31, for none. */
+    blurRadiusPx: (() -> Float)? = null,
 ) {
     PlayerPlatform.host.CanvasVideo(
         CanvasVideoSpec(
@@ -680,6 +687,7 @@ fun CanvasArtworkPlayer(
             onResumed = onResumed,
             nowPlaying = nowPlaying,
             organicReveal = organicReveal,
+            blurRadiusPx = blurRadiusPx,
         ),
         modifier,
     )
