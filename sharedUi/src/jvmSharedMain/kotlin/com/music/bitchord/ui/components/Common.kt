@@ -373,32 +373,53 @@ fun SongRow(
     showDuration: Boolean = true,
     showHiRes: Boolean = true,
     showInPlaylistBadge: Boolean = true,
+    /** Whether the row may become the small player while its song plays, see [RowPlayer]. */
+    holdsPlayer: Boolean = true,
 ) {
-    SwipeToQueueBox(
-        onSwipeToQueue = onSwipeToQueue,
-        modifier = modifier,
-    ) {
-        SongRowContent(
+    val row: @Composable (Modifier) -> Unit = { outer ->
+        SwipeToQueueBox(
+            onSwipeToQueue = onSwipeToQueue,
+            modifier = outer,
+        ) {
+            SongRowContent(
+                song = song,
+                onClick = onClick,
+                onLongPress = onLongPress,
+                onMore = onMore ?: onLongPress,
+                modifier = if (onSwipeToQueue != null) Modifier.background(rowBackground) else outer,
+                trackNumber = trackNumber,
+                titleColor = titleColor,
+                subtitleColor = subtitleColor,
+                downloadedTint = downloadedTint,
+                isCurrent = isCurrent,
+                isPlaying = isPlaying,
+                activeTint = activeTint,
+                searchPlayingStyle = searchPlayingStyle,
+                selected = selected,
+                showSourceQuality = showSourceQuality,
+                trailing = trailing,
+                showDuration = showDuration,
+                showHiRes = showHiRes,
+                showInPlaylistBadge = showInPlaylistBadge,
+            )
+        }
+    }
+    val rowPlayer = LocalRowPlayer.current
+    val holds = rowPlayer != null && isCurrent && holdsPlayer && !selected
+    // Outlives the song by the time the row takes to shrink back.
+    var wrapped by remember { mutableStateOf(false) }
+    if (holds && !wrapped) wrapped = true
+    if (rowPlayer != null && (holds || wrapped)) {
+        RowPlayerRow(
+            player = rowPlayer,
             song = song,
-            onClick = onClick,
+            current = holds,
+            onReleased = { wrapped = false },
             onLongPress = onLongPress,
-            onMore = onMore ?: onLongPress,
-            modifier = if (onSwipeToQueue != null) Modifier.background(rowBackground) else modifier,
-            trackNumber = trackNumber,
-            titleColor = titleColor,
-            subtitleColor = subtitleColor,
-            downloadedTint = downloadedTint,
-            isCurrent = isCurrent,
-            isPlaying = isPlaying,
-            activeTint = activeTint,
-            searchPlayingStyle = searchPlayingStyle,
-            selected = selected,
-            showSourceQuality = showSourceQuality,
-            trailing = trailing,
-            showDuration = showDuration,
-            showHiRes = showHiRes,
-            showInPlaylistBadge = showInPlaylistBadge,
-        )
+            modifier = modifier,
+        ) { row(Modifier) }
+    } else {
+        row(modifier)
     }
 }
 
@@ -589,34 +610,8 @@ private fun SongRowContent(
                 }
             }
         } else {
-            Box(Modifier.trackArtSize(52.dp, song.isVideo)) {
-                val isRemoteFile = song.videoId.startsWith("smb:") || song.videoId.startsWith("webdav:")
-                val artModel: Any? = if (song.localUri != null && !isRemoteFile) {
-                    val localUrl = song.localAlbumArtwork?.takeIf(String::isNotBlank) ?: song.thumbnailUrl
-                    rememberCompactArtworkRequest(
-                        localUrl,
-                        ROW_ART_PX,
-                        opaque = localUrl?.startsWith("localcover:") == true,
-                    )
-                } else {
-                    rememberCompactArtworkRequest(
-                        com.music.bitchord.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX),
-                        ROW_ART_PX,
-                    )
-                }
-                AsyncImage(
-                    model = artModel,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clip(ROW_THUMB_SHAPE)
-                        .thumbnailBorder(ROW_THUMB_SHAPE)
-                        .background(
-                            if (song.localUri != null && !isRemoteFile) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-                            else MaterialTheme.colorScheme.surfaceVariant,
-                        ),
-                )
+            Box(Modifier.trackArtSize(ROW_ART_SIZE, song.isVideo)) {
+                SongRowArtwork(song, Modifier.matchParentSize())
                 if (searchPlayingStyle && isCurrent && isPlaying) {
                     SearchPlayingBars(Modifier.align(Alignment.Center))
                 }
@@ -711,6 +706,37 @@ private fun SongRowContent(
             RowMoreButton(onClick = onMore, tint = subtitleColor)
         }
     }
+}
+
+/** A track row's cover, which the row keeps when it becomes the player. */
+@Composable
+internal fun SongRowArtwork(song: Song, modifier: Modifier = Modifier) {
+    val isRemoteFile = song.videoId.startsWith("smb:") || song.videoId.startsWith("webdav:")
+    val artModel: Any? = if (song.localUri != null && !isRemoteFile) {
+        val localUrl = song.localAlbumArtwork?.takeIf(String::isNotBlank) ?: song.thumbnailUrl
+        rememberCompactArtworkRequest(
+            localUrl,
+            ROW_ART_PX,
+            opaque = localUrl?.startsWith("localcover:") == true,
+        )
+    } else {
+        rememberCompactArtworkRequest(
+            com.music.bitchord.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX),
+            ROW_ART_PX,
+        )
+    }
+    AsyncImage(
+        model = artModel,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+            .clip(ROW_THUMB_SHAPE)
+            .thumbnailBorder(ROW_THUMB_SHAPE)
+            .background(
+                if (song.localUri != null && !isRemoteFile) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+                else MaterialTheme.colorScheme.surfaceVariant,
+            ),
+    )
 }
 
 /**

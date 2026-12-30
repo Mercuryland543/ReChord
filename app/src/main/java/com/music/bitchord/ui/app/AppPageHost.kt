@@ -95,6 +95,8 @@ import com.music.bitchord.ui.SearchSource
 import com.music.bitchord.ui.components.BrowseTarget
 import com.music.bitchord.ui.components.GlassMotion
 import com.music.bitchord.ui.components.LocalPlayingBarsMotion
+import com.music.bitchord.ui.components.LocalRowPlayer
+import com.music.bitchord.ui.components.RowPlayer
 import com.music.bitchord.ui.components.ReorderPlaylistPage
 import com.music.bitchord.ui.components.backdrop.backdrops.LayerBackdrop
 import com.music.bitchord.ui.components.backdrop.backdrops.layerBackdrop
@@ -256,6 +258,7 @@ internal fun AppPageHost(
             key = key,
             pageKeysSeen = shell.pageKeysSeen,
             pageStates = shell.pageStates,
+            rowPlayer = shell.rowPlayer,
         ) {
             when {
                 pageRoute != null -> AppRoutePage(
@@ -1707,11 +1710,12 @@ internal fun PageDestinationSlot(
     key: String,
     pageKeysSeen: MutableSet<String>,
     pageStates: SaveableStateHolder,
+    rowPlayer: RowPlayer,
     pageContent: @Composable () -> Unit,
 ) {
     val managesOwnHorizontalInsets = destination is AppDestination.Release ||
         (destination as? AppDestination.Tab)?.index == TAB_LIBRARY
-    CompositionLocalProvider(LocalPlayingBarsMotion provides barsMotion) {
+    CompositionLocalProvider(LocalPlayingBarsMotion provides barsMotion, LocalRowPlayer provides rowPlayer) {
         if (destination is AppDestination.Tab) {
             Box(
                 Modifier
