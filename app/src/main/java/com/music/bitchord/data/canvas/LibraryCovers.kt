@@ -186,6 +186,22 @@ internal object LibraryCovers {
 
     fun setLimitGb(limit: Int) = change({ it.copy(limitGb = limit) })
 
+    /** What has been asked and decided so far, for a backup. */
+    suspend fun saved(): CoverProgress {
+        loaded.first { it }
+        return progress.value
+    }
+
+    /** Carries on from where [saved] was on another phone. The library itself is listed afresh. */
+    fun restore(saved: CoverProgress) = change({
+        saved.copy(followed = it.followed, day = 0L, doneToday = 0, pausedUntil = 0L, failuresInARow = 0)
+    }) { if (saved.enabled) schedule(it) }
+
+    /** [edit] on every key something was asked under. */
+    fun rewriteKeys(edit: (String) -> String) = change({ state ->
+        state.copy(checks = state.checks.entries.associate { (key, check) -> edit(key) to check })
+    })
+
     fun searchNow() = change({ it.copy(pausedUntil = 0L) }, ::runSoon)
 
     /** Puts [key] at the front of the queue, asked about again even if it was settled. */

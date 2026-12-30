@@ -180,9 +180,9 @@
     <string name="replay_subtitle">Bài hát, nghệ sĩ, album và thể loại hàng đầu của bạn</string>
     <string name="work_out_genres">Phân tích thể loại</string>
     <string name="export_data">Xuất dữ liệu</string>
-    <string name="export_data_subtitle">Cài đặt và lịch sử nghe, dưới dạng một tệp JSON</string>
+    <string name="export_data_subtitle">Danh sách phát, đánh giá, thống kê, ảnh bìa đã chọn và cài đặt trong một tệp</string>
     <string name="import_data">Nhập dữ liệu</string>
-    <string name="import_data_subtitle">Thay thế cài đặt và lịch sử trên thiết bị này</string>
+    <string name="import_data_subtitle">Thay thế danh sách phát, lịch sử và cài đặt trên thiết bị này</string>
     <string name="reset_listening_stats">Đặt lại thống kê nghe nhạc</string>
     <string name="reset_listening_stats_subtitle">Xóa toàn bộ thống kê Replay được lưu trên thiết bị này</string>
     <string name="reset_listening_stats_title">Đặt lại thống kê nghe nhạc?</string>
@@ -711,7 +711,7 @@
     <string name="song_cache_limit_subtitle">Lưu trữ âm thanh đã tải trên đĩa để tua nhanh và phát lại tức thì</string>
     <string name="replay_genres_enabled_subtitle">Hỏi Last.fm về thể loại của nghệ sĩ. Chỉ tên nghệ sĩ được gửi đi.</string>
     <string name="replay_genres_disabled_subtitle">Biểu đồ thể loại Replay sẽ ẩn khi tắt tùy chọn này</string>
-    <string name="import_backup_warning">Thao tác này sẽ thay thế cài đặt và lịch sử nghe trên thiết bị bằng nội dung của tệp sao lưu. Hãy xuất dữ liệu hiện tại trước nếu bạn muốn giữ lại.</string>
+    <string name="import_backup_warning">Thao tác này sẽ thay thế danh sách phát, lịch sử nghe và cài đặt trên thiết bị bằng nội dung của tệp sao lưu. Hãy xuất dữ liệu hiện tại trước nếu bạn muốn giữ lại.</string>
     <string name="youtube_music_account">Tài khoản YouTube Music</string>
     <string name="tap_to_sign_in_google">Nhấn để đăng nhập bằng Google</string>
     <string name="export_succeeded">Đã xuất cài đặt và %1$s</string>
@@ -2413,4 +2413,25 @@
     <string name="download_wifi_only_subtitle">Chờ mạng Wi-Fi trước khi tải xuống.</string>
     <string name="download_template_explainer">Cách đặt tên các tệp và thư mục đã tải xuống.</string>
     <string name="download_playlist_template_explainer">Cách đặt tên các bài hát trong danh sách phát đã tải xuống.</string>
+    <string name="auto_backup_header">Sao lưu tự động</string>
+    <string name="auto_backup_folder">Lưu vào thư mục</string>
+    <string name="auto_backup_folder_subtitle">Mỗi ngày lưu danh sách phát, đánh giá, tâm trạng, thống kê, ảnh bìa đã chọn và cài đặt vào thư mục bạn chọn. Giữ 7 bản sao gần nhất.</string>
+    <string name="auto_backup_saving_to">Đang lưu vào %1$s</string>
+    <string name="auto_backup_cloud">Lưu lên đám mây</string>
+    <string name="auto_backup_cloud_subtitle">Mỗi ngày cập nhật một tệp trong Google Drive hoặc đám mây khác, phòng khi bạn mất điện thoại này.</string>
+    <string name="auto_backup_covers">Bao gồm ảnh bìa động</string>
+    <string name="auto_backup_covers_subtitle">Chỉ trong thư mục. Hiện chiếm %1$s và mỗi ảnh chỉ được sao chép một lần.</string>
+    <string name="auto_backup_now">Sao lưu ngay</string>
+    <string name="auto_backup_saving">Đang lưu dữ liệu của bạn…</string>
+    <string name="auto_backup_covers_progress">Đang sao chép ảnh bìa động: %1$d/%2$d</string>
+    <string name="auto_backup_never">Chưa có bản sao nào được lưu</string>
+    <string name="auto_backup_last">Bản sao gần nhất: %1$s</string>
+    <string name="auto_backup_failed">Không lưu được: %1$s</string>
+    <string name="auto_backup_restore">Khôi phục từ thư mục</string>
+    <string name="auto_backup_restore_subtitle">Đưa bản sao mới nhất trong thư mục trở lại, cùng các ảnh bìa động có trong đó.</string>
+    <string name="auto_backup_restore_title">Khôi phục bản sao này?</string>
+    <string name="auto_backup_restore_text">Thư mục có một bản sao từ %1$s. Khôi phục sẽ thay thế danh sách phát, đánh giá, thống kê và cài đặt trên điện thoại này.</string>
+    <string name="auto_backup_restoring">Đang khôi phục…</string>
+    <string name="auto_backup_restored">Đã khôi phục. Các bài hát lưu trên điện thoại sẽ trở lại danh sách phát sau khi thư mục nhạc được quét.</string>
+    <string name="auto_backup_restore_none">Không có bản sao nào trong thư mục</string>
 </resources>

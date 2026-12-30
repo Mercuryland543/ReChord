@@ -252,9 +252,9 @@
     <string name="replay_subtitle">Your top songs, artists, albums and genres</string>
     <string name="work_out_genres">Work out genres</string>
     <string name="export_data">Export data</string>
-    <string name="export_data_subtitle">Settings and listening history, as one JSON file</string>
+    <string name="export_data_subtitle">Your playlists, ratings, stats, chosen covers and settings, in one file</string>
     <string name="import_data">Import data</string>
-    <string name="import_data_subtitle">Replaces the settings and history on this device</string>
+    <string name="import_data_subtitle">Replaces the playlists, history and settings on this device</string>
     <string name="reset_listening_stats">Reset listening stats</string>
     <string name="reset_listening_stats_subtitle">Clears all Replay stats stored on this device</string>
     <string name="reset_listening_stats_title">Reset listening stats?</string>
@@ -998,7 +998,7 @@
     <string name="song_cache_limit_subtitle">Keeps downloaded audio on disk for instant seeking and replays</string>
     <string name="replay_genres_enabled_subtitle">Asks Last.fm for an artist’s genres. Only the artist name is sent.</string>
     <string name="replay_genres_disabled_subtitle">The Replay genre chart stays hidden while this is off</string>
-    <string name="import_backup_warning">This replaces this device’s settings and listening history with the contents of the file. Export the current data first if you want to keep it.</string>
+    <string name="import_backup_warning">This replaces this device\'s playlists, listening history and settings with the contents of the file. Export the current data first if you want to keep it.</string>
     <string name="youtube_music_account">YouTube Music account</string>
     <string name="tap_to_sign_in_google">Tap to sign in with Google</string>
     <string name="export_succeeded">Exported settings and %1$s</string>
@@ -2389,4 +2389,25 @@
     <string name="download_wifi_only_subtitle">Waits for a Wi-Fi network before downloading.</string>
     <string name="download_template_explainer">How downloaded files and folders are named.</string>
     <string name="download_playlist_template_explainer">How the songs of a downloaded playlist are named.</string>
+    <string name="auto_backup_header">Automatic backup</string>
+    <string name="auto_backup_folder">Save to a folder</string>
+    <string name="auto_backup_folder_subtitle">Every day, saves your playlists, ratings, moods, stats, chosen covers and settings to a folder you pick. Keeps the last 7 copies.</string>
+    <string name="auto_backup_saving_to">Saving to %1$s</string>
+    <string name="auto_backup_cloud">Save to the cloud</string>
+    <string name="auto_backup_cloud_subtitle">Every day, updates one file in Google Drive or another cloud app, in case you lose this phone.</string>
+    <string name="auto_backup_covers">Include animated covers</string>
+    <string name="auto_backup_covers_subtitle">Only in the folder. They take up %1$s now, and each one is copied once.</string>
+    <string name="auto_backup_now">Back up now</string>
+    <string name="auto_backup_saving">Saving your data…</string>
+    <string name="auto_backup_covers_progress">Copying animated covers: %1$d of %2$d</string>
+    <string name="auto_backup_never">No copy has been saved yet</string>
+    <string name="auto_backup_last">Last copy: %1$s</string>
+    <string name="auto_backup_failed">It couldn\'t be saved: %1$s</string>
+    <string name="auto_backup_restore">Restore from the folder</string>
+    <string name="auto_backup_restore_subtitle">Brings back the newest copy in the folder, along with any animated covers in it.</string>
+    <string name="auto_backup_restore_title">Restore this copy?</string>
+    <string name="auto_backup_restore_text">The folder has a copy from %1$s. Restoring it replaces the playlists, ratings, stats and settings on this phone.</string>
+    <string name="auto_backup_restoring">Restoring…</string>
+    <string name="auto_backup_restored">Restored. Songs stored on this phone rejoin your playlists once your music folder has been scanned.</string>
+    <string name="auto_backup_restore_none">There is no copy in the folder</string>
 </resources>

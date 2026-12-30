@@ -169,9 +169,9 @@
     <string name="replay_subtitle">השירים, האמנים, האלבומים והז\'אנרים המובילים שלך</string>
     <string name="work_out_genres">חישוב ז\'אנרים</string>
     <string name="export_data">ייצוא נתונים</string>
-    <string name="export_data_subtitle">הגדרות והיסטוריית האזנה, כקובץ JSON אחד</string>
+    <string name="export_data_subtitle">פלייליסטים, דירוגים, סטטיסטיקות, עטיפות שבחרת והגדרות, בקובץ אחד</string>
     <string name="import_data">ייבוא נתונים</string>
-    <string name="import_data_subtitle">מחליף את ההגדרות וההיסטוריה במכשיר זה</string>
+    <string name="import_data_subtitle">מחליף את הפלייליסטים, ההיסטוריה וההגדרות במכשיר זה</string>
     <string name="reset_listening_stats">איפוס סטטיסטיקות האזנה</string>
     <string name="reset_listening_stats_subtitle">מוחק את כל סטטיסטיקות ה-Replay השמורות במכשיר זה</string>
     <string name="reset_listening_stats_title">לאפס את סטטיסטיקות ההאזנה?</string>
@@ -615,7 +615,7 @@
     <string name="song_cache_limit_subtitle">שומר שמע שהורד בכונן לחיפוש מיידי ולהשמעות חוזרות</string>
     <string name="replay_genres_enabled_subtitle">מבקש מ-Last.fm את הז\'אנרים של האמן. רק שם האמן נשלח.</string>
     <string name="replay_genres_disabled_subtitle">תרשים הז\'אנרים של Replay נשאר מוסתר כל עוד זה כבוי</string>
-    <string name="import_backup_warning">זה מחליף את ההגדרות והיסטוריית ההאזנה של מכשיר זה בתוכן הקובץ. ייצא את הנתונים הנוכחיים תחילה אם תרצה לשמור אותם.</string>
+    <string name="import_backup_warning">זה מחליף את הפלייליסטים, היסטוריית ההאזנה וההגדרות של מכשיר זה בתוכן הקובץ. ייצא את הנתונים הנוכחיים תחילה אם תרצה לשמור אותם.</string>
     <string name="youtube_music_account">חשבון YouTube Music</string>
     <string name="tap_to_sign_in_google">הקש כדי להתחבר עם גוגל</string>
     <string name="export_succeeded">הגדרות ו-%1$s יוצאו בהצלחה</string>
@@ -2521,4 +2521,25 @@
     <string name="download_wifi_only_subtitle">ממתין לרשת Wi-Fi לפני ההורדה.</string>
     <string name="download_template_explainer">איך נקראים הקבצים והתיקיות שהורדת.</string>
     <string name="download_playlist_template_explainer">איך נקראים השירים של פלייליסט שהורד.</string>
+    <string name="auto_backup_header">גיבוי אוטומטי</string>
+    <string name="auto_backup_folder">שמירה בתיקייה</string>
+    <string name="auto_backup_folder_subtitle">שומר מדי יום את הפלייליסטים, הדירוגים, מצבי הרוח, הסטטיסטיקות, העטיפות שבחרת וההגדרות בתיקייה שתבחר. שומר את 7 העותקים האחרונים.</string>
+    <string name="auto_backup_saving_to">נשמר ב-%1$s</string>
+    <string name="auto_backup_cloud">שמירה בענן</string>
+    <string name="auto_backup_cloud_subtitle">מעדכן מדי יום קובץ אחד ב-Google Drive או בענן אחר, למקרה שהטלפון יאבד.</string>
+    <string name="auto_backup_covers">כולל עטיפות מונפשות</string>
+    <string name="auto_backup_covers_subtitle">רק בתיקייה. כרגע הן תופסות %1$s, וכל אחת מועתקת פעם אחת בלבד.</string>
+    <string name="auto_backup_now">גיבוי עכשיו</string>
+    <string name="auto_backup_saving">הנתונים נשמרים…</string>
+    <string name="auto_backup_covers_progress">העתקת עטיפות מונפשות: %1$d מתוך %2$d</string>
+    <string name="auto_backup_never">עדיין לא נשמר עותק</string>
+    <string name="auto_backup_last">עותק אחרון: %1$s</string>
+    <string name="auto_backup_failed">השמירה נכשלה: %1$s</string>
+    <string name="auto_backup_restore">שחזור מהתיקייה</string>
+    <string name="auto_backup_restore_subtitle">מחזיר את העותק החדש ביותר בתיקייה, יחד עם העטיפות המונפשות שבה.</string>
+    <string name="auto_backup_restore_title">לשחזר את העותק הזה?</string>
+    <string name="auto_backup_restore_text">בתיקייה יש עותק מ-%1$s. שחזור שלו יחליף את הפלייליסטים, הדירוגים, הסטטיסטיקות וההגדרות בטלפון הזה.</string>
+    <string name="auto_backup_restoring">משחזר…</string>
+    <string name="auto_backup_restored">השחזור הושלם. שירים השמורים בטלפון יחזרו לפלייליסטים אחרי סריקת תיקיית המוזיקה.</string>
+    <string name="auto_backup_restore_none">אין עותק בתיקייה</string>
 </resources>

@@ -167,9 +167,9 @@
     <string name="replay_subtitle">Deine meistgehörten Songs, Künstler, Alben und Genres</string>
     <string name="work_out_genres">Genres ermitteln</string>
     <string name="export_data">Daten exportieren</string>
-    <string name="export_data_subtitle">Einstellungen und Hörverlauf als eine JSON-Datei</string>
+    <string name="export_data_subtitle">Playlists, Bewertungen, Statistiken, gewählte Cover und Einstellungen in einer Datei</string>
     <string name="import_data">Daten importieren</string>
-    <string name="import_data_subtitle">Ersetzt die Einstellungen und den Verlauf auf diesem Gerät</string>
+    <string name="import_data_subtitle">Ersetzt Playlists, Verlauf und Einstellungen auf diesem Gerät</string>
     <string name="reset_listening_stats">Hörstatistiken zurücksetzen</string>
     <string name="reset_listening_stats_subtitle">Löscht alle auf diesem Gerät gespeicherten Replay-Statistiken</string>
     <string name="reset_listening_stats_title">Hörstatistiken zurücksetzen?</string>
@@ -663,7 +663,7 @@
     <string name="song_cache_limit_subtitle">Behält heruntergeladenes Audio auf dem Speicher für sofortiges Springen und Wiederholen</string>
     <string name="replay_genres_enabled_subtitle">Fragt Last.fm nach den Genres eines Künstlers. Nur der Künstlername wird gesendet.</string>
     <string name="replay_genres_disabled_subtitle">Das Replay-Genre-Diagramm bleibt ausgeblendet, solange dies deaktiviert ist</string>
-    <string name="import_backup_warning">Dies ersetzt die Einstellungen und den Hörverlauf dieses Geräts durch den Inhalt der Datei. Exportiere zuerst die aktuellen Daten, wenn du sie behalten möchtest.</string>
+    <string name="import_backup_warning">Dies ersetzt die Playlists, den Hörverlauf und die Einstellungen dieses Geräts durch den Inhalt der Datei. Exportiere zuerst die aktuellen Daten, wenn du sie behalten möchtest.</string>
     <string name="youtube_music_account">YouTube-Music-Konto</string>
     <string name="tap_to_sign_in_google">Tippen, um sich mit Google anzumelden</string>
     <string name="export_succeeded">Einstellungen und %1$s exportiert</string>
@@ -2511,4 +2511,25 @@
     <string name="download_wifi_only_subtitle">Wartet auf ein WLAN, bevor heruntergeladen wird.</string>
     <string name="download_template_explainer">Wie heruntergeladene Dateien und Ordner benannt werden.</string>
     <string name="download_playlist_template_explainer">Wie die Songs einer heruntergeladenen Playlist benannt werden.</string>
+    <string name="auto_backup_header">Automatische Sicherung</string>
+    <string name="auto_backup_folder">In einem Ordner sichern</string>
+    <string name="auto_backup_folder_subtitle">Sichert täglich deine Playlists, Bewertungen, Stimmungen, Statistiken, gewählten Cover und Einstellungen in einem Ordner deiner Wahl. Die letzten 7 Kopien bleiben erhalten.</string>
+    <string name="auto_backup_saving_to">Wird gesichert in %1$s</string>
+    <string name="auto_backup_cloud">In der Cloud sichern</string>
+    <string name="auto_backup_cloud_subtitle">Aktualisiert täglich eine Datei in Google Drive oder einer anderen Cloud, falls du dieses Handy verlierst.</string>
+    <string name="auto_backup_covers">Animierte Cover einschließen</string>
+    <string name="auto_backup_covers_subtitle">Nur im Ordner. Sie belegen derzeit %1$s, und jedes wird nur einmal kopiert.</string>
+    <string name="auto_backup_now">Jetzt sichern</string>
+    <string name="auto_backup_saving">Deine Daten werden gesichert…</string>
+    <string name="auto_backup_covers_progress">Animierte Cover werden kopiert: %1$d von %2$d</string>
+    <string name="auto_backup_never">Noch keine Kopie gesichert</string>
+    <string name="auto_backup_last">Letzte Kopie: %1$s</string>
+    <string name="auto_backup_failed">Sichern fehlgeschlagen: %1$s</string>
+    <string name="auto_backup_restore">Aus dem Ordner wiederherstellen</string>
+    <string name="auto_backup_restore_subtitle">Holt die neueste Kopie im Ordner zurück, samt den animierten Covern darin.</string>
+    <string name="auto_backup_restore_title">Diese Kopie wiederherstellen?</string>
+    <string name="auto_backup_restore_text">Im Ordner liegt eine Kopie vom %1$s. Beim Wiederherstellen werden Playlists, Bewertungen, Statistiken und Einstellungen auf diesem Handy ersetzt.</string>
+    <string name="auto_backup_restoring">Wird wiederhergestellt…</string>
+    <string name="auto_backup_restored">Wiederhergestellt. Auf dem Handy gespeicherte Songs kehren in deine Playlists zurück, sobald dein Musikordner gescannt wurde.</string>
+    <string name="auto_backup_restore_none">Im Ordner ist keine Kopie</string>
 </resources>

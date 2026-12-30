@@ -47,6 +47,11 @@ object LocalPlaylistStore {
     private val _playlists = MutableStateFlow<List<LocalPlaylist>>(emptyList())
     val playlists = _playlists.asStateFlow()
 
+    private val _loaded = MutableStateFlow(false)
+
+    /** Whether what is on disk has been read. Until then [playlists] is only what changed since launch. */
+    val loaded = _loaded.asStateFlow()
+
     const val LOCAL_IMPORTED_PREFIX = "local:playlist:sp_local_"
 
     fun init(context: Context) {
@@ -75,6 +80,7 @@ object LocalPlaylistStore {
                 _playlists.value = merged
                 baseline = merged
             }
+            _loaded.value = true
             if (hadPending) writeToPrefs(store, baseline)
             val collector = io.launch {
                 playlists.filter { it !== baseline }.conflate().collect { writeToPrefs(store, it) }
@@ -327,6 +333,21 @@ object LocalPlaylistStore {
         }
         if (succeeded && syncStore != null && updated != null) writeToPrefs(syncStore, updated)
         return succeeded
+    }
+
+    /** Replaces everything with a backup's. */
+    fun restore(playlists: List<LocalPlaylist>) {
+        mutate { playlists }
+    }
+
+    /** [edit] on every song of every playlist, keeping the order and the rest of each row. */
+    fun rewriteSongs(edit: (Song) -> Song) {
+        mutate { list ->
+            list.map { playlist ->
+                val songs = playlist.songs.map(edit)
+                if (songs == playlist.songs) playlist else playlist.copy(songs = songs)
+            }
+        }
     }
 
     fun getPlaylist(id: String): LocalPlaylist? {

@@ -158,9 +158,9 @@
     <string name="replay_subtitle">你的热门歌曲、艺人、专辑和流派</string>
     <string name="work_out_genres">推算流派</string>
     <string name="export_data">导出数据</string>
-    <string name="export_data_subtitle">将设置和收听记录导出为一个 JSON 文件</string>
+    <string name="export_data_subtitle">将播放列表、评分、统计、选定的封面和设置导出为一个文件</string>
     <string name="import_data">导入数据</string>
-    <string name="import_data_subtitle">替换此设备上的设置和记录</string>
+    <string name="import_data_subtitle">替换此设备上的播放列表、记录和设置</string>
     <string name="reset_listening_stats">重置听歌统计</string>
     <string name="reset_listening_stats_subtitle">清除此设备上保存的所有 Replay 统计数据</string>
     <string name="reset_listening_stats_title">重置听歌统计？</string>
@@ -640,7 +640,7 @@
     <string name="song_cache_limit_subtitle">将已下载的音频保留在磁盘上，以便即时跳转和重播</string>
     <string name="replay_genres_enabled_subtitle">向 Last.fm 请求艺人的流派信息，仅会发送艺人名称。</string>
     <string name="replay_genres_disabled_subtitle">关闭此项时，Replay 的流派图表将保持隐藏</string>
-    <string name="import_backup_warning">这将用文件中的内容替换此设备上的设置和收听记录。如果想保留当前数据，请先将其导出。</string>
+    <string name="import_backup_warning">这将用文件中的内容替换此设备上的播放列表、收听记录和设置。如果想保留当前数据，请先将其导出。</string>
     <string name="youtube_music_account">YouTube Music 账号</string>
     <string name="tap_to_sign_in_google">点按以使用 Google 登录</string>
     <string name="export_succeeded">已导出设置和%1$s</string>
@@ -2473,4 +2473,25 @@
     <string name="download_wifi_only_subtitle">下载前等待 Wi-Fi 网络。</string>
     <string name="download_template_explainer">下载的文件和文件夹的命名方式。</string>
     <string name="download_playlist_template_explainer">下载的播放列表中歌曲的命名方式。</string>
+    <string name="auto_backup_header">自动备份</string>
+    <string name="auto_backup_folder">保存到文件夹</string>
+    <string name="auto_backup_folder_subtitle">每天将播放列表、评分、心情、统计、选定的封面和设置保存到你选择的文件夹。保留最近 7 份。</string>
+    <string name="auto_backup_saving_to">正在保存到 %1$s</string>
+    <string name="auto_backup_cloud">保存到云端</string>
+    <string name="auto_backup_cloud_subtitle">每天更新 Google 云端硬盘或其他云端中的一个文件，以防手机丢失。</string>
+    <string name="auto_backup_covers">包含动态封面</string>
+    <string name="auto_backup_covers_subtitle">仅限文件夹。目前占用 %1$s，每个封面只复制一次。</string>
+    <string name="auto_backup_now">立即备份</string>
+    <string name="auto_backup_saving">正在保存你的数据…</string>
+    <string name="auto_backup_covers_progress">正在复制动态封面：%1$d/%2$d</string>
+    <string name="auto_backup_never">尚未保存任何备份</string>
+    <string name="auto_backup_last">上次备份：%1$s</string>
+    <string name="auto_backup_failed">保存失败：%1$s</string>
+    <string name="auto_backup_restore">从文件夹恢复</string>
+    <string name="auto_backup_restore_subtitle">恢复文件夹中最新的备份，以及其中的动态封面。</string>
+    <string name="auto_backup_restore_title">恢复这份备份？</string>
+    <string name="auto_backup_restore_text">文件夹中有一份 %1$s 的备份。恢复后将替换此手机上的播放列表、评分、统计和设置。</string>
+    <string name="auto_backup_restoring">正在恢复…</string>
+    <string name="auto_backup_restored">已恢复。扫描音乐文件夹后，手机中的歌曲会回到你的播放列表。</string>
+    <string name="auto_backup_restore_none">文件夹中没有备份</string>
 </resources>

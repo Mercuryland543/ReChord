@@ -164,6 +164,22 @@ internal object LibraryGenres {
         }
     }
 
+    /** What has been asked and decided so far, for a backup. */
+    suspend fun saved(): GenreProgress {
+        loaded.first { it }
+        return progress.value
+    }
+
+    /** Carries on from where [saved] was on another phone. The library itself is listed afresh. */
+    fun restore(saved: GenreProgress) = change({
+        saved.copy(day = 0L, doneToday = 0, pausedUntil = 0L, failuresInARow = 0)
+    }) { if (saved.enabled) schedule(it) }
+
+    /** [edit] on every key something was asked under. */
+    fun rewriteKeys(edit: (String) -> String) = change({ state ->
+        state.copy(checks = state.checks.entries.associate { (key, check) -> edit(key) to check })
+    })
+
     fun searchNow() = change({ it.copy(pausedUntil = 0L) }, ::runSoon)
 
     /** Accepts every proposal, or only those for songs that had no genre. */

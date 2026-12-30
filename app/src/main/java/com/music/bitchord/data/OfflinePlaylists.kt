@@ -97,6 +97,14 @@ object OfflinePlaylists {
     private val _playlists = MutableStateFlow(listOf(OfflinePlaylist(LIKED_ID, likedTitle, emptyList())))
     val playlists: StateFlow<List<OfflinePlaylist>> = _playlists.asStateFlow()
 
+    private val _loaded = MutableStateFlow(false)
+
+    /** Whether what is on disk has been read. Until then [playlists] is only what changed since launch. */
+    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
+
+    /** The playlist files this phone was told not to import again. */
+    val dismissed: Set<String> get() = _dismissedSourcesFlow.value
+
     private val _liked = MutableStateFlow<Set<String>>(emptySet())
 
     /** The [likeKey]s in [LIKED_ID] (`localUri` for whole files, `localUri#start:end` for split `.cue` tracks). */
@@ -141,6 +149,7 @@ object OfflinePlaylists {
                 publish(merged)
                 baseline = _playlists.value
             }
+            _loaded.value = true
             coversToDelete.forEach { runCatching { java.io.File(it).delete() } }
             if (hadPendingDismissed) persistDismissedSources(store, dismissedBaseline)
             if (hadPendingMutations) persist(store, baseline)
@@ -700,6 +709,23 @@ object OfflinePlaylists {
                 }
                 if (changed) playlist.copy(songs = nextSongs) else playlist
             }
+        }
+    }
+
+    /** Replaces everything with a backup's. */
+    fun restore(playlists: List<OfflinePlaylist>, dismissed: Set<String>) {
+        synchronized(lock) {
+            dismissedSources = dismissed
+            _dismissedSourcesFlow.value = dismissed
+        }
+        mutate { playlists }
+    }
+
+    /** [edit] on every song of every playlist, keeping the order and the rest of each row. */
+    fun rewriteSongs(edit: (Song) -> Song) = mutate { list ->
+        list.map { playlist ->
+            val songs = playlist.songs.map(edit)
+            if (songs == playlist.songs) playlist else playlist.copy(songs = songs)
         }
     }
 

@@ -169,9 +169,9 @@
     <string name="replay_subtitle">Suas músicas, artistas, álbuns e gêneros mais ouvidos</string>
     <string name="work_out_genres">Calcular gêneros</string>
     <string name="export_data">Exportar dados</string>
-    <string name="export_data_subtitle">Configurações e histórico de audição, em um arquivo JSON</string>
+    <string name="export_data_subtitle">Playlists, avaliações, estatísticas, capas escolhidas e configurações, em um arquivo</string>
     <string name="import_data">Importar dados</string>
-    <string name="import_data_subtitle">Substitui as configurações e o histórico deste dispositivo</string>
+    <string name="import_data_subtitle">Substitui as playlists, o histórico e as configurações deste dispositivo</string>
     <string name="reset_listening_stats">Redefinir estatísticas de reprodução</string>
     <string name="reset_listening_stats_subtitle">Limpa todas as estatísticas do Replay salvas neste dispositivo</string>
     <string name="reset_listening_stats_title">Redefinir estatísticas de reprodução?</string>
@@ -616,7 +616,7 @@
     <string name="song_cache_limit_subtitle">Mantém áudio em disco para navegação instantânea e replays</string>
     <string name="replay_genres_enabled_subtitle">Pede os gêneros de um artista ao Last.fm. Apenas o nome do artista é enviado.</string>
     <string name="replay_genres_disabled_subtitle">O gráfico de gêneros do Replay ficará oculto</string>
-    <string name="import_backup_warning">Isso substituirá os dados deste dispositivo. Exporte seus dados atuais se quiser mantê-los.</string>
+    <string name="import_backup_warning">Isso substituirá as playlists, o histórico e as configurações deste dispositivo pelo conteúdo do arquivo. Exporte seus dados atuais se quiser mantê-los.</string>
     <string name="youtube_music_account">Conta do YouTube Music</string>
     <string name="tap_to_sign_in_google">Toque para fazer login com o Google</string>
     <string name="export_succeeded">Exportado configurações e %1$s</string>
@@ -2518,4 +2518,25 @@
     <string name="download_wifi_only_subtitle">Espera uma rede Wi-Fi antes de baixar.</string>
     <string name="download_template_explainer">Como os arquivos e pastas baixados são nomeados.</string>
     <string name="download_playlist_template_explainer">Como as músicas de uma playlist baixada são nomeadas.</string>
+    <string name="auto_backup_header">Backup automático</string>
+    <string name="auto_backup_folder">Salvar em uma pasta</string>
+    <string name="auto_backup_folder_subtitle">Salva todos os dias suas playlists, avaliações, humores, estatísticas, capas escolhidas e configurações na pasta que você escolher. Mantém as últimas 7 cópias.</string>
+    <string name="auto_backup_saving_to">Salvando em %1$s</string>
+    <string name="auto_backup_cloud">Salvar na nuvem</string>
+    <string name="auto_backup_cloud_subtitle">Atualiza todos os dias um arquivo no Google Drive ou em outra nuvem, caso você perca este celular.</string>
+    <string name="auto_backup_covers">Incluir capas animadas</string>
+    <string name="auto_backup_covers_subtitle">Somente na pasta. Agora ocupam %1$s e cada uma é copiada uma única vez.</string>
+    <string name="auto_backup_now">Fazer backup agora</string>
+    <string name="auto_backup_saving">Salvando seus dados…</string>
+    <string name="auto_backup_covers_progress">Copiando capas animadas: %1$d de %2$d</string>
+    <string name="auto_backup_never">Nenhuma cópia foi salva ainda</string>
+    <string name="auto_backup_last">Última cópia: %1$s</string>
+    <string name="auto_backup_failed">Não foi possível salvar: %1$s</string>
+    <string name="auto_backup_restore">Restaurar da pasta</string>
+    <string name="auto_backup_restore_subtitle">Recupera a cópia mais recente da pasta, com as capas animadas que houver nela.</string>
+    <string name="auto_backup_restore_title">Restaurar esta cópia?</string>
+    <string name="auto_backup_restore_text">A pasta tem uma cópia de %1$s. Restaurá-la substitui as playlists, avaliações, estatísticas e configurações deste celular.</string>
+    <string name="auto_backup_restoring">Restaurando…</string>
+    <string name="auto_backup_restored">Restaurado. As músicas guardadas no celular voltam às suas playlists quando sua pasta de música for analisada.</string>
+    <string name="auto_backup_restore_none">Não há nenhuma cópia na pasta</string>
 </resources>

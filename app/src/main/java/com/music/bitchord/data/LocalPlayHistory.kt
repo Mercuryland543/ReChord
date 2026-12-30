@@ -43,6 +43,11 @@ object LocalPlayHistory {
     private val _playCounts = MutableStateFlow<Map<String, Int>>(emptyMap())
     val playCounts: StateFlow<Map<String, Int>> = _playCounts.asStateFlow()
 
+    private val _loaded = MutableStateFlow(false)
+
+    /** Whether what is on disk has been read. */
+    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
+
     fun init(context: Context) {
         val appContext = context.applicationContext
         val loadGen: Long
@@ -128,6 +133,7 @@ object LocalPlayHistory {
                 if (preInitCounts.isNotEmpty()) persistCountsLocked(mergedCounts)
             }
         }
+        _loaded.value = true
     }
 
     /** Records that a local track started audible playback (moves it to top of Recently Played). */
@@ -148,6 +154,27 @@ object LocalPlayHistory {
             val updated = incrementCount(_playCounts.value, key, MAX_COUNT_ENTRIES)
             _playCounts.value = updated
             persistCountsLocked(updated)
+        }
+    }
+
+    /** Replaces both histories with a backup's. */
+    fun restore(recent: List<String>, counts: Map<String, Int>) = replace { _, _ -> recent to counts }
+
+    /** [edit] on the key of every song in both, adding up the plays of two that become one. */
+    fun rewriteKeys(edit: (String) -> String) = replace { recent, counts ->
+        val merged = LinkedHashMap<String, Int>(counts.size)
+        for ((key, plays) in counts) merged.merge(edit(key), plays, Int::plus)
+        recent.map(edit).distinct() to merged
+    }
+
+    private fun replace(change: (List<String>, Map<String, Int>) -> Pair<List<String>, Map<String, Int>>) {
+        synchronized(lock) {
+            val (recent, counts) = change(_recentKeys.value, _playCounts.value)
+            if (recent == _recentKeys.value && counts == _playCounts.value) return
+            _recentKeys.value = recent
+            _playCounts.value = counts
+            persistRecentLocked(recent)
+            persistCountsLocked(counts)
         }
     }
 

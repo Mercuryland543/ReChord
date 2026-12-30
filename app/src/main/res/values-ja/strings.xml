@@ -158,9 +158,9 @@
     <string name="replay_subtitle">よく聴いた曲、アーティスト、アルバム、ジャンル</string>
     <string name="work_out_genres">ジャンルを推定</string>
     <string name="export_data">データをエクスポート</string>
-    <string name="export_data_subtitle">設定と再生履歴を1つのJSONファイルとして保存</string>
+    <string name="export_data_subtitle">プレイリスト、評価、統計、選んだカバー、設定を1つのファイルに保存</string>
     <string name="import_data">データをインポート</string>
-    <string name="import_data_subtitle">このデバイスの設定と履歴を置き換えます</string>
+    <string name="import_data_subtitle">このデバイスのプレイリスト、履歴、設定を置き換えます</string>
     <string name="reset_listening_stats">再生統計をリセット</string>
     <string name="reset_listening_stats_subtitle">このデバイスに保存されたReplay統計をすべて削除します</string>
     <string name="reset_listening_stats_title">再生統計をリセットしますか？</string>
@@ -640,7 +640,7 @@
     <string name="song_cache_limit_subtitle">即座にシークや再生ができるよう、ダウンロードした音声をディスクに保持します</string>
     <string name="replay_genres_enabled_subtitle">Last.fmにアーティストのジャンルを問い合わせます。送信されるのはアーティスト名のみです。</string>
     <string name="replay_genres_disabled_subtitle">オフの間はReplayのジャンルグラフが表示されません</string>
-    <string name="import_backup_warning">これによりこのデバイスの設定と再生履歴がファイルの内容で置き換えられます。保持したい場合は先に現在のデータをエクスポートしてください。</string>
+    <string name="import_backup_warning">これによりこのデバイスのプレイリスト、再生履歴、設定がファイルの内容で置き換えられます。保持したい場合は先に現在のデータをエクスポートしてください。</string>
     <string name="youtube_music_account">YouTube Musicアカウント</string>
     <string name="tap_to_sign_in_google">タップしてGoogleでログイン</string>
     <string name="export_succeeded">設定と%1$sをエクスポートしました</string>
@@ -2474,4 +2474,25 @@
     <string name="download_wifi_only_subtitle">ダウンロード前に Wi-Fi 接続を待ちます。</string>
     <string name="download_template_explainer">ダウンロードしたファイルとフォルダーの名前の付け方。</string>
     <string name="download_playlist_template_explainer">ダウンロードしたプレイリストの曲の名前の付け方。</string>
+    <string name="auto_backup_header">自動バックアップ</string>
+    <string name="auto_backup_folder">フォルダに保存</string>
+    <string name="auto_backup_folder_subtitle">プレイリスト、評価、ムード、統計、選んだカバー、設定を、選んだフォルダに毎日保存します。直近7件を残します。</string>
+    <string name="auto_backup_saving_to">保存先: %1$s</string>
+    <string name="auto_backup_cloud">クラウドに保存</string>
+    <string name="auto_backup_cloud_subtitle">スマートフォンをなくしたときに備えて、Google ドライブなどのクラウドのファイルを毎日更新します。</string>
+    <string name="auto_backup_covers">アニメーションカバーを含める</string>
+    <string name="auto_backup_covers_subtitle">フォルダのみ。現在の容量は %1$s で、それぞれ一度だけコピーします。</string>
+    <string name="auto_backup_now">今すぐバックアップ</string>
+    <string name="auto_backup_saving">データを保存中…</string>
+    <string name="auto_backup_covers_progress">アニメーションカバーをコピー中: %1$d / %2$d</string>
+    <string name="auto_backup_never">まだ保存されていません</string>
+    <string name="auto_backup_last">前回の保存: %1$s</string>
+    <string name="auto_backup_failed">保存できませんでした: %1$s</string>
+    <string name="auto_backup_restore">フォルダから復元</string>
+    <string name="auto_backup_restore_subtitle">フォルダ内の最新のコピーと、そこにあるアニメーションカバーを復元します。</string>
+    <string name="auto_backup_restore_title">このコピーを復元しますか？</string>
+    <string name="auto_backup_restore_text">フォルダに %1$s のコピーがあります。復元すると、このスマートフォンのプレイリスト、評価、統計、設定が置き換えられます。</string>
+    <string name="auto_backup_restoring">復元中…</string>
+    <string name="auto_backup_restored">復元しました。端末内の曲は、音楽フォルダのスキャンが終わるとプレイリストに戻ります。</string>
+    <string name="auto_backup_restore_none">フォルダにコピーがありません</string>
 </resources>
