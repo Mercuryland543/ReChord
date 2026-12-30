@@ -46,13 +46,46 @@ data class SoundProfile(
     }
 }
 
+/** Whose sound is being looked at or changed. */
+sealed interface SoundTarget {
+    /** Every song on every output, unless one has its own. */
+    data object General : SoundTarget
+    data class Device(val device: SoundDevice) : SoundTarget
+    data class Song(val id: String) : SoundTarget
+}
+
 /**
  * Which [SoundProfile] a song is heard with.
  *
- * The one for every song lives in the equaliser's own settings, where it always has. A song given its
- * own keeps a complete copy, by media id, so a later change to the general one leaves it alone.
+ * The one for every song lives in the equaliser's own settings, where it always has. A song or an
+ * output given its own keeps a complete copy, so a later change to the general one leaves it alone.
+ *
+ * A song's own comes before its output's, except on an output set to [DeviceSound.original]: that one
+ * plays everything untouched.
  */
 object SoundProfiles {
+
+    private val UNTOUCHED = SoundProfile()
+
+    private val _device = MutableStateFlow<SoundDevice?>(null)
+
+    /** The output being played through, published by the output router; null when it has no identity to remember. */
+    val device: StateFlow<SoundDevice?> = _device.asStateFlow()
+
+    fun onOutput(device: SoundDevice?) {
+        _device.value = device
+    }
+
+    /** Whether the current output plays everything untouched. */
+    fun isOriginal(): Boolean = deviceSoundNow()?.original == true
+
+    private fun deviceSoundNow(): DeviceSound? = _device.value?.let { AppSettings.deviceSounds.value[it.key] }
+
+    /** The rule above, on values, for whoever has them at hand. */
+    fun resolve(own: SoundProfile?, device: DeviceSound?, general: SoundProfile): SoundProfile = when {
+        device?.original == true -> UNTOUCHED
+        else -> own ?: device?.profile ?: general
+    }
 
     private val _playingId = MutableStateFlow<String?>(null)
 
@@ -92,28 +125,59 @@ object SoundProfiles {
     )
 
     fun profileFor(mediaId: String?): SoundProfile =
-        mediaId?.let { AppSettings.songSounds.value[it] } ?: generalNow()
+        resolve(mediaId?.let { AppSettings.songSounds.value[it] }, deviceSoundNow(), generalNow())
+
+    /** Where the sound [mediaId] is heard with comes from. */
+    fun sourceOf(mediaId: String?): SoundTarget {
+        val output = _device.value
+        val saved = deviceSoundNow()
+        return when {
+            output != null && saved?.original == true -> SoundTarget.Device(output)
+            mediaId != null && mediaId in AppSettings.songSounds.value -> SoundTarget.Song(mediaId)
+            output != null && saved?.profile != null -> SoundTarget.Device(output)
+            else -> SoundTarget.General
+        }
+    }
 
     fun onPlaying(mediaId: String?) {
         _playingId.value = mediaId
     }
 
-    /** Changes [songId]'s own sound, giving it one if it had none, or the general one when null. */
-    fun edit(songId: String?, change: (SoundProfile) -> SoundProfile) {
-        if (songId == null) {
-            saveGeneral(change(generalNow()))
-        } else {
-            AppSettings.updateSongSounds { it + (songId to change(it[songId] ?: generalNow())) }
+    /**
+     * Changes the sound of [target], giving it one of its own if it had none. It starts from what was
+     * being heard: the general sound, or for a song the output's.
+     */
+    fun edit(target: SoundTarget, change: (SoundProfile) -> SoundProfile) = when (target) {
+        SoundTarget.General -> saveGeneral(change(generalNow()))
+        is SoundTarget.Song -> AppSettings.updateSongSounds {
+            it + (target.id to change(it[target.id] ?: deviceSoundNow()?.profile ?: generalNow()))
         }
+        is SoundTarget.Device -> editDevice(target.device) { it.copy(profile = change(it.profile ?: generalNow())) }
     }
 
-    /** Sends [songId] back to the general sound. */
-    fun clear(songId: String) = AppSettings.updateSongSounds { it - songId }
+    /** Has [device] play everything untouched, or go back to the sound it had before. */
+    fun setOriginal(device: SoundDevice, on: Boolean) = editDevice(device) { it.copy(original = on) }
 
-    /** Whether any song at all may be played through the equaliser or an effect. */
-    fun mayProcess(): Boolean =
-        AppSettings.equalizerEnabled.value || AppSettings.spatialAudio.value ||
-            AppSettings.soundEffects.value.isActive || AppSettings.songSounds.value.isNotEmpty()
+    private fun editDevice(device: SoundDevice, change: (DeviceSound) -> DeviceSound) =
+        AppSettings.updateDeviceSounds { all ->
+            val next = change(all[device.key] ?: DeviceSound())
+            if (next == DeviceSound()) all - device.key else all + (device.key to next)
+        }
+
+    /** Sends [target] back to the general sound. */
+    fun clear(target: SoundTarget) = when (target) {
+        SoundTarget.General -> Unit
+        is SoundTarget.Song -> AppSettings.updateSongSounds { it - target.id }
+        is SoundTarget.Device -> AppSettings.updateDeviceSounds { it - target.device.key }
+    }
+
+    /** Whether any song at all may be played through the equaliser or an effect on the current output. */
+    fun mayProcess(): Boolean {
+        val saved = deviceSoundNow()
+        if (saved?.original == true) return false
+        val base = saved?.profile ?: generalNow()
+        return base.equalizerOn || base.effects.isActive || AppSettings.songSounds.value.isNotEmpty()
+    }
 
     private fun saveGeneral(next: SoundProfile) {
         val now = generalNow()

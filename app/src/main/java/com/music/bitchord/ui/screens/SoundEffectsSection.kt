@@ -47,84 +47,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
-import com.music.bitchord.data.model.Song
-import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.playback.SoundEffect
 import com.music.bitchord.playback.SoundEffects
-import com.music.bitchord.playback.SoundProfile
-import com.music.bitchord.playback.SoundProfiles
 import com.music.bitchord.playback.orbitSeconds
 import com.music.bitchord.ui.components.IosSwitch
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import com.music.bitchord.ui.icons.SfIcons
 import kotlin.math.roundToInt
-import kotlinx.coroutines.flow.MutableStateFlow
-
-/** What the listener last chose to edit for a song: its own sound, or the one for every song. */
-private data class ScopeChoice(val songId: String, val own: Boolean)
-
-/** Shared by the equaliser and its preset page. Holds for one song; the next starts afresh. */
-private val scopeChoice = MutableStateFlow<ScopeChoice?>(null)
-
-/**
- * Whose sound the equaliser screen is changing: [songId]'s own, or null for the general one. Without a
- * choice by the listener it is whichever one the song is being heard with.
- */
-@Composable
-internal fun rememberEditedSong(songId: String?): String? {
-    val choice by scopeChoice.collectAsStateWithLifecycle()
-    val sounds by AppSettings.songSounds.collectAsStateWithLifecycle()
-    if (songId == null) return null
-    val own = choice?.takeIf { it.songId == songId }?.own ?: (songId in sounds)
-    return songId.takeIf { own }
-}
-
-/** The sound [songId] is heard with, kept up to date; the general one when null or when it has none. */
-@Composable
-internal fun rememberSoundProfile(songId: String?): SoundProfile {
-    val sounds by AppSettings.songSounds.collectAsStateWithLifecycle()
-    val general by SoundProfiles.general.collectAsStateWithLifecycle(initialValue = SoundProfiles.generalNow())
-    return songId?.let(sounds::get) ?: general
-}
-
-/** Chooses between changing the sound of every song and that of the one playing. */
-@Composable
-internal fun SoundScopeSection(song: Song, editing: Boolean, hasOwn: Boolean) {
-    val haptics = rememberHaptics()
-    SegmentedControl(
-        options = listOf(stringResource(R.string.sound_scope_all), stringResource(R.string.sound_scope_song)),
-        selectedIndex = if (editing) 1 else 0,
-        onSelect = { scopeChoice.value = ScopeChoice(song.videoId, own = it == 1) },
-        modifier = Modifier.padding(horizontal = GROUP_INSET),
-    )
-    if (editing) {
-        SettingsGroup(topSpacing = 14.dp) {
-            SettingsRow(
-                icon = SfIcons.MusicNote,
-                title = song.title,
-                subtitle = stringResource(if (hasOwn) R.string.sound_scope_song_set else R.string.sound_scope_song_unset),
-            )
-            if (hasOwn) {
-                RowDivider()
-                DestructiveRow(label = stringResource(R.string.sound_scope_song_clear)) {
-                    haptics.play(Haptic.Select)
-                    SoundProfiles.clear(song.videoId)
-                    scopeChoice.value = null
-                }
-            }
-        }
-    } else if (hasOwn) {
-        Text(
-            text = stringResource(R.string.sound_scope_all_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = GROUP_INSET + 4.dp, end = GROUP_INSET + 4.dp, top = 10.dp),
-        )
-    }
-}
 
 /** Mono and the grid of sound effects. They work whether or not the equaliser is switched on. */
 @Composable

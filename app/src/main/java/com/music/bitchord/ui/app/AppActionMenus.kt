@@ -92,7 +92,9 @@ import com.music.bitchord.ui.player.QueueSongPreview
 import com.music.bitchord.ui.screens.CACHE_FOLDER_BROWSE_ID
 import com.music.bitchord.ui.screens.LocalMusicDialogRequests
 import com.music.bitchord.ui.screens.localizedLabel
-import com.music.bitchord.ui.screens.rememberSoundProfile
+import com.music.bitchord.ui.screens.rememberDeviceSound
+import com.music.bitchord.ui.screens.rememberHeardSound
+import com.music.bitchord.ui.screens.soundDeviceName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -451,9 +453,18 @@ internal fun AppSongMenuBody(
 private fun rememberEqualizerMenuStatus(): Pair<String, String?> {
     val playingId by SoundProfiles.playingId.collectAsStateWithLifecycle()
     val sounds by AppSettings.songSounds.collectAsStateWithLifecycle()
-    val sound = rememberSoundProfile(playingId)
-    // A song with a sound of its own says so first: it is why this one may differ from the rest.
-    val note = if (playingId in sounds) stringResource(R.string.sound_scope_song) else null
+    val sound = rememberHeardSound(playingId)
+    val device by SoundProfiles.device.collectAsStateWithLifecycle()
+    val deviceSound = rememberDeviceSound()
+    if (deviceSound?.original == true) {
+        return stringResource(R.string.sound_original) to device?.let { soundDeviceName(it) }
+    }
+    // A song or output with a sound of its own says so first: it is why this one may differ from the rest.
+    val note = when {
+        playingId in sounds -> stringResource(R.string.sound_scope_song)
+        deviceSound?.profile != null -> device?.let { soundDeviceName(it) }
+        else -> null
+    }
     if (!sound.equalizerOn) {
         return stringResource(if (sound.effects.isActive) R.string.enabled else R.string.off) to note
     }
