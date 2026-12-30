@@ -956,6 +956,9 @@ object AppSettings {
      */
     val canvasOverCellular = MutableStateFlow(false)
 
+    /** How many covers outside the player play their animated version; needs [animatedCanvas]. */
+    val coverMotion = MutableStateFlow(CoverMotion.DEFAULT)
+
     val disableSpotifyCanvas = MutableStateFlow(false)
 
     /** Automatically collapses the lower controls after Spotify Canvas settles. */
@@ -1802,6 +1805,9 @@ object AppSettings {
         }
         animatedCanvas.value = prefs.getBoolean(KEY_ANIMATED_CANVAS, true)
         canvasOverCellular.value = prefs.getBoolean(KEY_CANVAS_OVER_CELLULAR, false)
+        coverMotion.value = prefs.getString(KEY_COVER_MOTION, null)
+            ?.let { saved -> CoverMotion.entries.firstOrNull { it.name == saved } }
+            ?: CoverMotion.DEFAULT
         disableSpotifyCanvas.value = prefs.getBoolean(KEY_DISABLE_SPOTIFY_CANVAS, false)
         spotifyCanvasAutoHide.value = prefs.getBoolean(KEY_SPOTIFY_CANVAS_AUTO_HIDE, true)
         prioritizeSpotifyCanvas.value = prefs.getBoolean(KEY_PRIORITIZE_SPOTIFY_CANVAS, false)
@@ -3044,6 +3050,11 @@ object AppSettings {
     fun setAnimatedCanvas(value: Boolean) {
         animatedCanvas.value = value
         prefs.edit().putBoolean(KEY_ANIMATED_CANVAS, value).apply()
+    }
+
+    fun setCoverMotion(value: CoverMotion) {
+        coverMotion.value = value
+        prefs.edit().putString(KEY_COVER_MOTION, value.name).apply()
     }
 
     fun setCanvasOverCellular(value: Boolean) {
@@ -4623,6 +4634,7 @@ object AppSettings {
     private const val KEY_AUTO_ROMANIZE_LYRICS = "auto_romanize_lyrics"
     private const val KEY_SWAP_TRANSLATED_LYRICS = "swap_translated_lyrics"
     private const val KEY_ANIMATED_CANVAS = "animated_canvas"
+    private const val KEY_COVER_MOTION = "cover_motion"
     private const val KEY_CANVAS_OVER_CELLULAR = "canvas_over_cellular"
     private const val KEY_DISABLE_SPOTIFY_CANVAS = "disable_spotify_canvas"
     private const val KEY_SPOTIFY_CANVAS_AUTO_HIDE = "spotify_canvas_auto_hide"

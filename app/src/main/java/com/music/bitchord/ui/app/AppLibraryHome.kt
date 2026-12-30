@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.app
 
+import com.music.bitchord.ui.screens.motionSubject
+import com.music.bitchord.ui.components.motionSubject
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
@@ -478,7 +480,7 @@ private fun libraryHomeRows(
         val length = MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.NARROW)
         fun age(at: Long?): String? = at?.let { elapsed(now - it) }?.let { (amount, unit) -> ago.format(Measure(amount, unit)) }
         fun songCard(song: Song, at: Long?) =
-            LibraryHomeCard(song.videoId, song.title, song.artist, listOf(song.thumbnailUrl), age(at), songId = song.videoId)
+            LibraryHomeCard(song.videoId, song.title, song.artist, listOf(song.thumbnailUrl), age(at), songId = song.videoId, motion = song.motionSubject())
         fun albumCard(album: LocalGroup, at: Long?) = LibraryHomeCard(
             id = album.browseId,
             title = album.title,
@@ -486,6 +488,7 @@ private fun libraryHomeRows(
                 " • " + runtime(LibraryHome.lengthSeconds(album.songs), length),
             artwork = listOf(album.thumbnailUrl),
             badge = age(at),
+            motion = album.motionSubject(),
         )
         fun row(section: LibraryHomeSection, cards: List<LibraryHomeCard>, showAll: Boolean = false) =
             LibraryHomeRow(section, titles.getValue(section), cards, showAll)
@@ -536,7 +539,7 @@ private fun playlistCards(playlists: List<LocalGroup>): List<LibraryHomeCard> {
 }
 
 private fun songCards(songs: List<Song>): List<LibraryHomeCard> = songs.map { song ->
-    LibraryHomeCard(song.videoId, song.title, song.artist, listOf(song.thumbnailUrl), songId = song.videoId)
+    LibraryHomeCard(song.videoId, song.title, song.artist, listOf(song.thumbnailUrl), songId = song.videoId, motion = song.motionSubject())
 }
 
 private fun shelfCards(items: List<ShelfItem>): List<LibraryHomeCard> = items.map { item ->
@@ -546,6 +549,7 @@ private fun shelfCards(items: List<ShelfItem>): List<LibraryHomeCard> = items.ma
         subtitle = item.subtitle,
         artwork = listOf(item.thumbnailUrl),
         songId = item.videoId,
+        motion = item.motionSubject(),
     )
 }
 

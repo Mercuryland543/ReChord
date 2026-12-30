@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.data.settings.CoverMotion
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -151,6 +152,7 @@ internal fun SettingsPageContext.PlayerPage() {
 private fun SettingsPageContext.AnimatedCoverRows(page: String) {
     val animatedCovers by AppSettings.animatedCanvas.collectAsStateWithLifecycle()
     val overCellular by AppSettings.canvasOverCellular.collectAsStateWithLifecycle()
+    val coverMotion by AppSettings.coverMotion.collectAsStateWithLifecycle()
     val autoHide by AppSettings.spotifyCanvasAutoHide.collectAsStateWithLifecycle()
     val library by LibraryCovers.overview.collectAsStateWithLifecycle()
     SearchableSettingsGroup(search, page, header = stringResource(R.string.animated_covers)) {
@@ -163,6 +165,18 @@ private fun SettingsPageContext.AnimatedCoverRows(page: String) {
             onChange = AppSettings::setAnimatedCanvas,
             "canvas", "video", "spotify", "cellular", "mobile data", "auto hide", "motion",
         )
+        if (animatedCovers) {
+            optionsRow(
+                key = "cover_motion",
+                icon = SfIcons.Apps,
+                title = stringResource(R.string.cover_motion),
+                explanation = stringResource(R.string.cover_motion_subtitle),
+                options = CoverMotion.entries.map { stringResource(it.label()) },
+                selectedIndex = coverMotion.ordinal,
+                onSelect = { AppSettings.setCoverMotion(CoverMotion.entries[it]) },
+                "canvas", "video", "motion", "home", "queue", "battery",
+            )
+        }
         switchRow(
             key = "player_covers_library",
             icon = SfIcons.LibraryMusic,
@@ -209,6 +223,12 @@ private fun SettingsPageContext.AnimatedCoverRows(page: String) {
             )
         }
     }
+}
+
+private fun CoverMotion.label(): Int = when (this) {
+    CoverMotion.ALL -> R.string.cover_motion_all
+    CoverMotion.SOME -> R.string.cover_motion_some
+    CoverMotion.OFF -> R.string.cover_motion_off
 }
 
 /** How the whole app looks. */

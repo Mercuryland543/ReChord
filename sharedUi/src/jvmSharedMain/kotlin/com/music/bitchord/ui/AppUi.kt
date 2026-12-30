@@ -1,5 +1,6 @@
 package com.music.bitchord.ui
 
+import com.music.bitchord.ui.components.MotionSubject
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.music.bitchord.data.canvas.CanvasArtwork
@@ -47,6 +48,9 @@ interface AppUiHost {
      * [artistName], for Home's Top Picks. Null as for [releaseMotion].
      */
     suspend fun artistMotion(browseId: String, artistName: String): CanvasArtwork? = null
+
+    /** The animated cover this device has saved for [subject], played from its file; never a request. */
+    suspend fun savedMotion(subject: MotionSubject): CanvasArtwork? = null
 }
 
 object AppUi {

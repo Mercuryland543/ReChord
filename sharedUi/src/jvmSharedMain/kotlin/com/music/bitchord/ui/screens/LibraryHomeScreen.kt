@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.MotionSubject
+import com.music.bitchord.ui.components.MotionCover
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -92,6 +94,8 @@ data class LibraryHomeCard(
     val songId: String? = null,
     /** On a mix's card, the song its cover is from, whose animated cover plays over it. */
     val coverSong: Song? = null,
+    /** On the other cards, what their animated cover is looked for as. */
+    val motion: MotionSubject? = null,
 )
 
 /** In the order they are shown until the listener chooses another. Saved by name, so a name is for good. */
@@ -516,6 +520,7 @@ private fun CoverCard(
         Box(Modifier.padding(3.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(11.dp))) {
             if (card.artwork.size >= 4) Collage(card.artwork) else {
                 Cover(card.artwork.firstOrNull(), Icons.Rounded.MusicNote, Modifier.fillMaxSize())
+                MotionCover(card.motion, Modifier.fillMaxSize())
             }
             if (playing) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))

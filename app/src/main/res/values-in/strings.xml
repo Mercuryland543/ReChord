@@ -2469,4 +2469,9 @@
     <string name="download_wifi_only_subtitle">Menunggu jaringan Wi-Fi sebelum mengunduh.</string>
     <string name="download_template_explainer">Cara file dan folder yang diunduh diberi nama.</string>
     <string name="download_playlist_template_explainer">Cara lagu dari playlist yang diunduh diberi nama.</string>
+    <string name="cover_motion">Sampul animasi di Beranda dan daftar</string>
+    <string name="cover_motion_subtitle">Juga menggerakkan sampul di Beranda, daftar Anda, dan antrean, menggunakan yang sudah tersimpan di ponsel ini.</string>
+    <string name="cover_motion_all">Semua yang terlihat</string>
+    <string name="cover_motion_some">Beberapa, acak</string>
+    <string name="cover_motion_off">Tidak ada</string>
 </resources>

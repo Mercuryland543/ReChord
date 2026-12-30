@@ -2507,4 +2507,9 @@
     <string name="download_wifi_only_subtitle">Wartet auf ein WLAN, bevor heruntergeladen wird.</string>
     <string name="download_template_explainer">Wie heruntergeladene Dateien und Ordner benannt werden.</string>
     <string name="download_playlist_template_explainer">Wie die Songs einer heruntergeladenen Playlist benannt werden.</string>
+    <string name="cover_motion">Animierte Cover auf Start und in Listen</string>
+    <string name="cover_motion_subtitle">Bewegt auch die Cover auf Start, in deinen Listen und in der Warteschlange, die auf diesem Telefon gespeichert sind.</string>
+    <string name="cover_motion_all">Alle sichtbaren</string>
+    <string name="cover_motion_some">Einige zufällig</string>
+    <string name="cover_motion_off">Keine</string>
 </resources>

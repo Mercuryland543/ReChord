@@ -73,8 +73,13 @@ object CanvasLibrary {
         store?.saved(key, spotify)?.takeUnless(::turnedOff)
 
     /** A clip saved for the same recording or its album under some other key. */
-    internal fun savedLike(title: String, artist: String, album: String?, needsPortrait: Boolean): CanvasArtwork? =
-        store?.savedLike(title, artist, album, needsPortrait, spotifyAllowed = !AppSettings.disableSpotifyCanvas.value)
+    internal fun savedLike(
+        title: String,
+        artist: String,
+        album: String?,
+        needsPortrait: Boolean,
+        spotifyAllowed: Boolean = !AppSettings.disableSpotifyCanvas.value,
+    ): CanvasArtwork? = store?.savedLike(title, artist, album, needsPortrait, spotifyAllowed)
 
     /** [artwork] with every rendition that is on this phone pointing at its file. */
     internal fun local(artwork: CanvasArtwork): CanvasArtwork = store?.local(artwork) ?: artwork

@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.motionSubject
+import com.music.bitchord.ui.components.MotionCover
 import com.music.bitchord.ui.components.GridDensity
 import com.music.bitchord.ui.components.pinch.GridPinchScroller
 import com.music.bitchord.ui.components.pinch.PinchItem
@@ -552,6 +554,10 @@ internal fun CompactSongRow(
                     .thumbnailBorder(RoundedCornerShape(7.dp))
                     .background(palette.elevated),
             )
+            MotionCover(
+                song.motionSubject(),
+                Modifier.matchParentSize().clip(RoundedCornerShape(7.dp)),
+            )
             if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
         }
         Spacer(Modifier.width(12.dp))
@@ -626,6 +632,10 @@ internal fun SuggestedSongRow(
                     .clip(RoundedCornerShape(8.dp))
                     .thumbnailBorder(RoundedCornerShape(8.dp))
                     .background(palette.elevated),
+            )
+            MotionCover(
+                song.motionSubject(),
+                Modifier.matchParentSize().clip(RoundedCornerShape(8.dp)),
             )
             if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
         }
@@ -752,15 +762,20 @@ internal fun TopReleaseCard(
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AsyncImage(
-            model = rememberCompactArtworkRequest(coverUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
-            contentDescription = null,
-            modifier = Modifier
+        Box(
+            Modifier
                 .size(96.dp)
                 .clip(coverShape)
                 .border(1.dp, Color.White.copy(alpha = TOP_RELEASE_COVER_EDGE_ALPHA), coverShape)
                 .background(palette.elevated),
-        )
+        ) {
+            AsyncImage(
+                model = rememberCompactArtworkRequest(coverUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
+                contentDescription = null,
+                modifier = Modifier.matchParentSize(),
+            )
+            MotionCover(item.motionSubject(), Modifier.matchParentSize())
+        }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             // The lines either side of the title in the player's secondary
@@ -869,17 +884,22 @@ internal fun SectionCard(
         modifier = modifier
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress),
     ) {
-        AsyncImage(
-            model = rememberCompactArtworkRequest(coverUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
-            contentDescription = null,
-            modifier = Modifier
+        Box(
+            Modifier
                 .fillMaxWidth()
                 .pinchCover()
                 .aspectRatio(1f)
                 .clip(RoundedCornerShape(10.dp))
                 .thumbnailBorder(RoundedCornerShape(10.dp))
                 .background(palette.elevated),
-        )
+        ) {
+            AsyncImage(
+                model = rememberCompactArtworkRequest(coverUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
+                contentDescription = null,
+                modifier = Modifier.matchParentSize(),
+            )
+            MotionCover(item.motionSubject(), Modifier.matchParentSize())
+        }
         Spacer(Modifier.height(8.dp))
         Text(
             text = item.title,
@@ -1053,6 +1073,7 @@ internal fun ArtistShelfGridPage(
                             onLongPress = onItemLongPress?.let { { it(item) } },
                             titleColor = palette.onBackground,
                             subtitleColor = palette.onBackgroundVariant,
+                            motion = item.motionSubject(),
                         )
                     } }
                 }

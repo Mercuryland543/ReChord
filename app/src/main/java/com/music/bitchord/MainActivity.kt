@@ -1,5 +1,7 @@
 package com.music.bitchord
 
+import com.music.bitchord.data.settings.CoverMotion
+import com.music.bitchord.ui.components.CoverMotionHost
 import android.app.Activity
 import android.content.Intent
 import android.media.AudioManager
@@ -155,6 +157,8 @@ class MainActivity : AppCompatActivity() {
             val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
             val highPerformance by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
             val liquidGlassEnabled by AppSettings.liquidGlass.collectAsStateWithLifecycle()
+            val animatedCovers by AppSettings.animatedCanvas.collectAsStateWithLifecycle()
+            val coverMotion by AppSettings.coverMotion.collectAsStateWithLifecycle()
             val iosOverscrollFactory = rememberIosOverscrollFactory()
             val performanceRefreshRate by AppSettings.performanceRefreshRate.collectAsStateWithLifecycle()
             val composeView = LocalView.current
@@ -186,12 +190,14 @@ class MainActivity : AppCompatActivity() {
                             .background(windowBackground),
                     ) {
                         BoxWithConstraints(Modifier.fillMaxSize()) {
-                            BitChordApp(
-                                darkTheme = darkTheme,
-                                windowWidth = maxWidth,
-                                windowHeight = maxHeight,
-                                appBackdrop = appBackdrop,
-                            )
+                            CoverMotionHost(if (animatedCovers) coverMotion else CoverMotion.OFF) {
+                                BitChordApp(
+                                    darkTheme = darkTheme,
+                                    windowWidth = maxWidth,
+                                    windowHeight = maxHeight,
+                                    appBackdrop = appBackdrop,
+                                )
+                            }
                         }
                     }
                 }

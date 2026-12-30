@@ -2354,4 +2354,9 @@
     <string name="download_wifi_only_subtitle">다운로드 전에 Wi-Fi 네트워크를 기다립니다.</string>
     <string name="download_template_explainer">다운로드한 파일과 폴더의 이름 규칙입니다.</string>
     <string name="download_playlist_template_explainer">다운로드한 재생목록의 곡 이름 규칙입니다.</string>
+    <string name="cover_motion">홈과 목록의 움직이는 커버</string>
+    <string name="cover_motion_subtitle">홈, 내 목록, 대기열의 커버도 이 기기에 저장된 움직이는 커버로 재생합니다.</string>
+    <string name="cover_motion_all">보이는 전체</string>
+    <string name="cover_motion_some">일부 무작위</string>
+    <string name="cover_motion_off">없음</string>
 </resources>

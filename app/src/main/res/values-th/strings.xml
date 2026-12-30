@@ -2475,4 +2475,9 @@
     <string name="download_wifi_only_subtitle">รอเครือข่าย Wi-Fi ก่อนดาวน์โหลด</string>
     <string name="download_template_explainer">วิธีตั้งชื่อไฟล์และโฟลเดอร์ที่ดาวน์โหลด</string>
     <string name="download_playlist_template_explainer">วิธีตั้งชื่อเพลงในเพลย์ลิสต์ที่ดาวน์โหลด</string>
+    <string name="cover_motion">ปกเคลื่อนไหวในหน้าแรกและรายการ</string>
+    <string name="cover_motion_subtitle">ทำให้ปกในหน้าแรก รายการของคุณ และคิวเคลื่อนไหวด้วย โดยใช้ปกที่บันทึกไว้ในโทรศัพท์นี้</string>
+    <string name="cover_motion_all">ทั้งหมดที่เห็น</string>
+    <string name="cover_motion_some">บางอัน สุ่มเลือก</string>
+    <string name="cover_motion_off">ไม่มี</string>
 </resources>

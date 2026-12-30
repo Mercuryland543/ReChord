@@ -4,6 +4,9 @@ import com.music.bitchord.ui.components.LARGE_ROW_COVER
 import com.music.bitchord.ui.components.LARGE_ROW_COVER_SHAPE
 import com.music.bitchord.ui.components.pinch.LocalLargeRows
 import com.music.bitchord.ui.components.pinch.pinchCover
+import com.music.bitchord.ui.components.MotionSubject
+import com.music.bitchord.ui.components.motionSubject
+import com.music.bitchord.ui.components.MotionCover
 import com.music.bitchord.ui.components.LocalDenseGrid
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -138,6 +141,14 @@ private val CARD_SHAPE = RoundedCornerShape(12.dp)
 /** What a large row's cover is loaded at: 120dp on a dense screen. */
 private const val LARGE_ROW_ART_PX = 480
 
+/** An album's own animated cover; null for a playlist, a folder or an artist. */
+internal fun LocalGroup.motionSubject(): MotionSubject? =
+    if (type != BrowseType.ALBUM) null else MotionSubject(
+        title = "",
+        artists = listOfNotNull(subtitle, songs.firstOrNull()?.artist).filter(String::isNotBlank).distinct(),
+        album = title,
+    )
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SongGridCard(
@@ -184,6 +195,7 @@ internal fun SongGridCard(
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+            MotionCover(song.motionSubject(), Modifier.fillMaxSize())
             if (isCurrent && isPlaying) {
                 SearchPlayingBars(Modifier.align(Alignment.Center))
             } else if (isCurrent) {
@@ -437,6 +449,7 @@ internal fun AlbumGridCard(
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
+                    MotionCover(group.motionSubject(), Modifier.fillMaxSize())
                 }
             }
             GridCardCornerAction(
@@ -527,6 +540,7 @@ internal fun AlbumRow(
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
+                    MotionCover(group.motionSubject(), Modifier.fillMaxSize())
                 }
             }
         }

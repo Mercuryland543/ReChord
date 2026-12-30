@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.LocalCoverMotionStage
 import com.music.bitchord.ui.graphics.rememberBrowseArtworkRequest
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -584,6 +585,9 @@ internal fun CardClip(
     bottomFade: Float = 0f,
     onCover: (Float) -> Unit = {},
 ) {
+    val stage = LocalCoverMotionStage.current
+    // The listener's choice for every cover outside the player, these included.
+    if (stage?.limit == 0) return
     val slot = LocalClipSlot.current
     val reportFound by rememberUpdatedState(slot?.onClipFound)
     val found = clip != null
@@ -618,6 +622,10 @@ internal fun CardClip(
         }
     }
     if (!mounted) return
+    DisposableEffect(stage) {
+        stage?.otherClip(playing = true)
+        onDispose { stage?.otherClip(playing = false) }
+    }
     // Only paused for a scroll or for Now Playing passing over: neither is worth
     // fetching, decoding and fading the clip back in for. Read here, so it is
     // this card alone that recomposes as a scroll starts and ends.

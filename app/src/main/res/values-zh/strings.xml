@@ -2469,4 +2469,9 @@
     <string name="download_wifi_only_subtitle">下载前等待 Wi-Fi 网络。</string>
     <string name="download_template_explainer">下载的文件和文件夹的命名方式。</string>
     <string name="download_playlist_template_explainer">下载的播放列表中歌曲的命名方式。</string>
+    <string name="cover_motion">首页和列表中的动态封面</string>
+    <string name="cover_motion_subtitle">同时让首页、你的列表和播放队列中的封面动起来，使用本机已保存的动态封面。</string>
+    <string name="cover_motion_all">全部可见</string>
+    <string name="cover_motion_some">随机部分</string>
+    <string name="cover_motion_off">无</string>
 </resources>

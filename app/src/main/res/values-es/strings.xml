@@ -2484,4 +2484,9 @@
     <string name="download_wifi_only_subtitle">Espera a tener Wi-Fi antes de descargar.</string>
     <string name="download_template_explainer">Cómo se llaman los archivos y carpetas que descargas.</string>
     <string name="download_playlist_template_explainer">Cómo se llaman las canciones de una lista descargada.</string>
+    <string name="cover_motion">Portadas animadas en Inicio y listas</string>
+    <string name="cover_motion_subtitle">También mueve las portadas de Inicio, tus listas y la cola, con las que ya están guardadas en el teléfono.</string>
+    <string name="cover_motion_all">Todas las visibles</string>
+    <string name="cover_motion_some">Algunas al azar</string>
+    <string name="cover_motion_off">Ninguna</string>
 </resources>

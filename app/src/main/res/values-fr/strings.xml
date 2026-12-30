@@ -2510,4 +2510,9 @@
     <string name="download_wifi_only_subtitle">Attend un réseau Wi-Fi avant de télécharger.</string>
     <string name="download_template_explainer">Comment sont nommés les fichiers et dossiers téléchargés.</string>
     <string name="download_playlist_template_explainer">Comment sont nommées les chansons d\'une playlist téléchargée.</string>
+    <string name="cover_motion">Pochettes animées dans Accueil et listes</string>
+    <string name="cover_motion_subtitle">Anime aussi les pochettes de l\'Accueil, de vos listes et de la file d\'attente, celles déjà enregistrées sur le téléphone.</string>
+    <string name="cover_motion_all">Toutes les visibles</string>
+    <string name="cover_motion_some">Quelques-unes au hasard</string>
+    <string name="cover_motion_off">Aucune</string>
 </resources>

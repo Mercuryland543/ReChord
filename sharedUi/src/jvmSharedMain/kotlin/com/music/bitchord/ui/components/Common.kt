@@ -743,6 +743,7 @@ internal fun SongRowCover(song: Song, height: Dp, artPx: Int, shape: Shape, play
                     else MaterialTheme.colorScheme.surfaceVariant,
                 ),
         )
+        MotionCover(song.motionSubject(), Modifier.matchParentSize().clip(shape))
         if (playing) {
             SearchPlayingBars(Modifier.align(Alignment.Center))
         }
