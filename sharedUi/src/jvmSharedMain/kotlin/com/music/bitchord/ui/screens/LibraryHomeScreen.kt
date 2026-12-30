@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoAwesomeMosaic
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.FiberNew
@@ -100,7 +101,8 @@ data class LibraryHomeCard(
 
 /** In the order they are shown until the listener chooses another. Saved by name, so a name is for good. */
 enum class LibraryHomeSection {
-    YEAR, MIXES, DISCOVERIES, RECENT_SONGS, QUEUES, ADDED_SONGS, RECENT_ALBUMS, RECENT_ARTISTS, ADDED_ALBUMS, PLAYLISTS, YOUTUBE
+    YEAR, MIXES, DISCOVERIES, RELEASES, RECENT_SONGS, QUEUES, ADDED_SONGS, RECENT_ALBUMS, RECENT_ARTISTS, ADDED_ALBUMS,
+    PLAYLISTS, YOUTUBE
 }
 
 @Immutable
@@ -362,6 +364,7 @@ val LibraryHomeSection.icon: ImageVector
         LibraryHomeSection.YEAR -> Icons.Rounded.AutoAwesome
         LibraryHomeSection.MIXES -> Icons.Rounded.AutoAwesomeMosaic
         LibraryHomeSection.DISCOVERIES -> Icons.Rounded.Explore
+        LibraryHomeSection.RELEASES -> Icons.Rounded.NewReleases
         LibraryHomeSection.RECENT_SONGS -> Icons.Rounded.History
         LibraryHomeSection.QUEUES -> Icons.AutoMirrored.Rounded.QueueMusic
         LibraryHomeSection.ADDED_SONGS -> Icons.Rounded.LibraryAdd

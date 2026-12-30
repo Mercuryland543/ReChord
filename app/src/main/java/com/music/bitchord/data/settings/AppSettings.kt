@@ -1152,6 +1152,8 @@ object AppSettings {
     internal val localGenreFixes = MutableStateFlow<Map<String, GenreFix>>(emptyMap())
     /** List local songs under the short list of [com.music.bitchord.data.genres.MainGenre]. */
     val groupLocalGenres = MutableStateFlow(true)
+    /** Notify when an artist in the library releases something. See [com.music.bitchord.data.home.ArtistReleasesStore]. */
+    val releaseAlerts = MutableStateFlow(true)
     /** True once the optional All-files access prompt has been shown for tag edit / delete. */
     val localAllFilesPromptShown = MutableStateFlow(false)
     /** Check for duplicate local songs when a library scan finishes. Off until asked for: it opens a dialog by itself. */
@@ -1927,6 +1929,7 @@ object AppSettings {
             runCatching { localFoldersJson.decodeFromString(genreFixesSerializer, it) }.getOrNull()
         }.orEmpty()
         groupLocalGenres.value = prefs.getBoolean(KEY_GROUP_LOCAL_GENRES, true)
+        releaseAlerts.value = prefs.getBoolean(KEY_RELEASE_ALERTS, true)
         localAllFilesPromptShown.value = prefs.getBoolean(KEY_LOCAL_ALL_FILES_PROMPT_SHOWN, false)
         localCheckDuplicatesOnScan.value = prefs.getBoolean(KEY_LOCAL_CHECK_DUPLICATES_ON_SCAN, false)
         localDismissedDuplicateSignatures.value = prefs.getStringSet(KEY_LOCAL_DISMISSED_DUPLICATE_SIGNATURES, emptySet())
@@ -3929,6 +3932,11 @@ object AppSettings {
         if (this::prefs.isInitialized) prefs.edit().putBoolean(KEY_GROUP_LOCAL_GENRES, value).apply()
     }
 
+    fun setReleaseAlerts(value: Boolean) {
+        releaseAlerts.value = value
+        if (this::prefs.isInitialized) prefs.edit().putBoolean(KEY_RELEASE_ALERTS, value).apply()
+    }
+
     fun setLocalCheckDuplicatesOnScan(value: Boolean) {
         localCheckDuplicatesOnScan.value = value
         if (this::prefs.isInitialized) {
@@ -4679,6 +4687,7 @@ object AppSettings {
     private const val KEY_SONG_COVERS = "song_covers"
     private val songCoversSerializer = MapSerializer(String.serializer(), com.music.bitchord.data.SongCover.serializer())
     private const val KEY_GROUP_LOCAL_GENRES = "group_local_genres"
+    private const val KEY_RELEASE_ALERTS = "release_alerts"
     private val genreFixesSerializer = MapSerializer(String.serializer(), GenreFix.serializer())
     private const val KEY_LOCAL_ALL_FILES_PROMPT_SHOWN = "local_all_files_prompt_shown"
     private const val KEY_WEBDAV_URL = "webdav_url"

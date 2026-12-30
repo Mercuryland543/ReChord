@@ -220,6 +220,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         backgroundInit.join()
         com.music.bitchord.data.canvas.LibraryCovers.init(this)
         com.music.bitchord.data.genres.LibraryGenres.init(this)
+        com.music.bitchord.data.home.ArtistReleasesStore.init(this)
         // Non-critical stats, search history, version-bump image cache clear,
         // and orphan cleanup run completely off the startup critical path.
         CoroutineScope(Dispatchers.IO).launch {

@@ -21,47 +21,81 @@ data class DeezerTrack(
     val durationMs: Int,
 )
 
+/** An album, EP or single. [date] is ISO, and Deezer's own word for [kind] is kept as it is. */
+data class DeezerRelease(
+    val id: String,
+    val title: String,
+    val kind: String,
+    val date: String,
+    val coverUrl: String?,
+)
+
 /** [code] is Deezer's own where it gave one, else the HTTP status. */
-class DeezerException(val code: Int) : Exception("Deezer answered $code")
+class DeezerException(val code: Int) : Exception("Deezer answered $code") {
+    /** Too many questions at once: the same one is answered a few seconds later. */
+    val isQuota: Boolean get() = code == QUOTA || code == 429
+
+    private companion object {
+        const val QUOTA = 4
+    }
+}
 
 /**
- * The part of Deezer's public API that finds songs like another one. It needs
+ * The part of Deezer's public API that finds songs like another one, and what an artist has released. It needs
  * no account and no key, and plays nothing.
  */
 class DeezerCatalog(private val apiUrl: HttpUrl = "https://api.deezer.com".toHttpUrl()) {
 
     suspend fun search(query: String): List<DeezerTrack> =
-        get("search", "q" to query, "limit" to "10")
+        parseDeezerTracks(get("search", "q" to query, "limit" to "10"))
 
     /** The radio of an artist: songs of theirs among those of artists like them. */
     suspend fun artistRadio(artistId: String): List<DeezerTrack> =
-        get("artist/$artistId/radio", "limit" to "$RADIO_SIZE")
+        parseDeezerTracks(get("artist/$artistId/radio", "limit" to "$RADIO_SIZE"))
 
-    private suspend fun get(path: String, vararg query: Pair<String, String>): List<DeezerTrack> =
+    /** Everything [artistId] has released, best known first: Deezer cannot be asked for the newest alone. */
+    suspend fun releases(artistId: String): List<DeezerRelease> =
+        parseDeezerReleases(get("artist/$artistId/albums", "limit" to "$DISCOGRAPHY_SIZE"))
+
+    private suspend fun get(path: String, vararg query: Pair<String, String>): JsonObject? =
         withContext(Dispatchers.IO) {
             val url = apiUrl.newBuilder().addPathSegments(path)
                 .apply { query.forEach { (name, value) -> addQueryParameter(name, value) } }.build()
             Http.transportClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
                 if (!response.isSuccessful) throw DeezerException(response.code)
-                parseDeezerTracks(Json.parseToJsonElement(response.body?.string().orEmpty()) as? JsonObject)
+                Json.parseToJsonElement(response.body?.string().orEmpty()) as? JsonObject
             }
         }
 
     private companion object {
         const val RADIO_SIZE = 40
+        const val DISCOGRAPHY_SIZE = 1_000
     }
 }
 
 /** Deezer reports its failures, a spent quota among them, in the body of an HTTP 200. */
-internal fun parseDeezerTracks(answer: JsonObject?): List<DeezerTrack> {
+private fun rowsOf(answer: JsonObject?): List<JsonObject> {
     (answer?.get("error") as? JsonObject)?.let { error ->
         val code = (error["code"] as? JsonPrimitive)?.intOrNull ?: -1
         if (code == NO_DATA) return emptyList()
         throw DeezerException(code)
     }
     val data = answer?.get("data") as? JsonArray ?: throw DeezerException(-1)
-    return data.mapNotNull { row ->
-        val track = row as? JsonObject ?: return@mapNotNull null
+    return data.filterIsInstance<JsonObject>()
+}
+
+internal fun parseDeezerReleases(answer: JsonObject?): List<DeezerRelease> = rowsOf(answer).mapNotNull { release ->
+    DeezerRelease(
+        id = release.text("id") ?: return@mapNotNull null,
+        title = release.text("title") ?: return@mapNotNull null,
+        kind = release.text("record_type").orEmpty(),
+        date = release.text("release_date") ?: return@mapNotNull null,
+        coverUrl = release.text("cover_big"),
+    )
+}
+
+internal fun parseDeezerTracks(answer: JsonObject?): List<DeezerTrack> =
+    rowsOf(answer).mapNotNull { track ->
         val artist = track["artist"] as? JsonObject ?: return@mapNotNull null
         DeezerTrack(
             id = track.text("id") ?: return@mapNotNull null,
@@ -71,7 +105,6 @@ internal fun parseDeezerTracks(answer: JsonObject?): List<DeezerTrack> {
             durationMs = (track["duration"] as? JsonPrimitive)?.intOrNull?.times(1_000) ?: 0,
         )
     }
-}
 
 /** What Deezer answers for something it does not have. */
 private const val NO_DATA = 800

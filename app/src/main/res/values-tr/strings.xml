@@ -2264,6 +2264,13 @@
     <string name="home_my_music">Müziğim</string>
     <string name="home_mixes">Karışımlar</string>
     <string name="home_discoveries">Keşfet</string>
+    <string name="releases_title">Yeni çıkanlar</string>
+    <string name="releases_alerts_title">Yeni çıkan bildirimleri</string>
+    <string name="releases_alerts_subtitle">Kitaplığındaki bir sanatçı yeni bir şey yayınladığında bildirim gelir. Günde yaklaşık bir kez bakılır.</string>
+    <string name="releases_empty">Sanatçılarından son üç ayda yeni bir şey yok.</string>
+    <string name="releases_searching">Sanatçılarının yeni yayınları aranıyor…</string>
+    <string name="releases_new_from">Yeni: %1$s</string>
+    <string name="releases_new_from_many">Sanatçılarından yeniler</string>
     <string name="home_feelings">Ruh halleri</string>
     <string name="home_recent_queues">Son kuyruklar</string>
     <string name="home_recently_listened">Son çalınanlar</string>

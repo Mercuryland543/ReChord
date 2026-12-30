@@ -51,4 +51,18 @@ class DeezerCatalogTest {
         server.enqueue(MockResponse().setResponseCode(503))
         assertEquals(503, assertFailsWith<DeezerException> { deezer.artistRadio("1") }.code)
     }
+
+    @Test
+    fun `an artist's releases keep their day and kind`() = runBlocking {
+        answer(
+            """{"data":[
+                {"id":7,"title":"Opening Night","cover_big":"https://c/7.jpg","release_date":"2026-01-22","record_type":"single"},
+                {"id":8,"title":"No day"}]}""",
+        )
+        assertEquals(
+            listOf(DeezerRelease("7", "Opening Night", "single", "2026-01-22", "https://c/7.jpg")),
+            deezer.releases("1182"),
+        )
+        assertEquals("/artist/1182/albums", server.takeRequest().requestUrl!!.encodedPath)
+    }
 }

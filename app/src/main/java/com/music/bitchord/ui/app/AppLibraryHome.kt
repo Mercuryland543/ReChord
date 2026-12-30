@@ -40,6 +40,8 @@ import com.music.bitchord.R
 import com.music.bitchord.data.LocalGroup
 import com.music.bitchord.data.LocalLibraryIndex
 import com.music.bitchord.data.OfflinePlaylists
+import com.music.bitchord.data.home.ArtistRelease
+import com.music.bitchord.data.home.ArtistReleasesStore
 import com.music.bitchord.data.home.DiscoveriesStore
 import com.music.bitchord.data.home.HomeFeeling
 import com.music.bitchord.data.home.HomeMix
@@ -144,6 +146,10 @@ internal fun LibraryHomeTab(
         LaunchedEffect(Unit) { DiscoveriesStore.observe(context.applicationContext) }
     }
     val discoveries by DiscoveriesStore.songs.collectAsStateWithLifecycle()
+    if (LibraryHomeSection.RELEASES in sections) {
+        LaunchedEffect(Unit) { ArtistReleasesStore.keepFresh() }
+    }
+    val releases by ArtistReleasesStore.releases.collectAsStateWithLifecycle()
     val devicePlaylists by OfflinePlaylists.playlists.collectAsStateWithLifecycle()
     val playlists = remember(devicePlaylists) { devicePlaylists.filter { it.songs.isNotEmpty() }.map { it.toGroup() } }
     val shelf = if (showsYouTube) youTubeShelf(viewModel) else null
@@ -173,7 +179,13 @@ internal fun LibraryHomeTab(
             remember(discoveries) { songCards(discoveries) },
             showAll = true,
         )
-        val bySection = (built + mixesRow + discoveriesRow + playlistRow + youTubeRow).associateBy { it.section }
+        val releasesRow = LibraryHomeRow(
+            LibraryHomeSection.RELEASES,
+            titles.getValue(LibraryHomeSection.RELEASES),
+            releaseCards(releases.orEmpty()),
+            showAll = true,
+        )
+        val bySection = (built + mixesRow + discoveriesRow + releasesRow + playlistRow + youTubeRow).associateBy { it.section }
         sections.mapNotNull(bySection::get)
     }
     val labels = LibraryHomeLabels(
@@ -187,6 +199,7 @@ internal fun LibraryHomeTab(
         HomeActionInputs(
             data = data ?: LibraryHomeData(),
             discoveries = discoveries,
+            releases = releases.orEmpty(),
             titles = titles,
             stacks = if (showsFeelings) {
                 feelings.orEmpty().mapIndexed { index, it -> HomeStack(feelingTitles[index], it.songs, canSave = true) }
@@ -243,6 +256,7 @@ private class HomeStack(val title: String, val songs: List<Song>, val canSave: B
 private class HomeActionInputs(
     val data: LibraryHomeData,
     val discoveries: List<Song>,
+    val releases: List<ArtistRelease>,
     val titles: Map<LibraryHomeSection, String>,
     /** What the mixes' row is showing, mixes or feelings, card for card. */
     val stacks: List<HomeStack>,
@@ -276,6 +290,7 @@ private class HomeActions(
     /** What a card stands for when it came as a shelf's item: YouTube Music's, and playlists brought in from elsewhere. */
     private fun shelfItem(section: LibraryHomeSection, index: Int): ShelfItem? = when (section) {
         LibraryHomeSection.YOUTUBE -> inputs().shelf?.items?.getOrNull(index)
+        LibraryHomeSection.RELEASES -> inputs().releases.getOrNull(index)?.shelfItem()
         LibraryHomeSection.PLAYLISTS -> inputs().importedPlaylists.getOrNull(index - inputs().devicePlaylists.size)
         else -> null
     }
@@ -284,6 +299,10 @@ private class HomeActions(
 
     override fun onOpen(section: LibraryHomeSection, index: Int) {
         val now = inputs()
+        if (section == LibraryHomeSection.RELEASES) {
+            now.releases.getOrNull(index)?.let { openRelease(it, shell, viewModel) }
+            return
+        }
         shelfItem(section, index)?.let { openShelfItem(it); return }
         when (section) {
             LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS, LibraryHomeSection.DISCOVERIES -> {
@@ -314,6 +333,9 @@ private class HomeActions(
 
     override fun onQuick(section: LibraryHomeSection, index: Int) {
         val now = inputs()
+        val release = if (section == LibraryHomeSection.RELEASES) now.releases.getOrNull(index) else null
+        // Not found on YouTube Music yet, so there is nothing to queue: opening it searches.
+        if (release != null && release.browseId == null) { openRelease(release, shell, viewModel); return }
         shelfItem(section, index)?.let { queueShelfItem(it); return }
         when (section) {
             LibraryHomeSection.RECENT_SONGS, LibraryHomeSection.ADDED_SONGS, LibraryHomeSection.DISCOVERIES ->
@@ -335,6 +357,7 @@ private class HomeActions(
             LibraryHomeSection.ADDED_SONGS -> viewModel.openLocalCategory(LocalFolderTab.RECENTLY_ADDED, title)
             LibraryHomeSection.DISCOVERIES ->
                 viewModel.navigator.push(AppRoute.HomeSongs(title, songs(section), canSave = true))
+            LibraryHomeSection.RELEASES -> viewModel.navigator.push(AppRoute.Releases)
             LibraryHomeSection.YOUTUBE -> shell.homeShowsLibrary = false
             else -> Unit
         }
@@ -405,6 +428,7 @@ internal fun homeSectionTitles(yearTitle: String): Map<LibraryHomeSection, Strin
     LibraryHomeSection.YEAR to yearTitle,
     LibraryHomeSection.MIXES to stringResource(R.string.home_mixes),
     LibraryHomeSection.DISCOVERIES to stringResource(R.string.home_discoveries),
+    LibraryHomeSection.RELEASES to stringResource(R.string.releases_title),
     LibraryHomeSection.RECENT_SONGS to stringResource(R.string.home_recently_listened),
     LibraryHomeSection.QUEUES to stringResource(R.string.home_recent_queues),
     LibraryHomeSection.ADDED_SONGS to stringResource(R.string.home_recently_added),

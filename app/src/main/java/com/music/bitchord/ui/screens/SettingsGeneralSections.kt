@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Sort
@@ -53,6 +54,7 @@ import com.music.bitchord.data.settings.LocalLegacyScanMode
 import com.music.bitchord.data.settings.LocalMusicLayout
 import com.music.bitchord.data.settings.LocalMusicScanMode
 import com.music.bitchord.data.settings.ThemeMode
+import com.music.bitchord.ui.app.setReleaseAlerts
 import com.music.bitchord.ui.components.isGlassSupported
 import com.music.bitchord.ui.components.languageDisplayNameRes
 import com.music.bitchord.ui.icons.SfIcons
@@ -595,6 +597,7 @@ internal fun SettingsPageContext.QueuePage() {
 internal fun SettingsPageContext.MyMusicPage() {
     val context = LocalContext.current
     val page = stringResource(SettingsCategory.MY_MUSIC.title)
+    val releaseAlerts by AppSettings.releaseAlerts.collectAsStateWithLifecycle()
     val scanned = prefs.localMusicScanMode != LocalMusicScanMode.NOT_CONFIGURED
     SearchableSettingsGroup(search, page) {
         openRow(
@@ -638,6 +641,15 @@ internal fun SettingsPageContext.MyMusicPage() {
             explanation = stringResource(R.string.downloads_row_subtitle),
             "offline", "download",
         ) { actions.onOpenSection(SettingsCategory.DOWNLOADS) }
+        switchRow(
+            key = "release_alerts",
+            icon = Icons.Rounded.NewReleases,
+            title = stringResource(R.string.releases_alerts_title),
+            explanation = stringResource(R.string.releases_alerts_subtitle),
+            checked = releaseAlerts,
+            onChange = { setReleaseAlerts(context, it) },
+            "notification", "new", "release", "album", "single", "artist",
+        )
     }
     LibraryViewRows(page)
     LibraryContentRows(page)

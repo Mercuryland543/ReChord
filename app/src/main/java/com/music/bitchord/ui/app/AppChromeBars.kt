@@ -365,6 +365,7 @@ private fun resolveTopBarTitle(
     is AppRoute.LibraryShowAll -> route.shelf.title
     is AppRoute.ArtistShelf -> route.shelf.title
     is AppRoute.HomeSongs -> route.title.ifBlank { stringResource(R.string.home_queue_untitled) }
+    AppRoute.Releases -> stringResource(R.string.releases_title)
     AppRoute.CustomizeHome -> stringResource(R.string.home_customize)
     AppRoute.YouTubeLibrary -> stringResource(R.string.youtube_collection)
     AppRoute.Moods -> stringResource(R.string.find_your_mood)
