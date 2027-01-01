@@ -1,5 +1,14 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.motion.coverSpot
+import com.music.bitchord.ui.components.motion.depthArt
+import com.music.bitchord.ui.components.motion.depthCard
+import com.music.bitchord.ui.components.motion.edgeArt
+import com.music.bitchord.ui.components.motion.edgeCard
+import com.music.bitchord.ui.components.motion.rememberDepthMotion
+import com.music.bitchord.ui.components.motion.rememberEdgeMotion
+import com.music.bitchord.ui.components.motion.rememberShelfState
+import com.music.bitchord.ui.components.motion.revealInShelf
 import com.music.bitchord.ui.components.MotionSubject
 import com.music.bitchord.ui.components.MotionCover
 import androidx.compose.foundation.background
@@ -224,6 +233,7 @@ private fun LazyListScope.libraryHomeRow(
             ShelfRow(
                 contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
+                state = rememberShelfState("library-home-$section"),
             ) {
                 itemsIndexed(row.cards, key = { index, _ -> keys[index] }) { index, card ->
                     val open = { actions.onOpen(section, index) }
@@ -254,8 +264,8 @@ private fun MixesRow(row: LibraryHomeRow, labels: LibraryHomeLabels, actions: Li
     val section = row.section
     val tabs = row.tabs
     // One each, so going back to a tab finds it where it was left.
-    val firstState = rememberLazyListState()
-    val secondState = rememberLazyListState()
+    val firstState = rememberShelfState("library-home-$section-1")
+    val secondState = rememberShelfState("library-home-$section-2")
     val rowState = if (tabs == null || tabs.selected == 0) firstState else secondState
     Column(Modifier.padding(top = 10.dp, bottom = 12.dp)) {
         if (tabs == null) {
@@ -466,8 +476,11 @@ private fun HomeRowHeader(icon: ImageVector, title: String, showAllLabel: String
 /** A wide cover with the edges of two more behind it: a stack of songs, not one. */
 @Composable
 private fun MixCard(card: LibraryHomeCard, playLabel: String, onClick: () -> Unit, onLongClick: () -> Unit, onPlay: () -> Unit) {
+    val depth = rememberDepthMotion()
     Column(
         modifier = Modifier
+            .revealInShelf()
+            .depthCard(depth)
             .width(MIX_CARD_WIDTH)
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongClick)
             .contextClick(onLongClick),
@@ -478,8 +491,10 @@ private fun MixCard(card: LibraryHomeCard, playLabel: String, onClick: () -> Uni
         Box(Modifier.fillMaxWidth(0.92f).height(4.dp).clip(top).background(cardFill(0.26f)))
         Box(Modifier.fillMaxWidth().aspectRatio(MIX_ASPECT).clip(RoundedCornerShape(14.dp))) {
             // Twice the width of the other cards, so the thumbnail they use would be stretched to a blur.
-            Cover(card.artwork.firstOrNull(), Icons.Rounded.MusicNote, Modifier.fillMaxSize(), artPx = HEADER_ART_PX)
-            card.coverSong?.let { CardClip(rememberCanvasArtwork(it), Modifier.fillMaxSize()) }
+            Box(Modifier.fillMaxSize().coverSpot(14.dp).depthArt(depth)) {
+                Cover(card.artwork.firstOrNull(), Icons.Rounded.MusicNote, Modifier.fillMaxSize(), artPx = HEADER_ART_PX)
+                card.coverSong?.let { CardClip(rememberCanvasArtwork(it), Modifier.fillMaxSize()) }
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -512,8 +527,11 @@ private fun CoverCard(
     onLongClick: () -> Unit,
     onQuick: () -> Unit,
 ) {
+    val depth = rememberDepthMotion()
     Column(
         modifier = Modifier
+            .revealInShelf()
+            .depthCard(depth)
             .width(COVER_CARD_WIDTH)
             .clip(RoundedCornerShape(14.dp))
             .background(cardFill(0.07f))
@@ -521,9 +539,11 @@ private fun CoverCard(
             .contextClick(onLongClick),
     ) {
         Box(Modifier.padding(3.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(11.dp))) {
-            if (card.artwork.size >= 4) Collage(card.artwork) else {
-                Cover(card.artwork.firstOrNull(), Icons.Rounded.MusicNote, Modifier.fillMaxSize())
-                MotionCover(card.motion, Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().coverSpot(11.dp).depthArt(depth)) {
+                if (card.artwork.size >= 4) Collage(card.artwork) else {
+                    Cover(card.artwork.firstOrNull(), Icons.Rounded.MusicNote, Modifier.fillMaxSize())
+                    MotionCover(card.motion, Modifier.fillMaxSize())
+                }
             }
             if (playing) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
@@ -568,14 +588,21 @@ private fun CoverCard(
 
 @Composable
 private fun ArtistCard(card: LibraryHomeCard, onClick: () -> Unit, onLongClick: () -> Unit) {
+    val edge = rememberEdgeMotion()
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
+            .revealInShelf()
+            .edgeCard(edge)
             .width(ARTIST_CARD_WIDTH)
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongClick)
             .contextClick(onLongClick),
     ) {
-        Cover(card.artwork.firstOrNull(), Icons.Rounded.Person, Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape))
+        Cover(
+            card.artwork.firstOrNull(),
+            Icons.Rounded.Person,
+            Modifier.fillMaxWidth().aspectRatio(1f).edgeArt(edge).coverSpot(0.dp, round = true).clip(CircleShape),
+        )
         Spacer(Modifier.height(8.dp))
         Text(
             text = card.title,

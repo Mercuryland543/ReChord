@@ -1,5 +1,16 @@
 package com.music.bitchord.ui.app
 
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.music.bitchord.ui.components.motion.CoverFlightOverlay
+import com.music.bitchord.ui.components.motion.CoverFlights
+import com.music.bitchord.ui.components.motion.LocalCoverFlights
+import com.music.bitchord.ui.components.motion.LocalFlightPage
+import com.music.bitchord.ui.components.motion.LocalRevealPage
+import com.music.bitchord.ui.components.motion.LocalScrollEffects
+import com.music.bitchord.ui.components.motion.LocalShelfStates
+import com.music.bitchord.ui.components.motion.RevealPage
+import com.music.bitchord.ui.components.motion.ShelfStates
 import com.music.bitchord.ui.screens.LocalArtworkMotion
 import android.content.Context
 import android.widget.Toast
@@ -205,12 +216,16 @@ internal fun AppPageHost(
         GlassMotion.nav.moved()
     }
     val stackDepth = navigator.entries.count { it.route !is AppRoute.ArtistShelf } + detailStack.size
+    val target = when {
+        visibleEntry != null -> AppDestination.Route(visibleEntry, depth = stackDepth)
+        detail != null -> AppDestination.Release(detail.browseId, depth = stackDepth)
+        else -> AppDestination.Tab(shell.selectedTab)
+    }
+    val travel = remember { PageTravel() }
+    travel.to(target)
+    PageMotionHost(target) {
     AnimatedContent(
-        targetState = when {
-            visibleEntry != null -> AppDestination.Route(visibleEntry, depth = stackDepth)
-            detail != null -> AppDestination.Release(detail.browseId, depth = stackDepth)
-            else -> AppDestination.Tab(shell.selectedTab)
-        },
+        targetState = target,
         contentKey = { it.key },
         transitionSpec = { pageTransitionSpec(reducePlayerMotion) },
         modifier = mainContentModifier(
@@ -261,6 +276,7 @@ internal fun AppPageHost(
             pageKeysSeen = shell.pageKeysSeen,
             pageStates = shell.pageStates,
             rowPlayer = shell.rowPlayer,
+            reveals = !travel.back,
         ) {
             when {
                 pageRoute != null -> AppRoutePage(
@@ -343,6 +359,7 @@ internal fun AppPageHost(
                 )
             }
         }
+    }
     }
 }
 
@@ -1708,6 +1725,35 @@ internal fun mainContentModifier(
         },
     )
 
+/** Whether the page on top was gone back to. Told in composition, so a page knows from its first frame. */
+private class PageTravel {
+    private var key: String? = null
+    private var depth = 0
+    var back = false
+        private set
+
+    fun to(target: AppDestination) {
+        if (target.key == key) return
+        back = key != null && target.depth < depth
+        key = target.key
+        depth = target.depth
+    }
+}
+
+/** What pages share to move covers about: from one to the next, and within their rows. */
+@Composable
+private fun PageMotionHost(target: AppDestination, pages: @Composable () -> Unit) {
+    val flights = remember { CoverFlights() }
+    val shelves = rememberSaveable(saver = ShelfStates.Saver) { ShelfStates() }
+    SideEffect { flights.onPage(target.key, target.depth) }
+    CompositionLocalProvider(LocalCoverFlights provides flights, LocalShelfStates provides shelves) {
+        Box {
+            pages()
+            CoverFlightOverlay(flights, Modifier.matchParentSize())
+        }
+    }
+}
+
 @Composable
 internal fun PageDestinationSlot(
     barsMotion: Boolean,
@@ -1717,14 +1763,20 @@ internal fun PageDestinationSlot(
     pageKeysSeen: MutableSet<String>,
     pageStates: SaveableStateHolder,
     rowPlayer: RowPlayer,
+    reveals: Boolean,
     pageContent: @Composable () -> Unit,
 ) {
+    // Settled as the page is made: a page that was gone back to shows as it was left.
+    val reveal = remember(key) { if (reveals) RevealPage() else null }
+
     val managesOwnHorizontalInsets = destination is AppDestination.Release ||
         (destination as? AppDestination.Tab)?.index == TAB_LIBRARY
     CompositionLocalProvider(
         LocalPlayingBarsMotion provides barsMotion,
         LocalArtworkMotion provides barsMotion,
         LocalRowPlayer provides rowPlayer,
+        LocalFlightPage provides key,
+        LocalRevealPage provides reveal.takeIf { LocalScrollEffects.current.reveal },
     ) {
         if (destination is AppDestination.Tab) {
             Box(

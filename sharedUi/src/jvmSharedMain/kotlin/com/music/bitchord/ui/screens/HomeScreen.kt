@@ -1,5 +1,11 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.motion.coverSpot
+import com.music.bitchord.ui.components.motion.depthArt
+import com.music.bitchord.ui.components.motion.depthCard
+import com.music.bitchord.ui.components.motion.rememberDepthMotion
+import com.music.bitchord.ui.components.motion.rememberShelfState
+import com.music.bitchord.ui.components.motion.revealInShelf
 import com.music.bitchord.ui.components.MotionSubject
 import com.music.bitchord.ui.components.motionSubject
 import com.music.bitchord.ui.components.MotionCover
@@ -620,13 +626,14 @@ private fun RecentShelf(
             ShelfRow(
                 contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
+                state = rememberShelfState("recents:${shelf.title}"),
             ) {
                 itemsIndexed(
                     items = recentColumns,
                     key = { index, _ -> columnKeys[index] },
                     contentType = { _, _ -> "recent-column" },
                 ) { _, column ->
-                    Column(Modifier.width(columnWidth)) {
+                    Column(Modifier.revealInShelf().width(columnWidth)) {
                         column.forEach { item ->
                             RecentTrackRow(
                                 item = item,
@@ -1048,6 +1055,7 @@ internal fun Shelf(
         ShelfRow(
             contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
+            state = rememberShelfState("shelf:${HomeSections.key(shelf)}:${shelf.title}"),
         ) {
             leadingCard?.let { card -> item(key = "leading") { card() } }
             itemsIndexed(
@@ -1095,8 +1103,12 @@ fun VideoShelfCard(
     subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     placeholderColor: Color = MaterialTheme.colorScheme.surfaceVariant,
 ) {
+    val depth = rememberDepthMotion()
     Column(
-        modifier = modifier
+        modifier = Modifier
+            .revealInShelf()
+            .depthCard(depth)
+            .then(modifier)
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
             .contextClick(onLongPress),
     ) {
@@ -1119,7 +1131,7 @@ fun VideoShelfCard(
                 ),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().depthArt(depth),
             )
             if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
         }
@@ -1252,8 +1264,12 @@ internal fun ShelfCard(
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
 ) {
+    val depth = rememberDepthMotion()
     Column(
-        modifier = modifier
+        modifier = Modifier
+            .revealInShelf()
+            .depthCard(depth)
+            .then(modifier)
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
             .contextClick(onLongPress),
     ) {
@@ -1328,13 +1344,15 @@ internal fun ShelfCard(
                             modifier = Modifier.size(44.dp),
                         )
                     } else {
-                        AsyncImage(
-                            model = rememberBrowseArtworkRequest(item.thumbnailUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
-                            contentDescription = null,
-                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        MotionCover(item.motionSubject(), Modifier.fillMaxSize())
+                        Box(Modifier.fillMaxSize().coverSpot(12.dp).depthArt(depth)) {
+                            AsyncImage(
+                                model = rememberBrowseArtworkRequest(item.thumbnailUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
+                                contentDescription = null,
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            MotionCover(item.motionSubject(), Modifier.fillMaxSize())
+                        }
                     }
                     if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
                 }

@@ -1,5 +1,10 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.topBarContentPadding
+import com.music.bitchord.ui.components.motion.coverSpot
+import com.music.bitchord.ui.components.motion.edgeArt
+import com.music.bitchord.ui.components.motion.edgeCard
+import com.music.bitchord.ui.components.motion.rememberEdgeMotion
 import com.music.bitchord.ui.components.LARGE_ROW_COVER
 import com.music.bitchord.ui.components.LARGE_ROW_COVER_SHAPE
 import com.music.bitchord.ui.components.pinch.LocalLargeRows
@@ -137,7 +142,11 @@ internal fun FolderDivider(palette: ArtworkPalette) {
 internal fun selectionFill(selected: Boolean): Color =
     if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent
 
-private val CARD_SHAPE = RoundedCornerShape(12.dp)
+private val CARD_CORNER = 12.dp
+private val CARD_SHAPE = RoundedCornerShape(CARD_CORNER)
+
+/** What the floating bars cover at the foot of a page. */
+private val GRID_FOOT = 80.dp
 
 /** What a large row's cover is loaded at: 120dp on a dense screen. */
 private const val LARGE_ROW_ART_PX = 480
@@ -235,7 +244,7 @@ internal fun SongGridCard(
 @Composable
 internal fun ArtistAvatar(group: LocalGroup, modifier: Modifier) {
     val art = group.coverArt()
-    Box(modifier.pinchCover().clip(CircleShape).thumbnailBorder(CircleShape)) {
+    Box(modifier.pinchCover().coverSpot(0.dp, round = true).clip(CircleShape).thumbnailBorder(CircleShape)) {
         CoverPlaceholder(Icons.Rounded.Person, Modifier.fillMaxSize(), iconFraction = 0.5f)
         if (art != null) {
             AsyncImage(
@@ -296,8 +305,10 @@ internal fun ArtistGridCard(
     holdSelects: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val edge = rememberEdgeMotion(startInset = topBarContentPadding(), endInset = GRID_FOOT)
     Column(
         modifier = modifier
+            .edgeCard(edge)
             .clip(CARD_SHAPE)
             .background(selectionFill(selected))
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
@@ -305,7 +316,7 @@ internal fun ArtistGridCard(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            ArtistAvatar(group, Modifier.fillMaxWidth(0.88f).aspectRatio(1f))
+            ArtistAvatar(group, Modifier.fillMaxWidth(0.88f).aspectRatio(1f).edgeArt(edge))
             GridCardCornerAction(
                 selected = selected,
                 selecting = selecting,
@@ -442,7 +453,7 @@ internal fun AlbumGridCard(
                         CoverPlaceholder(group.placeholderIcon(), Modifier.fillMaxSize())
                     },
                 )
-                else -> {
+                else -> Box(Modifier.fillMaxSize().coverSpot(CARD_CORNER)) {
                     CoverPlaceholder(group.placeholderIcon(), Modifier.fillMaxSize())
                     if (art != null) {
                         AsyncImage(
@@ -510,7 +521,7 @@ internal fun AlbumRow(
             .padding(start = PAGE_GUTTER, end = if (selecting) PAGE_GUTTER else 6.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(if (large) LARGE_ROW_COVER else 52.dp).pinchCover().clip(shape).thumbnailBorder(shape)) {
+        Box(Modifier.size(if (large) LARGE_ROW_COVER else 52.dp).pinchCover().coverSpot(8.dp).clip(shape).thumbnailBorder(shape)) {
             when {
                 isLikedOffline -> Box(
                     modifier = Modifier

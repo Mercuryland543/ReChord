@@ -1,5 +1,14 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.motion.ScrollStage
+import com.music.bitchord.ui.components.motion.coverSpot
+import com.music.bitchord.ui.components.motion.depthArt
+import com.music.bitchord.ui.components.motion.depthCard
+import com.music.bitchord.ui.components.motion.edgeArt
+import com.music.bitchord.ui.components.motion.edgeCard
+import com.music.bitchord.ui.components.motion.rememberDepthMotion
+import com.music.bitchord.ui.components.motion.rememberEdgeMotion
+import com.music.bitchord.ui.components.longPressMenuClickable
 import com.music.bitchord.ui.components.motionSubject
 import com.music.bitchord.ui.components.MotionCover
 import androidx.compose.foundation.background
@@ -158,11 +167,14 @@ private fun LazyListScope.localSearchShelf(
                         .padding(horizontal = 12.dp, vertical = 14.dp),
                 )
             }
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(hits.take(SHELF_HITS), key = { it.browseId }) { card(it) }
+            ScrollStage(vertical = false) { track ->
+                LazyRow(
+                    modifier = track,
+                    contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(hits.take(SHELF_HITS), key = { it.browseId }) { card(it) }
+                }
             }
         }
     }
@@ -220,7 +232,14 @@ private fun LocalSearchHeading(tab: LocalSearchTab, count: Int, trailing: @Compo
 @Composable
 private fun AlbumHit(item: BrowseItem, onClick: (BrowseItem) -> Unit) {
     val shape = RoundedCornerShape(12.dp)
-    Column(Modifier.width(ALBUM_WIDTH).clip(shape).clickable { onClick(item) }) {
+    val depth = rememberDepthMotion()
+    Column(
+        Modifier
+            .depthCard(depth)
+            .width(ALBUM_WIDTH)
+            .clip(shape)
+            .longPressMenuClickable(onClick = { onClick(item) }, onLongClick = null),
+    ) {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -229,13 +248,15 @@ private fun AlbumHit(item: BrowseItem, onClick: (BrowseItem) -> Unit) {
                 .thumbnailBorder(shape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
-            AsyncImage(
-                model = rememberBrowseArtworkRequest(item.thumbnailUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize(),
-            )
-            MotionCover(item.motionSubject(), Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().coverSpot(12.dp).depthArt(depth)) {
+                AsyncImage(
+                    model = rememberBrowseArtworkRequest(item.thumbnailUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize(),
+                )
+                MotionCover(item.motionSubject(), Modifier.matchParentSize())
+            }
         }
         Spacer(Modifier.height(6.dp))
         Text(
@@ -257,17 +278,21 @@ private fun AlbumHit(item: BrowseItem, onClick: (BrowseItem) -> Unit) {
 
 @Composable
 private fun ArtistHit(item: BrowseItem, onClick: (BrowseItem) -> Unit) {
+    val edge = rememberEdgeMotion()
     Column(
         modifier = Modifier
+            .edgeCard(edge)
             .width(ARTIST_WIDTH)
             .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick(item) },
+            .longPressMenuClickable(onClick = { onClick(item) }, onLongClick = null),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
+                .edgeArt(edge)
+                .coverSpot(0.dp, round = true)
                 .clip(CircleShape)
                 .thumbnailBorder(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),

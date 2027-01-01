@@ -1,5 +1,7 @@
 package com.music.bitchord
 
+import com.music.bitchord.ui.components.motion.LocalScrollEffects
+import com.music.bitchord.data.settings.ScrollEffects
 import com.music.bitchord.data.settings.CoverMotion
 import com.music.bitchord.ui.components.CoverMotionHost
 import android.app.Activity
@@ -159,6 +161,8 @@ class MainActivity : AppCompatActivity() {
             val liquidGlassEnabled by AppSettings.liquidGlass.collectAsStateWithLifecycle()
             val animatedCovers by AppSettings.animatedCanvas.collectAsStateWithLifecycle()
             val coverMotion by AppSettings.coverMotion.collectAsStateWithLifecycle()
+            val scrollEffects by AppSettings.scrollEffects.collectAsStateWithLifecycle()
+            val stillCovers by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
             val iosOverscrollFactory = rememberIosOverscrollFactory()
             val performanceRefreshRate by AppSettings.performanceRefreshRate.collectAsStateWithLifecycle()
             val composeView = LocalView.current
@@ -183,6 +187,7 @@ class MainActivity : AppCompatActivity() {
                     LocalOverscrollFactory provides iosOverscrollFactory,
                     LocalLiquidGlassEnabled provides liquidGlassEnabled,
                     LocalAppBackdrop provides appBackdrop,
+                    LocalScrollEffects provides if (stillCovers) ScrollEffects.OFF else scrollEffects,
                 ) {
                     Box(
                         Modifier

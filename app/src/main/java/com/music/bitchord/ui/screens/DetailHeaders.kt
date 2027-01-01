@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.motion.coverLanding
 import com.music.bitchord.ui.components.uniqueKeys
 
 import com.music.bitchord.ui.components.trackArtSize
@@ -271,7 +272,8 @@ internal const val SLEEVE_FRACTION = 0.76f
 /** ...and of its height, so a landscape window still shows the title under it. */
 internal const val SLEEVE_MAX_HEIGHT = 0.5f
 
-private val SLEEVE_SHAPE = RoundedCornerShape(12.dp)
+private val SLEEVE_CORNER = 12.dp
+private val SLEEVE_SHAPE = RoundedCornerShape(SLEEVE_CORNER)
 private val SLEEVE_SHADOW = 18.dp
 
 /**
@@ -611,6 +613,7 @@ private fun ReleaseHeader(
             Box(
                 Modifier
                     .size(sideSleeveSize)
+                    .coverLanding(SLEEVE_CORNER)
                     .shadow(10.dp, SLEEVE_SHAPE)
                     .background(palette.elevated)
                     .thumbnailBorder(SLEEVE_SHAPE),
@@ -821,7 +824,8 @@ private fun ReleaseHeader(
                             (placeable.height * FULL_BLEED_MAX_OVERLAP).roundToInt(),
                         )
                         layout(placeable.width, height) { placeable.place(0, 0) }
-                    },
+                    }
+                    .coverLanding(0.dp, bleeds = true),
             ) {
                 var canvasCover by remember(canvas) { mutableStateOf(0f) }
                 Box(
@@ -912,6 +916,7 @@ private fun ReleaseHeader(
         } else if (showSleeve) Box(
             Modifier
                 .size(sleeveSize)
+                .coverLanding(SLEEVE_CORNER)
                 .shadow(SLEEVE_SHADOW, SLEEVE_SHAPE)
                 .background(palette.elevated)
                 .thumbnailBorder(SLEEVE_SHAPE),
@@ -1347,6 +1352,7 @@ private fun ArtistHeader(
             Box(
                 Modifier
                     .size(sleeveSize)
+                    .coverLanding(SLEEVE_CORNER)
                     .shadow(SLEEVE_SHADOW, SLEEVE_SHAPE)
                     .background(palette.elevated)
                     .thumbnailBorder(SLEEVE_SHAPE),
@@ -1515,7 +1521,8 @@ internal fun PageBackground(
             Modifier
                 .fillMaxWidth()
                 .height(artHeight)
-                .offset { IntOffset(0, listState.headerTop(artHeight.toPx()).roundToInt()) },
+                .offset { IntOffset(0, listState.headerTop(artHeight.toPx()).roundToInt()) }
+                .coverLanding(0.dp, bleeds = true),
         ) {
             var canvasCover by remember(canvas) { mutableStateOf(0f) }
             AsyncImage(
