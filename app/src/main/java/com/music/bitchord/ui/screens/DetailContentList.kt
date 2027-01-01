@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.motion.ScrollStage
 import com.music.bitchord.ui.components.LibraryGridSpec
 import com.music.bitchord.ui.components.pinch.PinchItem
 import com.music.bitchord.ui.components.uniqueKeys
@@ -772,25 +773,28 @@ internal fun LazyListScope.detailSuggestedAndSections(
                         modifier = Modifier.padding(end = gutter),
                     )
                     val carouselState = rememberLazyListState()
-                    LazyRow(
-                        state = carouselState,
-                        contentPadding = PaddingValues(
-                            start = ARTIST_CONTENT_GUTTER,
-                            end = ARTIST_CONTENT_GUTTER + gutter,
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        flingBehavior = rememberSnapFlingBehavior(lazyListState = carouselState),
-                    ) {
-                        items(displayItems.size, key = { cardKeys[it] }, contentType = { "card" }) { index ->
-                            val item = displayItems[index]
-                            SectionCard(
-                                item = item,
-                                palette = palette,
-                                onClick = { handleSectionItemClick(item) },
-                                onLongPress = handleSectionItemLongPress?.let { { it(item) } },
-                                modifier = Modifier.width(if (item.isVideo) VIDEO_CARD_WIDTH else SHELF_CARD_WIDTH),
-                                fallbackSongs = item.browseId?.let { localArtistAlbumById[it]?.songs }.orEmpty(),
-                            )
+                    ScrollStage(vertical = false) { track ->
+                        LazyRow(
+                            modifier = track,
+                            state = carouselState,
+                            contentPadding = PaddingValues(
+                                start = ARTIST_CONTENT_GUTTER,
+                                end = ARTIST_CONTENT_GUTTER + gutter,
+                            ),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            flingBehavior = rememberSnapFlingBehavior(lazyListState = carouselState),
+                        ) {
+                            items(displayItems.size, key = { cardKeys[it] }, contentType = { "card" }) { index ->
+                                val item = displayItems[index]
+                                SectionCard(
+                                    item = item,
+                                    palette = palette,
+                                    onClick = { handleSectionItemClick(item) },
+                                    onLongPress = handleSectionItemLongPress?.let { { it(item) } },
+                                    modifier = Modifier.width(if (item.isVideo) VIDEO_CARD_WIDTH else SHELF_CARD_WIDTH),
+                                    fallbackSongs = item.browseId?.let { localArtistAlbumById[it]?.songs }.orEmpty(),
+                                )
+                            }
                         }
                     }
                 }

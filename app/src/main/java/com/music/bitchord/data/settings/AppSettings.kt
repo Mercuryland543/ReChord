@@ -966,6 +966,9 @@ object AppSettings {
     /** How many covers outside the player play their animated version; needs [animatedCanvas]. */
     val coverMotion = MutableStateFlow(CoverMotion.DEFAULT)
 
+    /** How covers move as pages scroll and open. */
+    val scrollEffects = MutableStateFlow(ScrollEffects())
+
     val disableSpotifyCanvas = MutableStateFlow(false)
 
     /** Automatically collapses the lower controls after Spotify Canvas settles. */
@@ -1825,6 +1828,15 @@ object AppSettings {
         coverMotion.value = prefs.getString(KEY_COVER_MOTION, null)
             ?.let { saved -> CoverMotion.entries.firstOrNull { it.name == saved } }
             ?: CoverMotion.DEFAULT
+        scrollEffects.value = ScrollEffects(
+            depth = prefs.getBoolean(KEY_EFFECT_DEPTH, true),
+            edges = prefs.getBoolean(KEY_EFFECT_EDGES, true),
+            reveal = prefs.getBoolean(KEY_EFFECT_REVEAL, true),
+            open = prefs.getBoolean(KEY_EFFECT_OPEN, true),
+            strength = prefs.getString(KEY_EFFECT_STRENGTH, null)
+                ?.let { saved -> EffectStrength.entries.firstOrNull { it.name == saved } }
+                ?: EffectStrength.DEFAULT,
+        )
         disableSpotifyCanvas.value = prefs.getBoolean(KEY_DISABLE_SPOTIFY_CANVAS, false)
         spotifyCanvasAutoHide.value = prefs.getBoolean(KEY_SPOTIFY_CANVAS_AUTO_HIDE, true)
         prioritizeSpotifyCanvas.value = prefs.getBoolean(KEY_PRIORITIZE_SPOTIFY_CANVAS, false)
@@ -3081,6 +3093,17 @@ object AppSettings {
     fun setAnimatedCanvas(value: Boolean) {
         animatedCanvas.value = value
         prefs.edit().putBoolean(KEY_ANIMATED_CANVAS, value).apply()
+    }
+
+    fun setScrollEffects(value: ScrollEffects) {
+        scrollEffects.value = value
+        prefs.edit()
+            .putBoolean(KEY_EFFECT_DEPTH, value.depth)
+            .putBoolean(KEY_EFFECT_EDGES, value.edges)
+            .putBoolean(KEY_EFFECT_REVEAL, value.reveal)
+            .putBoolean(KEY_EFFECT_OPEN, value.open)
+            .putString(KEY_EFFECT_STRENGTH, value.strength.name)
+            .apply()
     }
 
     fun setCoverMotion(value: CoverMotion) {
@@ -4706,6 +4729,11 @@ object AppSettings {
     private const val KEY_SWAP_TRANSLATED_LYRICS = "swap_translated_lyrics"
     private const val KEY_ANIMATED_CANVAS = "animated_canvas"
     private const val KEY_COVER_MOTION = "cover_motion"
+    private const val KEY_EFFECT_DEPTH = "scroll_effect_depth"
+    private const val KEY_EFFECT_EDGES = "scroll_effect_edges"
+    private const val KEY_EFFECT_REVEAL = "scroll_effect_reveal"
+    private const val KEY_EFFECT_OPEN = "scroll_effect_open"
+    private const val KEY_EFFECT_STRENGTH = "scroll_effect_strength"
     private const val KEY_CANVAS_OVER_CELLULAR = "canvas_over_cellular"
     private const val KEY_DISABLE_SPOTIFY_CANVAS = "disable_spotify_canvas"
     private const val KEY_SPOTIFY_CANVAS_AUTO_HIDE = "spotify_canvas_auto_hide"

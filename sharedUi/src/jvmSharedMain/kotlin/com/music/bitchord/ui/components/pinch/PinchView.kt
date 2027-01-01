@@ -1,5 +1,9 @@
 package com.music.bitchord.ui.components.pinch
 
+import com.music.bitchord.ui.components.motion.LocalGridReveal
+import com.music.bitchord.ui.components.motion.ScrollStage
+import com.music.bitchord.ui.components.motion.rememberGridReveal
+import com.music.bitchord.ui.components.motion.revealInGrid
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,6 +58,22 @@ fun PinchView(
     reduceAnimation: Boolean = PlayerSettings.reduceAnimation.collectAsStateWithLifecycle().value,
     content: @Composable (Modifier) -> Unit,
 ) {
+    CompositionLocalProvider(LocalGridReveal provides rememberGridReveal()) {
+        ScrollStage(vertical = true) { track ->
+            PinchableView(grid, view, onSelect, scroller, reduceAnimation) { pinch -> content(track.then(pinch)) }
+        }
+    }
+}
+
+@Composable
+private fun PinchableView(
+    grid: LibraryGridSpec,
+    view: LibraryViewType,
+    onSelect: ((LibraryViewType) -> Unit)?,
+    scroller: PinchScroller,
+    reduceAnimation: Boolean,
+    content: @Composable (Modifier) -> Unit,
+) {
     if (onSelect == null) {
         CompositionLocalProvider(LocalPinchView provides null, LocalPinchGrid provides grid) { content(Modifier) }
         return
@@ -94,7 +114,9 @@ fun PinchItem(index: Int, content: @Composable () -> Unit) {
     val state = LocalPinchView.current
     val large = grid?.large == true
     if (state == null || grid == null) {
-        CompositionLocalProvider(LocalLargeRows provides large) { Column(Modifier.fillMaxWidth()) { content() } }
+        CompositionLocalProvider(LocalLargeRows provides large) {
+            Column(Modifier.revealed(grid, index).fillMaxWidth()) { content() }
+        }
         return
     }
     // A new composition per view, never one item resized: what was drawn of the
@@ -112,6 +134,7 @@ fun PinchItem(index: Int, content: @Composable () -> Unit) {
         CompositionLocalProvider(LocalPinchCell provides cell, LocalLargeRows provides large) {
             Column(
                 Modifier
+                    .revealed(grid, index)
                     .fillMaxWidth()
                     .onPlaced { cell.item = it }
                     .drawWithContent { with(cell) { drawCell() } },
@@ -119,6 +142,11 @@ fun PinchItem(index: Int, content: @Composable () -> Unit) {
         }
     }
 }
+
+/** Only grids come up cover by cover: rows of text doing so are hard to read. */
+@Composable
+private fun Modifier.revealed(grid: LibraryGridSpec?, index: Int): Modifier =
+    if (grid?.isGrid == true) revealInGrid(index, grid.pinchStep) else this
 
 /** Marks the cover of the [PinchItem] around it. */
 @Composable

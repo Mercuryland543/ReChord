@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.motion.coverSpot
 import com.music.bitchord.ui.components.MotionSubject
 import com.music.bitchord.ui.components.MotionCover
 import androidx.compose.foundation.background
@@ -75,6 +76,7 @@ fun ShelfListRow(
             modifier = Modifier
                 .size(if (large) LARGE_ROW_COVER else 56.dp)
                 .pinchCover()
+                .coverSpot(8.dp)
                 .clip(coverShape)
                 .thumbnailBorder(coverShape)
                 .background(titleColor.copy(alpha = 0.10f)),

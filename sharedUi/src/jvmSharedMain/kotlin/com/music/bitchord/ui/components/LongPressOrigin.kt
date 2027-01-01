@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.components
 
+import com.music.bitchord.ui.components.motion.LocalCoverFlights
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.PaddingValues
@@ -113,6 +114,13 @@ fun Modifier.longPressMenuClickable(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
+    val flights = LocalCoverFlights.current
+    val click = if (flights == null) onClick else {
+        {
+            capture.coordinates?.let(flights::onTap)
+            onClick()
+        }
+    }
     val longClick = onLongClick?.let { held ->
         {
             capture.coordinates?.takeIf { it.isAttached }?.let { coordinates ->
@@ -139,7 +147,7 @@ fun Modifier.longPressMenuClickable(
     }
     return this
         .onPlaced { capture.coordinates = it }
-        .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = longClick)
+        .combinedClickable(enabled = enabled, onClick = click, onLongClick = longClick)
         .drawWithContent {
             drawContent()
             // Reading the counter is what subscribes this draw to a hold;

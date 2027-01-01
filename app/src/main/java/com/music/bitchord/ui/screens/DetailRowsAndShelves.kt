@@ -1,5 +1,10 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.motion.coverSpot
+import com.music.bitchord.ui.components.motion.depthArt
+import com.music.bitchord.ui.components.motion.depthCard
+import com.music.bitchord.ui.components.motion.rememberDepthMotion
+import com.music.bitchord.ui.components.motion.revealInShelf
 import com.music.bitchord.ui.components.motionSubject
 import com.music.bitchord.ui.components.MotionCover
 import com.music.bitchord.ui.components.GridDensity
@@ -881,8 +886,12 @@ internal fun SectionCard(
         if (item.thumbnailUrl.isNullOrBlank()) fallbackSongs else emptyList(),
     )
     val coverUrl = item.thumbnailUrl?.takeIf(String::isNotBlank) ?: remoteCover
+    val depth = rememberDepthMotion()
     Column(
-        modifier = modifier
+        modifier = Modifier
+            .revealInShelf()
+            .depthCard(depth)
+            .then(modifier)
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress),
     ) {
         Box(
@@ -894,12 +903,14 @@ internal fun SectionCard(
                 .thumbnailBorder(RoundedCornerShape(10.dp))
                 .background(palette.elevated),
         ) {
-            AsyncImage(
-                model = rememberCompactArtworkRequest(coverUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
-                contentDescription = null,
-                modifier = Modifier.matchParentSize(),
-            )
-            MotionCover(item.motionSubject(), Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().coverSpot(10.dp).depthArt(depth)) {
+                AsyncImage(
+                    model = rememberCompactArtworkRequest(coverUrl.artworkAt(CARD_ART_PX), CARD_ART_PX),
+                    contentDescription = null,
+                    modifier = Modifier.matchParentSize(),
+                )
+                MotionCover(item.motionSubject(), Modifier.matchParentSize())
+            }
         }
         Spacer(Modifier.height(8.dp))
         Text(

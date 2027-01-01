@@ -287,6 +287,7 @@ internal fun SettingsPageContext.LookPage() {
         )
     }
     GlassAndMotionRows(page)
+    CoverMovementRows(page)
     ReleasePageRows(page)
 }
 
