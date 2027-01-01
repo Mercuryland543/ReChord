@@ -77,6 +77,9 @@ sealed interface AppRoute {
 
     /** The Equalizer's list of preset curves. */
     data object EqualizerPresets : AppRoute
+
+    /** The Equalizer's choice of a measured correction for the headphones connected. */
+    data object HeadphoneCorrection : AppRoute
 }
 
 /**

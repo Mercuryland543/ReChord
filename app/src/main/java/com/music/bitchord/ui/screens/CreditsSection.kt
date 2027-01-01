@@ -102,6 +102,12 @@ private val ADAPTED_PROJECT_CREDITS = listOf(
 
 private val NATIVE_AND_ASSET_CREDITS = listOf(
     CreditEntry(
+        title = "AutoEq",
+        license = "MIT",
+        description = "© 2018-2022 Jaakko Pasanen. Headphone corrections worked out from published measurements.",
+        url = "https://github.com/jaakkopasanen/AutoEq",
+    ),
+    CreditEntry(
         title = "Signalsmith Stretch",
         license = "MIT",
         description = "Audio time-stretching and pitch-shifting DSP by Signalsmith Audio.",

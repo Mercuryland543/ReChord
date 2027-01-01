@@ -130,6 +130,37 @@ class EqCurve(
         /** Builds a curve and works out the attenuation it needs. */
         fun of(gainsDb: FloatArray, qs: FloatArray): EqCurve =
             EqCurve(gainsDb, qs, preampFor(gainsDb, qs))
+
+        /**
+         * No filters at all, about as loud as [curves] one after another are: a comparison would
+         * otherwise be won by whichever side is louder.
+         */
+        fun levelOf(curves: List<EqCurve>): EqCurve {
+            var sum = 0f
+            for (point in 0 until LEVEL_POINTS) {
+                val hz = LEVEL_LOW_HZ * (LEVEL_HIGH_HZ / LEVEL_LOW_HZ).pow(point.toFloat() / (LEVEL_POINTS - 1))
+                for (curve in curves) sum += curve.responseDb(hz)
+            }
+            val level = (sum / LEVEL_POINTS).coerceIn(-24f, 0f)
+            return EqCurve(FloatArray(EqLayout.SLOTS), FloatArray(EqLayout.SLOTS) { 0.707f }, level)
+        }
+
+        // The range that decides how loud music seems.
+        private const val LEVEL_LOW_HZ = 200f
+        private const val LEVEL_HIGH_HZ = 5_000f
+        private const val LEVEL_POINTS = 32
+    }
+
+    /** What this does to the level at [hz], with the make-up attenuation counted in. */
+    fun responseDb(hz: Float): Float {
+        var sum = preampDb
+        for (slot in gainsDb.indices) {
+            val fixed = EqLayout.slots.getOrNull(slot)
+            val kind = kinds?.getOrNull(slot) ?: fixed?.kind ?: continue
+            val center = frequenciesHz?.getOrNull(slot) ?: fixed?.frequencyHz ?: continue
+            sum += sectionGainDb(FilterSlot(kind, center), gainsDb[slot], qs[slot], hz)
+        }
+        return sum
     }
 }
 

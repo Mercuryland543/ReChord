@@ -39,4 +39,9 @@ data class DeviceSound(
     val profile: SoundProfile? = null,
     /** Plays everything as released: no equaliser, effects or volume levelling. Keeps [profile] for later. */
     val original: Boolean = false,
-)
+    /** The measured correction for the headphones on this output, under any sound it is heard with. */
+    val headphones: HeadphoneCorrection? = null,
+) {
+    /** Whether it is heard with anything but the general sound. The correction is not part of that. */
+    val hasOwnSound: Boolean get() = original || profile != null
+}

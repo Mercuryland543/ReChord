@@ -20,7 +20,9 @@ import com.music.bitchord.playback.AudioRouting
 import com.music.bitchord.playback.CrossfadeController
 import com.music.bitchord.playback.EXTRA_LOCAL_PATH
 import com.music.bitchord.playback.EXTRA_LOCAL_URI
+import com.music.bitchord.playback.EqCurve
 import com.music.bitchord.playback.EqualizerProcessor
+import com.music.bitchord.playback.HeadphoneCorrection
 import com.music.bitchord.playback.LoudnessProcessor
 import com.music.bitchord.playback.SoundEffect
 import com.music.bitchord.playback.SoundProfile
@@ -65,6 +67,7 @@ internal class SessionDsp(
         val filter: TransitionFilterProcessor,
         val loudness: LoudnessProcessor,
         val effects: SoundEffectsProcessor,
+        val headphones: EqualizerProcessor,
     ) {
         /** The sound of the song queued after the one this player is on. */
         @Volatile
@@ -79,6 +82,7 @@ internal class SessionDsp(
         fun apply(sound: Sound) {
             equalizer.limiterEnabled = sound.limiter
             equalizer.setTuning(sound.equalizerOn, sound.curve, sound.balance)
+            headphones.setTuning(sound.headphones != null, sound.headphones ?: EqCurve.FLAT, 0f)
             effects.setEffects(sound.effects)
             spatial.strength = sound.effects.percentOf(SoundEffect.SURROUND) / 100f
             surroundWanted = sound.effects.isOn(SoundEffect.SURROUND)
@@ -97,10 +101,15 @@ internal class SessionDsp(
     }
 
     /** A [SoundProfile] with its filters worked out, ready for the audio thread to pick up. */
-    class Sound(profile: SoundProfile) {
-        val equalizerOn = profile.equalizerOn
-        val curve = profile.curve()
-        val balance = profile.balance
+    class Sound(profile: SoundProfile, correction: HeadphoneCorrection?, comparing: Boolean) {
+        private val own = if (profile.equalizerOn) profile.curve() else null
+        private val corrected = correction?.curve()
+
+        /** While comparing, the filters give way to their level alone; the effects stay as they are. */
+        val equalizerOn = own != null || (comparing && corrected != null)
+        val curve = if (comparing) EqCurve.levelOf(listOfNotNull(own, corrected)) else own ?: EqCurve.FLAT
+        val headphones = corrected.takeUnless { comparing }
+        val balance = if (own != null) profile.balance else 0f
         val limiter = profile.limiter
         val effects = profile.effects
     }
@@ -111,6 +120,7 @@ internal class SessionDsp(
         TransitionFilterProcessor(),
         LoudnessProcessor().apply { gainFor = ::loudnessGainFor },
         SoundEffectsProcessor(),
+        EqualizerProcessor(),
     )
 
     val first = chain()
@@ -247,7 +257,7 @@ internal class SessionDsp(
                 AppSettings.songSounds,
                 AppSettings.equalizerPeqProfiles,
                 AppSettings.deviceSounds,
-                SoundProfiles.device,
+                combine(SoundProfiles.device, SoundProfiles.comparing, ::Pair),
             ) { _, _, _, _, _ -> }.collect { applySounds() }
         }
         scope.launch {
@@ -272,8 +282,10 @@ internal class SessionDsp(
     private fun applySound(chain: Chain) {
         val now = SoundProfiles.profileFor(chain.loudness.mediaId)
         val next = SoundProfiles.profileFor(chain.loudness.nextMediaId)
-        val sound = Sound(now)
-        chain.next = if (next == now) sound else Sound(next)
+        val headphones = SoundProfiles.headphonesNow()
+        val comparing = SoundProfiles.comparing.value
+        val sound = Sound(now, headphones, comparing)
+        chain.next = if (next == now) sound else Sound(next, headphones, comparing)
         chain.apply(sound)
     }
 

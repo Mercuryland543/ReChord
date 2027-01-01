@@ -218,6 +218,7 @@ internal class PlayerFactory(host: PlayerFactoryHost) : PlayerFactoryHost by hos
                 transition = transition,
                 loudness = stages.loudness,
                 effects = stages.effects,
+                headphones = stages.headphones,
                 onNextTrack = stages::enterNextTrack,
             )
             val heard = HeardSpectrum()

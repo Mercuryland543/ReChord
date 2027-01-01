@@ -12,7 +12,7 @@ import com.music.bitchord.playback.effects.SoundEffectsProcessor
  * Composite DSP chain executing BitChord's custom audio processors in their canonical sequence:
  *
  * AudioBlock(Float32) -> SpatialAudioProcessor -> SoundEffectsProcessor (mono, voice removal)
- *   -> EqualizerProcessor -> SoundEffectsProcessor (the rest)
+ *   -> EqualizerProcessor -> SoundEffectsProcessor (the rest) -> EqualizerProcessor (the headphones' correction)
  *   -> TransitionFilterProcessor -> LoudnessProcessor -> AudioBlock(Float32)
  *
  * Operates purely on in-place Float32 audio blocks without intermediate fixed-point quantization,
@@ -39,6 +39,8 @@ class DspChain(
     val transition: TransitionFilterProcessor = TransitionFilterProcessor(),
     val loudness: LoudnessProcessor = LoudnessProcessor(),
     val effects: SoundEffectsProcessor = SoundEffectsProcessor(),
+    /** Evens out the headphones themselves, so it comes after everything that shapes the music. */
+    val headphones: EqualizerProcessor = EqualizerProcessor(),
     /** Told on the audio thread, at the exact sample, that the next track has begun gaplessly. */
     private val onNextTrack: () -> Unit = {},
 ) : FloatAudioProcessor {
@@ -51,6 +53,7 @@ class DspChain(
         spatial.configure(sampleRate, channelCount)
         equalizer.configure(sampleRate, channelCount)
         effects.configure(sampleRate, channelCount)
+        headphones.configure(sampleRate, channelCount)
         transition.configure(sampleRate, channelCount)
         loudness.configure(sampleRate, channelCount)
     }
@@ -88,13 +91,14 @@ class DspChain(
         effects.processSource(block)
         equalizer.process(block)
         effects.processEffects(block)
+        headphones.process(block)
         transition.process(block)
         // The equaliser leaves its overs in place for the stages after it to
         // see; the loudness stage's limiter is what catches whatever survives.
         // Spatial width, transition filtering and echo can all push the mix
         // past full scale; keep the end-of-chain limiter engaged for them too.
         loudness.holdLimiter = dspNeedsLimiter(
-            equalizerShaping = equalizer.isShaping && equalizer.limiterEnabled,
+            equalizerShaping = (equalizer.isShaping && equalizer.limiterEnabled) || headphones.isShaping,
             spatialEnabled = spatial.enabled,
             transitionFiltering = transition.isFiltering,
             echoEngaged = transition.isEchoing,
@@ -108,6 +112,7 @@ class DspChain(
         spatial.flush()
         equalizer.flush()
         effects.flush()
+        headphones.flush()
         transition.flush()
         loudness.flush()
     }
@@ -117,6 +122,7 @@ class DspChain(
         spatial.reset()
         equalizer.reset()
         effects.reset()
+        headphones.reset()
         transition.reset()
         loudness.reset()
     }

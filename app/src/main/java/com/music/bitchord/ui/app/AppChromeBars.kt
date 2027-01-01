@@ -295,7 +295,7 @@ private fun LibraryBarTitle(title: String, scrolled: Boolean) {
 private val AppRoute.isSettingsPage: Boolean
     get() = when (this) {
         AppRoute.Settings, is AppRoute.SettingsSection, is AppRoute.SettingsChoice,
-        AppRoute.Sources, AppRoute.Equalizer, AppRoute.EqualizerPresets,
+        AppRoute.Sources, AppRoute.Equalizer, AppRoute.EqualizerPresets, AppRoute.HeadphoneCorrection,
         AppRoute.AccountScrobbling, AppRoute.Discord, AppRoute.DriveBackup, AppRoute.DriveDevices,
         AppRoute.WearOs, AppRoute.ListenTogether,
         -> true
@@ -380,6 +380,7 @@ private fun resolveTopBarTitle(
     is AppRoute.SettingsSection -> stringResource(route.category.title)
     is AppRoute.SettingsChoice -> stringResource(route.choice.title)
     AppRoute.EqualizerPresets -> stringResource(R.string.equalizer_preset)
+    AppRoute.HeadphoneCorrection -> stringResource(R.string.headphone_correction)
     AppRoute.Replay -> stringResource(R.string.replay)
     null -> when {
         detail != null && detailActiveShelf != null -> detailActiveShelf.title

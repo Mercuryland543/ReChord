@@ -15,6 +15,7 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.playback.AudioRouting
 import com.music.bitchord.playback.DeviceSound
+import com.music.bitchord.playback.HeadphoneCorrection
 import com.music.bitchord.playback.SoundDevice
 import com.music.bitchord.playback.SoundProfile
 import com.music.bitchord.playback.SoundProfiles
@@ -64,6 +65,10 @@ internal fun rememberDeviceSound(): DeviceSound? {
     val saved by AppSettings.deviceSounds.collectAsStateWithLifecycle()
     return device?.let { saved[it.key] }
 }
+
+/** The headphones' correction that plays on the current output, or null when none does. */
+@Composable
+internal fun rememberActiveHeadphones(): HeadphoneCorrection? = SoundProfiles.activeHeadphones(rememberDeviceSound())
 
 @Composable
 private fun rememberGeneralSound(): SoundProfile {
@@ -164,7 +169,7 @@ internal fun SoundScopeSection(song: Song?, device: SoundDevice?, target: SoundT
                 icon = target.device.icon(),
                 title = soundDeviceName(target.device),
                 subtitle = stringResource(
-                    if (saved != null) R.string.sound_scope_song_set else R.string.sound_scope_song_unset,
+                    if (saved?.hasOwnSound == true) R.string.sound_scope_song_set else R.string.sound_scope_song_unset,
                 ),
             )
             RowDivider()
@@ -175,7 +180,7 @@ internal fun SoundScopeSection(song: Song?, device: SoundDevice?, target: SoundT
                 trailing = { IosSwitch(checked = original, onCheckedChange = ::setOriginal) },
                 onClick = { setOriginal(!original) },
             )
-            if (saved != null) {
+            if (saved?.hasOwnSound == true) {
                 RowDivider()
                 DestructiveRow(label = stringResource(R.string.sound_scope_device_clear)) { clear() }
             }

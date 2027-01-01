@@ -1,5 +1,9 @@
 package com.music.bitchord.playback.effects
 
+import com.music.bitchord.playback.FilterKind
+import com.music.bitchord.playback.ParametricBand
+import com.music.bitchord.playback.PeqProfile
+import com.music.bitchord.playback.parametricCurve
 import com.music.bitchord.playback.SoundEffect
 import com.music.bitchord.playback.SoundEffects
 import com.music.bitchord.playback.audio.AudioBlock
@@ -246,6 +250,27 @@ class SoundEffectsProcessorTest {
             for (i in 0 until 2048) peak = maxOf(peak, abs(block.samples[i]))
         }
         assertTrue("peak $peak", peak in 0.1f..0.99f)
+    }
+
+    @Test
+    fun `the headphones' correction is heard with the equaliser off`() {
+        val chain = DspChain()
+        val bass = ParametricBand(FilterKind.LOW_SHELF, 200f, 6f, 0.707f)
+        chain.headphones.setTuning(true, parametricCurve(PeqProfile("p", "p", 0f, listOf(bass)), autoPreamp = false), 0f)
+        chain.configure(rate, 2)
+        val block = AudioBlock(2, 1024)
+        var peak = 0f
+        for (round in 0 until 200) {
+            block.reset(1024)
+            for (i in 0 until 1024) {
+                val sample = sine(40.0, 0.25f, round * 1024 + i)
+                block.samples[i * 2] = sample
+                block.samples[i * 2 + 1] = sample
+            }
+            chain.process(block)
+            if (round > 150) for (i in 0 until 2048) peak = maxOf(peak, abs(block.samples[i]))
+        }
+        assertEquals(0.5f, peak, 0.03f)
     }
 
     @Test

@@ -128,6 +128,7 @@ import com.music.bitchord.ui.screens.DiscordScreen
 import com.music.bitchord.ui.screens.DriveBackupScreen
 import com.music.bitchord.ui.screens.DriveDevicesScreen
 import com.music.bitchord.ui.screens.EqualizerPresetPage
+import com.music.bitchord.ui.screens.HeadphoneCorrectionPage
 import com.music.bitchord.ui.screens.EqualizerScreen
 import com.music.bitchord.ui.screens.ExploreScreen
 import com.music.bitchord.ui.screens.HistoryScreen
@@ -1332,6 +1333,7 @@ internal fun isSettingsOrIntegrationRoute(route: AppRoute?): Boolean = when (rou
     AppRoute.ListenTogether,
     AppRoute.Equalizer,
     AppRoute.EqualizerPresets,
+    AppRoute.HeadphoneCorrection,
     AppRoute.Settings,
     is AppRoute.SettingsChoice,
     is AppRoute.SettingsSection,
@@ -1439,7 +1441,9 @@ internal fun SettingsAndIntegrationRoute(
                 contentPadding = contentPadding,
                 song = player.song,
                 onOpenPresets = { navigator.push(AppRoute.EqualizerPresets) },
+                onOpenHeadphones = { navigator.push(AppRoute.HeadphoneCorrection) },
             )
+            AppRoute.HeadphoneCorrection -> HeadphoneCorrectionPage(contentPadding = contentPadding)
             AppRoute.EqualizerPresets -> EqualizerPresetPage(
                 onChosen = { navigator.pop() },
                 song = player.song,

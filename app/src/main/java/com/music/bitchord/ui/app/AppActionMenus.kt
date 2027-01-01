@@ -92,6 +92,7 @@ import com.music.bitchord.ui.player.QueueSongPreview
 import com.music.bitchord.ui.screens.CACHE_FOLDER_BROWSE_ID
 import com.music.bitchord.ui.screens.LocalMusicDialogRequests
 import com.music.bitchord.ui.screens.localizedLabel
+import com.music.bitchord.ui.screens.rememberActiveHeadphones
 import com.music.bitchord.ui.screens.rememberDeviceSound
 import com.music.bitchord.ui.screens.rememberHeardSound
 import com.music.bitchord.ui.screens.soundDeviceName
@@ -456,6 +457,7 @@ private fun rememberEqualizerMenuStatus(): Pair<String, String?> {
     val sound = rememberHeardSound(playingId)
     val device by SoundProfiles.device.collectAsStateWithLifecycle()
     val deviceSound = rememberDeviceSound()
+    val headphones = rememberActiveHeadphones()
     if (deviceSound?.original == true) {
         return stringResource(R.string.sound_original) to device?.let { soundDeviceName(it) }
     }
@@ -466,7 +468,7 @@ private fun rememberEqualizerMenuStatus(): Pair<String, String?> {
         else -> null
     }
     if (!sound.equalizerOn) {
-        return stringResource(if (sound.effects.isActive) R.string.enabled else R.string.off) to note
+        return stringResource(if (sound.effects.isActive || headphones != null) R.string.enabled else R.string.off) to note
     }
     val mode = sound.mode
     if (mode == EqualizerMode.DYNAMIC) return mode.localizedLabel() to note

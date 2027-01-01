@@ -86,6 +86,7 @@ import com.music.bitchord.playback.SoundEffect
 import com.music.bitchord.playback.SoundProfile
 import com.music.bitchord.playback.SoundProfiles
 import com.music.bitchord.ui.screens.label
+import com.music.bitchord.ui.screens.rememberActiveHeadphones
 import com.music.bitchord.ui.screens.rememberHeardSound
 import com.music.bitchord.playback.audio.bitperfect.BitPerfectOutput
 import com.music.bitchord.playback.audio.bitperfect.DirectUsbBlockReason
@@ -123,6 +124,7 @@ internal data class LiveAudioFidelity(
     val outputStatus: AudioOutputStatus.Snapshot,
     val bitPerfect: BitPerfectOutput.Status,
     val eqEnabled: Boolean,
+    val headphones: String?,
     val sound: SoundProfile,
     val spatialAudio: Boolean,
     val loudnessNormalization: Boolean,
@@ -150,7 +152,8 @@ internal fun rememberLiveAudioFidelity(): LiveAudioFidelity {
     }
     val playingId by SoundProfiles.playingId.collectAsStateWithLifecycle()
     val sound = rememberHeardSound(playingId)
-    val eqEnabled = sound.equalizerOn
+    val headphones = rememberActiveHeadphones()
+    val eqEnabled = sound.equalizerOn || headphones != null
     val spatialAudio = sound.effects.isOn(SoundEffect.SURROUND)
     val playbackSpeed by AppSettings.playbackSpeed.collectAsStateWithLifecycle()
     val playbackPitchSemitones by AppSettings.playbackPitchSemitones.collectAsStateWithLifecycle()
@@ -288,6 +291,7 @@ internal fun rememberLiveAudioFidelity(): LiveAudioFidelity {
         outputStatus = outputStatus,
         bitPerfect = bitPerfect,
         eqEnabled = eqEnabled,
+        headphones = headphones?.model,
         sound = sound,
         spatialAudio = spatialAudio,
         loudnessNormalization = loudnessNormalization,
@@ -813,8 +817,8 @@ fun AudioPipelineDialog(
                 dspPitch,
                 dspConcertTuning,
             )
-            val eqPresetText = if (!eqEnabled) {
-                stringResource(R.string.off)
+            val eqOwnText = if (!sound.equalizerOn) {
+                stringResource(R.string.off).takeIf { live.headphones == null }
             } else {
                 when (sound.mode) {
                     com.music.bitchord.data.settings.EqualizerMode.DYNAMIC ->
@@ -830,6 +834,7 @@ fun AudioPipelineDialog(
                     }
                 }
             }
+            val eqPresetText = listOfNotNull(eqOwnText, live.headphones).joinToString(" · ")
             val stereoExpandText = if (spatialAudio) "${100 + 150 * sound.effects.percentOf(SoundEffect.SURROUND) / 100}%" else "100%"
             val otherEffects = sound.effects.with(SoundEffect.SURROUND, false)
             val effectNames = listOfNotNull(stringResource(R.string.mono).takeIf { otherEffects.mono }) +

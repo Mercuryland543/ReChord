@@ -79,6 +79,21 @@ object SoundProfiles {
     /** Whether the current output plays everything untouched. */
     fun isOriginal(): Boolean = deviceSoundNow()?.original == true
 
+    /** The correction that plays on the current output, or null when there is none. */
+    fun headphonesNow(): HeadphoneCorrection? = activeHeadphones(deviceSoundNow())
+
+    fun activeHeadphones(device: DeviceSound?): HeadphoneCorrection? =
+        device?.takeIf { !it.original }?.headphones?.takeIf { it.enabled }
+
+    private val _comparing = MutableStateFlow(false)
+
+    /** Whether the listener is holding the button that plays the music without the equaliser. Never saved. */
+    val comparing: StateFlow<Boolean> = _comparing.asStateFlow()
+
+    fun setComparing(on: Boolean) {
+        _comparing.value = on
+    }
+
     private fun deviceSoundNow(): DeviceSound? = _device.value?.let { AppSettings.deviceSounds.value[it.key] }
 
     /** The rule above, on values, for whoever has them at hand. */
@@ -158,6 +173,10 @@ object SoundProfiles {
     /** Has [device] play everything untouched, or go back to the sound it had before. */
     fun setOriginal(device: SoundDevice, on: Boolean) = editDevice(device) { it.copy(original = on) }
 
+    /** Corrects the headphones on [device], or leaves them as they are with null. */
+    fun setHeadphones(device: SoundDevice, correction: HeadphoneCorrection?) =
+        editDevice(device) { it.copy(headphones = correction) }
+
     private fun editDevice(device: SoundDevice, change: (DeviceSound) -> DeviceSound) =
         AppSettings.updateDeviceSounds { all ->
             val next = change(all[device.key] ?: DeviceSound())
@@ -168,7 +187,7 @@ object SoundProfiles {
     fun clear(target: SoundTarget) = when (target) {
         SoundTarget.General -> Unit
         is SoundTarget.Song -> AppSettings.updateSongSounds { it - target.id }
-        is SoundTarget.Device -> AppSettings.updateDeviceSounds { it - target.device.key }
+        is SoundTarget.Device -> editDevice(target.device) { DeviceSound(headphones = it.headphones) }
     }
 
     /** Whether any song at all may be played through the equaliser or an effect on the current output. */
@@ -176,7 +195,7 @@ object SoundProfiles {
         val saved = deviceSoundNow()
         if (saved?.original == true) return false
         val base = saved?.profile ?: generalNow()
-        return base.equalizerOn || base.effects.isActive || AppSettings.songSounds.value.isNotEmpty()
+        return headphonesNow() != null || base.equalizerOn || base.effects.isActive || AppSettings.songSounds.value.isNotEmpty()
     }
 
     private fun saveGeneral(next: SoundProfile) {

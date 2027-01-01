@@ -14,9 +14,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -42,12 +40,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import com.music.bitchord.ui.components.IosSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -126,6 +122,8 @@ fun EqualizerScreen(
     song: Song? = null,
     /** Opens the list of preset curves as a page — see [EqualizerPresetPage]. */
     onOpenPresets: () -> Unit = {},
+    /** Opens the choice of a correction for the headphones — see [HeadphoneCorrectionPage]. */
+    onOpenHeadphones: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val sessionId by AppSettings.audioSessionId.collectAsStateWithLifecycle()
@@ -141,6 +139,7 @@ fun EqualizerScreen(
     val limiterEnabled = sound.limiter
     val customPresets by AppSettings.equalizerCustomPresets.collectAsStateWithLifecycle()
     val peqProfiles by AppSettings.equalizerPeqProfiles.collectAsStateWithLifecycle()
+    val comparing by SoundProfiles.comparing.collectAsStateWithLifecycle()
     val outputStatus by AudioOutputStatus.current.collectAsStateWithLifecycle()
     val bitPerfect by BitPerfectOutput.status.collectAsStateWithLifecycle()
     var showSavePresetDialog by remember { mutableStateOf(false) }
@@ -273,6 +272,16 @@ fun EqualizerScreen(
             )
         }
 
+        // Outside the dimmed block: the correction belongs to the headphones and plays with the equaliser off too.
+        SettingsGroup {
+            SettingsRow(
+                icon = SfIcons.Bluetooth,
+                title = stringResource(R.string.headphone_correction),
+                subtitle = rememberActiveHeadphones()?.model ?: stringResource(R.string.headphone_correction_subtitle),
+                onClick = onOpenHeadphones,
+            )
+        }
+
         // Off, the whole apparatus below reads as unavailable rather than
         // merely idle. Each control is told so itself rather than having its
         // touches swallowed by a layer above: the pad and the faders all claim
@@ -310,6 +319,7 @@ fun EqualizerScreen(
                             enabled = enabled,
                         )
                         ToneReadout(x = sound.toneX, y = sound.toneY)
+                        CompareSoundRow(enabled = enabled)
                         RowDivider()
                         ChoiceRow(
                             label = stringResource(R.string.equalizer_broad),
@@ -341,12 +351,25 @@ fun EqualizerScreen(
                         header = stringResource(R.string.equalizer_bands),
                         footer = stringResource(R.string.equalizer_bands_footer),
                     ) {
-                        BandSliders(
-                            preampDb = sound.preampDb,
-                            onPreampChange = { preamp -> edit { it.copy(preampDb = preamp) } },
+                        SoundShape(
                             bands = sound.bands,
-                            onChange = { bands -> edit { it.copy(bands = bands) } },
                             enabled = enabled,
+                            flat = comparing,
+                            onChange = { bands -> edit { it.copy(bands = bands) } },
+                        )
+                        CompareSoundRow(enabled = enabled)
+                        RowDivider()
+                        SliderRow(
+                            icon = SfIcons.VolumeUp,
+                            title = stringResource(R.string.equalizer_preamp),
+                            value = "${formatGain(sound.preampDb)} dB",
+                            sliderValue = sound.preampDb,
+                            onSliderValue = { raw ->
+                                val preamp = snapGain(raw, EqLayout.PREAMP_RANGE_DB)
+                                if (enabled && preamp != sound.preampDb) edit { it.copy(preampDb = preamp) }
+                            },
+                            valueRange = -EqLayout.PREAMP_RANGE_DB..EqLayout.PREAMP_RANGE_DB,
+                            steps = 0,
                         )
                         RowDivider()
                         SettingsRow(
@@ -448,6 +471,7 @@ fun EqualizerScreen(
                             header = stringResource(R.string.equalizer_peq_bands_header, profile.bands.size),
                         ) {
                             PeqBandSummary(profile = profile)
+                            CompareSoundRow(enabled = enabled)
                         }
                     }
 
@@ -945,257 +969,18 @@ private fun ChoiceRow(
 // ---- Manual bands ----------------------------------------------------------
 
 /**
- * Seven vertical faders, drawn.
- *
- * Material's `Slider` rotated a quarter turn keeps its horizontal touch
- * geometry and its horizontal thumb, which is why every Compose equaliser built
- * that way feels wrong under the finger. These are a track, a fill and a knob
- * on a canvas, taking the gesture on first touch the way [TonePad] does.
- *
- * The fill runs from the centre rather than the bottom because the value it is
- * showing is signed: a band at −6 dB and a band at +6 dB are equal and opposite,
- * and a bar growing from the floor would draw them as a short one and a tall
- * one.
- */
-@Composable
-private fun BandSliders(
-    preampDb: Float,
-    onPreampChange: (Float) -> Unit,
-    bands: List<Float>,
-    enabled: Boolean,
-    onChange: (List<Float>) -> Unit,
-) {
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val wideLayout = maxWidth >= 640.dp
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(if (wideLayout) Modifier else Modifier.horizontalScroll(rememberScrollState()))
-                .padding(horizontal = ROW_INSET - 4.dp, vertical = 14.dp),
-            horizontalArrangement = if (wideLayout) Arrangement.SpaceBetween else Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Dedicated Poweramp-style Preamp fader on the left.
-            Column(
-                modifier = if (wideLayout) Modifier.weight(1.25f) else Modifier.width(PREAMP_COLUMN_WIDTH),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = formatGain(preampDb),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (abs(preampDb) < 0.05f) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.tertiary
-                    },
-                    maxLines = 1,
-                    softWrap = false,
-                )
-                Spacer(Modifier.height(8.dp))
-                BandFader(
-                    enabled = enabled,
-                    value = preampDb,
-                    range = EqLayout.PREAMP_RANGE_DB,
-                    accentColor = MaterialTheme.colorScheme.tertiary,
-                    onChange = onPreampChange,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.equalizer_preamp),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            VerticalDivider(
-                modifier = Modifier
-                    .height(FADER_HEIGHT)
-                    .padding(horizontal = 4.dp),
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
-            EqLayout.MANUAL_BANDS_HZ.forEachIndexed { index, hz ->
-                val value = bands.getOrElse(index) { 0f }
-                Column(
-                    modifier = if (wideLayout) Modifier.weight(1f) else Modifier.width(FADER_COLUMN_WIDTH),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = formatGain(value),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (abs(value) < 0.05f) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        },
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    BandFader(
-                        enabled = enabled,
-                        value = value,
-                        range = EqLayout.MANUAL_RANGE_DB,
-                        accentColor = MaterialTheme.colorScheme.primary,
-                        onChange = { updated ->
-                            val next = List(EqLayout.MANUAL_COUNT) { i ->
-                                if (i == index) updated else bands.getOrElse(i) { 0f }
-                            }
-                            onChange(next)
-                        },
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = formatFrequency(hz),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BandFader(
-    value: Float,
-    enabled: Boolean,
-    range: Float = EqLayout.MANUAL_RANGE_DB,
-    accentColor: Color = MaterialTheme.colorScheme.primary,
-    onChange: (Float) -> Unit,
-) {
-    val haptics = rememberHaptics()
-    val trackColor = MaterialTheme.colorScheme.outline
-    val fillColor = accentColor
-    val knobColor = MaterialTheme.colorScheme.background
-    val latest by rememberUpdatedState(value)
-    val currentOnChange by rememberUpdatedState(onChange)
-    var lastTapMs by remember { mutableLongStateOf(0L) }
-
-    Canvas(
-        modifier = Modifier
-            .width(FADER_WIDTH)
-            .height(FADER_HEIGHT)
-            .pointerInput(enabled, range) {
-                if (!enabled) return@pointerInput
-                val touchSlop = viewConfiguration.touchSlop
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    var last = latest
-                    var lockedVertical = false
-                    var moved = false
-                    fun report(offset: Offset) {
-                        val inset = KNOB_RADIUS.toPx()
-                        val usable = (size.height - inset * 2).coerceAtLeast(1f)
-                        val fraction = ((offset.y - inset) / usable).coerceIn(0f, 1f)
-                        val raw = (1f - fraction * 2f) * range
-                        val snapped = snapGain(raw, range)
-                        if (abs(snapped - last) > 0.001f) {
-                            haptics.play(Haptic.Tick)
-                            last = snapped
-                            currentOnChange(snapped)
-                        }
-                    }
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                        if (!change.pressed) {
-                            if (!moved) {
-                                val now = System.currentTimeMillis()
-                                if (now - lastTapMs <= 300L) {
-                                    lastTapMs = 0L
-                                    if (abs(latest) > 0.001f) {
-                                        haptics.play(Haptic.Select)
-                                        currentOnChange(0f)
-                                    }
-                                } else {
-                                    lastTapMs = now
-                                    report(change.position)
-                                }
-                                change.consume()
-                            } else if (lockedVertical) {
-                                change.consume()
-                            }
-                            break
-                        }
-                        val dx = abs(change.position.x - down.position.x)
-                        val dy = abs(change.position.y - down.position.y)
-                        if (!lockedVertical && !moved) {
-                            if (dx > touchSlop && dx > dy) {
-                                // Horizontal gesture belongs to the scrollable fader rack.
-                                break
-                            }
-                            if (dy > touchSlop && dy >= dx) {
-                                lockedVertical = true
-                                moved = true
-                                change.consume()
-                                report(change.position)
-                            }
-                        } else if (lockedVertical && change.positionChanged()) {
-                            change.consume()
-                            report(change.position)
-                        }
-                    }
-                }
-            },
-    ) {
-        val inset = KNOB_RADIUS.toPx()
-        val usable = size.height - inset * 2
-        val centreY = inset + usable / 2
-        val trackWidth = TRACK_WIDTH.toPx()
-        val centreX = size.width / 2
-        val knobY = inset + usable * (1f - (value / range + 1f) / 2f)
-
-        drawRoundRect(
-            color = trackColor,
-            topLeft = Offset(centreX - trackWidth / 2, inset),
-            size = Size(trackWidth, usable),
-            cornerRadius = CornerRadius(trackWidth / 2),
-        )
-        if (abs(value) > 0.05f) {
-            drawRoundRect(
-                color = fillColor,
-                topLeft = Offset(centreX - trackWidth / 2, minOf(centreY, knobY)),
-                size = Size(trackWidth, abs(centreY - knobY)),
-                cornerRadius = CornerRadius(trackWidth / 2),
-            )
-        }
-        // The zero line, drawn over the track so it survives a full-scale fill.
-        drawLine(
-            color = trackColor.copy(alpha = 0.9f),
-            start = Offset(centreX - trackWidth, centreY),
-            end = Offset(centreX + trackWidth, centreY),
-            strokeWidth = 1.dp.toPx(),
-        )
-        drawCircle(
-            color = Color.Black.copy(alpha = 0.18f),
-            radius = inset + 1.5f,
-            center = Offset(centreX, knobY + 1.5f),
-        )
-        drawCircle(color = knobColor, radius = inset, center = Offset(centreX, knobY))
-    }
-}
-
-/**
  * Half-decibel steps, with a wider one at zero.
  *
  * Flat is the value a band gets dragged back to far more often than any other,
  * and it is the one value a finger cannot hit reliably on a 150 dp travel — so
  * it is given a detent to fall into rather than a coordinate to find.
  */
-private fun snapGain(raw: Float, range: Float): Float {
+internal fun snapGain(raw: Float, range: Float): Float {
     if (abs(raw) < ZERO_DETENT_DB) return 0f
     return ((raw * 2f).roundToInt() / 2f).coerceIn(-range, range)
 }
 
-private fun formatGain(value: Float): String = when {
+internal fun formatGain(value: Float): String = when {
     abs(value) < 0.05f -> "0"
     value > 0 -> "+" + trimGain(value)
     else -> trimGain(value)
@@ -1210,7 +995,7 @@ private fun trimGain(value: Float): String =
     }
 
 /** "60", "2.5k", "14k" — the labels a hardware equaliser prints. */
-private fun formatFrequency(hz: Float): String = when {
+internal fun formatFrequency(hz: Float): String = when {
     hz < 1_000f -> hz.roundToInt().toString()
     hz % 1_000f == 0f -> "${(hz / 1_000f).roundToInt()}k"
     else -> String.format(Locale.getDefault(), "%.1fk", hz / 1_000f)
@@ -1545,10 +1330,6 @@ internal fun EqualizerPreset.localizedLabel(): String = stringResource(
 private val PAD_HEIGHT = 230.dp
 private val PUCK_RADIUS = 19.dp
 private val DOT_RADIUS = 2.5.dp
-private val FADER_HEIGHT = 150.dp
-private val FADER_WIDTH = 36.dp
-private val FADER_COLUMN_WIDTH = 44.dp
-private val PREAMP_COLUMN_WIDTH = 64.dp
 private val TRACK_WIDTH = 5.dp
 private val KNOB_RADIUS = 10.dp
 

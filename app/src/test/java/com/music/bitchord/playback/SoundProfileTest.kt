@@ -2,6 +2,7 @@ package com.music.bitchord.playback
 
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.EqualizerMode
+import com.music.bitchord.playback.audio.SessionDsp
 import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -128,6 +129,74 @@ class SoundProfileTest {
         assertEquals(profile, back)
         assertEquals(30, back.effects.percentOf(SoundEffect.ECHO))
         assertEquals(EqualizerPreset.ROCK, back.preset)
+    }
+
+    private val correction = HeadphoneCorrection(
+        model = "Sony WF-1000XM5",
+        source = "oratory1990",
+        path = "oratory1990/in-ear/Sony%20WF-1000XM5",
+        preampDb = -2.6f,
+        bands = listOf(ParametricBand(FilterKind.LOW_SHELF, 105f, 5.4f, 0.7f)),
+    )
+
+    @Test
+    fun `a headphone correction belongs to its output and no sound replaces it`() {
+        SoundProfiles.setHeadphones(earbuds, correction)
+        assertNull(SoundProfiles.headphonesNow())
+
+        SoundProfiles.onOutput(earbuds)
+        assertEquals(correction, SoundProfiles.headphonesNow())
+        assertTrue(SoundProfiles.mayProcess())
+        // It is no sound of its own: the output still follows the general one.
+        assertEquals(SoundTarget.General, SoundProfiles.sourceOf("a"))
+        SoundProfiles.edit(SoundTarget.Song("a")) { it.copy(equalizerOn = true, toneX = 5) }
+        SoundProfiles.edit(SoundTarget.Device(earbuds)) { it.copy(toneX = 3) }
+        SoundProfiles.clear(SoundTarget.Device(earbuds))
+        assertEquals(correction, SoundProfiles.headphonesNow())
+        assertEquals(0, SoundProfiles.profileFor("b").toneX)
+
+        SoundProfiles.onOutput(dac)
+        assertNull(SoundProfiles.headphonesNow())
+    }
+
+    @Test
+    fun `a correction stays silent when switched off or on an untouched output`() {
+        SoundProfiles.onOutput(earbuds)
+        SoundProfiles.setHeadphones(earbuds, correction.copy(enabled = false))
+        assertNull(SoundProfiles.headphonesNow())
+        SoundProfiles.setHeadphones(earbuds, correction)
+        SoundProfiles.setOriginal(earbuds, true)
+        assertNull(SoundProfiles.headphonesNow())
+        assertFalse(SoundProfiles.mayProcess())
+        SoundProfiles.setOriginal(earbuds, false)
+        assertEquals(correction, SoundProfiles.headphonesNow())
+        SoundProfiles.setHeadphones(earbuds, null)
+        assertTrue(AppSettings.deviceSounds.value.isEmpty())
+    }
+
+    @Test
+    fun `an output saved before corrections existed still loads, and one with a correction survives`() {
+        assertEquals(DeviceSound(original = true), Json.decodeFromString<DeviceSound>("""{"original":true}"""))
+        val saved = DeviceSound(headphones = correction)
+        assertEquals(saved, Json.decodeFromString<DeviceSound>(Json.encodeToString(saved)))
+    }
+
+    @Test
+    fun `comparing takes the filters away and keeps the level`() {
+        val profile = SoundProfile(equalizerOn = true, mode = EqualizerMode.MANUAL, balance = 0.5f)
+            .copy(bands = List(EqLayout.MANUAL_COUNT) { -6f })
+        val heard = SessionDsp.Sound(profile, correction, comparing = false)
+        assertEquals(-2.6f, requireNotNull(heard.headphones).preampDb, 0.01f)
+
+        val plain = SessionDsp.Sound(profile, correction, comparing = true)
+        assertNull(plain.headphones)
+        assertTrue(plain.equalizerOn)
+        assertTrue(plain.curve.gainsDb.all { it == 0f })
+        // Six down from the bands, and about two and a half more from the correction.
+        assertEquals(-8.5f, plain.curve.preampDb, 1.5f)
+
+        val off = SessionDsp.Sound(SoundProfile(), null, comparing = true)
+        assertFalse(off.equalizerOn)
     }
 
     @Test

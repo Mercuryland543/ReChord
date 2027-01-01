@@ -1,5 +1,6 @@
 package com.music.bitchord.playback
 
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -22,6 +23,7 @@ private const val PEQ_MAX_Q = 20f
 private const val PEQ_DEFAULT_Q = 0.707f
 
 /** One parametric filter band imported from Equalizer APO / AutoEQ / squig.link / Poweramp. */
+@Serializable
 data class ParametricBand(
     val kind: FilterKind,
     val frequencyHz: Float,
